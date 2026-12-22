@@ -7,10 +7,11 @@ import {callerMediaOutputArgs, callerOutputTemplate, callerSubtitlesOutputArgs, 
 import {YT_DLP_PROGRESS_TEMPLATE, YT_DLP_REQUESTED_FORMATS_TEMPLATE} from './progress.js'
 import {redactArgs} from './redaction.js'
 import {type InspectWorkflowKind, type ProbePlaylistMode, type SubtitleFormat, type SubtitleMode, type WorkflowDownloadInputSchema, type WorkflowExpertInputSchema, type WorkflowInspectInputSchema, type WorkflowPostprocessInputSchema} from './schemas.js'
+import {sourceItemArgs, type SourceItem} from './source-item.js'
 import type {DetectedDependency} from './types.js'
 
 export type {InspectWorkflowKind, ProbePlaylistMode, SubtitleFormat, SubtitleMode}
-export type {CallerOutput}
+export type {CallerOutput, SourceItem}
 export {templateLiteral} from './output-template.js'
 export {settleReportedSubtitle} from './output-target.js'
 
@@ -65,6 +66,7 @@ export interface ProbeWorkflowInput {
 export interface CallerMediaWorkflowInput {
 	kind: 'media'
 	url: string
+	sourceItem?: SourceItem
 	output: CallerOutput
 	// `mergeOutputFormat` and `remuxVideo` pass through as yt-dlp's
 	// `--merge-output-format` / `--remux-video` (lossless container change).
@@ -106,6 +108,7 @@ export interface SubtitleLanguagePattern {
 export interface CallerSubtitlesWorkflowInput {
 	kind: 'subtitles'
 	url: string
+	sourceItem?: SourceItem
 	output: CallerOutput
 	// Planned tracks set the write flags themselves: `--write-subs` for a
 	// manual track, `--write-auto-subs` for an automatic caption.
@@ -123,6 +126,9 @@ export interface CallerSubtitlesWorkflowInput {
 export interface SubtitleListingWorkflowInput {
 	kind: 'subtitle-listing'
 	url: string
+	// With an item, the JSON is still the playlist's, with that item as the only
+	// one in `entries`.
+	sourceItem?: SourceItem
 	extractor?: {youtube?: {playerClient?: string[]}}
 }
 
@@ -267,7 +273,7 @@ function planInspectWorkflow(input: ManagedInspectWorkflowInput, options: Workfl
 function planSubtitleListingWorkflow(input: SubtitleListingWorkflowInput, options: WorkflowPlanOptions): WorkflowPlan {
 	const extractorArgs: string[] = []
 	pushJoined(extractorArgs, 'youtube', 'player_client', input.extractor?.youtube?.playerClient ?? [])
-	const args = [...baseArgs(options, undefined), '--dump-single-json', '--no-playlist', '--write-subs', '--write-auto-subs', '--sub-langs', 'all', ...requestPacingArgs(options.pacing), ...extractorArgs, '--', input.url]
+	const args = [...baseArgs(options, undefined), '--dump-single-json', '--no-playlist', ...sourceItemArgs(input.sourceItem), '--write-subs', '--write-auto-subs', '--sub-langs', 'all', ...requestPacingArgs(options.pacing), ...extractorArgs, '--', input.url]
 	return withFacts({kind: 'subtitle-listing', args, redactedArgs: [], facts: {isMediaDownload: false, dependencies: dependencyFacts(new Map([['yt-dlp', ['list subtitle tracks']]]), new Map(), options.detectedDependencies), risks: [], sideEffects: []}})
 }
 
@@ -295,6 +301,7 @@ function planCallerSubtitlesWorkflow(input: CallerSubtitlesWorkflowInput, option
 		...progressTemplateArgs(),
 		'--skip-download',
 		'--no-playlist',
+		...sourceItemArgs(input.sourceItem),
 		...(selection.manual ? ['--write-subs'] : []),
 		'--sub-langs',
 		selection.subLangs,
@@ -327,7 +334,7 @@ function planCallerSubtitlesWorkflow(input: CallerSubtitlesWorkflowInput, option
 
 function planCallerMediaWorkflow(input: CallerMediaWorkflowInput, options: WorkflowPlanOptions): WorkflowPlan {
 	const skipDownload = input.selection?.skipDownload === true
-	const args: string[] = [...baseArgs(options, input.output.directory), ...progressTemplateArgs(), ...requestedFormatsArgs(), '--no-quiet', '--no-playlist']
+	const args: string[] = [...baseArgs(options, input.output.directory), ...progressTemplateArgs(), ...requestedFormatsArgs(), '--no-quiet', '--no-playlist', ...sourceItemArgs(input.sourceItem)]
 	const loadInfoJsonPath = input.resume?.loadInfoJsonPath
 	args.push(...loadInfoJsonArgs(input.output, loadInfoJsonPath, 'resume.loadInfoJsonPath'))
 	// An explicit caller policy always wins; otherwise the budget follows whether
