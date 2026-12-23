@@ -34,6 +34,24 @@ class DownloadSessionTest {
     }
 
     @Test
+    fun `yt-dlp is not updated while a download runs, also one that was told to stop`() {
+        assertEquals("updated", session.unlessRunning { "updated" })
+        begin("one")
+        session.halt("one-1", Halt.CANCEL)
+        var asked = false
+        assertNull(session.unlessRunning { asked = true })
+        assertFalse(asked)
+        session.end("one")
+        assertEquals("updated", session.unlessRunning { "updated" })
+    }
+
+    @Test
+    fun `a long update does not hold up a download that begins meanwhile`() {
+        session.unlessRunning { thread { assertTrue(begin("one")) }.join(5_000) }
+        assertEquals(mapOf("one" to "one-1"), session.activeRuns())
+    }
+
+    @Test
     fun `the service stops once the queue is empty, and only once`() {
         running("one", startId = 4)
         session.end("one")

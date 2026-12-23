@@ -8,6 +8,8 @@ export interface NativeWarmUpResult {
 	ytDlpVersion: string
 	pythonVersion: string
 	overlayActive: boolean
+	/** An installed yt-dlp that waits for the app to start again. */
+	pendingVersion?: string
 	downloadsDir: string
 }
 
@@ -64,7 +66,12 @@ export interface NativeDownloadRequest {
 
 export interface CreelboxEnginePlugin {
 	warmUp(): Promise<NativeWarmUpResult>
-	updateYtDlp(): Promise<{ok: boolean; updated?: boolean; version?: string; message?: string}>
+	/** Asks PyPI and installs nothing. `failedBefore`: this version was installed here once and did not work. */
+	checkYtDlp(): Promise<{ok: boolean; available?: boolean; version?: string; failedBefore?: boolean; code?: string; message?: string}>
+	/** Installs the newest yt-dlp for the next start of the app. Refused while a download runs. */
+	updateYtDlp(): Promise<{ok: boolean; updated?: boolean; version?: string; restartRequired?: boolean; code?: string; message?: string}>
+	/** Ends the app and opens it again. Refused while a download runs. */
+	restartApp(): Promise<{ok: boolean; message?: string}>
 	/** Settles once the user has answered. Granted at once where saving to Downloads needs no permission. */
 	requestStoragePermission(): Promise<{granted: boolean; permanentlyDenied?: boolean}>
 	requestNotificationPermission(): Promise<{granted: boolean; requested?: boolean}>

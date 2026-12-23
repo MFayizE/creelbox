@@ -6,6 +6,7 @@ cooperative cancellation, and runtime pure-Python yt-dlp overlay support.
 
 from __future__ import annotations
 
+import functools
 import itertools
 import json
 import mimetypes
@@ -13,36 +14,34 @@ import os
 import re
 import shutil
 import sys
-import tempfile
 import threading
 import time
 import unicodedata
 import urllib.parse
-import urllib.request
-import zipfile
 from typing import Any, Callable
 
 import creelbox_links
+import creelbox_updates
 
 _cancelled_lock = threading.Lock()
 # What was told to stop: runs of downloads, which have a name each, and link checks. Oldest first.
 _cancelled: dict[str, None] = {}
 _MAX_CANCELLED = 256
-_overlay_applied = False
 
 
 class _JobCancelled(Exception):
     """Raised inside yt-dlp hooks when the user cancels or pauses a job."""
 
 
-def _ensure_overlay(overlay_dir: str | None) -> bool:
-    global _overlay_applied
-    if overlay_dir and os.path.isdir(overlay_dir):
-        if overlay_dir not in sys.path:
-            sys.path.insert(0, overlay_dir)
-        _overlay_applied = True
-        return True
-    return _overlay_applied
+def _works_with_ytdlp(action: Callable[..., str]) -> Callable[..., str]:
+    """No release of yt-dlp is tried while `action` runs, and it waits while one is."""
+
+    @functools.wraps(action)
+    def wrapped(*args: Any, **kwargs: Any) -> str:
+        with creelbox_updates.in_use():
+            return action(*args, **kwargs)
+
+    return wrapped
 
 
 def _is_cancelled(run_id: str) -> bool:
@@ -65,8 +64,9 @@ def clear_cancelled(job_id: str) -> None:
         _cancelled.pop(job_id, None)
 
 
+@_works_with_ytdlp
 def engine_info(overlay_dir: str | None = None) -> str:
-    overlay_active = _ensure_overlay(overlay_dir)
+    overlay_active = creelbox_updates.start(overlay_dir)
     import yt_dlp
     import yt_dlp.version
 
@@ -76,62 +76,28 @@ def engine_info(overlay_dir: str | None = None) -> str:
             "ytDlpVersion": getattr(yt_dlp.version, "__version__", "unknown"),
             "pythonVersion": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
             "overlayActive": overlay_active,
+            "pendingVersion": creelbox_updates.pending(overlay_dir),
         }
     )
 
 
-def update_ytdlp_overlay(overlay_dir: str) -> str:
-    """Download the latest pure-Python yt-dlp wheel from PyPI into overlay_dir."""
-    if not overlay_dir:
-        return json.dumps({"ok": False, "message": "overlay_dir is required"})
-    _ensure_overlay(overlay_dir)
-    import yt_dlp.version
-
-    current_version = str(getattr(yt_dlp.version, "__version__", "0"))
+def _update_step(step: Callable[[], dict[str, Any]]) -> str:
     try:
-        req = urllib.request.Request(
-            "https://pypi.org/pypi/yt-dlp/json",
-            headers={"Accept": "application/json", "User-Agent": "Creelbox-Android"},
-        )
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            meta = json.loads(resp.read().decode("utf-8"))
-        latest_version = str(meta.get("info", {}).get("version") or "")
-        if not latest_version:
-            return json.dumps({"ok": False, "message": "PyPI returned no version"})
-        if latest_version == current_version:
-            return json.dumps({"ok": True, "updated": False, "version": current_version})
-
-        wheel_url = ""
-        for item in meta.get("urls", []):
-            if isinstance(item, dict) and item.get("packagetype") == "bdist_wheel" and isinstance(item.get("url"), str):
-                wheel_url = item["url"]
-                break
-        if not wheel_url:
-            return json.dumps({"ok": False, "message": "No yt-dlp wheel found on PyPI"})
-
-        os.makedirs(overlay_dir, exist_ok=True)
-        with tempfile.TemporaryDirectory() as tmp:
-            whl_path = os.path.join(tmp, "yt_dlp.whl")
-            with urllib.request.urlopen(wheel_url, timeout=60) as wresp, open(whl_path, "wb") as out:
-                shutil.copyfileobj(wresp, out)
-            extract_dir = os.path.join(tmp, "extracted")
-            with zipfile.ZipFile(whl_path, "r") as zf:
-                for member in zf.namelist():
-                    if member.startswith("yt_dlp/") and not member.endswith("/"):
-                        zf.extract(member, extract_dir)
-            src_pkg = os.path.join(extract_dir, "yt_dlp")
-            dst_pkg = os.path.join(overlay_dir, "yt_dlp")
-            if not os.path.isdir(src_pkg):
-                return json.dumps({"ok": False, "message": "Wheel did not contain yt_dlp package"})
-            if os.path.isdir(dst_pkg):
-                shutil.rmtree(dst_pkg)
-            shutil.copytree(src_pkg, dst_pkg)
-
-        if overlay_dir not in sys.path:
-            sys.path.insert(0, overlay_dir)
-        return json.dumps({"ok": True, "updated": True, "previousVersion": current_version, "version": latest_version})
+        return json.dumps({"ok": True, **step()})
+    except creelbox_updates.UpdateRefused as exc:
+        return json.dumps({"ok": False, "code": exc.code, "message": str(exc)})
     except Exception as exc:
-        return json.dumps({"ok": False, "message": str(exc)})
+        return json.dumps({"ok": False, "code": "failed", "message": str(exc) or type(exc).__name__})
+
+
+def check_ytdlp_update(overlay_dir: str) -> str:
+    """Asks PyPI whether there is a newer yt-dlp, and installs nothing."""
+    return _update_step(lambda: creelbox_updates.check(overlay_dir))
+
+
+def update_ytdlp_overlay(overlay_dir: str) -> str:
+    """Installs the newest yt-dlp from PyPI, for the next start of the app."""
+    return _update_step(lambda: creelbox_updates.install(overlay_dir))
 
 
 def _best_thumbnail(info: dict[str, Any]) -> str:
@@ -451,15 +417,17 @@ def _has_own_reader(url: str) -> bool:
     return any(ie.suitable(url) for ie in gen_extractor_classes() if ie.ie_key() != "Generic")
 
 
+@_works_with_ytdlp
 def resolve_link(url: str, overlay_dir: str | None = None) -> str:
     """The page behind a share or short link. Cookies are chosen for that page, not for the link."""
-    _ensure_overlay(overlay_dir)
+    creelbox_updates.start(overlay_dir)
     try:
         return json.dumps({"ok": True, "url": creelbox_links.follow(_normalize_url(url), _has_own_reader)})
     except creelbox_links.LinkRefused as exc:
         return json.dumps({"ok": False, "code": "blocked_link", "message": str(exc)})
 
 
+@_works_with_ytdlp
 def probe(
     url: str,
     overlay_dir: str | None = None,
@@ -468,7 +436,7 @@ def probe(
     qjs_path: str | None = None,
     cookiefile: str | None = None,
 ) -> str:
-    _ensure_overlay(overlay_dir)
+    creelbox_updates.start(overlay_dir)
     if job_id:
         clear_cancelled(job_id)
 
@@ -768,6 +736,7 @@ def _keep_only_partials_of(source: dict[str, Any], out_dir: str, cookiefile: str
         json.dump(source, out)
 
 
+@_works_with_ytdlp
 def download(
     job_id: str,
     run_id: str,
@@ -798,7 +767,7 @@ def download(
     """
     if item_index is not None and not _is_position(item_index):
         return json.dumps({"ok": False, "code": "invalid_item", "message": f"Invalid item position: {item_index!r}"})
-    _ensure_overlay(overlay_dir)
+    creelbox_updates.start(overlay_dir)
     os.makedirs(out_dir, exist_ok=True)
 
     import yt_dlp

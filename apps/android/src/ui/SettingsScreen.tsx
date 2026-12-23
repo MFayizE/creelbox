@@ -2,6 +2,7 @@ import {memo, useEffect, useState, type ReactNode} from 'react'
 import {ArrowLeft, ChevronRight, Compass, Cookie, Download, FolderOpen, Globe, Info, RefreshCw, Search, Shield, SlidersHorizontal, Trash2, X} from 'lucide-react'
 import type {UpdateCheckStatus} from '@shared/updaterTypes.js'
 import {CreelboxEngine} from '../bridge/androidEnginePlugin.js'
+import {EngineUpdateCard} from './EngineUpdateCard.js'
 
 export type SettingsSection = null | 'downloads' | 'storage' | 'cookies' | 'explore' | 'network' | 'media' | 'system'
 
@@ -90,7 +91,6 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 	const [cacheMb, setCacheMb] = useState<number>(0)
 	const [abi, setAbi] = useState('arm64-v8a')
 	const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>({kind: 'idle'})
-	const [updatingEngine, setUpdatingEngine] = useState(false)
 	const [savingDiag, setSavingDiag] = useState(false)
 
 	useEffect(() => {
@@ -138,22 +138,6 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 	async function handleInstallAppUpdate(): Promise<void> {
 		const res = await window.appApi.updater.install()
 		if (!res.ok) onToast(res.error)
-	}
-
-	async function handleUpdateYtDlp(): Promise<void> {
-		setUpdatingEngine(true)
-		try {
-			const res = await CreelboxEngine.updateYtDlp()
-			if (res.ok) {
-				onToast(res.updated ? `Updated yt-dlp to ${res.version ?? 'latest'}` : `yt-dlp is already up to date (${res.version ?? ytDlpVersion})`)
-			} else {
-				onToast(res.message ?? 'Could not update yt-dlp')
-			}
-		} catch {
-			onToast('Could not reach PyPI to update yt-dlp')
-		} finally {
-			setUpdatingEngine(false)
-		}
 	}
 
 	async function handleSaveDiagnostics(): Promise<void> {
@@ -439,14 +423,11 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 								</div>
 							</div>
 
-							<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px'}}>
-								<button type="button" className="cb-btn-tonal cb-btn-sm" disabled={updatingEngine} onClick={() => void handleUpdateYtDlp()}>
-									<span>{updatingEngine ? 'Updating…' : 'Update yt-dlp'}</span>
-								</button>
-								<button type="button" className="cb-btn-tonal cb-btn-sm" disabled={savingDiag} onClick={() => void handleSaveDiagnostics()}>
-									<span>{savingDiag ? 'Saving…' : 'Save Diagnostics'}</span>
-								</button>
-							</div>
+							<EngineUpdateCard />
+
+							<button type="button" className="cb-btn-tonal cb-btn-sm" disabled={savingDiag} onClick={() => void handleSaveDiagnostics()}>
+								<span>{savingDiag ? 'Saving…' : 'Save Diagnostics'}</span>
+							</button>
 						</>
 					) : null}
 				</div>

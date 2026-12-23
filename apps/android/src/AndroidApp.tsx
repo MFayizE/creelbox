@@ -7,6 +7,7 @@ import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, Qu
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
 import {CreelboxExplore, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
+import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
 import {setWifiOnly} from './bridge/savePreferences.js'
 import {BottomSheet} from './ui/BottomSheet.js'
@@ -583,6 +584,9 @@ export function AndroidApp(): ReactNode {
 			}
 			setSplashPhase('done')
 			window.setTimeout(() => setSplashPhase('hidden'), 380)
+			void findEngineUpdateDaily().then(version => {
+				if (version) showToast(`yt-dlp ${version} is available in Settings`)
+			})
 		})
 
 		const splashSafetyTimer = window.setTimeout(() => {

@@ -174,6 +174,7 @@ class CreelboxEnginePlugin : Plugin() {
                     put("ytDlpVersion", json.optString("ytDlpVersion", "unknown"))
                     put("pythonVersion", json.optString("pythonVersion", "3.11"))
                     put("overlayActive", json.optBoolean("overlayActive", false))
+                    if (!json.isNull("pendingVersion")) put("pendingVersion", json.getString("pendingVersion"))
                     put("downloadsDir", "Downloads/Creelbox")
                 }
                 call.resolve(out)
@@ -185,25 +186,37 @@ class CreelboxEnginePlugin : Plugin() {
     }
 
     @PluginMethod
-    fun updateYtDlp(call: PluginCall) {
+    fun checkYtDlp(call: PluginCall) = answerFromEngine(call) { it.callAttr("check_ytdlp_update", overlayDir()) }
+
+    /** Installs for the next start of the app: this one goes on with the yt-dlp it has. */
+    @PluginMethod
+    fun updateYtDlp(call: PluginCall) = answerFromEngine(call) { engine ->
+        session.unlessRunning { engine.callAttr("update_ytdlp_overlay", overlayDir()) }
+    }
+
+    /** [ask] gives JSON, or null when a download is in the way. */
+    private fun answerFromEngine(call: PluginCall, ask: (PyObject) -> PyObject?) {
         executor.execute {
             try {
-                val raw = engineModule().callAttr("update_ytdlp_overlay", overlayDir()).toString()
-                val json = JSONObject(raw)
-                call.resolve(JSObject().apply {
-                    put("ok", json.optBoolean("ok", false))
-                    put("updated", json.optBoolean("updated", false))
-                    put("version", json.optString("version", ""))
-                    if (json.has("message")) put("message", json.optString("message", ""))
-                })
+                call.resolve(ask(engineModule())?.let { JSObject(it.toString()) } ?: busy("Update yt-dlp when it is done."))
             } catch (e: Exception) {
-                Log.e(TAG, "updateYtDlp failed", e)
-                call.resolve(JSObject().apply {
-                    put("ok", false)
-                    put("message", e.message ?: "Failed to update yt-dlp")
-                })
+                Log.e(TAG, "yt-dlp update failed", e)
+                call.resolve(failure("failed", e.message ?: "Failed to update yt-dlp"))
             }
         }
+    }
+
+    private fun busy(advice: String) = failure("busy", "A download is running. $advice")
+
+    /** Closing the app often leaves its process running, and with it the old yt-dlp. */
+    @PluginMethod
+    fun restartApp(call: PluginCall) {
+        val component = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
+        val restarted = session.unlessRunning {
+            context.startActivity(Intent.makeRestartActivityTask(component))
+            Runtime.getRuntime().exit(0)
+        }
+        if (restarted == null) call.resolve(busy("Restart Creelbox when it is done."))
     }
 
     @PluginMethod
@@ -659,11 +672,12 @@ class CreelboxEnginePlugin : Plugin() {
         }
     }
 
+    private fun tempCache() = TempCache(context.filesDir, context.cacheDir, session)
+
     @PluginMethod
     fun getTempCacheStats(call: PluginCall) {
         executor.execute {
-            val stagingDir = File(context.filesDir, "staging")
-            val cacheBytes = dirSizeBytes(stagingDir) + dirSizeBytes(context.cacheDir)
+            val cacheBytes = tempCache().bytes()
             call.resolve(JSObject().apply {
                 put("bytes", cacheBytes)
                 put("mb", Math.round((cacheBytes / (1024.0 * 1024.0)) * 10.0) / 10.0)
@@ -675,24 +689,12 @@ class CreelboxEnginePlugin : Plugin() {
     fun clearTempCache(call: PluginCall) {
         executor.execute {
             try {
-                // Also what paused downloads kept: they start over when resumed.
-                File(context.filesDir, "staging").listFiles()?.forEach { f ->
-                    session.whenIdle(f.name) { f.deleteRecursively() }
-                }
-                context.cacheDir.listFiles()?.forEach { f -> f.deleteRecursively() }
+                tempCache().clear()
                 call.resolve(JSObject().apply { put("ok", true) })
             } catch (e: Exception) {
                 call.resolve(JSObject().apply { put("ok", false); put("message", e.message ?: "Failed") })
             }
         }
-    }
-
-    private fun dirSizeBytes(dir: File): Long {
-        if (!dir.exists()) return 0L
-        if (dir.isFile) return dir.length()
-        var total = 0L
-        dir.listFiles()?.forEach { child -> total += dirSizeBytes(child) }
-        return total
     }
 
     @PluginMethod

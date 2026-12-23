@@ -10,6 +10,7 @@ import type {SharedIntentPayload} from './insetsPlugin.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
 import {cookieFileOf, downloadRequest} from './downloadRequest.js'
 import {acknowledgeResult, formatSizeMb, isOtherRun, newRunId, parseFinishedDownload, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterResult, rowWithProgress, type FinishedDownload} from './downloadResults.js'
+import {noteEngineStart} from './engineUpdate.js'
 import {classifyEngineError, messageOf, probeErrorFor} from './errorClassification.js'
 import {IncomingLinks} from './incomingLinks.js'
 import {currentNetworkBlock, watchNetwork} from './networkWatch.js'
@@ -520,10 +521,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			...baseApi.app,
 			warmUp: async input => {
 				try {
-					if (input?.force) {
-						await CreelboxEngine.updateYtDlp().catch(() => undefined)
-					}
 					const info = await CreelboxEngine.warmUp()
+					noteEngineStart(info)
 					const baseWarmup = await baseApi.app.warmUp(input)
 					if (!baseWarmup.ok) return baseWarmup
 					return ok({...baseWarmup.data, dependencies: {...baseWarmup.data.dependencies, 'yt-dlp': {...baseWarmup.data.dependencies['yt-dlp'], state: 'runnable' as const, resolvedPath: `chaquopy:yt-dlp@${info.ytDlpVersion}`, versionOutput: info.ytDlpVersion}}})
