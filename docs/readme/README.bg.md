@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Универсален настолен инструмент за изтегляне на видео** за YouTube и над 2000 други сайта — с истински вграден браузър.<br />Безплатен, с отворен код и изцяло ваш за **Windows, macOS и Linux**.
+**Универсален инструмент за изтегляне на видео** за YouTube и над 2000 други сайта — с истински вграден браузър.<br />Безплатен, с отворен код и изцяло ваш за **Windows, macOS, Linux и Android**.
 
 **Без реклами. Без акаунти. Без опити за продажба. Нищо не напуска машината ви, освен самото изтегляне.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox за Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Нативно мобилно приложение за **Android 8.0+** — създадено с Capacitor, с вградени `yt-dlp` + QuickJS-ng, HD обединяване без загуби на устройството чрез `MediaMuxer`, приемане на връзки от менюто за споделяне (`Споделяне → Creelbox`), вграден браузър Разглеждане без реклами с откриване на връзки в реално време, избор на папка чрез SAF и изтегляния на заден план чрез услуга на преден план.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Изтегляне и бързи профили" /><br/>
+      <sub><strong>Изтегляне и бързи профили</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Разглеждане и откриване в реално време" /><br/>
+      <sub><strong>Разглеждане и откриване в реално време</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Изтегляния и напредък в реално време" /><br/>
+      <sub><strong>Изтегляния и напредък в реално време</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Персонализирани профили" /><br/>
+      <sub><strong>Персонализирани профили</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox изтегля от **YouTube** и **2000+ други сайта за �
 
 ## <a id="install"></a>📥 Инсталиране
 
-**Изисквания:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak или tar.gz) — не се изискват Python, FFmpeg или CLI инструменти.
+**Изисквания:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak или tar.gz) · Android 8.0+ (APK) — не се изискват Python, FFmpeg или CLI инструменти.
 
 | Платформа | Изтегляне | Бележки |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Стандартен NSIS инсталатор (`Setup.exe`) или преносим (`.exe`) без инсталация. |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Плъзнете в `Applications` (Apple Silicon & Intel) или инсталирайте чрез Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak пакет или преносим `.tar.gz` архив. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK файлове за Android 8.0+, разделени по ABI (`arm64-v8a`, `x86_64` или `universal`), с обновяване в приложението. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Вземете последната версия**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ bun run dist:win     # пакетиране за цели на Windows при и
 
 Creelbox е настолен инструмент с общо предназначение за лична употреба. Вие носите отговорност за това какво изтегляте с него и дали имате право на това — включително условията на сайта и законите за авторското право там, където живеете. Не го използвайте за копиране или преразпределение на работа, за която нямате права; авторите не поемат отговорност за злоупотреба.
 
-Издаден под [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — безплатен, с отворен код и изцяло ваш. Creelbox започна като форк на GPLv3 проект от Antonio Orionus, чиито бележки за авторски права остават в `LICENSE` и `THIRD_PARTY_NOTICES.txt`, както изисква този лиценз; Creelbox не е този проект, не носи неговото брандиране и не е одобрен или поддържан от неговия автор. Грешките тук принадлежат на [това хранилище](https://github.com/MFayizE/creelbox/issues).
+Издаден под [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — безплатен, с отворен код и изцяло ваш. Creelbox започна като форк на [Arroxy](https://github.com/Arroxy/Arroxy) от [Antonio Orionus](https://github.com/antonio-orionus), чиито бележки за авторски права остават в `LICENSE` и `THIRD_PARTY_NOTICES.txt`, както изисква този лиценз; Creelbox не е този проект, не носи неговото брандиране и не е одобрен или поддържан от неговия автор. Грешките тук принадлежат на [това хранилище](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox е настолен инструмент с общо предназна
 
 GPLv3 · Създадено от <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Нагоре</a>
 
-<sub>Последна актуализация: 2026-12-18.</sub>
+<sub>Последна актуализация: 2026-12-23.</sub>
 
 </div>

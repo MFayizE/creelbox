@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Le téléchargeur vidéo universel de bureau** pour YouTube et plus de 2 000 autres sites — avec un véritable navigateur intégré.<br />Gratuit, open source et à vous pour toujours sur **Windows, macOS et Linux**.
+**Le téléchargeur vidéo universel** pour YouTube et plus de 2 000 autres sites — avec un véritable navigateur intégré.<br />Gratuit, open source et à vous pour toujours sur **Windows, macOS, Linux et Android**.
 
 **Sans publicité. Sans compte. Sans offre payante. Rien ne quitte votre machine, hormis le téléchargement lui-même.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox pour Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Expérience mobile native pour **Android 8.0+** — conçue avec Capacitor, `yt-dlp` + QuickJS-ng intégrés, fusion HD sans perte sur l’appareil avec `MediaMuxer`, réception depuis le menu de partage (`Partager → Creelbox`), navigateur Explorer intégré sans publicité avec détection des liens en direct, choix du dossier d’enregistrement via SAF et téléchargements en arrière-plan grâce à un service de premier plan.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Téléchargement et profils rapides" /><br/>
+      <sub><strong>Téléchargement et profils rapides</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Explorer et détection en direct" /><br/>
+      <sub><strong>Explorer et détection en direct</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Téléchargements et progression en direct" /><br/>
+      <sub><strong>Téléchargements et progression en direct</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Profils personnalisés" /><br/>
+      <sub><strong>Profils personnalisés</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox télécharge depuis **YouTube** et **plus de 2 000 autres sites vidéo,
 
 ## <a id="install"></a>📥 Installation
 
-**Configuration requise :** Windows 10/11 (x64) · macOS 13+ (Apple Silicon et Intel) · Linux (AppImage, Flatpak ou tar.gz) — ni Python, ni FFmpeg, ni outil en ligne de commande requis.
+**Configuration requise :** Windows 10/11 (x64) · macOS 13+ (Apple Silicon et Intel) · Linux (AppImage, Flatpak ou tar.gz) · Android 8.0+ (APK) — ni Python, ni FFmpeg, ni outil en ligne de commande requis.
 
 | Plateforme | Téléchargement | Notes |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Installateur NSIS standard (`Setup.exe`) ou version portable sans installation (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Glissez dans `Applications` (Apple Silicon et Intel), ou installez via le cask Homebrew. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), paquet Flatpak ou archive portable `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK pour Android 8.0+ séparés par ABI (`arm64-v8a`, `x86_64` ou `universal`), avec mise à jour dans l’application. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Télécharger la dernière version**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Les signalements de bugs, les traductions (50 langues), les améliorations d’i
 
 Creelbox est un outil de bureau polyvalent destiné à un usage personnel. Ce que vous téléchargez avec lui, et le fait que vous en ayez le droit ou non, relève de votre responsabilité — y compris vis-à-vis des conditions des sites et de la législation sur le droit d’auteur en vigueur dans votre pays. Ne l’utilisez pas pour copier ou redistribuer des œuvres sur lesquelles vous n’avez aucun droit ; les auteurs déclinent toute responsabilité en cas d’usage abusif.
 
-Publié sous licence [**GNU General Public License v3.0 ou ultérieure (GPLv3)**](../../LICENSE) — gratuit, open source et à vous pour toujours. Creelbox a commencé comme un fork d’un projet sous licence GPLv3 d’Antonio Orionus, dont les mentions de droits d’auteur restent dans `LICENSE` et `THIRD_PARTY_NOTICES.txt` comme l’exige cette licence ; Creelbox n’est pas ce projet, n’en reprend aucun élément de marque et n’est ni approuvé ni pris en charge par son auteur. Les bugs concernant cette application doivent être signalés dans [ce dépôt](https://github.com/MFayizE/creelbox/issues).
+Publié sous licence [**GNU General Public License v3.0 ou ultérieure (GPLv3)**](../../LICENSE) — gratuit, open source et à vous pour toujours. Creelbox a commencé comme un fork d’[Arroxy](https://github.com/Arroxy/Arroxy), d’[Antonio Orionus](https://github.com/antonio-orionus), dont les mentions de droits d’auteur restent dans `LICENSE` et `THIRD_PARTY_NOTICES.txt` comme l’exige cette licence ; Creelbox n’est pas ce projet, n’en reprend aucun élément de marque et n’est ni approuvé ni pris en charge par son auteur. Les bugs concernant cette application doivent être signalés dans [ce dépôt](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Publié sous licence [**GNU General Public License v3.0 ou ultérieure (GPLv3)**
 
 GPLv3 · Conçu par <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Haut de page</a>
 
-<sub>Dernière mise à jour : 2026-12-18.</sub>
+<sub>Dernière mise à jour : 2026-12-23.</sub>
 
 </div>

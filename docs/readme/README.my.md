@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Universal ဒက်စတော့ ဗီဒီယိုဒေါင်းလုဒ်ဆွဲကိရိယာ** — YouTube နှင့် အခြားဝဘ်ဆိုက်ပေါင်း 2,000 ကျော်အတွက် အသုံးပြုနိုင်ပြီး ဘရောက်ဇာပါဝင်သည်။<br />အခမဲ့၊ အရင်းအမြစ်ဖွင့် (Open Source) ဖြစ်ပြီး **Windows၊ macOS နှင့် Linux** တို့တွင် အသုံးပြုနိုင်ပါသည်။
+**Universal ဗီဒီယိုဒေါင်းလုဒ်ဆွဲကိရိယာ** — YouTube နှင့် အခြားဝဘ်ဆိုက်ပေါင်း 2,000 ကျော်အတွက် အသုံးပြုနိုင်ပြီး ဘရောက်ဇာပါဝင်သည်။<br />အခမဲ့၊ အရင်းအမြစ်ဖွင့် (Open Source) ဖြစ်ပြီး **Windows၊ macOS၊ Linux နှင့် Android** တို့တွင် အသုံးပြုနိုင်ပါသည်။
 
 **ကြော်ငြာမပါ၊ အကောင့်မလို၊ ရောင်းချမှုမရှိပါ။ ဒေါင်းလုဒ်ဖိုင်မှလွဲ၍ မည်သည့်အရာမျှ သင့်စက်မှ ထွက်မသွားပါ။**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android အတွက် Creelbox
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+**Android 8.0+** အတွက် မူရင်းမိုဘိုင်းအက်ပ် — Capacitor ဖြင့် တည်ဆောက်ထားပြီး `yt-dlp` + QuickJS-ng ပါဝင်သည်၊ `MediaMuxer` ဖြင့် စက်ပေါ်တွင် အရည်အသွေးမကျဘဲ HD ပေါင်းစပ်ခြင်း၊ မျှဝေမှုမီနူးမှ လင့်ခ်လက်ခံခြင်း (`မျှဝေရန် → Creelbox`)၊ စာမျက်နှာရှိ လင့်ခ်များကို တိုက်ရိုက်ရှာဖွေပေးသော ကြော်ငြာမပါသည့် စူးစမ်းရန် ဘရောက်ဇာ၊ SAF ဖိုင်တွဲရွေးချယ်မှုနှင့် foreground service ဖြင့် နောက်ခံတွင် ဒေါင်းလုဒ်ဆွဲခြင်းတို့ ပါဝင်ပါသည်။
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="ဒေါင်းလုဒ်နှင့် အမြန်ပရိုဖိုင်များ" /><br/>
+      <sub><strong>ဒေါင်းလုဒ်နှင့် အမြန်ပရိုဖိုင်များ</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="စူးစမ်းရန်နှင့် တိုက်ရိုက်ရှာဖွေမှု" /><br/>
+      <sub><strong>စူးစမ်းရန်နှင့် တိုက်ရိုက်ရှာဖွေမှု</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="ဒေါင်းလုဒ်များနှင့် တိုက်ရိုက်တိုးတက်မှု" /><br/>
+      <sub><strong>ဒေါင်းလုဒ်များနှင့် တိုက်ရိုက်တိုးတက်မှု</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="စိတ်ကြိုက်ပရိုဖိုင်များ" /><br/>
+      <sub><strong>စိတ်ကြိုက်ပရိုဖိုင်များ</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox သည် **YouTube** နှင့် အခြားဗီဒီယိ
 
 ## <a id="install"></a>📥 ထည့်သွင်းရန်
 
-**လိုအပ်ချက်များ:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak သို့မဟုတ် tar.gz) — Python, FFmpeg သို့မဟုတ် CLI ကိရိယာများ မလိုအပ်ပါ။
+**လိုအပ်ချက်များ:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak သို့မဟုတ် tar.gz) · Android 8.0+ (APK) — Python, FFmpeg သို့မဟုတ် CLI ကိရိယာများ မလိုအပ်ပါ။
 
 | Platform | ဒေါင်းလုဒ် | မှတ်စုများ |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standard NSIS installer (`Setup.exe`) သို့မဟုတ် zero-install Portable (`.exe`)။ |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Applications ဖိုင်တွဲသို့ ဆွဲထည့်ပါ (Apple Silicon & Intel) သို့မဟုတ် Homebrew cask မှတစ်ဆင့် ထည့်သွင်းပါ။ |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak bundle သို့မဟုတ် portable `.tar.gz` archive။ |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | ABI အလိုက်ခွဲထားသော Android 8.0+ APK များ (`arm64-v8a`, `x86_64` သို့မဟုတ် `universal`)၊ အက်ပ်အတွင်း အပ်ဒိတ်လုပ်နိုင်ပါသည်။ |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**နောက်ဆုံးထွက်ဗားရှင်းကို ရယူရန် →**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Bug တိုင်ကြားခြင်း၊ ဘာသာပြန်ခြ
 
 Creelbox သည် ကိုယ်ရေးကိုယ်တာအတွက် အသုံးပြုသည့် ယေဘုယျသုံး ဒက်စတော့ကိရိယာတစ်ခုဖြစ်သည်။ သင်ဒေါင်းလုဒ်ဆွဲသည့်အရာနှင့် သင်ပိုင်ဆိုင်ခွင့်ရှိမရှိမှာ သင့်တာဝန်သာဖြစ်သည် — ဝဘ်ဆိုက်စည်းကမ်းချက်များနှင့် သင်နေထိုင်ရာနိုင်ငံ၏ မူပိုင်ခွင့်ဥပဒေများ အပါအဝင်ဖြစ်သည်။ သင်ပိုင်ဆိုင်ခွင့်မရှိသော အလုပ်များကို ကူးယူခြင်း သို့မဟုတ် ဖြန့်ဝေခြင်းအတွက် အသုံးမပြုပါနှင့်။ စာရေးသူများသည် အလွဲသုံးမှုအတွက် မည်သည့်တာဝန်မျှ မယူပါ။
 
-[**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) အောက်တွင် ထုတ်ဝေထားသည် — အခမဲ့၊ အရင်းအမြစ်ဖွင့် (Open Source) ဖြစ်သည်။ Creelbox သည် Antonio Orionus ၏ GPLv3 ပရောဂျက်တစ်ခုမှ ခွဲထွက်လာခြင်းဖြစ်ပြီး ၎င်း၏ မူပိုင်ခွင့်အမှတ်အသားများသည် လိုင်စင်လိုအပ်ချက်အရ `LICENSE` နှင့် `THIRD_PARTY_NOTICES.txt` တွင် ရှိနေပါသည်။ Creelbox သည် ထိုပရောဂျက်မဟုတ်ပါ၊ ၎င်း၏ အမှတ်တံဆိပ်ကို အသုံးမပြုပါ၊ ၎င်း၏ စာရေးသူမှ ထောက်ခံခြင်း သို့မဟုတ် ပံ့ပိုးခြင်း မရှိပါ။ ဤနေရာရှိ Bug များကို [ဤ repository](https://github.com/MFayizE/creelbox/issues) တွင် တိုင်ကြားပါ။
+[**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) အောက်တွင် ထုတ်ဝေထားသည် — အခမဲ့၊ အရင်းအမြစ်ဖွင့် (Open Source) ဖြစ်သည်။ Creelbox သည် [Antonio Orionus](https://github.com/antonio-orionus) ၏ [Arroxy](https://github.com/Arroxy/Arroxy) မှ ခွဲထွက်လာခြင်းဖြစ်ပြီး ၎င်း၏ မူပိုင်ခွင့်အမှတ်အသားများသည် လိုင်စင်လိုအပ်ချက်အရ `LICENSE` နှင့် `THIRD_PARTY_NOTICES.txt` တွင် ရှိနေပါသည်။ Creelbox သည် ထိုပရောဂျက်မဟုတ်ပါ၊ ၎င်း၏ အမှတ်တံဆိပ်ကို အသုံးမပြုပါ၊ ၎င်း၏ စာရေးသူမှ ထောက်ခံခြင်း သို့မဟုတ် ပံ့ပိုးခြင်း မရှိပါ။ ဤနေရာရှိ Bug များကို [ဤ repository](https://github.com/MFayizE/creelbox/issues) တွင် တိုင်ကြားပါ။
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox သည် ကိုယ်ရေးကိုယ်တာအတွက် 
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> မှ တည်ဆောက်ထားသည် · <a href="#top">↑ အပေါ်သို့ ပြန်သွားရန်</a>
 
-<sub>နောက်ဆုံးအပ်ဒိတ်: 2026-12-18။</sub>
+<sub>နောက်ဆုံးအပ်ဒိတ်: 2026-12-23။</sub>
 
 </div>

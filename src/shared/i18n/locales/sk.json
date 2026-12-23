@@ -63,6 +63,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Toto video nemá titulky v jazykoch: {{languages}}.",
+		"sourceItemMissing": "Táto položka už v príspevku nie je tam, kde bola. Vložte odkaz znova a vyberte z toho, čo príspevok obsahuje teraz.",
 		"ytdlp": {
 			"ageRestricted": "Toto video je vekovo obmedzené a nedá sa stiahnuť bez prihláseného účtu.",
 			"botBlock": "Ochrana webu proti robotom toto sťahovanie zastavila. Chvíľu počkajte a skúste to znova, alebo sťahujte naraz menej videí. Ak to naďalej zlyháva, môže ísť o dočasnú zmenu na strane webu – Creelbox pri spustení aktualizuje svoj sťahovací nástroj, takže oprava sa objaví automaticky, hneď ako bude vydaná.",
@@ -855,6 +856,10 @@
 		"whyTitle": "Prečo to profil vybral"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Pozastaví sťahovanie cez merané mobilné dáta a na Wi-Fi ho automaticky obnoví.",
+			"label": "Sťahovať iba cez Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Verzia a licencia, zdieľanie a nahlásenie problémov.",
 			"language": "Jazyk",

@@ -62,6 +62,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Šim video nav subtitru valodās: {{languages}}.",
+		"sourceItemMissing": "Šis vienums ierakstā vairs nav tur, kur tas bija. Vēlreiz ielīmējiet saiti, lai izvēlētos no tā, kas ierakstā ir tagad.",
 		"ytdlp": {
 			"ageRestricted": "Šim videoklipam ir vecuma ierobežojums, un to nevar lejupielādēt bez pierakstīta konta.",
 			"botBlock": "Vietnes aizsardzība pret robotiem apturēja šo lejupielādi. Uzgaidiet kādu laiku un mēģiniet vēlreiz vai lejupielādējiet vienlaikus mazāk video. Ja joprojām neizdodas, iespējams, tā ir īslaicīga izmaiņa vietnes pusē — Creelbox atjaunina savu lejupielādes dzinēju startēšanas brīdī, tāpēc labojums parādīsies automātiski, tiklīdz tas tiks izlaists.",
@@ -836,6 +837,10 @@
 		"whyTitle": "Kāpēc profils izvēlējās šo"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Aptur lejupielādes, izmantojot ierobežotus mobilos datus, un automātiski atsāk Wi-Fi tīklā.",
+			"label": "Lejupielādēt tikai Wi-Fi tīklā"
+		},
 		"appearance": {
 			"aboutDesc": "Versija un licence, kopīgošana un ziņošana par problēmām.",
 			"language": "Valoda",

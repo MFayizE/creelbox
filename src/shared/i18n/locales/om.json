@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Viidiyoon kun afaanota {{languages}} keessatti axxiinnota hin qabu.",
+		"sourceItemMissing": "Wanti kun maxxansa keessatti bakka dur ture hin jiru. Waan maxxansichi amma qabu keessaa filachuuf linkii deebisii maxxansi.",
 		"ytdlp": {
 			"ageRestricted": "Viidiyoon kun umuriin-daangeffamee seensa malee buufachuu hin danda'u.",
 			"botBlock": "Eegumsi bot saayitii kanaa buufata kana dhaabse. Yeroo muraasa eegiitii irra deebi'ii yaali, yookaan yeroo tokkotti viidiyoo xiqqaa buusi. Yoo itti fufee kufaa jiraate, kun jijjiirama yeroo gabaabaa gama saayitii ta'uu danda'a — Creelbox jalqabbii irratti injinii buusuu isaa haaromsa, kanaaf fooyya'iinsi yeroo ba'u ofumaan ni dhufa.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Piroofaayiliin maaliif kana filate"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Daataa moobaayilaa safaramu irratti buufata ni dhaaba, Wi-Fi irratti immoo ofumaan itti fufa.",
+			"label": "Wi-Fi qofaan buusi"
+		},
 		"appearance": {
 			"aboutDesc": "Vershinii fi hayyama, qooduu, fi waan dogoggoraa nutti himuu.",
 			"language": "Afaan",

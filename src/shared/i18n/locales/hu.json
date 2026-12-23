@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Ehhez a videóhoz nem érhető el felirat a következő nyelveken: {{languages}}.",
+		"sourceItemMissing": "Ez az elem már nincs ott a bejegyzésben, ahol volt. Illessze be újra a hivatkozást, és válasszon abból, amit a bejegyzés most tartalmaz.",
 		"ytdlp": {
 			"ageRestricted": "Ez a videó korhatáros, és bejelentkezett fiók nélkül nem tölthető le.",
 			"botBlock": "A webhely botvédelme megállította ezt a letöltést. Várjon egy kicsit, és próbálja újra, vagy töltsön le egyszerre kevesebb videót. Ha továbbra sem sikerül, az ideiglenes webhelyoldali változás lehet – az Creelbox induláskor frissíti a letöltőmotort, így a javítás a megjelenésekor automatikusan megérkezik.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Miért ezt választotta a profil"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Szünetelteti a letöltéseket forgalomkorlátos mobiladat-kapcsolaton, és Wi-Fin automatikusan folytatja őket.",
+			"label": "Letöltés csak Wi-Fin"
+		},
 		"appearance": {
 			"aboutDesc": "Verzió és licenc, megosztás és hibák jelentése.",
 			"language": "Nyelv",

@@ -189,6 +189,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Den här videon har inga undertexter på {{languages}}."
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Det här objektet finns inte längre där det var i inlägget. Klistra in länken igen för att välja bland det som inlägget har nu."
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "Den här videon är åldersbegränsad och kan inte hämtas utan ett inloggat konto."
@@ -2400,6 +2404,14 @@ msgstr "Varför den här?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Varför profilen valde den här"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Pausar hämtningar på mobildata med datapriser och återupptar dem automatiskt på Wi-Fi."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Hämta endast via Wi-Fi"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

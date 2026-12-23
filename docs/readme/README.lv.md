@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Universāls darbvirsmas video lejupielādētājs** YouTube un vairāk nekā 2000 citām vietnēm — ar īstu iebūvētu pārlūku.<br />Bezmaksas, atvērtā koda un pilnībā jūsu operētājsistēmās **Windows, macOS un Linux**.
+**Universāls video lejupielādētājs** YouTube un vairāk nekā 2000 citām vietnēm — ar īstu iebūvētu pārlūku.<br />Bezmaksas, atvērtā koda un pilnībā jūsu operētājsistēmās **Windows, macOS, Linux un Android**.
 
 **Bez reklāmām. Bez kontiem. Bez uzmācīgas pārdošanas. Nekas nepamet jūsu datoru, izņemot pašu lejupielādi.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox operētājsistēmai Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Vietējā mobilā lietotne **Android 8.0+** ierīcēm — veidota ar Capacitor, iegultu `yt-dlp` + QuickJS-ng, bezzudumu HD apvienošanu ierīcē ar `MediaMuxer`, saišu saņemšanu no kopīgošanas izvēlnes (`Kopīgot → Creelbox`), iebūvētu Izpētes pārlūku bez reklāmām ar tiešu lapas saišu noteikšanu, SAF mapes atlasītāju un lejupielādēm fonā ar priekšplāna pakalpojumu.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Lejupielāde un ātrie profili" /><br/>
+      <sub><strong>Lejupielāde un ātrie profili</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Izpēte un tiešā noteikšana" /><br/>
+      <sub><strong>Izpēte un tiešā noteikšana</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Lejupielādes un tiešā norise" /><br/>
+      <sub><strong>Lejupielādes un tiešā norise</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Pielāgoti profili" /><br/>
+      <sub><strong>Pielāgoti profili</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox lejupielādē no **YouTube** un **2000+ citām video, audio un tiešrai
 
 ## <a id="install"></a>📥 Instalēšana
 
-**Prasības:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon un Intel) · Linux (AppImage, Flatpak vai tar.gz) — nav nepieciešams Python, FFmpeg vai komandrindas rīki.
+**Prasības:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon un Intel) · Linux (AppImage, Flatpak vai tar.gz) · Android 8.0+ (APK) — nav nepieciešams Python, FFmpeg vai komandrindas rīki.
 
 | Platforma | Lejupielāde | Piezīmes |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standarta NSIS instalētājs (`Setup.exe`) vai portatīvā versija bez instalēšanas (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Ievelciet mapē `Applications` (Apple Silicon un Intel) vai instalējiet ar Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak pakotne vai portatīvais `.tar.gz` arhīvs. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ APK, sadalīti pēc ABI (`arm64-v8a`, `x86_64` vai `universal`), ar atjaunināšanu lietotnē. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Iegūt jaunāko laidienu**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Kļūdu ziņojumi, tulkojumi (50 valodas), lietotāja saskarnes pilnveidojumi un
 
 Creelbox ir vispārēja lietojuma darbvirsmas rīks personīgai lietošanai. Par to, ko ar to lejupielādējat un vai jums ir tiesības to darīt, esat atbildīgs jūs pats — tostarp par vietņu noteikumiem un autortiesību likumiem jūsu dzīvesvietā. Neizmantojiet to, lai kopētu vai izplatītu darbus, uz kuriem jums nav tiesību; autori neuzņemas nekādu atbildību par ļaunprātīgu izmantošanu.
 
-Izlaists ar [**GNU General Public License v3.0 vai jaunāku (GPLv3)**](../../LICENSE) — bezmaksas, atvērtā koda un pilnībā jūsu. Creelbox sākās kā Antonio Orionus GPLv3 projekta atzars, kura autortiesību paziņojumi saglabājas failos `LICENSE` un `THIRD_PARTY_NOTICES.txt`, kā to pieprasa šī licence; Creelbox nav tas projekts, neizmanto tā zīmolu, un tā autors to neatbalsta un neapstiprina. Kļūdu ziņojumi jāiesniedz [šajā repozitorijā](https://github.com/MFayizE/creelbox/issues).
+Izlaists ar [**GNU General Public License v3.0 vai jaunāku (GPLv3)**](../../LICENSE) — bezmaksas, atvērtā koda un pilnībā jūsu. Creelbox sākās kā [Antonio Orionus](https://github.com/antonio-orionus) projekta [Arroxy](https://github.com/Arroxy/Arroxy) atzars, kura autortiesību paziņojumi saglabājas failos `LICENSE` un `THIRD_PARTY_NOTICES.txt`, kā to pieprasa šī licence; Creelbox nav tas projekts, neizmanto tā zīmolu, un tā autors to neatbalsta un neapstiprina. Kļūdu ziņojumi jāiesniedz [šajā repozitorijā](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Izlaists ar [**GNU General Public License v3.0 vai jaunāku (GPLv3)**](../../LIC
 
 GPLv3 · Izveidoja <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Uz augšu</a>
 
-<sub>Pēdējo reizi atjaunināts: 2026-12-18.</sub>
+<sub>Pēdējo reizi atjaunināts: 2026-12-23.</sub>
 
 </div>

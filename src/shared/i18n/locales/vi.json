@@ -60,6 +60,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Video này không có phụ đề bằng {{languages}}.",
+		"sourceItemMissing": "Mục này không còn ở vị trí cũ trong bài đăng. Hãy dán lại liên kết để chọn trong những gì bài đăng hiện có.",
 		"ytdlp": {
 			"ageRestricted": "Video này bị giới hạn độ tuổi và không thể tải xuống nếu không có tài khoản đã đăng nhập.",
 			"botBlock": "Cơ chế chống bot của trang web đã chặn lượt tải này. Hãy chờ một lúc rồi thử lại, hoặc tải ít video cùng lúc hơn. Nếu vẫn thất bại, đây có thể là thay đổi tạm thời từ phía trang web — Creelbox cập nhật bộ máy tải xuống khi khởi động, vì vậy bản sửa lỗi sẽ tự động áp dụng ngay khi được phát hành.",
@@ -798,6 +799,10 @@
 		"whyTitle": "Vì sao hồ sơ chọn cái này"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Tạm dừng tải xuống khi dùng dữ liệu di động có giới hạn và tự động tiếp tục khi có Wi-Fi.",
+			"label": "Chỉ tải xuống qua Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Phiên bản và giấy phép, chia sẻ và báo cáo sự cố.",
 			"language": "Ngôn ngữ",

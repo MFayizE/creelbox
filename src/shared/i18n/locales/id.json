@@ -60,6 +60,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Video ini tidak memiliki subtitle dalam bahasa: {{languages}}.",
+		"sourceItemMissing": "Item ini sudah tidak ada di posisi semula dalam postingan. Tempel tautannya lagi untuk memilih dari isi postingan saat ini.",
 		"ytdlp": {
 			"ageRestricted": "Video ini dikenai pembatasan usia dan tidak dapat diunduh tanpa akun yang masuk.",
 			"botBlock": "Perlindungan bot situs menghentikan unduhan ini. Tunggu beberapa saat lalu coba lagi, atau unduh lebih sedikit video sekaligus. Jika terus gagal, ini mungkin perubahan sementara di sisi situs — Creelbox memperbarui mesin pengunduhnya saat peluncuran, sehingga perbaikan diterapkan secara otomatis setelah dirilis.",
@@ -798,6 +799,10 @@
 		"whyTitle": "Mengapa profil memilih ini"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Menjeda unduhan saat memakai data seluler berkuota dan melanjutkannya otomatis saat terhubung ke Wi-Fi.",
+			"label": "Unduh hanya lewat Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Versi dan lisensi, berbagi, dan melaporkan masalah.",
 			"language": "Bahasa",

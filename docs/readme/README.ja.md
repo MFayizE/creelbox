@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**ユニバーサルなデスクトップ動画ダウンローダー**。YouTube を含む 2,000 以上のサイトに対応し、本格的なブラウザーを内蔵しています。<br />無料・オープンソースで、**Windows、macOS、Linux** でずっと使い続けられます。
+**ユニバーサルな動画ダウンローダー**。YouTube を含む 2,000 以上のサイトに対応し、本格的なブラウザーを内蔵しています。<br />無料・オープンソースで、**Windows、macOS、Linux、Android** でずっと使い続けられます。
 
 **広告なし。アカウント登録不要。アップセルなし。ダウンロードしたファイル以外、何もあなたのマシンから外部へ送信されません。**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android 版 Creelbox
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+**Android 8.0+** 向けのネイティブなモバイルアプリです。Capacitor で構築し、`yt-dlp` + QuickJS-ng を内蔵しています。`MediaMuxer` による端末上での無劣化 HD 結合、共有メニューからの受け取り（`共有 → Creelbox`）、ページ内のリンクをリアルタイムで検出する広告なしの内蔵ブラウザー「探索」、SAF による保存先フォルダーの選択、フォアグラウンドサービスによるバックグラウンドダウンロードに対応しています。
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="ダウンロードとクイックプロフィール" /><br/>
+      <sub><strong>ダウンロードとクイックプロフィール</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="探索とリアルタイム検出" /><br/>
+      <sub><strong>探索とリアルタイム検出</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="ダウンロードとリアルタイムの進行状況" /><br/>
+      <sub><strong>ダウンロードとリアルタイムの進行状況</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="カスタムプロフィール" /><br/>
+      <sub><strong>カスタムプロフィール</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox は **YouTube** および **2,000 以上の動画、音声、放送サ�
 
 ## <a id="install"></a>📥 インストール
 
-**動作環境：** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak, tar.gz) — Python、FFmpeg、CLI ツールのインストールは不要です。
+**動作環境：** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak, tar.gz) · Android 8.0+ (APK) — Python、FFmpeg、CLI ツールのインストールは不要です。
 
 | プラットフォーム | ダウンロード | 備考 |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | 標準の NSIS インストーラー (`Setup.exe`) またはインストール不要のポータブル版 (`.exe`)。 |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | `Applications` フォルダーにドラッグ（Apple Silicon & Intel）、または Homebrew cask でインストール。 |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`)、Flatpak バンドル、またはポータブルな `.tar.gz` アーカイブ。 |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | ABI 別の Android 8.0+ 用 APK（`arm64-v8a`、`x86_64`、`universal`）。アプリ内アップデート対応。 |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**最新リリースを入手**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ bun run dist:win     # 対応ホストで Windows ターゲットをパッケー
 
 Creelbox は個人的な使用を目的とした汎用デスクトップツールです。ダウンロードするコンテンツ、およびその権利の有無については、サイトの利用規約や居住地の著作権法を含め、ユーザー自身の責任で判断してください。権利を持たない作品のコピーや再配布には使用しないでください。開発者は誤用に対して一切の責任を負いません。
 
-[**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) の下でリリースされています。無料・オープンソースであり、ずっと使い続けられます。Creelbox は Antonio Orionus 氏による GPLv3 プロジェクトのフォークとして始まりました。同氏の著作権表示はライセンスの要求に従い `LICENSE` および `THIRD_PARTY_NOTICES.txt` に保持されています。Creelbox はそのプロジェクトとは別物であり、ブランドを継承しておらず、作者による推奨やサポートも受けていません。バグ報告は [このリポジトリ](https://github.com/MFayizE/creelbox/issues) までお願いします。
+[**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) の下でリリースされています。無料・オープンソースであり、ずっと使い続けられます。Creelbox は [Antonio Orionus](https://github.com/antonio-orionus) 氏による [Arroxy](https://github.com/Arroxy/Arroxy) のフォークとして始まりました。同氏の著作権表示はライセンスの要求に従い `LICENSE` および `THIRD_PARTY_NOTICES.txt` に保持されています。Creelbox はそのプロジェクトとは別物であり、ブランドを継承しておらず、作者による推奨やサポートも受けていません。バグ報告は [このリポジトリ](https://github.com/MFayizE/creelbox/issues) までお願いします。
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox は個人的な使用を目的とした汎用デスクトップツー�
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> により制作 · <a href="#top">↑ トップへ戻る</a>
 
-<sub>最終更新：2026-12-18。</sub>
+<sub>最終更新：2026-12-23。</sub>
 
 </div>

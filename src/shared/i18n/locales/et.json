@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Sellel videol pole subtiitreid keeltes: {{languages}}.",
+		"sourceItemMissing": "See üksus ei ole postituses enam seal, kus see oli. Kleepige link uuesti ja valige selle hulgast, mis postituses praegu on.",
 		"ytdlp": {
 			"ageRestricted": "See video on vanusepiiranguga ja seda ei saa ilma sisselogitud kontota alla laadida.",
 			"botBlock": "Saidi robotikaitse peatas selle allalaadimise. Oodake hetk ja proovige uuesti või laadige korraga alla vähem videoid. Kui see jätkuvalt ebaõnnestub, võib tegu olla saidi ajutise muudatusega – Creelbox uuendab käivitumisel allalaadimismootorit, seega jõuab parandus automaatselt kohale kohe, kui see välja antakse.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Miks profiil selle valis"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Peatab allalaadimised mahupõhise mobiilse andmeside korral ja jätkab neid Wi-Fi-võrgus automaatselt.",
+			"label": "Laadi alla ainult Wi-Fi kaudu"
+		},
 		"appearance": {
 			"aboutDesc": "Versioon ja litsents, jagamine ning vigadest teatamine.",
 			"language": "Keel",

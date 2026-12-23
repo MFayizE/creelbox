@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Este vídeo non ten subtítulos en {{languages}}.",
+		"sourceItemMissing": "Este elemento xa non está onde estaba na publicación. Pega de novo a ligazón para escoller entre o que ten agora a publicación.",
 		"ytdlp": {
 			"ageRestricted": "Este vídeo ten restrición de idade e non se pode descargar sen unha conta con sesión iniciada.",
 			"botBlock": "A protección contra bots do sitio deteu esta descarga. Agarda un pouco e tenta de novo, ou descarga menos vídeos á vez. Se segue fallando, pode ser un cambio temporal no sitio: Creelbox actualiza o seu motor de descarga ao iniciarse, así que a corrección chegará soa en canto se publique.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Por que o perfil escolleu isto"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Pon en pausa as descargas con datos móbiles de uso medido e retómaas automaticamente con Wi-Fi.",
+			"label": "Descargar só con Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Versión e licenza, compartir e avisarnos cando algo vai mal.",
 			"language": "Idioma",

@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**El descarregador universal de vídeo per a escriptori** per a YouTube i més de 2.000 llocs més — amb un navegador real integrat.<br />Gratuït, de codi obert i teu per sempre a **Windows, macOS i Linux**.
+**El descarregador universal de vídeo** per a YouTube i més de 2.000 llocs més — amb un navegador real integrat.<br />Gratuït, de codi obert i teu per sempre a **Windows, macOS, Linux i Android**.
 
 **Sense anuncis. Sense comptes. Sense pagaments ocults. Res no surt del teu equip excepte la descàrrega mateixa.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox per a Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Experiència mòbil nativa per a **Android 8.0+** — feta amb Capacitor, amb `yt-dlp` + QuickJS-ng integrats, unió HD sense pèrdues al dispositiu amb `MediaMuxer`, entrada des del menú de compartir (`Comparteix → Creelbox`), navegador Explora integrat sense anuncis amb detecció d'enllaços en directe, selector de carpeta SAF i baixades en segon pla amb un servei en primer pla.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Baixada i perfils ràpids" /><br/>
+      <sub><strong>Baixada i perfils ràpids</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Explora i detector en directe" /><br/>
+      <sub><strong>Explora i detector en directe</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Descàrregues i progrés en directe" /><br/>
+      <sub><strong>Descàrregues i progrés en directe</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Perfils personalitzats" /><br/>
+      <sub><strong>Perfils personalitzats</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox descarrega de **YouTube** i de **més de 2.000 llocs de vídeo, àudio 
 
 ## <a id="install"></a>📥 Instal·lació
 
-**Requisits:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon i Intel) · Linux (AppImage, Flatpak o tar.gz) — no cal Python, FFmpeg ni eines de línia d'ordres.
+**Requisits:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon i Intel) · Linux (AppImage, Flatpak o tar.gz) · Android 8.0+ (APK) — no cal Python, FFmpeg ni eines de línia d'ordres.
 
 | Plataforma | Descàrrega | Notes |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Instal·lador NSIS estàndard (`Setup.exe`) o versió portàtil sense instal·lació (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Arrossega a `Applications` (Apple Silicon i Intel), o instal·la-ho mitjançant el cask de Homebrew. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), paquet Flatpak o arxiu portàtil `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK per a Android 8.0+ separats per ABI (`arm64-v8a`, `x86_64` o `universal`) amb actualitzador dins l'aplicació. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Obtén l'última versió**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Els informes d'error, les traduccions (50 idiomes), les millores d'interfície i
 
 Creelbox és una eina d'escriptori d'ús general per a ús personal. Allò que hi descarreguis, i si tens dret a fer-ho, és responsabilitat teva — incloses les condicions de cada lloc i la llei de drets d'autor del teu país. No la facis servir per copiar ni redistribuir obres sobre les quals no tinguis drets; els autors no accepten cap responsabilitat per un mal ús.
 
-Publicat sota la [**GNU General Public License v3.0 o posterior (GPLv3)**](../../LICENSE) — gratuït, de codi obert i teu per sempre. Creelbox va començar com una bifurcació d'un projecte GPLv3 d'Antonio Orionus, els avisos de drets d'autor del qual es mantenen a `LICENSE` i `THIRD_PARTY_NOTICES.txt` tal com exigeix la llicència; Creelbox no és aquell projecte, no en porta cap marca i no té l'aval ni el suport del seu autor. Els errors d'aquesta aplicació s'han d'informar en [aquest repositori](https://github.com/MFayizE/creelbox/issues).
+Publicat sota la [**GNU General Public License v3.0 o posterior (GPLv3)**](../../LICENSE) — gratuït, de codi obert i teu per sempre. Creelbox va començar com una bifurcació d'[Arroxy](https://github.com/Arroxy/Arroxy), d'[Antonio Orionus](https://github.com/antonio-orionus), els avisos de drets d'autor del qual es mantenen a `LICENSE` i `THIRD_PARTY_NOTICES.txt` tal com exigeix la llicència; Creelbox no és aquell projecte, no en porta cap marca i no té l'aval ni el suport del seu autor. Els errors d'aquesta aplicació s'han d'informar en [aquest repositori](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Publicat sota la [**GNU General Public License v3.0 o posterior (GPLv3)**](../..
 
 GPLv3 · Desenvolupat per <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Torna a dalt</a>
 
-<sub>Última actualització: 2026-12-18.</sub>
+<sub>Última actualització: 2026-12-23.</sub>
 
 </div>

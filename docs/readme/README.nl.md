@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**De universele desktop-videodownloader** voor YouTube en 2.000+ andere sites — met een echte ingebouwde browser.<br />Gratis, open source en van jou om te houden op **Windows, macOS en Linux**.
+**De universele videodownloader** voor YouTube en 2.000+ andere sites — met een echte ingebouwde browser.<br />Gratis, open source en van jou om te houden op **Windows, macOS, Linux en Android**.
 
 **Geen advertenties. Geen accounts. Geen upsell. Niets verlaat je computer behalve de download zelf.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox voor Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Native mobiele app voor **Android 8.0+** — gebouwd met Capacitor, ingebouwde `yt-dlp` + QuickJS-ng, verliesvrij HD samenvoegen op het apparaat met `MediaMuxer`, ontvangst via het deelmenu (`Delen → Creelbox`), ingebouwde reclamevrije Verkennen-browser met live linkdetectie, mapkeuze via SAF en downloads op de achtergrond met een voorgrondservice.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Downloaden en snelprofielen" /><br/>
+      <sub><strong>Downloaden en snelprofielen</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Verkennen en live detectie" /><br/>
+      <sub><strong>Verkennen en live detectie</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads en live voortgang" /><br/>
+      <sub><strong>Downloads en live voortgang</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Eigen profielen" /><br/>
+      <sub><strong>Eigen profielen</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox downloadt van **YouTube** en **2.000+ andere video-, audio- en uitzends
 
 ## <a id="install"></a>📥 Installeren
 
-**Vereisten:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak of tar.gz) — geen Python, FFmpeg of CLI-tools vereist.
+**Vereisten:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak of tar.gz) · Android 8.0+ (APK) — geen Python, FFmpeg of CLI-tools vereist.
 
 | Platform | Download | Opmerkingen |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standaard NSIS-installatieprogramma (`Setup.exe`) of Portable zonder installatie (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Sleep naar `Applications` (Apple Silicon & Intel), of installeer via Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak-bundel of draagbaar `.tar.gz`-archief. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK's voor Android 8.0+, gesplitst per ABI (`arm64-v8a`, `x86_64` of `universal`), met updates in de app. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Nieuwste release ophalen**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Bugrapporten, vertalingen (50 talen), UI-verfijning en pull requests zijn welkom
 
 Creelbox is een algemene desktoptool voor persoonlijk gebruik. Wat je ermee downloadt en of je daar het recht toe hebt, is jouw verantwoordelijkheid — inclusief de voorwaarden van de site en het auteursrecht waar je woont. Gebruik de tool niet om werk te kopiëren of te verspreiden waartoe je geen recht hebt; de auteurs aanvaarden geen aansprakelijkheid voor misbruik.
 
-Uitgebracht onder de [**GNU General Public License v3.0 of hoger (GPLv3)**](../../LICENSE) — gratis, open source en van jou om te houden. Creelbox begon als een fork van een GPLv3-project van Antonio Orionus, waarvan de auteursrechtvermeldingen in `LICENSE` en `THIRD_PARTY_NOTICES.txt` blijven staan zoals die licentie vereist; Creelbox is niet dat project, draagt niets van de merknaam ervan en wordt niet door de auteur ervan onderschreven of ondersteund. Bugs hier horen thuis in [deze repository](https://github.com/MFayizE/creelbox/issues).
+Uitgebracht onder de [**GNU General Public License v3.0 of hoger (GPLv3)**](../../LICENSE) — gratis, open source en van jou om te houden. Creelbox begon als een fork van [Arroxy](https://github.com/Arroxy/Arroxy) van [Antonio Orionus](https://github.com/antonio-orionus), waarvan de auteursrechtvermeldingen in `LICENSE` en `THIRD_PARTY_NOTICES.txt` blijven staan zoals die licentie vereist; Creelbox is niet dat project, draagt niets van de merknaam ervan en wordt niet door de auteur ervan onderschreven of ondersteund. Bugs hier horen thuis in [deze repository](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Uitgebracht onder de [**GNU General Public License v3.0 of hoger (GPLv3)**](../.
 
 GPLv3 · Gebouwd door <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Terug naar boven</a>
 
-<sub>Laatst bijgewerkt: 2026-12-18.</sub>
+<sub>Laatst bijgewerkt: 2026-12-23.</sub>
 
 </div>

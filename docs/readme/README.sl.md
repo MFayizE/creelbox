@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Univerzalni namizni program za prenos videoposnetkov** z YouTuba in več kot 2000 drugih spletnih mest — z vgrajenim pravim brskalnikom.<br />Brezplačen, odprtokoden in vaš za uporabo v sistemih **Windows, macOS in Linux**.
+**Univerzalni program za prenos videoposnetkov** z YouTuba in več kot 2000 drugih spletnih mest — z vgrajenim pravim brskalnikom.<br />Brezplačen, odprtokoden in vaš za uporabo v sistemih **Windows, macOS, Linux in Android**.
 
 **Brez oglasov. Brez računov. Brez vsiljene prodaje. Z vašega računalnika ne odide nič razen samega prenosa.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox za Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Domorodna mobilna aplikacija za **Android 8.0+** — izdelana s Capacitorjem, z vgrajenima `yt-dlp` + QuickJS-ng, združevanjem HD brez izgub v napravi prek `MediaMuxer`, sprejemanjem povezav iz menija za deljenje (`Deli → Creelbox`), vgrajenim brskalnikom Razišči brez oglasov s sprotnim zaznavanjem povezav na strani, izbiro mape prek SAF in prenosi v ozadju s storitvijo v ospredju.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Prenos in hitri profili" /><br/>
+      <sub><strong>Prenos in hitri profili</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Razišči in sprotno zaznavanje" /><br/>
+      <sub><strong>Razišči in sprotno zaznavanje</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Prenosi in sprotni napredek" /><br/>
+      <sub><strong>Prenosi in sprotni napredek</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Profili po meri" /><br/>
+      <sub><strong>Profili po meri</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox prenaša z **YouTuba** in **2000+ drugih spletnih mest za videoposnetke
 
 ## <a id="install"></a>📥 Namestitev
 
-**Zahteve:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak ali tar.gz) — brez potrebe po Pythonu, FFmpeg ali orodjih CLI.
+**Zahteve:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak ali tar.gz) · Android 8.0+ (APK) — brez potrebe po Pythonu, FFmpeg ali orodjih CLI.
 
 | Platforma | Prenos | Opombe |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standardni namestitveni program NSIS (`Setup.exe`) ali prenosna različica brez namestitve (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Povlecite v `Applications` (Apple Silicon & Intel) ali namestite prek Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), paket Flatpak ali prenosni arhiv `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Datoteke APK za Android 8.0+, ločene po ABI (`arm64-v8a`, `x86_64` ali `universal`), s posodabljanjem v aplikaciji. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Pridobite najnovejšo izdajo**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Poročila o napakah, prevodi (50 jezikov), izboljšave vmesnika in zahteve za zd
 
 Creelbox je namizno orodje za splošno uporabo za osebno rabo. Kaj z njim prenašate in ali imate do tega pravico, je vaša odgovornost — vključno s pogoji spletnega mesta in zakoni o avtorskih pravicah, kjer živite. Ne uporabljajte ga za kopiranje ali razširjanje del, do katerih nimate pravice; avtorji ne prevzemajo nobene odgovornosti za zlorabo.
 
-Izdano pod licenco [**GNU General Public License v3.0 ali novejšo (GPLv3)**](../../LICENSE) — brezplačno, odprtokodno in vaše za uporabo. Creelbox se je začel kot fork projekta GPLv3 avtorja Antonia Orionusa, katerega obvestila o avtorskih pravicah ostajajo v `LICENSE` in `THIRD_PARTY_NOTICES.txt`, kot zahteva ta licenca; Creelbox ni ta projekt, ne nosi nobene njegove blagovne znamke in ga avtor ne podpira niti ne odobrava. Napake tukaj spadajo v [ta repozitorij](https://github.com/MFayizE/creelbox/issues).
+Izdano pod licenco [**GNU General Public License v3.0 ali novejšo (GPLv3)**](../../LICENSE) — brezplačno, odprtokodno in vaše za uporabo. Creelbox se je začel kot fork projekta [Arroxy](https://github.com/Arroxy/Arroxy) avtorja [Antonia Orionusa](https://github.com/antonio-orionus), katerega obvestila o avtorskih pravicah ostajajo v `LICENSE` in `THIRD_PARTY_NOTICES.txt`, kot zahteva ta licenca; Creelbox ni ta projekt, ne nosi nobene njegove blagovne znamke in ga avtor ne podpira niti ne odobrava. Napake tukaj spadajo v [ta repozitorij](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Izdano pod licenco [**GNU General Public License v3.0 ali novejšo (GPLv3)**](..
 
 GPLv3 · Ustvaril <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Nazaj na vrh</a>
 
-<sub>Zadnja posodobitev: 2026-12-18.</sub>
+<sub>Zadnja posodobitev: 2026-12-23.</sub>
 
 </div>

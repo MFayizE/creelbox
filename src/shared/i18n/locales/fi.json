@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Tällä videolla ei ole tekstityksiä kielillä: {{languages}}.",
+		"sourceItemMissing": "Tämä kohde ei ole enää samassa paikassa julkaisussa. Liitä linkki uudelleen ja valitse siitä, mitä julkaisussa nyt on.",
 		"ytdlp": {
 			"ageRestricted": "Tämä video on ikärajoitettu, eikä sitä voi ladata ilman sisäänkirjautunutta tiliä.",
 			"botBlock": "Sivuston bottisuojaus pysäytti tämän latauksen. Odota hetki ja yritä uudelleen tai lataa kerralla vähemmän videoita. Jos se epäonnistuu edelleen, kyseessä voi olla sivuston tilapäinen muutos – Creelbox päivittää latausmoottorin käynnistyessään, joten korjaus tulee automaattisesti heti, kun se julkaistaan.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Miksi profiili valitsi tämän"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Keskeyttää lataukset käytön mukaan laskutettavassa mobiiliverkossa ja jatkaa niitä automaattisesti Wi-Fi-verkossa.",
+			"label": "Lataa vain Wi-Fi-verkossa"
+		},
 		"appearance": {
 			"aboutDesc": "Versio ja lisenssi, jakaminen ja palautteen antaminen.",
 			"language": "Kieli",

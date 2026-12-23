@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Programul universal de descărcare video pentru desktop** pentru YouTube și peste 2.000 de alte site-uri — cu un browser real încorporat.<br />Gratuit, open-source și al dvs. pe **Windows, macOS și Linux**.
+**Programul universal de descărcare video** pentru YouTube și peste 2.000 de alte site-uri — cu un browser real încorporat.<br />Gratuit, open-source și al dvs. pe **Windows, macOS, Linux și Android**.
 
 **Fără reclame. Fără conturi. Fără vânzări suplimentare. Nimic nu părăsește calculatorul dvs. în afară de descărcarea propriu-zisă.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox pentru Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Experiență mobilă nativă pentru **Android 8.0+** — creată cu Capacitor, cu `yt-dlp` + QuickJS-ng încorporate, îmbinare HD fără pierderi pe dispozitiv prin `MediaMuxer`, preluare din meniul de partajare (`Distribuie → Creelbox`), browser Explorare încorporat, fără reclame, cu detectarea linkurilor în timp real, selector de dosar SAF și descărcări în fundal printr-un serviciu în prim-plan.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Descărcare și profiluri rapide" /><br/>
+      <sub><strong>Descărcare și profiluri rapide</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Explorare și detectare în timp real" /><br/>
+      <sub><strong>Explorare și detectare în timp real</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Descărcări și progres în timp real" /><br/>
+      <sub><strong>Descărcări și progres în timp real</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Profiluri personalizate" /><br/>
+      <sub><strong>Profiluri personalizate</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox descarcă de pe **YouTube** și **peste 2.000 de alte site-uri video, a
 
 ## <a id="install"></a>📥 Instalare
 
-**Cerințe:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon și Intel) · Linux (AppImage, Flatpak sau tar.gz) — nu sunt necesare Python, FFmpeg sau instrumente CLI.
+**Cerințe:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon și Intel) · Linux (AppImage, Flatpak sau tar.gz) · Android 8.0+ (APK) — nu sunt necesare Python, FFmpeg sau instrumente CLI.
 
 | Platformă | Descărcare | Note |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Program de instalare NSIS standard (`Setup.exe`) sau versiune portabilă fără instalare (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Trageți în `Applications` (Apple Silicon și Intel) sau instalați prin Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), pachet Flatpak sau arhivă portabilă `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK-uri pentru Android 8.0+ separate după ABI (`arm64-v8a`, `x86_64` sau `universal`), cu actualizare din aplicație. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Descărcați cea mai recentă versiune**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Rapoartele de erori, traducerile (50 limbi), finisările de interfață și cere
 
 Creelbox este un instrument desktop cu scop general, pentru uz personal. Ceea ce descărcați cu el și dacă aveți dreptul să o faceți sunt aspecte de care răspundeți dvs. — inclusiv termenii site-urilor și legislația privind drepturile de autor din țara în care locuiți. Nu îl folosiți pentru a copia sau redistribui lucrări asupra cărora nu aveți drepturi; autorii nu își asumă nicio răspundere pentru utilizarea abuzivă.
 
-Lansat sub [**Licența Publică Generală GNU v3.0 sau ulterioară (GPLv3)**](../../LICENSE) — gratuit, open-source și al dvs. Creelbox a început ca o ramură a unui proiect GPLv3 al lui Antonio Orionus, ale cărui mențiuni de copyright rămân în `LICENSE` și `THIRD_PARTY_NOTICES.txt` așa cum cere acea licență; Creelbox nu este acel proiect, nu poartă niciun element de brand al acestuia și nu este nici aprobat, nici susținut de autorul său. Erorile de aici aparțin [acestui depozit](https://github.com/MFayizE/creelbox/issues).
+Lansat sub [**Licența Publică Generală GNU v3.0 sau ulterioară (GPLv3)**](../../LICENSE) — gratuit, open-source și al dvs. Creelbox a început ca o ramură a proiectului [Arroxy](https://github.com/Arroxy/Arroxy) al lui [Antonio Orionus](https://github.com/antonio-orionus), ale cărui mențiuni de copyright rămân în `LICENSE` și `THIRD_PARTY_NOTICES.txt` așa cum cere acea licență; Creelbox nu este acel proiect, nu poartă niciun element de brand al acestuia și nu este nici aprobat, nici susținut de autorul său. Erorile de aici aparțin [acestui depozit](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Lansat sub [**Licența Publică Generală GNU v3.0 sau ulterioară (GPLv3)**](..
 
 GPLv3 · Creat de <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Înapoi sus</a>
 
-<sub>Ultima actualizare: 2026-12-18.</sub>
+<sub>Ultima actualizare: 2026-12-23.</sub>
 
 </div>

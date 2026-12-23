@@ -184,6 +184,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "វីដេអូនេះមិនមានអក្សររត់ជាភាសា {{languages}} ទេ។"
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "ធាតុនេះលែងស្ថិតនៅកន្លែងដើមក្នុងការបង្ហោះទៀតហើយ។ សូមបិទភ្ជាប់តំណម្តងទៀត ដើម្បីជ្រើសរើសពីអ្វីដែលការបង្ហោះមានឥឡូវនេះ។"
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "វីដេអូនេះត្រូវបានកំណត់អាយុ ហើយមិនអាចទាញយកបានដោយគ្មានគណនីដែលបានចូលទេ។"
@@ -2305,6 +2309,14 @@ msgstr "ហេតុអ្វីជាមួយនេះ?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "ហេតុអ្វីប្រវត្តិរូបជ្រើសរើសមួយនេះ"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "ផ្អាកការទាញយកពេលប្រើទិន្នន័យទូរសព្ទដែលមានកម្រិត ហើយបន្តដោយស្វ័យប្រវត្តិពេលភ្ជាប់ Wi-Fi។"
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "ទាញយកតាម Wi-Fi ប៉ុណ្ណោះ"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Bu videoda {{languages}} altyazı yok.",
+		"sourceItemMissing": "Bu öğe artık gönderide bulunduğu yerde değil. Gönderide şu anda olanlar arasından seçmek için bağlantıyı tekrar yapıştır.",
 		"ytdlp": {
 			"ageRestricted": "Bu video yaş kısıtlamalı ve oturum açılmış hesap olmadan indirilemez.",
 			"botBlock": "Sitenin bot koruması bu indirmeyi durdurdu. Bir süre bekleyip yeniden dene ya da aynı anda daha az video indir. Sorun sürerse bu geçici bir site tarafı değişikliği olabilir — Creelbox açılışta indirme motorunu günceller, bu yüzden düzeltme yayınlandığında çözüm otomatik gelir.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Profil bunu neden seçti"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Tarifeli mobil veride indirmeleri duraklatır ve Wi-Fi'de otomatik olarak sürdürür.",
+			"label": "Yalnızca Wi-Fi'de indir"
+		},
 		"appearance": {
 			"aboutDesc": "Sürüm ve lisans, paylaşım ve bize neyin yanlış olduğunu söyleme.",
 			"language": "Dil",

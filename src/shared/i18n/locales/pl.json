@@ -63,6 +63,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Ten film nie ma napisów w językach: {{languages}}.",
+		"sourceItemMissing": "Tego elementu nie ma już w poście tam, gdzie był. Wklej link ponownie, aby wybrać z tego, co post zawiera teraz.",
 		"ytdlp": {
 			"ageRestricted": "Ten film ma ograniczenie wiekowe i nie można go pobrać bez zalogowanego konta.",
 			"botBlock": "Ochrona witryny przed botami zatrzymała to pobieranie. Poczekaj chwilę i spróbuj ponownie albo pobieraj naraz mniej filmów. Jeśli problem nie ustąpi, może to być tymczasowa zmiana po stronie witryny — Creelbox aktualizuje swój silnik pobierania przy uruchomieniu, więc poprawka trafi do aplikacji automatycznie, gdy tylko zostanie wydana.",
@@ -855,6 +856,10 @@
 		"whyTitle": "Dlaczego profil wybrał to"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Wstrzymuje pobieranie przy taryfowych danych komórkowych i wznawia je automatycznie przez Wi-Fi.",
+			"label": "Pobieraj tylko przez Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Wersja i licencja, udostępnianie oraz zgłaszanie problemów.",
 			"language": "Język",

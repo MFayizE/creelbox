@@ -184,6 +184,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Video này không có phụ đề bằng {{languages}}."
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Mục này không còn ở vị trí cũ trong bài đăng. Hãy dán lại liên kết để chọn trong những gì bài đăng hiện có."
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "Video này bị giới hạn độ tuổi và không thể tải xuống nếu không có tài khoản đã đăng nhập."
@@ -2305,6 +2309,14 @@ msgstr "Vì sao chọn cái này?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Vì sao hồ sơ chọn cái này"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Tạm dừng tải xuống khi dùng dữ liệu di động có giới hạn và tự động tiếp tục khi có Wi-Fi."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Chỉ tải xuống qua Wi-Fi"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

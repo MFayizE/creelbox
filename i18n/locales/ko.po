@@ -184,6 +184,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "이 동영상에는 {{languages}} 자막이 없습니다."
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "이 항목은 더 이상 게시물의 원래 위치에 없습니다. 링크를 다시 붙여넣고 현재 게시물에 있는 항목 중에서 선택하세요."
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "이 동영상은 연령 제한이 있어 로그인한 계정 없이는 다운로드할 수 없습니다."
@@ -2305,6 +2309,14 @@ msgstr "왜 이것일까요?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "프로필이 이것을 고른 이유"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "데이터 사용량이 제한된 모바일 네트워크에서는 다운로드를 일시중지하고 Wi-Fi에서 자동으로 다시 시작합니다."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Wi-Fi에서만 다운로드"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

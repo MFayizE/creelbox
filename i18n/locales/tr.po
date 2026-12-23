@@ -189,6 +189,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Bu videoda {{languages}} altyazı yok."
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Bu öğe artık gönderide bulunduğu yerde değil. Gönderide şu anda olanlar arasından seçmek için bağlantıyı tekrar yapıştır."
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "Bu video yaş kısıtlamalı ve oturum açılmış hesap olmadan indirilemez."
@@ -2400,6 +2404,14 @@ msgstr "Neden bu?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Profil bunu neden seçti"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Tarifeli mobil veride indirmeleri duraklatır ve Wi-Fi'de otomatik olarak sürdürür."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Yalnızca Wi-Fi'de indir"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

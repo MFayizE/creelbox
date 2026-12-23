@@ -199,6 +199,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Šiame vaizdo įraše nėra subtitrų šiomis kalbomis: {{languages}}."
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Šio elemento įraše nebėra ten, kur jis buvo. Dar kartą įklijuokite nuorodą ir pasirinkite iš to, kas įraše yra dabar."
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "Šis vaizdo įrašas turi amžiaus apribojimą, todėl jo negalima atsisiųsti be prisijungusios paskyros."
@@ -2590,6 +2594,14 @@ msgstr "Kodėl šis?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Kodėl profilis pasirinko šį"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Pristabdo atsisiuntimus naudojant ribojamus mobiliuosius duomenis ir automatiškai tęsia prisijungus prie „Wi-Fi“."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Atsisiųsti tik per „Wi-Fi“"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

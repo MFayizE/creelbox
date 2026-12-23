@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Trình tải xuống video máy tính đa năng** cho YouTube và hơn 2.000 trang web khác — với trình duyệt thực được tích hợp sẵn.<br />Miễn phí, mã nguồn mở và thuộc quyền sở hữu của bạn trên **Windows, macOS và Linux**.
+**Trình tải xuống video đa năng** cho YouTube và hơn 2.000 trang web khác — với trình duyệt thực được tích hợp sẵn.<br />Miễn phí, mã nguồn mở và thuộc quyền sở hữu của bạn trên **Windows, macOS, Linux và Android**.
 
 **Không quảng cáo. Không tài khoản. Không chào mời nâng cấp. Không có gì rời khỏi máy của bạn ngoại trừ chính tệp tải xuống.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox cho Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Trải nghiệm di động gốc cho **Android 8.0+** — xây dựng bằng Capacitor, nhúng sẵn `yt-dlp` + QuickJS-ng, ghép HD không mất chất lượng ngay trên thiết bị bằng `MediaMuxer`, nhận liên kết từ menu chia sẻ (`Chia sẻ → Creelbox`), trình duyệt Khám phá tích hợp không quảng cáo, phát hiện liên kết trên trang theo thời gian thực, bộ chọn thư mục SAF và tải xuống trong nền bằng dịch vụ tiền cảnh.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Tải xuống & Hồ sơ nhanh" /><br/>
+      <sub><strong>Tải xuống & Hồ sơ nhanh</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Khám phá & Phát hiện trực tiếp" /><br/>
+      <sub><strong>Khám phá & Phát hiện trực tiếp</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Tải xuống & Tiến trình trực tiếp" /><br/>
+      <sub><strong>Tải xuống & Tiến trình trực tiếp</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Hồ sơ tùy chỉnh" /><br/>
+      <sub><strong>Hồ sơ tùy chỉnh</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox tải xuống từ **YouTube** và **hơn 2.000 trang web video, âm th
 
 ## <a id="install"></a>📥 Cài đặt
 
-**Yêu cầu:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak hoặc tar.gz) — không cần Python, FFmpeg hoặc công cụ CLI.
+**Yêu cầu:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak hoặc tar.gz) · Android 8.0+ (APK) — không cần Python, FFmpeg hoặc công cụ CLI.
 
 | Nền tảng | Tải xuống | Ghi chú |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Trình cài đặt NSIS tiêu chuẩn (`Setup.exe`) hoặc bản Portable không cần cài đặt (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Kéo vào `Applications` (Apple Silicon & Intel) hoặc cài đặt qua Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), gói Flatpak hoặc tệp lưu trữ `.tar.gz` portable. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK cho Android 8.0+ tách theo ABI (`arm64-v8a`, `x86_64` hoặc `universal`), có cập nhật trong ứng dụng. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Tải phiên bản mới nhất**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Báo cáo lỗi, bản dịch (50 ngôn ngữ), cải thiện UI và các pull r
 
 Creelbox là công cụ máy tính để bàn đa năng dành cho mục đích sử dụng cá nhân. Những gì bạn tải xuống bằng công cụ này và liệu bạn có quyền tải xuống hay không là trách nhiệm của bạn — bao gồm các điều khoản của trang web và luật bản quyền nơi bạn sinh sống. Không sử dụng nó để sao chép hoặc phân phối lại tác phẩm mà bạn không có quyền; các tác giả không chịu trách nhiệm về việc lạm dụng.
 
-Được phát hành theo [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — miễn phí, mã nguồn mở và thuộc quyền sở hữu của bạn. Creelbox bắt đầu như một bản fork của dự án GPLv3 bởi Antonio Orionus, các thông báo bản quyền của dự án đó vẫn nằm trong `LICENSE` và `THIRD_PARTY_NOTICES.txt` theo yêu cầu của giấy phép đó; Creelbox không phải là dự án đó, không mang thương hiệu của dự án đó và không được xác nhận hay hỗ trợ bởi tác giả của dự án đó. Các lỗi ở đây thuộc về [kho lưu trữ này](https://github.com/MFayizE/creelbox/issues).
+Được phát hành theo [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — miễn phí, mã nguồn mở và thuộc quyền sở hữu của bạn. Creelbox bắt đầu như một bản fork của [Arroxy](https://github.com/Arroxy/Arroxy) của [Antonio Orionus](https://github.com/antonio-orionus), các thông báo bản quyền của dự án đó vẫn nằm trong `LICENSE` và `THIRD_PARTY_NOTICES.txt` theo yêu cầu của giấy phép đó; Creelbox không phải là dự án đó, không mang thương hiệu của dự án đó và không được xác nhận hay hỗ trợ bởi tác giả của dự án đó. Các lỗi ở đây thuộc về [kho lưu trữ này](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox là công cụ máy tính để bàn đa năng dành cho mục đích s
 
 GPLv3 · Được xây dựng bởi <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Quay lại đầu trang</a>
 
-<sub>Cập nhật lần cuối: 2026-12-18.</sub>
+<sub>Cập nhật lần cuối: 2026-12-23.</sub>
 
 </div>

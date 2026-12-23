@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**YouTube 및 2,000개 이상의 사이트를 지원하는 범용 데스크톱 비디오 다운로더** (실제 브라우저 내장)<br />무료 및 오픈 소스이며 **Windows, macOS, Linux**에서 자유롭게 사용할 수 있습니다.
+**YouTube 및 2,000개 이상의 사이트를 지원하는 범용 비디오 다운로더** (실제 브라우저 내장)<br />무료 및 오픈 소스이며 **Windows, macOS, Linux, Android**에서 자유롭게 사용할 수 있습니다.
 
 **광고 없음. 계정 없음. 유도 판매 없음. 다운로드 파일 외에는 어떤 데이터도 컴퓨터 밖으로 유출되지 않습니다.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android용 Creelbox
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+**Android 8.0+**용 네이티브 모바일 앱 — Capacitor로 제작, `yt-dlp` + QuickJS-ng 내장, `MediaMuxer`를 이용한 기기 내 무손실 HD 병합, 공유 메뉴로 링크 받기(`공유 → Creelbox`), 페이지의 링크를 실시간으로 감지하는 광고 없는 내장 탐색 브라우저, SAF 저장 폴더 선택, 포그라운드 서비스를 통한 백그라운드 다운로드를 지원합니다.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="다운로드 및 빠른 프로필" /><br/>
+      <sub><strong>다운로드 및 빠른 프로필</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="탐색 및 실시간 감지" /><br/>
+      <sub><strong>탐색 및 실시간 감지</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="다운로드 및 실시간 진행률" /><br/>
+      <sub><strong>다운로드 및 실시간 진행률</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="사용자 지정 프로필" /><br/>
+      <sub><strong>사용자 지정 프로필</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox는 **YouTube** 및 Vimeo, Twitch, SoundCloud, Bandcamp, Reddit, Dailymo
 
 ## <a id="install"></a>📥 설치
 
-**시스템 요구 사항:** Windows 10/11(x64) · macOS 13+(Apple Silicon 및 Intel) · Linux(AppImage, Flatpak 또는 tar.gz) — Python, FFmpeg 또는 CLI 도구가 필요하지 않습니다.
+**시스템 요구 사항:** Windows 10/11(x64) · macOS 13+(Apple Silicon 및 Intel) · Linux(AppImage, Flatpak 또는 tar.gz) · Android 8.0+ (APK) — Python, FFmpeg 또는 CLI 도구가 필요하지 않습니다.
 
 | 플랫폼 | 다운로드 | 참고사항 |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | 표준 NSIS 설치 프로그램(`Setup.exe`) 또는 무설치 포터블(`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | `Applications` 폴더로 드래그(Apple Silicon 및 Intel)하거나 Homebrew cask를 통해 설치. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage(`chmod +x`), Flatpak 번들 또는 포터블 `.tar.gz` 아카이브. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | ABI별로 나뉜 Android 8.0+ APK(`arm64-v8a`, `x86_64` 또는 `universal`), 앱 내 업데이트 지원. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**최신 릴리스 받기**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ bun run dist:win     # 지원되는 호스트에서 실행 시 Windows 대상 �
 
 Creelbox는 개인용 범용 데스크톱 도구입니다. 다운로드하는 콘텐츠와 다운로드 권한 여부는 사이트 약관 및 거주 지역의 저작권법을 포함하여 전적으로 사용자의 책임입니다. 권리가 없는 저작물을 복사하거나 배포하는 데 사용하지 마세요. 개발자는 오용에 대해 어떠한 책임도 지지 않습니다.
 
-[**GNU General Public License v3.0 이상(GPLv3)**](../../LICENSE)에 따라 배포됩니다 — 무료 오픈 소스이며 자유롭게 사용할 수 있습니다. Creelbox는 Antonio Orionus의 GPLv3 프로젝트 포크로 시작되었으며, 해당 라이선스에 따라 저작권 고지는 `LICENSE` 및 `THIRD_PARTY_NOTICES.txt`에 유지됩니다. Creelbox는 해당 프로젝트가 아니며 브랜딩을 포함하지 않고, 원작자의 보증이나 지원을 받지 않습니다. 버그 신고는 [이 저장소](https://github.com/MFayizE/creelbox/issues)에 남겨주세요.
+[**GNU General Public License v3.0 이상(GPLv3)**](../../LICENSE)에 따라 배포됩니다 — 무료 오픈 소스이며 자유롭게 사용할 수 있습니다. Creelbox는 [Antonio Orionus](https://github.com/antonio-orionus)의 [Arroxy](https://github.com/Arroxy/Arroxy) 포크로 시작되었으며, 해당 라이선스에 따라 저작권 고지는 `LICENSE` 및 `THIRD_PARTY_NOTICES.txt`에 유지됩니다. Creelbox는 해당 프로젝트가 아니며 브랜딩을 포함하지 않고, 원작자의 보증이나 지원을 받지 않습니다. 버그 신고는 [이 저장소](https://github.com/MFayizE/creelbox/issues)에 남겨주세요.
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox는 개인용 범용 데스크톱 도구입니다. 다운로드하는 �
 
 GPLv3 · 제작: <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ 맨 위로</a>
 
-<sub>최종 업데이트: 2026-12-18.</sub>
+<sub>최종 업데이트: 2026-12-23.</sub>
 
 </div>

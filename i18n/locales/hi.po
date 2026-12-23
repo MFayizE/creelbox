@@ -189,6 +189,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "इस वीडियो में {{languages}} में उपशीर्षक नहीं हैं।"
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "यह आइटम अब पोस्ट में अपनी पुरानी जगह पर नहीं है। पोस्ट में अभी जो है उसमें से चुनने के लिए लिंक को फिर से पेस्ट करें।"
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "इस वीडियो पर आयु प्रतिबंध है — साइन-इन खाते के बिना डाउनलोड नहीं हो सकता।"
@@ -2400,6 +2404,14 @@ msgstr "यही क्यों?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "प्रोफ़ाइल ने इसे क्यों चुना"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "मीटर वाले मोबाइल डेटा पर डाउनलोड रोकता है और Wi-Fi पर अपने-आप फिर शुरू करता है।"
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "सिर्फ़ Wi-Fi पर डाउनलोड करें"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

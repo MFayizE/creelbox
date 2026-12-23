@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Video hii haina manukuu katika lugha: {{languages}}.",
+		"sourceItemMissing": "Kipengee hiki hakipo tena mahali kilipokuwa kwenye chapisho. Bandika kiungo tena ili uchague kutoka kwa kilichopo sasa kwenye chapisho.",
 		"ytdlp": {
 			"ageRestricted": "Video hii ina kikwazo cha umri na haiwezi kupakuliwa bila akaunti iliyoingia.",
 			"botBlock": "Ulinzi wa boti wa tovuti umesimamisha upakuaji huu. Subiri kidogo kisha ujaribu tena, au pakua video chache kwa wakati mmoja. Ikiwa itaendelea kushindwa, hii inaweza kuwa mabadiliko ya muda upande wa tovuti — Creelbox husasisha injini yake ya upakuaji wakati wa uzinduzi, kwa hivyo marekebisho yatafika kiotomatiki mara yakitolewa.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Kwa nini wasifu ulichagua hii"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Husitisha vipakuliwa kwenye data ya simu inayopimwa na kuviendeleza kiotomatiki kwenye Wi-Fi.",
+			"label": "Pakua kwa Wi-Fi pekee"
+		},
 		"appearance": {
 			"aboutDesc": "Toleo na leseni, kushiriki, na kutuambia tatizo lilipo.",
 			"language": "Lugha",

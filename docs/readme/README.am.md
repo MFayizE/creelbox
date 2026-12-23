@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**ሁለንተናዊ የዴስክቶፕ ቪዲዮ ማውረጃ** ለYouTube እና ለ2,000+ ሌሎች ጣቢያዎች — አብሮ የተሰራ እውነተኛ አሳሽ ያለው።<br />ነፃ፣ ክፍት ምንጭ፣ እና በ**Windows፣ macOS እና Linux** ላይ የእርስዎ ነው።
+**ሁለንተናዊ የቪዲዮ ማውረጃ** ለYouTube እና ለ2,000+ ሌሎች ጣቢያዎች — አብሮ የተሰራ እውነተኛ አሳሽ ያለው።<br />ነፃ፣ ክፍት ምንጭ፣ እና በ**Windows፣ macOS፣ Linux እና Android** ላይ የእርስዎ ነው።
 
 **ማስታወቂያ የለም። መለያ የለም። ተጨማሪ ሽያጭ የለም። ከማውረዱ በስተቀር ምንም ነገር ከኮምፒውተርዎ አይወጣም።**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox ለAndroid
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+ለ**Android 8.0+** የተሰራ የሞባይል መተግበሪያ — በCapacitor የተገነባ፣ የተካተተ `yt-dlp` + QuickJS-ng፣ በመሣሪያው ላይ በ`MediaMuxer` ጥራት ሳይቀንስ HD ማዋሃድ፣ ከማጋሪያ ምናሌ አገናኝ መቀበል (`አጋራ → Creelbox`)፣ በገጹ ላይ ያሉ አገናኞችን በቀጥታ የሚያገኝ ማስታወቂያ የሌለው የዳሰሳ አሳሽ፣ የSAF አቃፊ መምረጫ፣ እና በፊት ለፊት አገልግሎት ከበስተጀርባ ማውረድ።
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="ማውረድ እና ፈጣን መገለጫዎች" /><br/>
+      <sub><strong>ማውረድ እና ፈጣን መገለጫዎች</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="ዳሰሳ እና ቀጥታ ፍለጋ" /><br/>
+      <sub><strong>ዳሰሳ እና ቀጥታ ፍለጋ</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="ዳውንሎዶች እና ቀጥታ ሂደት" /><br/>
+      <sub><strong>ዳውንሎዶች እና ቀጥታ ሂደት</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="ብጁ መገለጫዎች" /><br/>
+      <sub><strong>ብጁ መገለጫዎች</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox ከ**YouTube** እና **2,000+ ሌሎች የቪዲዮ፣ የድምጽ �
 
 ## <a id="install"></a>📥 ጫን
 
-**መስፈርቶች:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage፣ Flatpak ወይም tar.gz) — ምንም Python፣ FFmpeg ወይም CLI መሳሪያዎች አያስፈልጉም።
+**መስፈርቶች:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage፣ Flatpak ወይም tar.gz) · Android 8.0+ (APK) — ምንም Python፣ FFmpeg ወይም CLI መሳሪያዎች አያስፈልጉም።
 
 | ሥርዓተ ክወና | አውርድ | ማስታወሻዎች |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | መደበኛ NSIS ጫኝ (`Setup.exe`) ወይም ጫኝ-አልባ ተንቀሳቃሽ (`.exe`)። |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | ወደ `Applications` ይጎትቱ (Apple Silicon & Intel)፣ ወይም በ Homebrew cask በኩል ይጫኑ። |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`)፣ Flatpak ጥቅል፣ ወይም ተንቀሳቃሽ `.tar.gz` መዝገብ። |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | በABI የተከፋፈሉ የAndroid 8.0+ APKዎች (`arm64-v8a`፣ `x86_64` ወይም `universal`) ከመተግበሪያ ውስጥ ማዘመኛ ጋር። |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**የቅርብ ጊዜውን ስሪት ያግኙ**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ bun run dist:win     # በሚደገፍ አስተናጋጅ ላይ ሲሮጥ የ W
 
 Creelbox ለግል ጥቅም የሚውል ሁለገብ የዴስክቶፕ መሳሪያ ነው። በእሱ የሚያወርዱት ነገር፣ እና የማውረድ መብት እንዳለዎት፣ የእርስዎ መልስ ነው — የጣቢያ ደንቦችን እና የሚኖሩበትን የቅጂ መብት ህግ ጨምሮ። መብት የሌለዎትን ስራ ለመቅዳት ወይም እንደገና ለማሰራጨት አይጠቀሙበት፤ ደራሲዎቹ ለተሳሳተ አጠቃቀም ምንም አይነት ሃላፊነት አይወስዱም።
 
-በ [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) ስር የተለቀቀ — ነፃ፣ ክፍት ምንጭ እና የእርስዎ ነው። Creelbox የጀመረው በአንቶኒዮ ኦሪዮነስ የ GPLv3 ፕሮጀክት ፎርክ ሆኖ ነው፣ የእሱ የቅጂ መብት ማስታወቂያዎች ያ ፈቃድ እንደሚጠይቀው በ `LICENSE` እና `THIRD_PARTY_NOTICES.txt` ውስጥ ይቆያሉ፤ Creelbox ያ ፕሮጀክት አይደለም፣ ምንም አይነት የምርት ስሙን አይይዝም፣ እና በደራሲው አልተደገፈም ወይም አልተረዳም። እዚህ ያሉ ሳንካዎች [በዚህ ማከማቻ](https://github.com/MFayizE/creelbox/issues) ውስጥ መቅረብ አለባቸው።
+በ [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) ስር የተለቀቀ — ነፃ፣ ክፍት ምንጭ እና የእርስዎ ነው። Creelbox የጀመረው በ[አንቶኒዮ ኦሪዮነስ](https://github.com/antonio-orionus) የተሰራው የ[Arroxy](https://github.com/Arroxy/Arroxy) ፎርክ ሆኖ ነው፣ የእሱ የቅጂ መብት ማስታወቂያዎች ያ ፈቃድ እንደሚጠይቀው በ `LICENSE` እና `THIRD_PARTY_NOTICES.txt` ውስጥ ይቆያሉ፤ Creelbox ያ ፕሮጀክት አይደለም፣ ምንም አይነት የምርት ስሙን አይይዝም፣ እና በደራሲው አልተደገፈም ወይም አልተረዳም። እዚህ ያሉ ሳንካዎች [በዚህ ማከማቻ](https://github.com/MFayizE/creelbox/issues) ውስጥ መቅረብ አለባቸው።
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox ለግል ጥቅም የሚውል ሁለገብ የዴስክቶፕ መሳ
 
 GPLv3 · የተገነባው በ <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ ወደ ላይ ተመለስ</a>
 
-<sub>መጨረሻ የተዘመነው፦ 2026-12-18።</sub>
+<sub>መጨረሻ የተዘመነው፦ 2026-12-23።</sub>
 
 </div>

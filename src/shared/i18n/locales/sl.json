@@ -63,6 +63,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Ta videoposnetek nima podnapisov v jezikih: {{languages}}.",
+		"sourceItemMissing": "Tega elementa v objavi ni več tam, kjer je bil. Znova prilepite povezavo in izberite med tem, kar objava vsebuje zdaj.",
 		"ytdlp": {
 			"ageRestricted": "Ta videoposnetek je starostno omejen in ga ni mogoče prenesti brez prijavljenega računa.",
 			"botBlock": "Zaščita spletnega mesta pred boti je ustavila ta prenos. Počakajte nekaj časa in poskusite znova ali prenesite manj videoposnetkov hkrati. Če še vedno ne deluje, gre morda za začasno spremembo na strani spletnega mesta — Creelbox ob zagonu posodobi svoj mehanizem za prenos, zato bo popravek samodejno prispel, ko bo izdan.",
@@ -855,6 +856,10 @@
 		"whyTitle": "Zakaj je profil izbral tega"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Začasno ustavi prenose pri merjenih mobilnih podatkih in jih samodejno nadaljuje v omrežju Wi-Fi.",
+			"label": "Prenašaj samo prek Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Različica in licencia, deljenje ter posredovanje povratnih informacij o težavah.",
 			"language": "Jezik",

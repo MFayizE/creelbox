@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**YouTube-tik eta 2.000+ gunetatik deskargatzeko mahaigaineko bideo-deskargatzaile unibertsala** — benetako nabigatzaile integratu batekin.<br />Librea, kode irekikoa eta zurea betiko **Windows, macOS eta Linux** sistemetan.
+**YouTube-tik eta 2.000+ gunetatik deskargatzeko bideo-deskargatzaile unibertsala** — benetako nabigatzaile integratu batekin.<br />Librea, kode irekikoa eta zurea betiko **Windows, macOS, Linux eta Android** sistemetan.
 
 **Iragarkirik gabe. Konturik gabe. Salmenta gehigarririk gabe. Ezer ez da zure makinatik ateratzen, deskarga bera izan ezik.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox Androiderako
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Mugikorrerako jatorrizko aplikazioa **Android 8.0+** sistemarako — Capacitor-ekin egina, `yt-dlp` + QuickJS-ng barne, HD bateratzea galerarik gabe gailuan bertan `MediaMuxer` bidez, partekatzeko menutik jasotzea (`Partekatu → Creelbox`), iragarkirik gabeko Esploratu nabigatzaile integratua orriko esteken zuzeneko detekzioarekin, SAF bidezko karpeta-hautatzailea eta atzeko planoko deskargak aurreko planoko zerbitzu batekin.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Deskarga eta profil azkarrak" /><br/>
+      <sub><strong>Deskarga eta profil azkarrak</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Esploratu eta zuzeneko detektagailua" /><br/>
+      <sub><strong>Esploratu eta zuzeneko detektagailua</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Deskargak eta zuzeneko aurrerapena" /><br/>
+      <sub><strong>Deskargak eta zuzeneko aurrerapena</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Profil pertsonalizatuak" /><br/>
+      <sub><strong>Profil pertsonalizatuak</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox-k **YouTube**-tik eta **2.000+ bideo-, audio- eta emankizun-gunetatik**
 
 ## <a id="install"></a>📥 Instalatu
 
-**Eskakizunak:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon eta Intel) · Linux (AppImage, Flatpak edo tar.gz) — ez da Python, FFmpeg edo CLI tresnarik behar.
+**Eskakizunak:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon eta Intel) · Linux (AppImage, Flatpak edo tar.gz) · Android 8.0+ (APK) — ez da Python, FFmpeg edo CLI tresnarik behar.
 
 | Plataforma | Deskarga | Oharrak |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | NSIS instalatzaile estandarra (`Setup.exe`) edo instalaziorik gabeko eramangarria (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Arrastatu `Applications` karpetara (Apple Silicon eta Intel), edo instalatu Homebrew cask bidez. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak paketea, edo `.tar.gz` artxibo eramangarria. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ sistemarako APKak, ABIaren arabera bereizita (`arm64-v8a`, `x86_64` edo `universal`), aplikazio barruko eguneratzailearekin. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Eskuratu azken bertsioa**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Akatsen txostenak, itzulpenak (50 hizkuntza), UI doikuntzak eta pull request-ak 
 
 Creelbox erabilera pertsonalerako helburu orokorreko mahaigaineko tresna bat da. Harekin zer deskargatzen duzun, eta horretarako eskubidea duzun ala ez, zeuk erantzun behar duzu — gunearen baldintzak eta bizi zaren tokiko copyright-legea barne. Ez erabili eskubiderik ez duzun lanak kopiatzeko edo birbanatzeko; egileek ez dute erantzukizunik onartzen erabilera okerragatik.
 
-[**GNU General Public License v3.0 edo berriagoa (GPLv3)**](../../LICENSE) lizentziapean argitaratua — librea, kode irekikoa eta zurea betiko. Creelbox Antonio Orionus-en GPLv3 proiektu baten adarkadura gisa hasi zen, zeinaren copyright-oharrak `LICENSE` eta `THIRD_PARTY_NOTICES.txt` fitxategietan mantentzen diren lizentzia horrek eskatzen duen bezala; Creelbox ez da proiektu hori, ez darama haren markarik, eta ez du haren egileak babesten edo laguntzen. Hemengo akatsak [biltegi honetan](https://github.com/MFayizE/creelbox/issues) jakinarazi behar dira.
+[**GNU General Public License v3.0 edo berriagoa (GPLv3)**](../../LICENSE) lizentziapean argitaratua — librea, kode irekikoa eta zurea betiko. Creelbox [Antonio Orionus](https://github.com/antonio-orionus)-en [Arroxy](https://github.com/Arroxy/Arroxy) proiektuaren adarkadura gisa hasi zen, zeinaren copyright-oharrak `LICENSE` eta `THIRD_PARTY_NOTICES.txt` fitxategietan mantentzen diren lizentzia horrek eskatzen duen bezala; Creelbox ez da proiektu hori, ez darama haren markarik, eta ez du haren egileak babesten edo laguntzen. Hemengo akatsak [biltegi honetan](https://github.com/MFayizE/creelbox/issues) jakinarazi behar dira.
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox erabilera pertsonalerako helburu orokorreko mahaigaineko tresna bat da.
 
 GPLv3 · Egilea: <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Itzuli gora</a>
 
-<sub>Azken eguneratzea: 2026-12-18.</sub>
+<sub>Azken eguneratzea: 2026-12-23.</sub>
 
 </div>

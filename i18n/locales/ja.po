@@ -184,6 +184,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "この動画には、{{languages}}の字幕がありません。"
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "この項目は、投稿内の元の位置に見つかりません。リンクをもう一度貼り付けて、現在の投稿の内容から選択してください。"
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "この動画は年齢制限があり、ログインアカウントなしではダウンロードできません。"
@@ -2305,6 +2309,14 @@ msgstr "なぜこれ?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "プロフィールがこれを選んだ理由"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "従量制のモバイルデータ通信中はダウンロードを一時停止し、Wi-Fi に接続すると自動的に再開します。"
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Wi-Fi でのみダウンロード"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

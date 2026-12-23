@@ -194,6 +194,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Ovaj videozapis nema titlove na jezicima: {{languages}}."
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Ova stavka više nije na istom mjestu u objavi. Ponovno zalijepite poveznicu i odaberite nešto od onoga što objava sada sadrži."
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "Ovaj videozapis ima dobno ograničenje i ne može se preuzeti bez prijavljenog računa."
@@ -2495,6 +2499,14 @@ msgstr "Zašto ovaj?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Zašto je profil odabrao ovo"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Pauzira preuzimanja na mobilnim podacima s ograničenim prometom i automatski ih nastavlja na Wi-Fi mreži."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Preuzimaj samo putem Wi-Fi mreže"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

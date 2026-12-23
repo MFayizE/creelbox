@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Denne videoen har ingen undertekster på {{languages}}.",
+		"sourceItemMissing": "Dette elementet er ikke lenger der det var i innlegget. Lim inn lenken på nytt for å velge blant det innlegget har nå.",
 		"ytdlp": {
 			"ageRestricted": "Denne videoen har aldersgrense og kan ikke lastes ned uten en pålogget konto.",
 			"botBlock": "Nettstedets botbeskyttelse stoppet denne nedlastingen. Vent en stund og prøv på nytt, eller last ned færre videoer om gangen. Hvis det fortsatt feiler, kan det være en midlertidig endring hos nettstedet – Creelbox oppdaterer nedlastingsmotoren ved oppstart, så rettelsen kommer automatisk så snart den er utgitt.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Hvorfor profilen valgte dette"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Setter nedlastinger på pause på mobildata med forbruksmåling og fortsetter dem automatisk på Wi-Fi.",
+			"label": "Last ned bare på Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Versjon og lisens, deling og å fortelle oss hva som er galt.",
 			"language": "Språk",

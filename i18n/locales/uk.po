@@ -199,6 +199,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "У цьому відео немає субтитрів такими мовами: {{languages}}."
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Цього елемента більше немає на попередньому місці в дописі. Встав посилання ще раз і вибери з того, що є в дописі тепер."
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "Це відео має віковий ценз — без авторизації завантажити неможливо."
@@ -2590,6 +2594,14 @@ msgstr "Чому саме це?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Чому профіль обрав це"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Призупиняє завантаження в мобільній мережі з лімітом трафіку й автоматично продовжує їх через Wi-Fi."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Завантажувати лише через Wi-Fi"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

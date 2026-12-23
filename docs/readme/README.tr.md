@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Evrensel masaüstü video indiricisi**; YouTube ve 2.000'den fazla site için — gerçek bir tarayıcı dahili olarak gelir.<br />Ücretsiz, açık kaynaklı ve **Windows, macOS ve Linux** üzerinde tamamen sizin.
+**Evrensel video indiricisi**; YouTube ve 2.000'den fazla site için — gerçek bir tarayıcı dahili olarak gelir.<br />Ücretsiz, açık kaynaklı ve **Windows, macOS, Linux ve Android** üzerinde tamamen sizin.
 
 **Reklam yok. Hesap yok. Satış zorlaması yok. İndirme işleminin kendisi dışında makinenizden hiçbir şey çıkmaz.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android için Creelbox
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+**Android 8.0+** için yerel mobil deneyim — Capacitor ile geliştirildi; gömülü `yt-dlp` + QuickJS-ng, `MediaMuxer` ile cihazda kayıpsız HD birleştirme, paylaşım menüsünden bağlantı alma (`Paylaş → Creelbox`), sayfadaki bağlantıları canlı algılayan yerleşik reklamsız Keşfet tarayıcısı, SAF klasör seçici ve ön plan hizmetiyle arka planda indirme.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="İndirme ve Hızlı Profiller" /><br/>
+      <sub><strong>İndirme ve Hızlı Profiller</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Keşfet ve Canlı Algılama" /><br/>
+      <sub><strong>Keşfet ve Canlı Algılama</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="İndirmeler ve Canlı İlerleme" /><br/>
+      <sub><strong>İndirmeler ve Canlı İlerleme</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Özel Profiller" /><br/>
+      <sub><strong>Özel Profiller</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox, **YouTube** ve Vimeo, Twitch, SoundCloud, Bandcamp, Reddit, Dailymotio
 
 ## <a id="install"></a>📥 Kurulum
 
-**Gereksinimler:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ve Intel) · Linux (AppImage, Flatpak veya tar.gz) — Python, FFmpeg veya CLI araçları gerekmez.
+**Gereksinimler:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ve Intel) · Linux (AppImage, Flatpak veya tar.gz) · Android 8.0+ (APK) — Python, FFmpeg veya CLI araçları gerekmez.
 
 | Platform | İndir | Notlar |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standart NSIS yükleyici (`Setup.exe`) veya kurulum gerektirmeyen Portable (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | `Applications` klasörüne sürükleyin (Apple Silicon ve Intel) veya Homebrew cask ile kurun. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak paketi veya taşınabilir `.tar.gz` arşivi. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ için ABI'ye göre ayrılmış APK'lar (`arm64-v8a`, `x86_64` veya `universal`), uygulama içi güncelleyiciyle. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**En son sürümü alın**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Hata raporları, çeviriler (50 dil), arayüz iyileştirmeleri ve çekme istekle
 
 Creelbox, kişisel kullanım için genel amaçlı bir masaüstü aracıdır. Bununla ne indirdiğiniz ve indirme hakkınızın olup olmadığı, site şartları ve yaşadığınız yerdeki telif hakkı yasaları dahil olmak üzere sizin sorumluluğunuzdadır. Hakkınız olmayan bir çalışmayı kopyalamak veya yeniden dağıtmak için kullanmayın; yazarlar kötüye kullanım için hiçbir sorumluluk kabul etmez.
 
- [**GNU General Public License v3.0 veya sonrası (GPLv3)**](../../LICENSE) altında yayınlanmıştır — ücretsiz, açık kaynaklı ve tamamen sizin. Creelbox, telif hakkı bildirimleri bu lisansın gerektirdiği şekilde `LICENSE` ve `THIRD_PARTY_NOTICES.txt` dosyalarında kalan Antonio Orionus'un bir GPLv3 projesinin çatallanması (fork) olarak başlamıştır; Creelbox o proje değildir, markasını taşımaz ve yazarı tarafından desteklenmez veya onaylanmaz. Buradaki hatalar [bu depoya](https://github.com/MFayizE/creelbox/issues) bildirilmelidir.
+ [**GNU General Public License v3.0 veya sonrası (GPLv3)**](../../LICENSE) altında yayınlanmıştır — ücretsiz, açık kaynaklı ve tamamen sizin. Creelbox, telif hakkı bildirimleri bu lisansın gerektirdiği şekilde `LICENSE` ve `THIRD_PARTY_NOTICES.txt` dosyalarında kalan [Antonio Orionus](https://github.com/antonio-orionus)'un [Arroxy](https://github.com/Arroxy/Arroxy) projesinin çatallanması (fork) olarak başlamıştır; Creelbox o proje değildir, markasını taşımaz ve yazarı tarafından desteklenmez veya onaylanmaz. Buradaki hatalar [bu depoya](https://github.com/MFayizE/creelbox/issues) bildirilmelidir.
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox, kişisel kullanım için genel amaçlı bir masaüstü aracıdır. Bun
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> tarafından geliştirilmiştir · <a href="#top">↑ Başa dön</a>
 
-<sub>Son güncelleme: 2026-12-18.</sub>
+<sub>Son güncelleme: 2026-12-23.</sub>
 
 </div>

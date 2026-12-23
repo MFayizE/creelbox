@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Universali darbalaukio vaizdo įrašų atsisiuntimo programa**, skirta YouTube ir daugiau nei 2000 kitų svetainių – su integruota tikra naršykle.<br />Nemokama, atvirojo kodo ir visada jūsų – **Windows, macOS ir Linux** sistemose.
+**Universali vaizdo įrašų atsisiuntimo programa**, skirta YouTube ir daugiau nei 2000 kitų svetainių – su integruota tikra naršykle.<br />Nemokama, atvirojo kodo ir visada jūsų – **Windows, macOS, Linux ir Android** sistemose.
 
 **Jokių reklamų. Jokių paskyrų. Jokių mokamų pasiūlymų. Niekas nepalieka jūsų kompiuterio, išskyrus patį atsisiuntimą.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>„Creelbox“, skirta „Android“
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Savoji mobilioji programa **Android 8.0+** sistemai – sukurta su „Capacitor“, integruoti `yt-dlp` + QuickJS-ng, HD sujungimas be nuostolių įrenginyje naudojant `MediaMuxer`, nuorodų priėmimas iš bendrinimo meniu (`Bendrinti → Creelbox`), integruota „Naršymo“ naršyklė be reklamų su tiesioginiu nuorodų aptikimu, SAF aplanko parinkiklis ir atsisiuntimai fone naudojant priekinio plano paslaugą.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Atsisiuntimas ir spartieji profiliai" /><br/>
+      <sub><strong>Atsisiuntimas ir spartieji profiliai</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Naršymas ir tiesioginis aptikimas" /><br/>
+      <sub><strong>Naršymas ir tiesioginis aptikimas</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Atsisiuntimai ir tiesioginė eiga" /><br/>
+      <sub><strong>Atsisiuntimai ir tiesioginė eiga</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Pasirinktiniai profiliai" /><br/>
+      <sub><strong>Pasirinktiniai profiliai</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox atsisiunčia iš **YouTube** ir **daugiau nei 2000 kitų vaizdo, garso 
 
 ## <a id="install"></a>📥 Diegimas
 
-**Reikalavimai:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ir Intel) · Linux (AppImage, Flatpak arba tar.gz) – nereikia nei Python, nei FFmpeg, nei komandinės eilutės įrankių.
+**Reikalavimai:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ir Intel) · Linux (AppImage, Flatpak arba tar.gz) · Android 8.0+ (APK) – nereikia nei Python, nei FFmpeg, nei komandinės eilutės įrankių.
 
 | Platforma | Atsisiųsti | Pastabos |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Įprasta NSIS diegimo programa (`Setup.exe`) arba nereikalaujanti diegimo nešiojamoji versija (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Nuvilkite į `Applications` (Apple Silicon ir Intel) arba įdiekite per Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak paketas arba nešiojamasis `.tar.gz` archyvas. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | „Android 8.0+“ APK, atskirti pagal ABI (`arm64-v8a`, `x86_64` arba `universal`), su naujinimu programoje. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Gauti naujausią laidą**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Laukiami pranešimai apie klaidas, vertimai (50 kalbos), sąsajos patobulinimai 
 
 Creelbox yra bendrosios paskirties darbalaukio įrankis asmeniniam naudojimui. Ką su juo atsisiunčiate ir ar turite teisę tai turėti, atsakote jūs patys – įskaitant svetainių sąlygas ir jūsų gyvenamojoje vietoje galiojančius autorių teisių įstatymus. Nenaudokite jo kūriniams, kurių neturite teisės kopijuoti ar platinti; autoriai neprisiima jokios atsakomybės už netinkamą naudojimą.
 
-Išleista pagal [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) – nemokama, atvirojo kodo ir visada jūsų. Creelbox prasidėjo kaip Antonio Orionus sukurto GPLv3 projekto atšaka, kurio autorių teisių pranešimai lieka failuose `LICENSE` ir `THIRD_PARTY_NOTICES.txt`, kaip reikalauja ši licencija; Creelbox nėra tas projektas, nenaudoja jokios jo prekės ženklo tapatybės ir nėra jo autoriaus nei patvirtinta, nei palaikoma. Šios programos klaidas praneškite [šioje saugykloje](https://github.com/MFayizE/creelbox/issues).
+Išleista pagal [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) – nemokama, atvirojo kodo ir visada jūsų. Creelbox prasidėjo kaip [Antonio Orionus](https://github.com/antonio-orionus) sukurto projekto [Arroxy](https://github.com/Arroxy/Arroxy) atšaka, kurio autorių teisių pranešimai lieka failuose `LICENSE` ir `THIRD_PARTY_NOTICES.txt`, kaip reikalauja ši licencija; Creelbox nėra tas projektas, nenaudoja jokios jo prekės ženklo tapatybės ir nėra jo autoriaus nei patvirtinta, nei palaikoma. Šios programos klaidas praneškite [šioje saugykloje](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Išleista pagal [**GNU General Public License v3.0 or later (GPLv3)**](../../LIC
 
 GPLv3 · Sukūrė <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Grįžti į viršų</a>
 
-<sub>Paskutinį kartą atnaujinta: 2026-12-18.</sub>
+<sub>Paskutinį kartą atnaujinta: 2026-12-23.</sub>
 
 </div>

@@ -62,6 +62,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Acest videoclip nu are subtitrări în {{languages}}.",
+		"sourceItemMissing": "Acest element nu mai este unde era în postare. Lipiți din nou linkul pentru a alege din ce conține postarea acum.",
 		"ytdlp": {
 			"ageRestricted": "Acest videoclip are restricție de vârstă și nu poate fi descărcat fără un cont conectat.",
 			"botBlock": "Protecția anti-bot a site-ului a oprit această descărcare. Așteptați puțin și încercați din nou sau descărcați mai puține videoclipuri odată. Dacă tot eșuează, poate fi o schimbare temporară din partea site-ului — Creelbox își actualizează motorul de descărcare la pornire, deci remedierea ajunge automat imediat ce apare.",
@@ -836,6 +837,10 @@
 		"whyTitle": "De ce a ales profilul acest flux"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Întrerupe descărcările pe date mobile contorizate și le reia automat pe Wi-Fi.",
+			"label": "Descarcă doar pe Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Versiune și licență, distribuire și raportarea problemelor.",
 			"language": "Limbă",

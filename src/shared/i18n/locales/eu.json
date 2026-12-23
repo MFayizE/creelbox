@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Bideo honek ez du azpititulurik hizkuntza hauetan: {{languages}}.",
+		"sourceItemMissing": "Elementu hau jada ez dago argitalpenean zegoen lekuan. Itsatsi esteka berriro argitalpenak orain duenaren artean aukeratzeko.",
 		"ytdlp": {
 			"ageRestricted": "Bideo honek adin-murrizketa du eta ezin da deskargatu saioa hasita duen konturik gabe.",
 			"botBlock": "Gunearen bot-babesak deskarga hau geldiarazi du. Itxaron pixka bat eta saiatu berriro, edo deskargatu bideo gutxiago aldi berean. Huts egiten jarraitzen badu, gunearen aldetik aldi baterako aldaketa bat izan daiteke — Creelbox-k abioan eguneratzen du bere deskarga-motorra, beraz konponketa automatikoki iristen da argitaratu bezain laster.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Zergatik aukeratu duen hau profilak"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Deskargak pausatzen ditu neurtutako datu mugikorrekin, eta automatikoki jarraitzen ditu Wi-Fi bidez.",
+			"label": "Deskargatu Wi-Fi bidez soilik"
+		},
 		"appearance": {
 			"aboutDesc": "Bertsioa eta lizentzia, partekatzea, eta zerbait gaizki dagoenean guri jakinaraztea.",
 			"language": "Hizkuntza",

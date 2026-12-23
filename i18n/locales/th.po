@@ -184,6 +184,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "วิดีโอนี้ไม่มีคำบรรยายในภาษา {{languages}}"
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "รายการนี้ไม่ได้อยู่ที่เดิมในโพสต์แล้ว วางลิงก์อีกครั้งเพื่อเลือกจากสิ่งที่โพสต์มีอยู่ตอนนี้"
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "วิดีโอนี้จำกัดอายุและไม่สามารถดาวน์โหลดได้หากไม่ได้ลงชื่อเข้าใช้บัญชี"
@@ -2305,6 +2309,14 @@ msgstr "ทำไมเลือกอันนี้"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "เหตุผลที่โปรไฟล์เลือกอันนี้"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "หยุดดาวน์โหลดชั่วคราวเมื่อใช้เน็ตมือถือแบบจำกัดปริมาณ และดาวน์โหลดต่อโดยอัตโนมัติเมื่อเชื่อมต่อ Wi-Fi"
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "ดาวน์โหลดผ่าน Wi-Fi เท่านั้น"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

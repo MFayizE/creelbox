@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Το καθολικό πρόγραμμα λήψης βίντεο για επιτραπέζιους υπολογιστές** για το YouTube και 2.000+ άλλους ιστότοπους — με ενσωματωμένο πραγματικό πρόγραμμα περιήγησης.<br />Δωρεάν, ανοιχτού κώδικα και δικό σας για χρήση σε **Windows, macOS και Linux**.
+**Το καθολικό πρόγραμμα λήψης βίντεο** για το YouTube και 2.000+ άλλους ιστότοπους — με ενσωματωμένο πραγματικό πρόγραμμα περιήγησης.<br />Δωρεάν, ανοιχτού κώδικα και δικό σας για χρήση σε **Windows, macOS, Linux και Android**.
 
 **Χωρίς διαφημίσεις. Χωρίς λογαριασμούς. Χωρίς upsell. Τίποτα δεν φεύγει από το μηχάνημά σας εκτός από την ίδια τη λήψη.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox για Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Εγγενής εμπειρία για κινητά με **Android 8.0+** — φτιαγμένη με Capacitor, με ενσωματωμένα `yt-dlp` + QuickJS-ng, συνένωση HD χωρίς απώλειες στη συσκευή με `MediaMuxer`, λήψη συνδέσμων από το μενού κοινοποίησης (`Κοινοποίηση → Creelbox`), ενσωματωμένο πρόγραμμα περιήγησης Εξερεύνηση χωρίς διαφημίσεις με ζωντανό εντοπισμό συνδέσμων, επιλογή φακέλου μέσω SAF και λήψεις στο παρασκήνιο με υπηρεσία προσκηνίου.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Λήψη και γρήγορα προφίλ" /><br/>
+      <sub><strong>Λήψη και γρήγορα προφίλ</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Εξερεύνηση και ζωντανός εντοπισμός" /><br/>
+      <sub><strong>Εξερεύνηση και ζωντανός εντοπισμός</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Λήψεις και ζωντανή πρόοδος" /><br/>
+      <sub><strong>Λήψεις και ζωντανή πρόοδος</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Προσαρμοσμένα προφίλ" /><br/>
+      <sub><strong>Προσαρμοσμένα προφίλ</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Native mobile experience for **Android 8.0+** — built with Capacitor, embedded
 
 ## <a id="install"></a>📥 Εγκατάσταση
 
-**Απαιτήσεις:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak ή tar.gz) — δεν απαιτούνται Python, FFmpeg ή εργαλεία CLI.
+**Απαιτήσεις:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak ή tar.gz) · Android 8.0+ (APK) — δεν απαιτούνται Python, FFmpeg ή εργαλεία CLI.
 
 | Πλατφόρμα | Λήψη | Σημειώσεις |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Τυπικό πρόγραμμα εγκατάστασης NSIS (`Setup.exe`) ή φορητή έκδοση χωρίς εγκατάσταση (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Σύρε στις `Εφαρμογές` (Apple Silicon & Intel) ή εγκατάστησε μέσω Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), πακέτο Flatpak ή φορητό αρχείο `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK για Android 8.0+ χωρισμένα ανά ABI (`arm64-v8a`, `x86_64` ή `universal`) με ενημέρωση μέσα στην εφαρμογή. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Απόκτησε την τελευταία έκδοση**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ bun run dist:win     # πακετάρισμα Windows targets όταν εκτε�
 
 Το Creelbox είναι ένα εργαλείο επιτραπέζιου υπολογιστή γενικής χρήσης για προσωπική χρήση. Το τι κατεβάζεις με αυτό και αν έχεις το δικαίωμα να το κάνεις, είναι δική σου ευθύνη — συμπεριλαμβανομένων των όρων του ιστότοπου και της νομοθεσίας περί πνευματικών δικαιωμάτων όπου ζεις. Μην το χρησιμοποιείς για να αντιγράψεις ή να αναδιανείμεις έργο για το οποίο δεν έχεις δικαίωμα· οι συγγραφείς δεν αποδέχονται καμία ευθύνη για κακή χρήση.
 
-Κυκλοφορεί υπό την [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — δωρεάν, ανοιχτού κώδικα και δικό σου για χρήση. Το Creelbox ξεκίνησε ως fork ενός έργου GPLv3 από τον Antonio Orionus, του οποίου οι σημειώσεις πνευματικών δικαιωμάτων παραμένουν στο `LICENSE` και στο `THIRD_PARTY_NOTICES.txt` όπως απαιτεί η άδεια· το Creelbox δεν είναι εκείνο το έργο, δεν φέρει κανένα από τα branding του και δεν υποστηρίζεται ούτε εγκρίνεται από τον συγγραφέα του. Σφάλματα εδώ ανήκουν σε [αυτό το αποθετήριο](https://github.com/MFayizE/creelbox/issues).
+Κυκλοφορεί υπό την [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — δωρεάν, ανοιχτού κώδικα και δικό σου για χρήση. Το Creelbox ξεκίνησε ως fork του [Arroxy](https://github.com/Arroxy/Arroxy) από τον [Antonio Orionus](https://github.com/antonio-orionus), του οποίου οι σημειώσεις πνευματικών δικαιωμάτων παραμένουν στο `LICENSE` και στο `THIRD_PARTY_NOTICES.txt` όπως απαιτεί η άδεια· το Creelbox δεν είναι εκείνο το έργο, δεν φέρει κανένα από τα branding του και δεν υποστηρίζεται ούτε εγκρίνεται από τον συγγραφέα του. Σφάλματα εδώ ανήκουν σε [αυτό το αποθετήριο](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ bun run dist:win     # πακετάρισμα Windows targets όταν εκτε�
 
 GPLv3 · Δημιουργήθηκε από τον <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Επιστροφή στην κορυφή</a>
 
-<sub>Τελευταία ενημέρωση: 2026-12-18.</sub>
+<sub>Τελευταία ενημέρωση: 2026-12-23.</sub>
 
 </div>

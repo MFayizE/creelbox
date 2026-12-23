@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Bu videoda {{languages}} tillarida subtitr yo'q.",
+		"sourceItemMissing": "Bu element endi postda avvalgi joyida emas. Postda hozir bor narsalardan tanlash uchun havolani qayta joylashtiring.",
 		"ytdlp": {
 			"ageRestricted": "Bu video yosh cheklovli va tizimga kirgan hisob bo'lmasdan yuklab bo'lmaydi.",
 			"botBlock": "Saytning bot himoyasi bu yuklamani to'xtatdi. Biroz kutib, qayta urinib ko'ring yoki bir vaqtda kamroq video yuklang. Muammo davom etsa, bu sayt tomonidagi vaqtinchalik o'zgarish bo'lishi mumkin — Creelbox ishga tushganda yuklash mexanizmini yangilaydi, shuning uchun tuzatish chiqishi bilan avtomatik qo'llaniladi.",
@@ -817,6 +818,10 @@
 		"whyTitle": "Profil nega buni tanladi"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Trafik hisoblanadigan mobil internetda yuklashlarni toʻxtatib turadi va Wi-Fi tarmogʻida avtomatik davom ettiradi.",
+			"label": "Faqat Wi-Fi orqali yuklab olish"
+		},
 		"appearance": {
 			"aboutDesc": "Versiya va litsenziya, ulashish va muammolar haqida bizga xabar berish.",
 			"language": "Til",

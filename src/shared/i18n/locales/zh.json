@@ -60,6 +60,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "此视频没有{{languages}}的字幕。",
+		"sourceItemMissing": "此项目已不在帖子中的原位置。请重新粘贴链接，并从帖子当前的内容中选择。",
 		"ytdlp": {
 			"ageRestricted": "该视频有年龄限制,未登录账号无法下载。",
 			"botBlock": "该网站的机器人防护阻止了此次下载。请稍等片刻后重试，或一次少下载几个视频。如果持续失败，这可能是网站端临时性的变动——Creelbox 会在启动时更新其下载引擎，一旦修复发布，会自动生效。",
@@ -798,6 +799,10 @@
 		"whyTitle": "配置为什么选了这个"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "使用按流量计费的移动数据时暂停下载，连接 Wi-Fi 后自动继续。",
+			"label": "仅通过 Wi-Fi 下载"
+		},
 		"appearance": {
 			"aboutDesc": "版本与许可、分享以及反馈问题。",
 			"language": "语言",

@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Univerzální desktopový stahovač videí** pro YouTube a více než 2 000 dalších webů — se skutečným vestavěným prohlížečem.<br />Zdarma, s otevřeným zdrojovým kódem a navždy váš pro **Windows, macOS a Linux**.
+**Univerzální stahovač videí** pro YouTube a více než 2 000 dalších webů — se skutečným vestavěným prohlížečem.<br />Zdarma, s otevřeným zdrojovým kódem a navždy váš pro **Windows, macOS, Linux a Android**.
 
 **Žádné reklamy. Žádné účty. Žádné vnucování placených funkcí. Vaše zařízení neopustí nic kromě samotného stahování.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox pro Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Nativní mobilní aplikace pro **Android 8.0+** — postavená na Capacitoru, s vestavěným `yt-dlp` + QuickJS-ng, bezztrátovým slučováním HD přímo v zařízení přes `MediaMuxer`, příjmem odkazů z nabídky sdílení (`Sdílet → Creelbox`), vestavěným prohlížečem Procházení bez reklam s průběžnou detekcí odkazů na stránce, výběrem složky přes SAF a stahováním na pozadí pomocí služby v popředí.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Stahování a rychlé profily" /><br/>
+      <sub><strong>Stahování a rychlé profily</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Procházení a živá detekce" /><br/>
+      <sub><strong>Procházení a živá detekce</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Stahování a živý průběh" /><br/>
+      <sub><strong>Stahování a živý průběh</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Vlastní profily" /><br/>
+      <sub><strong>Vlastní profily</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox stahuje z **YouTube** a **více než 2 000 dalších webů s videem, zv
 
 ## <a id="install"></a>📥 Instalace
 
-**Požadavky:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon a Intel) · Linux (AppImage, Flatpak nebo tar.gz) — bez potřeby Pythonu, FFmpeg nebo nástrojů příkazového řádku.
+**Požadavky:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon a Intel) · Linux (AppImage, Flatpak nebo tar.gz) · Android 8.0+ (APK) — bez potřeby Pythonu, FFmpeg nebo nástrojů příkazového řádku.
 
 | Platforma | Stažení | Poznámky |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standardní instalátor NSIS (`Setup.exe`) nebo přenosná verze bez instalace (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Přetáhněte do `Applications` (Apple Silicon a Intel), nebo nainstalujte přes Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), balíček Flatpak nebo přenosný archiv `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK pro Android 8.0+ rozdělené podle ABI (`arm64-v8a`, `x86_64` nebo `universal`) s aktualizacemi přímo v aplikaci. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Získat nejnovější vydání**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Hlášení chyb, překlady (50 jazyků), vylepšení uživatelského rozhraní a
 
 Creelbox je univerzální desktopový nástroj pro osobní použití. Za to, co s ním stahujete a zda na to máte právo, odpovídáte vy — včetně podmínek jednotlivých webů a autorského zákona ve vaší zemi. Nepoužívejte jej ke kopírování ani šíření děl, k nimž nemáte oprávnění; autoři nenesou žádnou odpovědnost za zneužití.
 
-Vydáno pod licencí [**GNU General Public License v3.0 nebo novější (GPLv3)**](../../LICENSE) — zdarma, s otevřeným zdrojovým kódem a navždy vaše. Creelbox vznikl jako fork projektu pod licencí GPLv3 od Antonia Orionuse, jehož autorská upozornění zůstávají v souborech `LICENSE` a `THIRD_PARTY_NOTICES.txt`, jak tato licence vyžaduje; Creelbox není tímto projektem, nenese žádnou jeho značku a není jeho autorem podporováno ani schváleno. Chyby zde patří do [tohoto repozitáře](https://github.com/MFayizE/creelbox/issues).
+Vydáno pod licencí [**GNU General Public License v3.0 nebo novější (GPLv3)**](../../LICENSE) — zdarma, s otevřeným zdrojovým kódem a navždy vaše. Creelbox vznikl jako fork projektu [Arroxy](https://github.com/Arroxy/Arroxy) od [Antonia Orionuse](https://github.com/antonio-orionus), jehož autorská upozornění zůstávají v souborech `LICENSE` a `THIRD_PARTY_NOTICES.txt`, jak tato licence vyžaduje; Creelbox není tímto projektem, nenese žádnou jeho značku a není jeho autorem podporováno ani schváleno. Chyby zde patří do [tohoto repozitáře](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Vydáno pod licencí [**GNU General Public License v3.0 nebo novější (GPLv3)*
 
 GPLv3 · Vytvořil <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Zpět nahoru</a>
 
-<sub>Poslední aktualizace: 2026-12-18.</sub>
+<sub>Poslední aktualizace: 2026-12-23.</sub>
 
 </div>

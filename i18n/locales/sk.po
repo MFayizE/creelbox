@@ -199,6 +199,10 @@ msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Toto video nemá titulky v jazykoch: {{languages}}."
 
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Táto položka už v príspevku nie je tam, kde bola. Vložte odkaz znova a vyberte z toho, čo príspevok obsahuje teraz."
+
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
 msgstr "Toto video je vekovo obmedzené a nedá sa stiahnuť bez prihláseného účtu."
@@ -2590,6 +2594,14 @@ msgstr "Prečo tento?"
 msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Prečo to profil vybral"
+
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Pozastaví sťahovanie cez merané mobilné dáta a na Wi-Fi ho automaticky obnoví."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Sťahovať iba cez Wi-Fi"
 
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."

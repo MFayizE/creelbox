@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Az univerzális asztali videóletöltő** YouTube-hoz és több mint 2000 másik webhelyhez — valódi beépített böngészővel.<br />Ingyenes, nyílt forráskódú, és örökre az Öné **Windowsra, macOS-re és Linuxra**.
+**Az univerzális videóletöltő** YouTube-hoz és több mint 2000 másik webhelyhez — valódi beépített böngészővel.<br />Ingyenes, nyílt forráskódú, és örökre az Öné **Windowsra, macOS-re, Linuxra és Androidra**.
 
 **Nincsenek hirdetések. Nincsenek fiókok. Nincsenek kéretlen ajánlatok. Semmi nem hagyja el a gépét, csak maga a letöltés.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox Androidra
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+Natív mobilélmény **Android 8.0+** rendszerre — Capacitorral készült, beépített `yt-dlp` + QuickJS-ng, veszteségmentes HD-egyesítés az eszközön a `MediaMuxer` segítségével, hivatkozások fogadása a megosztási menüből (`Megosztás → Creelbox`), beépített, reklámmentes Felfedezés böngésző az oldalon lévő hivatkozások élő felismerésével, SAF-mappaválasztó és háttérben futó letöltések előtér-szolgáltatással.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Letöltés és gyorsprofilok" /><br/>
+      <sub><strong>Letöltés és gyorsprofilok</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Felfedezés és élő felismerés" /><br/>
+      <sub><strong>Felfedezés és élő felismerés</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Letöltések és élő folyamatjelzés" /><br/>
+      <sub><strong>Letöltések és élő folyamatjelzés</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Egyéni profilok" /><br/>
+      <sub><strong>Egyéni profilok</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ A Creelbox letölt a **YouTube-ról** és **több mint 2000 másik videó-, hang
 
 ## <a id="install"></a>📥 Telepítés
 
-**Követelmények:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon és Intel) · Linux (AppImage, Flatpak vagy tar.gz) — nincs szükség Pythonra, FFmpegre vagy parancssori eszközökre.
+**Követelmények:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon és Intel) · Linux (AppImage, Flatpak vagy tar.gz) · Android 8.0+ (APK) — nincs szükség Pythonra, FFmpegre vagy parancssori eszközökre.
 
 | Platform | Letöltés | Megjegyzések |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Hagyományos NSIS-telepítő (`Setup.exe`) vagy telepítést nem igénylő hordozható (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Húzza az `Applications` mappába (Apple Silicon és Intel), vagy telepítse Homebrew caskon keresztül. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak csomag vagy hordozható `.tar.gz` archívum. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ APK-k ABI szerint bontva (`arm64-v8a`, `x86_64` vagy `universal`), alkalmazáson belüli frissítővel. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Legújabb kiadás letöltése**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ Hibajelentések, fordítások (50 nyelv), felületi finomítások és pull reque
 
 A Creelbox személyes használatra szánt általános célú asztali eszköz. Ön felel azért, mit tölt le vele, és van-e hozzá joga — beleértve a webhelyek feltételeit és a lakóhelye szerinti szerzői jogi törvényeket. Ne használja olyan mű másolására vagy terjesztésére, amelyre nincs jogosultsága; a szerzők nem vállalnak felelősséget a visszaélésekért.
 
-A [**GNU General Public License v3.0 vagy újabb (GPLv3)**](../../LICENSE) alatt jelenik meg — ingyenes, nyílt forráskódú, és az Öné marad. A Creelbox Antonio Orionus egy GPLv3-as projektjének elágazásaként indult, akinek szerzői jogi megjegyzései a licenc előírásának megfelelően megmaradnak a `LICENSE` és `THIRD_PARTY_NOTICES.txt` fájlokban; a Creelbox nem az a projekt, nem viseli annak arculatát, és a szerzője sem támogatja vagy tartja karban. Az itt talált hibák [ebbe a tárolóba](https://github.com/MFayizE/creelbox/issues) tartoznak.
+A [**GNU General Public License v3.0 vagy újabb (GPLv3)**](../../LICENSE) alatt jelenik meg — ingyenes, nyílt forráskódú, és az Öné marad. A Creelbox [Antonio Orionus](https://github.com/antonio-orionus) [Arroxy](https://github.com/Arroxy/Arroxy) nevű projektjének elágazásaként indult, akinek szerzői jogi megjegyzései a licenc előírásának megfelelően megmaradnak a `LICENSE` és `THIRD_PARTY_NOTICES.txt` fájlokban; a Creelbox nem az a projekt, nem viseli annak arculatát, és a szerzője sem támogatja vagy tartja karban. Az itt talált hibák [ebbe a tárolóba](https://github.com/MFayizE/creelbox/issues) tartoznak.
 
 ---
 
@@ -421,6 +421,6 @@ A [**GNU General Public License v3.0 vagy újabb (GPLv3)**](../../LICENSE) alatt
 
 GPLv3 · Készítette: <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Vissza a tetejére</a>
 
-<sub>Utolsó frissítés: 2026-12-18.</sub>
+<sub>Utolsó frissítés: 2026-12-23.</sub>
 
 </div>

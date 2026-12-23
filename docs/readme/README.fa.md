@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**دانلودر ویدیوی دسکتاپ همه‌کاره** برای YouTube و بیش از ۲۰۰۰ سایت دیگر — همراه با یک مرورگر واقعی داخلی.<br />رایگان، متن‌باز، و متعلق به شما برای استفاده در **Windows، macOS و Linux**.
+**دانلودر ویدیوی همه‌کاره** برای YouTube و بیش از ۲۰۰۰ سایت دیگر — همراه با یک مرورگر واقعی داخلی.<br />رایگان، متن‌باز، و متعلق به شما برای استفاده در **Windows، macOS، Linux و Android**.
 
 **بدون تبلیغات. بدون حساب کاربری. بدون فروش اضافی. هیچ‌چیز جز خودِ دانلود از دستگاه شما خارج نمی‌شود.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox برای Android
 
-Native mobile experience for **Android 8.0+** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads.
+تجربهٔ بومی موبایل برای **Android 8.0+** — ساخته‌شده با Capacitor، همراه با `yt-dlp` + QuickJS-ng داخلی، ادغام HD بدون افت کیفیت روی خود دستگاه با `MediaMuxer`، دریافت پیوند از منوی اشتراک‌گذاری (`اشتراک‌گذاری → Creelbox`)، مرورگر داخلی کاوش بدون تبلیغات با شناسایی زندهٔ پیوندهای صفحه، انتخاب پوشهٔ ذخیره با SAF و دانلود در پس‌زمینه با سرویس پیش‌زمینه.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="دانلود و نمایه‌های سریع" /><br/>
+      <sub><strong>دانلود و نمایه‌های سریع</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="کاوش و شناسایی زنده" /><br/>
+      <sub><strong>کاوش و شناسایی زنده</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="دانلودها و پیشرفت زنده" /><br/>
+      <sub><strong>دانلودها و پیشرفت زنده</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="نمایه‌های سفارشی" /><br/>
+      <sub><strong>نمایه‌های سفارشی</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox از **YouTube** و **بیش از ۲۰۰۰ سایت ویدیویی، ص
 
 ## <a id="install"></a>📥 نصب
 
-**پیش‌نیازها:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak یا tar.gz) — بدون نیاز به Python، FFmpeg یا ابزارهای CLI.
+**پیش‌نیازها:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak یا tar.gz) · Android 8.0+ (APK) — بدون نیاز به Python، FFmpeg یا ابزارهای CLI.
 
 | پلتفرم | دانلود | یادداشت‌ها |
 | :--- | :--- | :--- |
 | **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | نصب‌کننده استاندارد NSIS (`Setup.exe`) یا نسخه پرتابل بدون نیاز به نصب (`.exe`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | کشیدن به `Applications` (Apple Silicon & Intel)، یا نصب از طریق Homebrew cask. |
 | **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`)، بسته Flatpak، یا آرشیو پرتابل `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ ABI-split APKs (`arm64-v8a`, `x86_64`, or `universal`) with in-app updater. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | فایل‌های APK برای Android 8.0+ به تفکیک ABI ‏(`arm64-v8a`، `x86_64` یا `universal`) با به‌روزرسانی درون‌برنامه‌ای. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**دریافت آخرین نسخه**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -407,7 +407,7 @@ bun run dist:win     # بسته‌بندی اهداف Windows هنگام اجر�
 
 Creelbox یک ابزار دسکتاپ چندمنظوره برای استفاده شخصی است. آنچه با آن دانلود می‌کنید و اینکه آیا حق آن را دارید، بر عهده خودتان است — از جمله شرایط سایت و قانون کپی‌رایت محل زندگی‌تان. از آن برای کپی یا توزیع مجدد کاری که حق آن را ندارید استفاده نکنید؛ نویسندگان هیچ مسئولیتی در قبال سوءاستفاده نمی‌پذیرند.
 
-منتشرشده تحت [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — رایگان، متن‌باز و متعلق به شما. Creelbox به عنوان یک انشعاب (fork) از پروژه GPLv3 توسط Antonio Orionus آغاز شد، که اعلامیه‌های کپی‌رایت او طبق الزامات آن مجوز در `LICENSE` و `THIRD_PARTY_NOTICES.txt` باقی می‌مانند؛ Creelbox آن پروژه نیست، هیچ‌کدام از برندهای آن را ندارد و توسط نویسنده آن تأیید یا پشتیبانی نمی‌شود. باگ‌های اینجا مربوط به [این مخزن](https://github.com/MFayizE/creelbox/issues) هستند.
+منتشرشده تحت [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — رایگان، متن‌باز و متعلق به شما. Creelbox به عنوان یک انشعاب (fork) از پروژه [Arroxy](https://github.com/Arroxy/Arroxy) توسط [Antonio Orionus](https://github.com/antonio-orionus) آغاز شد، که اعلامیه‌های کپی‌رایت او طبق الزامات آن مجوز در `LICENSE` و `THIRD_PARTY_NOTICES.txt` باقی می‌مانند؛ Creelbox آن پروژه نیست، هیچ‌کدام از برندهای آن را ندارد و توسط نویسنده آن تأیید یا پشتیبانی نمی‌شود. باگ‌های اینجا مربوط به [این مخزن](https://github.com/MFayizE/creelbox/issues) هستند.
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox یک ابزار دسکتاپ چندمنظوره برای استفاده
 
 GPLv3 · ساخته‌شده توسط <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ بازگشت به بالا</a>
 
-<sub>آخرین به‌روزرسانی: 2026-12-18.</sub>
+<sub>آخرین به‌روزرسانی: 2026-12-23.</sub>
 
 </div>

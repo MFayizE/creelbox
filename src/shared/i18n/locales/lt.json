@@ -63,6 +63,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Šiame vaizdo įraše nėra subtitrų šiomis kalbomis: {{languages}}.",
+		"sourceItemMissing": "Šio elemento įraše nebėra ten, kur jis buvo. Dar kartą įklijuokite nuorodą ir pasirinkite iš to, kas įraše yra dabar.",
 		"ytdlp": {
 			"ageRestricted": "Šis vaizdo įrašas turi amžiaus apribojimą, todėl jo negalima atsisiųsti be prisijungusios paskyros.",
 			"botBlock": "Svetainės apsauga nuo robotų sustabdė šį atsisiuntimą. Šiek tiek palaukite ir bandykite dar kartą arba atsisiųskite vienu metu mažiau vaizdo įrašų. Jei vis tiek nepavyksta, tai gali būti laikinas svetainės pusės pakeitimas – Creelbox atnaujina atsisiuntimo variklį paleidžiant, todėl pataisa atsiras automatiškai, vos tik bus išleista.",
@@ -855,6 +856,10 @@
 		"whyTitle": "Kodėl profilis pasirinko šį"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Pristabdo atsisiuntimus naudojant ribojamus mobiliuosius duomenis ir automatiškai tęsia prisijungus prie „Wi-Fi“.",
+			"label": "Atsisiųsti tik per „Wi-Fi“"
+		},
 		"appearance": {
 			"aboutDesc": "Versija ir licencija, dalijimasis ir pranešimas, jei kas nors neveikia.",
 			"language": "Kalba",
