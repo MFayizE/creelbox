@@ -6,6 +6,7 @@ import {settleReportedSubtitle, type CallerOutput, type CallerSubtitlesWorkflowI
 import type {SubtitleOptions} from '@shared/preparedJob.js'
 import {STATUS_KEY, type SubtitleFormat} from '@shared/schemas.js'
 import type {Site} from '@shared/sites/index.js'
+import type {SourceItem} from '@shared/sourceItem.js'
 import {planSubtitleTracks, type SubtitleMaps, type SubtitlePlan} from '@shared/subtitleTracks.js'
 import {sanitizeSubtitleMap} from '@shared/ytdlp/subtitleMap.js'
 import {logger} from '../subtitlePostProcess.js'
@@ -58,16 +59,37 @@ export async function eagerSubtitleLists(infoJsonPaths: readonly (string | undef
 const LISTING_FILE_NAME = '_creelbox.subtitles.info.json'
 const REPORT_FILE_NAME = '_creelbox.subtitles.report.json'
 
-export type SavedListing = {kind: 'saved'; lists: SubtitleLists} | {kind: 'not-info-json'} | {kind: 'unwritable'; raw: string}
+const listedPostSchema = z.object({_type: z.enum(['playlist', 'multi_video']), entries: z.array(z.unknown()).nullable().catch(null)}).loose()
+
+// The item in a post's listing, as info-json text; null when the post has none
+// at that position. Text that is no post's listing is returned as it is.
+function listedItem(stdout: string): string | null {
+	let json: unknown
+	try {
+		json = JSON.parse(stdout)
+	} catch {
+		return stdout
+	}
+	const post = listedPostSchema.safeParse(json)
+	if (!post.success) return stdout
+	const item = post.data.entries?.[0]
+	return item === null || item === undefined ? null : JSON.stringify(item)
+}
+
+export type SavedListing = {kind: 'saved'; lists: SubtitleLists} | {kind: 'item-missing'} | {kind: 'not-info-json'} | {kind: 'unwritable'; raw: string}
 
 // A subtitle listing's stdout, saved in the job's temp folder for the fetch
 // to load. A write the disk refuses (full, or the folder gone) is returned,
 // not thrown: what it costs the job is the phase's call (ADR 0002).
-export async function saveSubtitleListing(stdout: string, tempDir: string): Promise<SavedListing> {
+// One item of a post is listed as the post holding that item alone; what is
+// saved is the item, which is what the fetch loads.
+export async function saveSubtitleListing(stdout: string, tempDir: string, sourceItem?: SourceItem): Promise<SavedListing> {
 	const path = join(tempDir, LISTING_FILE_NAME)
-	const lists = parseSubtitleLists(stdout, path)
+	const listing = sourceItem ? listedItem(stdout) : stdout
+	if (listing === null) return {kind: 'item-missing'}
+	const lists = parseSubtitleLists(listing, path)
 	if (!lists) return {kind: 'not-info-json'}
-	return writeFile(path, stdout, 'utf8').then(
+	return writeFile(path, listing, 'utf8').then(
 		(): SavedListing => ({kind: 'saved', lists}),
 		(err: unknown): SavedListing => ({kind: 'unwritable', raw: `${path}: ${err instanceof Error ? err.message : String(err)}`})
 	)
@@ -132,8 +154,15 @@ export function endWithoutFetching(ctx: PhaseContext, outcome: PhaseOutcome): Ph
 
 // The yt-dlp run that fetches the planned tracks from the lists' info-json
 // and reports what it wrote.
-export function subtitleFetchRequest(plan: SubtitlePlan, opts: {url: string; output: CallerOutput; format: SubtitleFormat; lists: SubtitleLists; tempDir: string}): CallerSubtitlesWorkflowInput {
-	return {kind: 'subtitles', url: opts.url, output: {...opts.output, report: {subtitles: subtitleReportFile(opts.tempDir)}}, subtitles: {tracks: plan.tracks.map(track => ({key: track.requestKey, auto: track.auto})), format: opts.format}, loadInfoJsonPath: opts.lists.infoJsonPath}
+export function subtitleFetchRequest(plan: SubtitlePlan, opts: {url: string; sourceItem?: SourceItem; output: CallerOutput; format: SubtitleFormat; lists: SubtitleLists; tempDir: string}): CallerSubtitlesWorkflowInput {
+	return {
+		kind: 'subtitles',
+		url: opts.url,
+		...(opts.sourceItem ? {sourceItem: opts.sourceItem} : {}),
+		output: {...opts.output, report: {subtitles: subtitleReportFile(opts.tempDir)}},
+		subtitles: {tracks: plan.tracks.map(track => ({key: track.requestKey, auto: track.auto})), format: opts.format},
+		loadInfoJsonPath: opts.lists.infoJsonPath
+	}
 }
 
 // yt-dlp's `requested_subtitles`, one JSON line per video: each track key it

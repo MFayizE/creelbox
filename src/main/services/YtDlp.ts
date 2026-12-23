@@ -9,6 +9,7 @@ import {redactArgs} from 'yt-dlp-bridge/redaction'
 import {createStreamTextReader} from 'yt-dlp-bridge/runner'
 import {cookiesFromBrowserArg, resolveCookies, type ResolvedCookies} from './cookiesResolver.js'
 import {nonEmpty} from '@shared/format.js'
+import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {unknownToMessage} from '@main/utils/errorFactory.js'
 import {parseProxySetting, proxyForLog, proxyRouteKey} from '@main/utils/proxyUrl.js'
 import {requestSiteFor, siteForUrl} from '@shared/sites/index.js'
@@ -94,6 +95,8 @@ export type YtDlpResult =
 			// cooldown, a refused session, a stop): yt-dlp never ran, so the
 			// result says nothing about the site or the account.
 			heldBeforeLaunch?: true
+			// Another item is at the position this run asked for in a post.
+			sourceItemMissing?: true
 			// A signed-in run refused before launch because the Explore session
 			// is not usable for it (signed out, no cookies for its host, an
 			// unwritable jar): nothing reached the site, and the run may go on
@@ -159,6 +162,8 @@ interface InvokeOptions {
 	jsRuntime: YtDlpJsRuntime | null
 	e2eMode?: E2eHarnessMode
 	args: string[]
+	// The run names a post's item by id, so yt-dlp stops when another is in its place.
+	asksForItemId?: boolean
 	cwd?: string
 	tokenService: TokenService
 	cookies?: ResolvedCookies | null
@@ -232,6 +237,10 @@ async function ensureRunFolder(cwd: string): Promise<YtDlpResult | null> {
 		return {kind: 'exit-error', exitCode: -1, errorKind: code === 'ENOSPC' ? 'outOfDiskSpace' : 'outputNotWritable', rawError: unknownToMessage(error), stdout: '', stderr: ''}
 	}
 }
+
+// yt-dlp's exit once `--break-match-filters` stops it, which Creelbox passes
+// only with the id of a post's item.
+const STOPPED_BY_FILTER_EXIT = 101
 
 function probeTimedOut(): Extract<YtDlpResult, {kind: 'exit-error'}> {
 	return {kind: 'exit-error', exitCode: -1, errorKind: 'unknown', rawError: PROBE_TIMEOUT_MESSAGE, stdout: '', stderr: ''}
@@ -454,6 +463,11 @@ async function spawnCollect(opts: InvokeOptions, strategy: RetryStrategy, cookie
 				return
 			}
 			drainStreams()
+			// Before stderr is read for a cause: this exit says all there is, on empty output.
+			if (code === STOPPED_BY_FILTER_EXIT && opts.asksForItemId) {
+				finish({kind: 'exit-error', exitCode: code, errorKind: 'unknown', rawError: SOURCE_ITEM_MISSING_MESSAGE, stdout: streams.stdout, stderr: streams.stderr, sourceItemMissing: true})
+				return
+			}
 			if (code === 0) {
 				finish({
 					kind: 'success',
@@ -709,6 +723,7 @@ export class YtDlp {
 				jsRuntime: this._jsRuntime,
 				e2eMode: this.opts.e2eMode,
 				args: plan.args,
+				asksForItemId: 'sourceItem' in req && req.sourceItem?.id !== undefined,
 				...(plan.cwd === undefined ? {} : {cwd: plan.cwd}),
 				tokenService: this.tokenService,
 				cookies,

@@ -1,0 +1,1 @@
+Quick Download and Interactive now download every item you choose from a post with several videos, such as an Instagram carousel, each as its own row and file. If the post changes before an item downloads, its row says so.

@@ -1,8 +1,9 @@
 import {describe, expect, it} from 'vite-plus/test'
-import {bindFilenameTemplate, compileFilenameTemplate} from '@shared/filenameTemplate.js'
+import {bindFilenameTemplate, compileFilenameTemplate, sourceItemSuffix} from '@shared/filenameTemplate.js'
 import {bindJobFilenameTemplate, singleTemplateMeta} from '@renderer/store/wizard/outputTemplates.js'
 import {canMatchDownloadsById, canScanPlaylistFolder, canWriteM3u, playlistEntryTemplateMeta, playlistSelectionInFlight, templateOwnsDirs, videoProbeTemplateMeta} from '@shared/outputTemplates.js'
 import type {PlaylistSelection} from '@shared/schemas.js'
+import type {SourceItem} from '@shared/sourceItem.js'
 import type {PlaylistEntry} from '@shared/types.js'
 
 const ENTRY: PlaylistEntry = {id: '7::e1', url: 'https://example.com/e1', title: 'First', thumbnail: '', playlistIndex: 7, videoId: 'e1', uploader: 'Blender Foundation', uploadDate: '20260803'}
@@ -181,5 +182,54 @@ describe('playlistSelectionInFlight', () => {
 		const hydrated = bindJobFilenameTemplate('{title} [{id}]', meta, '/home/u/Videos', playlistSelectionInFlight(VIDEO, YOUTUBE))
 		const flat = bindJobFilenameTemplate('{title} [{id}]', meta, '/home/u/Videos', playlistSelectionInFlight(VIDEO, []))
 		expect(hydrated.length).toBeGreaterThan(flat.length)
+	})
+})
+
+describe('bindJobFilenameTemplate for one item of a post', () => {
+	const META = {title: 'Video by someone', id: 'BQ0dTpOhuHT'}
+	const IN_FLIGHT = {formats: null, subtitleLanguages: []}
+	const ITEM = {index: 2, id: 'BQ0dTpOhuHT'}
+	const bind = (template: string, sourceItem?: SourceItem): string => bindJobFilenameTemplate(template, META, '/tmp', IN_FLIGHT, sourceItemSuffix(template, sourceItem))
+
+	it('adds the id only when the name has none', () => {
+		expect(bind('{title}', ITEM)).toBe('Video by someone [BQ0dTpOhuHT]')
+		expect(bind('{title} [{id}]', ITEM)).toBe('Video by someone [BQ0dTpOhuHT]')
+		expect(bind('{id} {title}', ITEM)).toBe('BQ0dTpOhuHT Video by someone')
+	})
+
+	it('adds nothing for a row that is no item', () => {
+		expect(bind('{title}')).toBe('Video by someone')
+	})
+
+	it('adds it when only a folder has the id, since the files are then named alike', () => {
+		expect(bind('{id}/{title}', ITEM)).toBe('Video by someone [BQ0dTpOhuHT]')
+	})
+
+	it('adds the position when the item has no id', () => {
+		expect(bind('{title}', {index: 2})).toBe('Video by someone [2]')
+	})
+
+	// Two items without an id would otherwise share one name.
+	it('adds the position beside {id} when the item has no id', () => {
+		const item = {index: 2}
+		const meta = {title: META.title}
+		const bindWithoutId = (template: string): string => bindJobFilenameTemplate(template, meta, '/tmp', IN_FLIGHT, sourceItemSuffix(template, item))
+		expect(bindWithoutId('{title} [{id}]')).toBe('Video by someone [{id}] [2]')
+		// An unusable template: the default takes its place.
+		expect(bindWithoutId('{not-a-token}')).toBe('Video by someone [{id}] [2]')
+	})
+
+	// `%(_absent|%)s` is how a template says a plain `%` (see templateLiteral).
+	it('keeps yt-dlp from reading a field in an id', () => {
+		const item = {index: 1, id: '100%(title)s'}
+		expect(compileFilenameTemplate(bind('{title}', item))).toEqual({ok: true, template: 'Video by someone [100%(_absent|%)s(title)s].%(ext)s'})
+	})
+
+	it('does not repeat the id when an unusable template falls back to the default', () => {
+		expect(bindFilenameTemplate('{title} [{id}]', META, {outputDir: '/tmp', platform: 'linux', inFlight: IN_FLIGHT}, sourceItemSuffix('{not-a-token}', ITEM))).toMatchObject({ok: true, template: 'Video by someone [BQ0dTpOhuHT]'})
+	})
+
+	it('writes characters no filename holds as it writes them for any value', () => {
+		expect(bind('{title}', {index: 1, id: 'a/b:{id}'})).toBe('Video by someone [a_b__id_]')
 	})
 })

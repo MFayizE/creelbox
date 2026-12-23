@@ -5,7 +5,7 @@ import {RESET_WIZARD_STATE} from '@renderer/store/wizard/commands.js'
 import {hydrateBulkMetadata, nextBulkMetadataRunId} from '@renderer/store/wizard/bulkMetadataHydration.js'
 import {buildMockAppApi} from '../shared/mockAppApi.js'
 import {ok} from '@shared/result.js'
-import type {ProbeResult} from '@shared/types.js'
+import type {PlaylistEntry, ProbeResult} from '@shared/types.js'
 
 function resetStore() {
 	useAppStore.setState({...RESET_WIZARD_STATE, initialized: false, initializing: false, settings: null, wizardOutputDir: '', queue: []})
@@ -252,5 +252,37 @@ describe('playlist placeholder trigger', () => {
 
 		expect(vi.mocked(api.downloads.probe).mock.calls.length).toBeLessThan(targets.length)
 		expect(useAppStore.getState().bulkMetadataStatus).toBe('done')
+	})
+})
+
+describe('playlist hydration — items of a post', () => {
+	// A hydration probe asks for a URL as one video. An item's URL is the whole
+	// post's, so the answer is a list, which would mark the row a playlist and
+	// take it out of the selection.
+	it('never probes an item, and still hydrates the untitled rows beside it', async () => {
+		const api = buildMockAppApi()
+		const POST = 'https://www.instagram.com/p/post/'
+		const PLAIN = 'https://example.com/plain'
+		const entries: PlaylistEntry[] = [
+			{id: '1::a', url: POST, title: 'Untitled · #1', thumbnail: '', playlistIndex: 1, videoId: 'a', titleIsPlaceholder: true, sourceItem: {index: 1, id: 'a'}},
+			{id: '2::b', url: POST, title: 'Untitled · #2', thumbnail: '', playlistIndex: 2, videoId: 'b', titleIsPlaceholder: true, sourceItem: {index: 2, id: 'b'}},
+			{id: '3::c', url: PLAIN, title: 'Untitled · #3', thumbnail: '', playlistIndex: 3, videoId: 'c', titleIsPlaceholder: true}
+		]
+		const list: ProbeResult = {kind: 'playlist', extractor: 'Instagram', extractorKey: 'Instagram', webpageUrl: POST, isAudioOnlySource: false, playlistTitle: 'Post', playlistId: 'post', isMultiVideo: false, entries}
+		vi.mocked(api.downloads.probe).mockImplementation(async input => (input.url === PLAIN ? ok(VIDEO_PROBE()) : ok(list)))
+		window.appApi = api
+		useAppStore.setState({wizardMode: 'playlist', wizardUrl: POST})
+
+		await useAppStore.getState().reloadPlaylistWithScope({items: {kind: 'app-limit'}})
+		await vi.waitFor(() => expect(useAppStore.getState().playlistItems[2]?.title).toBe('Real Part Title'))
+
+		expect(
+			vi
+				.mocked(api.downloads.probe)
+				.mock.calls.filter(([input]) => input.playlistMode === 'video')
+				.map(([input]) => input.url)
+		).toEqual([PLAIN])
+		expect(useAppStore.getState().playlistItems.some(entry => entry.isContainer)).toBe(false)
+		expect(useAppStore.getState().selectedPlaylistItemIds).toEqual(['1::a', '2::b', '3::c'])
 	})
 })

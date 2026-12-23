@@ -11,6 +11,7 @@ import {CookielessRetry} from '@main/services/download/cookielessRetry.js'
 import log from 'electron-log/main.js'
 import type {ExploreGateRefusal} from '@shared/escalationSchemas.js'
 import {STATUS_KEY, type ExploreSignInState} from '@shared/schemas.js'
+import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import type {ResolvedStartDownloadInput} from '@shared/types.js'
 import type {YtDlpRequest, YtDlpResult, YtDlpRunOptions, YtDlpSignal} from '@main/services/YtDlp.js'
 import {explorePorts} from '../helpers/explorePorts.js'
@@ -617,6 +618,28 @@ describe('VideoPhase: a job its site started signed in (ADR 0022)', () => {
 
 		expect(await VideoPhase.run(ctx)).toMatchObject({kind: 'hard-failed'})
 		expect(identities(run)).toEqual(['configured'])
+		expect(canEscalate).not.toHaveBeenCalled()
+	})
+})
+
+// The site answered and the item is not where it was: no account changes that,
+// and the answer says nothing about the sign-in.
+describe('an item no longer at its position in the post', () => {
+	const ITEM_MISSING: YtDlpResult = {kind: 'exit-error', exitCode: 101, errorKind: 'unknown', rawError: SOURCE_ITEM_MISSING_MESSAGE, stdout: '', stderr: '', sourceItemMissing: true}
+	const POST = {url: 'https://www.instagram.com/p/post/', sourceItem: {index: 2, id: 'media-2'}} as const
+
+	it('takes no anonymous launch and records nothing for a job its site started signed in', async () => {
+		const evidence: string[] = []
+		const {ctx, run} = makeCtx({runs: [ITEM_MISSING], input: {...POST, job: {...YOUTUBE_JOB, extractor: 'Instagram', extractorKey: 'Instagram'}, auth: 'exploreSession', authBasis: 'siteDefault'}, signedIn: true, evidence})
+		expect(await VideoPhase.run(ctx)).toMatchObject({kind: 'hard-failed', error: {sourceItemMissing: true}})
+		expect(run).toHaveBeenCalledOnce()
+		expect(evidence).toEqual([])
+	})
+
+	it('never escalates an anonymous job', async () => {
+		const {ctx, run, canEscalate} = makeCtx({runs: [ITEM_MISSING], input: {...POST, job: {...YOUTUBE_JOB, extractor: 'Instagram', extractorKey: 'Instagram'}}, signedIn: true})
+		expect((await VideoPhase.run(ctx)).kind).toBe('hard-failed')
+		expect(run).toHaveBeenCalledOnce()
 		expect(canEscalate).not.toHaveBeenCalled()
 	})
 })

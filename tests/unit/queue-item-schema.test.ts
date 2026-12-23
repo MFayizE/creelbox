@@ -72,4 +72,20 @@ describe('queue item schema', () => {
 		const parsed = queueItemSchema.safeParse(makeItem({id: 'old', status: 'probing', probeMode: 'video', job: unresolved}))
 		expect(parsed.success && parsed.data.probeTake).toBeUndefined()
 	})
+
+	it('keeps the item of a post a row stands for, and refuses one yt-dlp cannot be asked for', () => {
+		const row = makeItem({id: 'item', status: 'pending'})
+		expect(queueItemSchema.parse({...row, sourceItem: {index: 2, id: 'BQ0dTpOhuHT'}}).sourceItem).toEqual({index: 2, id: 'BQ0dTpOhuHT'})
+		expect(queueItemSchema.parse({...row, sourceItem: {index: 2}}).sourceItem).toEqual({index: 2})
+		expect(queueItemSchema.parse(row).sourceItem).toBeUndefined()
+		for (const sourceItem of [{index: 0}, {index: 1.5}, {index: 1, id: ''}, {index: 1, id: 'a\nb'}, {index: 1, id: 'a\0b'}, {index: 1, id: '\uD800'}]) expect(queueItemSchema.safeParse({...row, sourceItem}).success).toBe(false)
+	})
+
+	it('refuses an item of a post on a placeholder, and beside a probe info-json', () => {
+		const unresolved = {kind: 'unresolved', extractor: '', extractorKey: ''} as const
+		const placeholder = makeItem({id: 'probing', status: 'probing', probeMode: 'auto', job: unresolved})
+		expect(queueItemSchema.safeParse({...placeholder, sourceItem: {index: 1, id: 'a'}}).success).toBe(false)
+		const row = makeItem({id: 'item', status: 'pending'})
+		expect(queueItemSchema.safeParse({...row, sourceItem: {index: 1, id: 'a'}, probeInfoJsonRef: {id: 'ref', createdAt: '2026-06-14T00:00:00.000Z'}}).success).toBe(false)
+	})
 })

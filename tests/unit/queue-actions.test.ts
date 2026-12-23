@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vite-plus/test'
-import {canApplyQueueActionToItem, planQueueAction} from '@shared/queueActions.js'
+import {admitAgainstLive, canApplyQueueActionToItem, planQueueAction} from '@shared/queueActions.js'
+import type {QueueItem} from '@shared/types.js'
 import {makeItem} from '../shared/fixtures.js'
 
 describe('planQueueAction', () => {
@@ -74,5 +75,33 @@ describe('planQueueAction', () => {
 
 	it('keeps output-target planning out of the generic queue command action set', () => {
 		expect(canApplyQueueActionToItem('change-output-target', makeItem({id: 'fresh', status: 'pending', lastJobId: undefined, tempDir: undefined, progressPercent: 0}))).toBe(true)
+	})
+})
+
+describe('admitAgainstLive', () => {
+	const POST = 'https://www.instagram.com/p/post/'
+	const item = (id: string, index: number, overrides: Partial<QueueItem> = {}): QueueItem => makeItem({id, status: 'pending', url: POST, sourceItem: {index, id: `media-${index}`}, ...overrides})
+
+	it('admits every item of one post, though they share its URL', () => {
+		const admission = admitAgainstLive([item('a', 1), item('b', 2), item('c', 3)], [])
+		expect(admission).toMatchObject({ok: true, skippedAlreadyQueued: 0})
+		expect(admission.ok && admission.admitted.map(row => row.id)).toEqual(['a', 'b', 'c'])
+	})
+
+	it('leaves out and counts only the items already live', () => {
+		const admission = admitAgainstLive([item('a', 1), item('b', 2)], [item('live', 1), item('finished', 2, {status: 'done'})])
+		expect(admission).toMatchObject({ok: true, skippedAlreadyQueued: 1})
+		expect(admission.ok && admission.admitted.map(row => row.id)).toEqual(['b'])
+	})
+
+	it('refuses a batch whose items are all live', () => {
+		expect(admitAgainstLive([item('a', 1), item('b', 2)], [item('live-1', 1), item('live-2', 2)])).toMatchObject({ok: false, duplicate: {id: 'a'}})
+	})
+
+	it('still queues an ordinary URL once, however often it is listed', () => {
+		const row = (id: string): QueueItem => makeItem({id, status: 'pending', url: 'https://youtu.be/x'})
+		const admission = admitAgainstLive([row('first'), row('repeat')], [])
+		expect(admission.ok && admission.admitted.map(entry => entry.id)).toEqual(['first'])
+		expect(admitAgainstLive([row('again')], [row('live')]).ok).toBe(false)
 	})
 })

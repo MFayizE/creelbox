@@ -67,6 +67,8 @@ async function downloadEscalation<R extends SignedInRun>(ctx: PhaseContext, run:
 // A pause or cancel landing in between always wins.
 export async function settleWithExploreSession<R extends SignedInRun>(ctx: PhaseContext, first: R, flow: SignedInFlow<R>): Promise<SignedInFlowResult<R>> {
 	const {active} = ctx
+	// The site answered, without the item: an account changes nothing about that.
+	if (first.result.kind === 'exit-error' && first.result.sourceItemMissing) return {kind: 'run', run: first}
 	const jobId = active.job.id
 	// The job's URL decides which Explore cookies it runs on, as in YtDlp.
 	const scope = exploreCookieScopeFor(active.input.url)

@@ -446,3 +446,23 @@ describe('QueueStore — needs-choice rows from 0.7.3', () => {
 		expect((await loadOk(store))[0]?.choice).toEqual({kind: 'list-size', loaded: 40, capped: true})
 	})
 })
+
+describe('QueueStore — items of a post', () => {
+	it('keeps every item of one post across a restart', async () => {
+		const [store] = await tempStore()
+		const url = 'https://www.instagram.com/p/post/'
+		await store.save([makeItem({id: 'a', status: 'pending', url, sourceItem: {index: 1, id: 'media-1'}}), makeItem({id: 'b', status: 'error', url, sourceItem: {index: 2}, error: {kind: 'unknown', raw: 'gone', sourceItemMissing: true}})])
+
+		const loaded = await loadOk(store)
+		expect(loaded.map(item => item.sourceItem)).toEqual([{index: 1, id: 'media-1'}, {index: 2}])
+		expect(loaded[1]?.error).toEqual({kind: 'unknown', raw: 'gone', sourceItemMissing: true})
+	})
+
+	it('loads every row of a queue saved before items existed, none of them an item', async () => {
+		const [store, dir] = await tempStore()
+		await fs.copyFile(path.join(import.meta.dirname, '../fixtures/queue/queue-0.7.2.json'), path.join(dir, 'queue.json'))
+		const loaded = await loadOk(store)
+		expect(loaded).toHaveLength(11)
+		expect(loaded.every(item => !('sourceItem' in item))).toBe(true)
+	})
+})

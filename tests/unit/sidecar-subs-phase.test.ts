@@ -5,6 +5,7 @@ import {join} from 'node:path'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import {SidecarSubsPhase} from '@main/services/phases/SidecarSubsPhase.js'
 import {STATUS_KEY} from '@shared/schemas.js'
+import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {AsyncStack} from '@main/services/phases/types.js'
 import type {PhaseContext, ActiveDownload} from '@main/services/phases/types.js'
 import type {DownloadJob, ResolvedStartDownloadInput} from '@shared/types.js'
@@ -467,5 +468,35 @@ describe('SidecarSubsPhase(embedAfter=true)', () => {
 		await SidecarSubsPhase(true).run(ctx)
 		expect(during).toBeDefined()
 		expect(ctx.active.ffmpegProcess).toBeUndefined()
+	})
+})
+
+describe('SidecarSubsPhase: one item of a post', () => {
+	const POST = 'https://www.instagram.com/p/post/'
+	const ITEM = {index: 2, id: 'media-2'}
+	const INFO = {id: 'media-2', title: 'Item Title', subtitles: {en: [{ext: 'vtt', name: 'English'}]}, automatic_captions: {}}
+	const LISTED = {_type: 'playlist', id: 'post', title: 'Post by someone', entries: [INFO]}
+	const ITEM_MISSING: YtDlpResult = {kind: 'exit-error', exitCode: 101, errorKind: 'unknown', rawError: SOURCE_ITEM_MISSING_MESSAGE, stdout: '', stderr: '', sourceItemMissing: true}
+	const itemInput = (): ResolvedStartDownloadInput => ({url: POST, outputDir: outDir, job: job(MANUAL_EN, {extractor: 'Instagram', extractorKey: 'Instagram'}), sourceItem: ITEM})
+
+	it('lists and fetches the item the video came from', async () => {
+		const ctx = makeCtx({input: itemInput(), fake: {listing: LISTED}})
+		expect(await SidecarSubsPhase(false).run(ctx)).toEqual({kind: 'completed'})
+		expect(runs(ctx).map(([req]) => [req.kind, 'sourceItem' in req && req.sourceItem])).toEqual([
+			['subtitle-listing', ITEM],
+			['subtitles', ITEM]
+		])
+		expect(JSON.parse(await readFile(join(tempDir, '_creelbox.subtitles.info.json'), 'utf8'))).toEqual(INFO)
+	})
+
+	// The video is saved: a subtitle failure stays soft, whatever its cause.
+	it.each<[string, FakeYtDlp]>([
+		['moved', {listingResult: ITEM_MISSING}],
+		['gone', {listing: {...LISTED, entries: []}}],
+		['gone, with no list of items', {listing: {...LISTED, entries: null}}]
+	])('keeps the video and reports the subtitles failed when the item has %s', async (_name, fake) => {
+		const ctx = makeCtx({input: itemInput(), fake})
+		expect(await SidecarSubsPhase(false).run(ctx)).toEqual({kind: 'soft-failed', status: STATUS_KEY.subtitlesFailed})
+		expect(runs(ctx)).toHaveLength(1)
 	})
 })

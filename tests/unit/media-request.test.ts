@@ -72,3 +72,11 @@ describe('buildMediaRequest', () => {
 		expect(req.resume).toEqual({loadInfoJsonPath: '/tmp/_creelbox.info.json'})
 	})
 })
+
+describe('buildMediaRequest for one item of a post', () => {
+	it('names the item, and names nothing for an ordinary link', () => {
+		const post = {url: 'https://www.instagram.com/p/post/', job: {...RANGED, extractor: 'Instagram', extractorKey: 'Instagram'}, outputDir: '/out'}
+		expect(buildMediaRequest({...post, sourceItem: {index: 2, id: 'media-2'}}).sourceItem).toEqual({index: 2, id: 'media-2'})
+		expect(buildMediaRequest(post)).not.toHaveProperty('sourceItem')
+	})
+})

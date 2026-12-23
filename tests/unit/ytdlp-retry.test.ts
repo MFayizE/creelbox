@@ -1,6 +1,7 @@
 import {describe, expect, it, vi, beforeEach} from 'vite-plus/test'
 import log from 'electron-log/main.js'
 import {YtDlp, type YtDlpRequest} from '@main/services/YtDlp.js'
+import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {createTranscriptProcess} from '../helpers/processTranscript.js'
 
 vi.mock('@main/utils/process', async importOriginal => {
@@ -284,5 +285,39 @@ describe('YtDlp — retry ladder', () => {
 
 		expect(result.kind).toBe('success')
 		if (result.kind === 'success') expect(result.effectiveSubtitleFormat).toBe('srt')
+	})
+})
+
+// yt-dlp's exit 101 is "stopped by --break-match-filters", which only a run
+// that names an item by id asks for: another item is at that position now.
+describe('YtDlp — an item no longer at its position in the post', () => {
+	const post = (sourceItem?: {index: number; id?: string}): YtDlpRequest => ({kind: 'media', url: 'https://www.instagram.com/p/post/', output: {directory: '/tmp'}, ...(sourceItem ? {sourceItem} : {})})
+	const listing: YtDlpRequest = {kind: 'subtitle-listing', url: 'https://www.instagram.com/p/post/', sourceItem: {index: 2, id: 'media-2'}}
+
+	it.each([
+		['a media run', post({index: 2, id: 'media-2'})],
+		['a subtitle listing', listing]
+	])('says so for %s, though yt-dlp printed nothing', async (_name, request) => {
+		vi.mocked(spawnYtDlp).mockImplementation(() => makeFakeProcess(101) as never)
+		const result = await makeYtDlp().ytDlp.run(request)
+		expect(result).toMatchObject({kind: 'exit-error', exitCode: 101, errorKind: 'unknown', rawError: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true})
+		expect(vi.mocked(spawnYtDlp)).toHaveBeenCalledOnce()
+	})
+
+	it('decides before stderr is read, so a bot check line on the way takes no retry', async () => {
+		vi.mocked(spawnYtDlp).mockImplementation(() => makeFakeProcess(101, BOT_STDERR) as never)
+		const result = await makeYtDlp().ytDlp.run({...mediaRequest(), sourceItem: {index: 2, id: 'media-2'}} as YtDlpRequest)
+		expect(result).toMatchObject({errorKind: 'unknown', sourceItemMissing: true})
+		expect(vi.mocked(spawnYtDlp)).toHaveBeenCalledOnce()
+	})
+
+	it.each([
+		['an ordinary run', post()],
+		['an item asked for by position alone', post({index: 2})]
+	])('leaves exit 101 of %s as any other failure', async (_name, request) => {
+		vi.mocked(spawnYtDlp).mockImplementation(() => makeFakeProcess(101) as never)
+		const result = await makeYtDlp().ytDlp.run(request)
+		expect(result).toMatchObject({kind: 'exit-error', exitCode: 101, rawError: null})
+		expect(result).not.toHaveProperty('sourceItemMissing')
 	})
 })

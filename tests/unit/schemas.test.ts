@@ -6,6 +6,16 @@ import {DEFAULTS} from '@shared/constants.js'
 
 const IDENTITY = {extractor: 'youtube', extractorKey: 'Youtube'}
 
+describe('startDownloadSchema — one item of a post', () => {
+	const base = {url: 'https://www.instagram.com/p/post/', job: {kind: 'single-format', ...IDENTITY, formatId: '1', sponsorBlock: {mode: 'off'}, embed: {chapters: false, metadata: false, thumbnail: false, description: false, thumbnailSidecar: false}}}
+
+	it('keeps which item was asked for, and refuses a bad one', () => {
+		const sourceItem = {index: 2, id: 'media-2'}
+		expect(startDownloadSchema.parse({...base, sourceItem})).toMatchObject({sourceItem})
+		expect(startDownloadSchema.safeParse({...base, sourceItem: {index: 0}}).success).toBe(false)
+	})
+})
+
 describe('startDownloadSchema — multi-site URL acceptance', () => {
 	const BASE_EMBED = {chapters: false, metadata: false, thumbnail: false, description: false, thumbnailSidecar: false}
 

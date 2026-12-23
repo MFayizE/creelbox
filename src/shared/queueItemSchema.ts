@@ -7,11 +7,12 @@ import {intakeOriginSchema, pinnedDownloadProfileSchema} from './intake/intakeSc
 import {QUEUE_STATUS, jobAuthSchema, probePlaylistModeSchema, quickProbeTakeSchema, queueArtifactKindSchema, queueChoiceSchema, queueItemStatusSchema, queueLaneSchema, statusKeySchema, webUrlSchema, ytDlpErrorKindSchema} from './schemas.js'
 import {authBasisSchema} from './signInSchemas.js'
 import {preparedJobSchema} from './preparedJob.js'
+import {sourceItemSchema} from './sourceItem.js'
 
 // Used by both the queue IPC handlers and QueueStore.load to reject corrupted
 // persistence (manual edits, partial writes). The error shape is exported for
 // IPC input validation (queue:cmd:probeFailed) — the same shape the item uses.
-const localizedErrorSchemaShape = z.object({kind: ytDlpErrorKindSchema, raw: z.string(), languageCodes: z.array(z.string()).optional()})
+const localizedErrorSchemaShape = z.object({kind: ytDlpErrorKindSchema, raw: z.string(), languageCodes: z.array(z.string()).optional(), sourceItemMissing: z.literal(true).optional()})
 
 const statusSnapshotSchema = z.object({key: statusKeySchema, params: z.record(z.string(), z.union([z.string(), z.number()])).optional()})
 
@@ -23,6 +24,9 @@ export const queueItemSchema = z
 	.object({
 		id: z.string(),
 		url: webUrlSchema,
+		// Which item of the post `url` names this row stands for. Optional, so
+		// queues saved before it existed load unchanged.
+		sourceItem: sourceItemSchema.optional(),
 		title: z.string(),
 		// Fabricated flat-playlist row title (`Untitled · #N`) — see QueueItem.
 		titleIsPlaceholder: z.literal(true).optional(),
@@ -100,6 +104,12 @@ export const queueItemSchema = z
 		}
 		if (item.skipVideoId !== undefined && !unresolved) {
 			ctx.addIssue({code: 'custom', path: ['skipVideoId'], message: 'a skipped video belongs to a placeholder row'})
+		}
+		if (item.sourceItem !== undefined && unresolved) {
+			ctx.addIssue({code: 'custom', path: ['sourceItem'], message: 'a placeholder row stands for a whole link, not one item of it'})
+		}
+		if (item.sourceItem !== undefined && item.probeInfoJsonRef !== undefined) {
+			ctx.addIssue({code: 'custom', path: ['probeInfoJsonRef'], message: 'an item of a post has no probe info-json: the probe described the whole post'})
 		}
 		if (item.probeTake !== undefined && !unresolved) {
 			ctx.addIssue({code: 'custom', path: ['probeTake'], message: 'a chosen count belongs to a placeholder row'})

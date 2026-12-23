@@ -152,3 +152,22 @@ describe('spawn of a row paused while it was starting', () => {
 		expect(qs.snapshot()[0]?.status).toBe('error')
 	})
 })
+
+describe('spawn of a row that is one item of a post', () => {
+	it('starts the job with the item it stands for', async () => {
+		const {qs, ds} = makeService()
+		ds.start.mockResolvedValue(jobResult('job-1'))
+		qs.add([makeItem({id: 'a', status: 'pending', url: 'https://www.instagram.com/p/post/', sourceItem: {index: 2, id: 'media-2'}})])
+		await vi.waitFor(() => expect(ds.start).toHaveBeenCalledOnce())
+		expect(ds.start.mock.calls[0]?.[0]).toMatchObject({sourceItem: {index: 2, id: 'media-2'}})
+		expect(ds.start.mock.calls[0]?.[0]).not.toHaveProperty('probeInfoJsonPath')
+	})
+
+	it('names no item for an ordinary row', async () => {
+		const {qs, ds} = makeService()
+		ds.start.mockResolvedValue(jobResult('job-1'))
+		qs.add([makeItem({id: 'a', status: 'pending'})])
+		await vi.waitFor(() => expect(ds.start).toHaveBeenCalledOnce())
+		expect(ds.start.mock.calls[0]?.[0]).not.toHaveProperty('sourceItem')
+	})
+})

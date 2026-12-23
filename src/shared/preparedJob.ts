@@ -5,6 +5,7 @@ import {z} from 'zod'
 import {SubtitleFormatSchema as subtitleFormatSchema, SubtitleModeSchema as subtitleModeSchema} from 'yt-dlp-bridge/schemas'
 import {audioConvertSchema, cookiesModeSchema, jobAuthSchema, mediaIntentSchema, sponsorBlockCategorySchema, webUrlSchema} from './schemas.js'
 import type {AudioConvert, MediaIntent, SponsorBlockCategory, SubtitleFormat, SubtitleMode} from './schemas.js'
+import {sourceItemSchema} from './sourceItem.js'
 import {subtitleRequestSchema, type SubtitleRequest} from './subtitleTracks.js'
 
 export interface ExtractorIdentity {
@@ -111,4 +112,4 @@ export const preparedJobSchema = z.discriminatedUnion('kind', [
 	z.object({kind: z.literal('unresolved'), extractor: z.literal(''), extractorKey: z.literal('')})
 ])
 
-export const startDownloadSchema = z.object({url: webUrlSchema, outputDir: z.string().min(1).optional(), cookiesMode: cookiesModeSchema.optional(), job: preparedJobSchema, auth: jobAuthSchema.optional()})
+export const startDownloadSchema = z.object({url: webUrlSchema, outputDir: z.string().min(1).optional(), cookiesMode: cookiesModeSchema.optional(), job: preparedJobSchema, auth: jobAuthSchema.optional(), sourceItem: sourceItemSchema.optional()})

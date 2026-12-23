@@ -160,6 +160,7 @@ export function formatStatus(snapshot: StatusSnapshot | null): string {
 
 export function formatLocalizedError(error: LocalizedError | null): string {
 	if (!error) return ''
+	if (error.sourceItemMissing) return i18next.t('errors.sourceItemMissing')
 	// For 'unknown', prefer the verbatim raw stderr so the user sees something
 	// concrete rather than a generic localized fallback.
 	if (error.kind === 'unknown') return error.raw || i18next.t('errors.ytdlp.unknown' as const)

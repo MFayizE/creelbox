@@ -52,11 +52,12 @@ export class QueueTitleBackfill {
 
 	// Enqueue added rows that still carry the flag. Container rows never reach
 	// the queue (every submission seam filters them), and rows without the
-	// flag are already resolved — both skip here by construction.
+	// flag are already resolved — both skip here by construction. An item of a
+	// post is left to Layer 2: its URL names the whole post, not a video.
 	enqueueForItems(items: readonly QueueItem[]): void {
 		let added = false
 		for (const item of items) {
-			if (item.titleIsPlaceholder !== true) continue
+			if (item.titleIsPlaceholder !== true || item.sourceItem) continue
 			if (this.pending.some(target => target.itemId === item.id)) continue
 			this.pending.push({itemId: item.id, url: item.url})
 			added = true

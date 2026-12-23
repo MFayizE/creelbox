@@ -14,6 +14,7 @@
 
 import {fitName, renderName, type BudgetFailure, type BudgetPiece, type InFlightFiles} from './nameBudget.js'
 import {templateLiteral} from 'yt-dlp-bridge/output-template'
+import type {SourceItem} from './sourceItem.js'
 import {limitsFor} from './pathLimits.js'
 import {FILENAME_TEMPLATE_MAX, FILENAME_TOKENS, PLAYLIST_FILENAME_TOKENS, type FilenameToken} from './schemas.js'
 import {isValidSubfolder, joinSubfolder, sanitizeDirSegment} from './subfolder.js'
@@ -509,6 +510,20 @@ export function templateDirsVaryPerEntry(template: string): boolean {
 	const parsed = parse(template)
 	if (!parsed.ok) return false
 	return parsed.dirs.some(dir => dir.some(segment => segment.kind === 'token' && !PLAYLIST_LEVEL_TOKENS.includes(segment.token)))
+}
+
+/**
+ * What tells the file of one item of a post from the others when its name does
+ * not: the items often share a title, so a template without `{id}` in the name
+ * would write each over the last. Nothing when the name has the id already, or
+ * when the template is unusable and the default, which has it, takes its place.
+ * An item without an id always takes its position: `{id}` says nothing of it.
+ */
+export function sourceItemSuffix(template: string, item: SourceItem | undefined): string | undefined {
+	if (!item) return undefined
+	const parsed = parse(template)
+	if (item.id !== undefined && (!parsed.ok || parsed.file.some(segment => segment.kind === 'token' && segment.token === 'id'))) return undefined
+	return `[${sanitizeBoundLiteral(item.id ?? '') || item.index}]`
 }
 
 /** Whether a template takes over directory layout from the playlist auto-folder. */

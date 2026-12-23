@@ -851,3 +851,67 @@ describe('a playlist row is budgeted from the formats its own probe listed', () 
 		expect(probed).toBeGreaterThan(flat)
 	})
 })
+
+describe('the items of one post', () => {
+	const POST = 'https://www.instagram.com/p/post/'
+	const POST_ITEMS: PlaylistEntry[] = [1, 2, 3].map(index => ({id: `${index}::media-${index}`, title: 'Video by someone', url: POST, thumbnail: '', playlistIndex: index, videoId: `media-${index}`, sourceItem: {index, id: `media-${index}`}}))
+	const POST_PROBE: Extract<ProbeResult, {kind: 'playlist'}> = {...PLAYLIST_PROBE, extractor: 'Instagram', extractorKey: 'Instagram', webpageUrl: POST, playlistTitle: 'Post by someone', playlistId: 'post', entries: POST_ITEMS}
+	const SOURCE_ITEMS = POST_ITEMS.map(entry => entry.sourceItem)
+	const selected = {playlistItems: POST_ITEMS, selectedPlaylistItemIds: POST_ITEMS.map(entry => entry.id), playlistTitle: 'Post by someone', playlistId: 'post', wizardExtractor: 'Instagram', wizardExtractorKey: 'Instagram'}
+	const withTemplate = (filenameTemplate: string): Partial<AppState> => {
+		const settings = defaultAppSettings('/downloads')
+		return {settings: {...settings, common: {...settings.common, filenameTemplate}}}
+	}
+	const live = (index: number): QueueItem => {
+		const [first] = prepareManualQueueSubmission(manualPlaylistState({...selected, selectedPlaylistItemIds: [POST_ITEMS[index - 1].id]}), 'normal')?.items ?? []
+		if (!first) throw new Error('expected a row')
+		return first
+	}
+
+	const PATHS: [string, (overrides?: Partial<AppState>) => PreparedQueueSubmission | null][] = [
+		['Quick Download', overrides => prepareActiveProfileQueueSubmission(POST_PROBE, state(overrides), 'normal', NO_SOURCE)],
+		['the playlist picker', overrides => prepareManualQueueSubmission(manualPlaylistState({...selected, ...overrides}), 'normal')],
+		['the picker with a profile per video', overrides => prepareMultiProfileQueueSubmission(multiProfileState({...selected, ...overrides}), 'normal')]
+	]
+
+	it.each(PATHS)('%s queues every item, each naming its own', (_name, prepare) => {
+		const prepared = prepare()
+		expect(prepared?.items.map(item => item.sourceItem)).toEqual(SOURCE_ITEMS)
+		expect(prepared?.items.map(item => item.url)).toEqual([POST, POST, POST])
+		expect(prepared?.skippedAlreadyQueued).toBe(0)
+	})
+
+	it.each(PATHS)('%s leaves out only the item that is already live', (_name, prepare) => {
+		const prepared = prepare({queue: [live(2)]})
+		expect(prepared?.items.map(item => item.sourceItem?.index)).toEqual([1, 3])
+		expect(prepared?.skippedAlreadyQueued).toBe(1)
+	})
+
+	it.each(PATHS)('%s adds nothing once every item is live', (_name, prepare) => {
+		expect(prepare({queue: [live(1), live(2), live(3)]})).toMatchObject({items: [], skippedAlreadyQueued: 3})
+	})
+
+	// The items share a title, so without the id each would overwrite the last.
+	it.each(PATHS)('%s names each file apart when the template has no {id}', (_name, prepare) => {
+		expect(prepare(withTemplate('{title}'))?.items.map(item => 'filenameTemplate' in item.job && item.job.filenameTemplate)).toEqual(['Video by someone [media-1]', 'Video by someone [media-2]', 'Video by someone [media-3]'])
+	})
+
+	it.each(PATHS)('%s adds nothing to a name that already has the id', (_name, prepare) => {
+		expect(prepare()?.items.map(item => 'filenameTemplate' in item.job && item.job.filenameTemplate)).toEqual(['Video by someone [media-1]', 'Video by someone [media-2]', 'Video by someone [media-3]'])
+	})
+
+	// The probe's info-json is the whole post: a job that loaded it would take
+	// its first item, whichever one the row stands for.
+	it.each(PATHS)('%s never hands an item a probe info-json', (_name, prepare) => {
+		const probeInfoJsonRef = {id: '00000000-0000-4000-8000-000000000001', createdAt: '2026-06-14T00:00:00.000Z'}
+		const entries = POST_ITEMS.map(entry => ({...entry, probeInfoJsonRef}))
+		const prepared = _name === 'Quick Download' ? prepareActiveProfileQueueSubmission({...POST_PROBE, entries}, state(), 'normal', NO_SOURCE) : prepare({playlistItems: entries})
+		expect(prepared?.items).toHaveLength(3)
+		expect(prepared?.items.some(item => 'probeInfoJsonRef' in item)).toBe(false)
+	})
+
+	it('lists every item in the playlist manifest', () => {
+		expect(prepareActiveProfileQueueSubmission(POST_PROBE, state(), 'normal', NO_SOURCE)?.manifest?.items.map(item => item.videoId)).toEqual(['media-1', 'media-2', 'media-3'])
+		expect(prepareManualQueueSubmission(manualPlaylistState(selected), 'normal')?.manifest?.items.map(item => item.videoId)).toEqual(['media-1', 'media-2', 'media-3'])
+	})
+})

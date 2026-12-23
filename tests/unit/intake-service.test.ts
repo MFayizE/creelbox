@@ -798,3 +798,63 @@ describe('IntakeService', () => {
 		})
 	})
 })
+
+describe('IntakeService — a post of several items', () => {
+	const POST = 'https://www.instagram.com/p/post/'
+	const postItems = (count: number): PlaylistEntry[] => Array.from({length: count}, (_, i) => ({id: `${i + 1}::media-${i + 1}`, title: 'Video by someone', url: POST, thumbnail: '', playlistIndex: i + 1, videoId: `media-${i + 1}`, sourceItem: {index: i + 1, id: `media-${i + 1}`}}))
+	const post = (count: number): ProbeResult => ({kind: 'playlist', extractor: 'Instagram', extractorKey: 'Instagram', webpageUrl: POST, isAudioOnlySource: false, playlistTitle: 'Post by someone', playlistId: 'post', isMultiVideo: false, entries: postItems(count)})
+
+	let h: Harness
+	beforeEach(() => {
+		h = harness()
+	})
+
+	async function takeAll(requestId: string): Promise<void> {
+		const placement = await h.intake.add({requestId, url: POST, playlistMode: 'auto', origin: WINDOW})
+		if (placement.kind !== 'added') throw new Error(`expected the post to be taken in, got ${placement.kind}`)
+		await h.settled()
+		expect(h.queue.snapshot().find(item => item.id === placement.itemId)?.status).toBe('needs-choice')
+		expect(h.intake.choose({requestId, itemId: placement.itemId, origin: 'window', take: 'all'}).ok).toBe(true)
+		await h.settled()
+	}
+
+	const queuedItems = (): unknown[] => h.queue.snapshot().map(item => item.sourceItem?.id)
+
+	it('All queues every item, though they share one URL', async () => {
+		h.answer(ok(post(3)))
+		await takeAll('r1')
+		expect(queuedItems()).toEqual(['media-1', 'media-2', 'media-3'])
+		expect(outcomes(h).at(-1)).toMatchObject({kind: 'queued', skippedAlreadyQueued: 0})
+	})
+
+	it('takes the post again while some items are live, and adds only the others', async () => {
+		h.answer(ok(post(3)))
+		await takeAll('r1')
+		const second = h.queue.snapshot()[1]
+		if (!second) throw new Error('expected three rows')
+		await h.queue.cancel(second.id)
+		await takeAll('r2')
+		expect(outcomes(h).at(-1)).toMatchObject({requestId: 'r2', kind: 'queued', skippedAlreadyQueued: 2})
+		expect(
+			h.queue
+				.snapshot()
+				.filter(item => item.status === 'pending')
+				.map(item => item.sourceItem?.id)
+		).toEqual(expect.arrayContaining(['media-1', 'media-2', 'media-3']))
+	})
+
+	it('says nothing is new, and leaves no row behind, when every item is already live', async () => {
+		h.answer(ok(post(3)))
+		await takeAll('r1')
+		await takeAll('r2')
+		expect(outcomes(h).at(-1)).toEqual({requestId: 'r2', kind: 'nothing-new', skippedAlreadyQueued: 3})
+		expect(queuedItems()).toEqual(['media-1', 'media-2', 'media-3'])
+	})
+
+	it('still refuses the post while its own placeholder is open', async () => {
+		h.answer(ok(post(3)))
+		await h.intake.add({requestId: 'r1', url: POST, playlistMode: 'auto', origin: WINDOW})
+		await h.settled()
+		expect(await h.intake.add({requestId: 'r2', url: POST, playlistMode: 'auto', origin: WINDOW})).toEqual({kind: 'already-queued', itemId: h.queue.snapshot()[0]?.id})
+	})
+})

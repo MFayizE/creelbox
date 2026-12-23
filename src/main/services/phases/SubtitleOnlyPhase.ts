@@ -2,7 +2,7 @@ import {STATUS_KEY} from '@shared/schemas.js'
 import {DEFAULTS} from '@shared/constants.js'
 import type {LocalizedError} from '@shared/types.js'
 import {postProcessSubtitleFiles, logger} from '../subtitlePostProcess.js'
-import {classifyYtDlpFailure} from '../download/errorClassification.js'
+import {classifyYtDlpFailure, SOURCE_ITEM_MISSING} from '../download/errorClassification.js'
 import {cleanupTempDirByPath} from '../download/cleanup.js'
 import {setupTempDir} from '../download/jobTempDir.js'
 import type {Phase, PhaseContext, PhaseOutcome} from './types.js'
@@ -100,10 +100,11 @@ export const SubtitleOnlyPhase: Phase = {
 
 		let lists = await eagerSubtitleLists([await probeInfoJsonInTemp(input.probeInfoJsonPath, tempDir, job.id)], site)
 		if (!lists) {
-			const listed = await settledRun({kind: 'subtitle-listing', url: input.url})
+			const listed = await settledRun({kind: 'subtitle-listing', url: input.url, ...(input.sourceItem ? {sourceItem: input.sourceItem} : {})})
 			if (listed.kind === 'ended') return listed.outcome
 			listingSignedIn = active.input.auth === 'exploreSession'
-			const saved = await saveSubtitleListing(listed.result.stdout, tempDir)
+			const saved = await saveSubtitleListing(listed.result.stdout, tempDir, input.sourceItem)
+			if (saved.kind === 'item-missing') return hardFailure(ctx, SOURCE_ITEM_MISSING.payload, {error: SOURCE_ITEM_MISSING.payload.raw})
 			if (saved.kind === 'not-info-json') return hardFailure(ctx, {kind: 'parse', raw: 'The subtitle listing printed no info-json'}, {error: 'no info-json'})
 			if (saved.kind === 'unwritable') {
 				logger.warn('the subtitle listing could not be saved', {jobId: job.id, raw: saved.raw})
@@ -127,7 +128,7 @@ export const SubtitleOnlyPhase: Phase = {
 		// Tracks in progress stay in the temp folder, which a cancel removes.
 		const output = {directory: job.outputDir, tempDirectory: tempDir, subtitleMode: subtitles.mode, ...(template ? {template} : {})}
 		if (!(await clearSubtitleReport(tempDir, job.id))) return hardFailure(ctx, {kind: 'outputNotWritable', raw: `${tempDir}: an earlier subtitle report could not be removed`}, {error: 'stale subtitle report'})
-		const fetched = await settledRun(subtitleFetchRequest(plan, {url: input.url, output, format: subtitles.format ?? DEFAULTS.subtitleFormat, lists, tempDir}))
+		const fetched = await settledRun(subtitleFetchRequest(plan, {url: input.url, sourceItem: input.sourceItem, output, format: subtitles.format ?? DEFAULTS.subtitleFormat, lists, tempDir}))
 		if (fetched.kind === 'ended') return fetched.outcome
 
 		const {saved: reported, unmoved} = await readSubtitleReport(subtitleReportFile(tempDir), output, job.id)
