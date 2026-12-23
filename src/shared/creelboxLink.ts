@@ -21,8 +21,11 @@ export function buildCreelboxLink(url: string): string {
 	return `${CREELBOX_LINK_SCHEME}://${OPEN_ACTION}?url=${encodeURIComponent(url)}`
 }
 
-// A web link from outside Creelbox: one http(s) URL without a login or hidden
-// characters, both of which can make a link look like another. Null for anything else.
+/**
+ * A web link from outside Creelbox: one http(s) URL without a login or hidden
+ * characters, both of which can make a link look like another. Null for anything else.
+ * @public apps/android uses it, which knip does not scan.
+ */
 export function handedOverLink(text: string): string | null {
 	if (text.length > MAX_LINK_LENGTH || /\p{Cc}/u.test(text)) return null
 	const url = singleWebLink(text)
