@@ -1,0 +1,1 @@
+On Android, a queue keeps downloading in the background from one item to the next. A download that finishes while Creelbox is closed now shows as done with its file, not as "Paused after app restart".

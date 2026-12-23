@@ -27,6 +27,7 @@ import androidx.documentfile.provider.DocumentFile
 import com.chaquo.python.PyObject
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.PermissionState
 import com.getcapacitor.Plugin
@@ -36,6 +37,7 @@ import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
+import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
@@ -45,9 +47,8 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.ThreadFactory
 
 @CapacitorPlugin(
     name = "CreelboxEngine",
@@ -55,29 +56,28 @@ import java.util.concurrent.atomic.AtomicInteger
 )
 class CreelboxEnginePlugin : Plugin() {
 
-    private val executor = Executors.newFixedThreadPool(4) { runnable ->
-        Thread(runnable, "creelbox-engine").apply {
-            priority = Thread.NORM_PRIORITY - 1
-            isDaemon = true
-        }
-    }
-    private val pyLock = Any()
-    private val activeDownloads = AtomicInteger(0)
-    private val activeJobIds = ConcurrentHashMap.newKeySet<String>()
+    private val journal by lazy { DownloadJournal(File(context.filesDir, "download-results")) }
 
     override fun load() {
         super.load()
-        CreelboxDownloadService.onTimeoutHandler = {
-            for (jobId in activeJobIds) {
-                try {
-                    if (Python.isStarted()) {
-                        engineModule().callAttr("cancel_job", jobId)
-                    }
-                } catch (_: Exception) {
-                }
-            }
-            notifyListeners("fgsTimeout", JSObject().apply { put("timedOut", true) })
+        current = this
+        CreelboxDownloadService.onTimeoutHandler = { jobIds ->
+            jobIds.forEach { cancelInEngine(it) }
+            emit("fgsTimeout", JSObject().apply { put("timedOut", true) })
         }
+        CreelboxDownloadService.onRefusedHandler = { message ->
+            emit("fgsRefused", JSObject().apply { put("message", message) })
+        }
+    }
+
+    // The queue goes with the page. A running download goes on, and its result waits in the journal.
+    override fun handleOnDestroy() {
+        if (current === this) {
+            current = null
+            session.release()
+            CreelboxDownloadService.stopIfIdle()
+        }
+        super.handleOnDestroy()
     }
 
     private fun qjsPath(): String {
@@ -278,11 +278,16 @@ class CreelboxEnginePlugin : Plugin() {
             return
         }
 
+        if (!session.begin(jobId)) {
+            call.reject("This download is already running")
+            return
+        }
+        // An older run of this job has nothing left to say.
+        journal.ack(jobId)
+
         executor.execute {
             val stagingDir = File(File(context.filesDir, "staging"), jobId.replace(Regex("[^A-Za-z0-9_-]"), "_"))
-            var multiItem: JSObject? = null
-            activeJobIds.add(jobId)
-            activeDownloads.incrementAndGet()
+            var result = failure("download", "Download failed")
             CreelboxDownloadService.startOrUpdate(
                 context,
                 displayTitle,
@@ -292,13 +297,17 @@ class CreelboxEnginePlugin : Plugin() {
             )
 
             try {
+                if (session.isCancelled(jobId)) {
+                    result = failure("cancelled", "Download cancelled")
+                    return@execute
+                }
                 stagingDir.mkdirs()
 
                 val progressCallback = object : ProgressBridge {
                     override fun onProgress(payloadJson: String) {
                         try {
                             val data = JSObject(payloadJson)
-                            notifyListeners("downloadProgress", data)
+                            emit("downloadProgress", data)
                             val pct = data.optDouble("percent", 0.0).toInt()
                             val status = data.optString("status", "downloading")
                             val detail = when (status) {
@@ -342,14 +351,10 @@ class CreelboxEnginePlugin : Plugin() {
                 if (!json.optBoolean("ok", false)) {
                     if (json.optString("code") == "multi_item") {
                         // Not a failure: the queue swaps this row for one per item.
-                        multiItem = JSObject(raw)
+                        result = JSObject(raw)
                         return@execute
                     }
-                    call.resolve(JSObject().apply {
-                        put("ok", false)
-                        put("code", json.optString("code", "ytdlp"))
-                        put("message", json.optString("message", "Download failed"))
-                    })
+                    result = failure(json.optString("code", "ytdlp"), json.optString("message", "Download failed"))
                     return@execute
                 }
 
@@ -384,7 +389,7 @@ class CreelboxEnginePlugin : Plugin() {
                 val savedSubCount = copySubtitleSidecars(json.optJSONArray("subtitleFiles"), subfolder, treeUri)
                 CreelboxDownloadService.notifyFinished(context, displayTitle, saved.second)
 
-                call.resolve(JSObject().apply {
+                result = JSObject().apply {
                     put("ok", true)
                     put("savedUri", saved.first)
                     put("savedPath", saved.second)
@@ -397,25 +402,66 @@ class CreelboxEnginePlugin : Plugin() {
                     put("subtitleCount", savedSubCount)
                     put("subtitlesFailed", json.optBoolean("subtitlesFailed", false))
                     if (needsMux) put("height", json.optInt("height", 0))
-                })
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "startDownload failed for $jobId", e)
-                call.resolve(JSObject().apply {
-                    put("ok", false)
-                    put("code", "download")
-                    put("message", e.message ?: "Download failed")
-                })
+                result = failure("download", e.message ?: "Download failed")
             } finally {
-                stagingDir.deleteRecursively()
-                activeJobIds.remove(jobId)
-                if (activeDownloads.decrementAndGet() <= 0) {
-                    activeDownloads.set(0)
-                    CreelboxDownloadService.stop(context)
+                if (result.optString("code") == "cancelled" && session.endedByTimeout(jobId)) result.put("code", "timeout")
+                result.put("jobId", jobId)
+                result.put("finishedAt", System.currentTimeMillis())
+                // A post is not an outcome: the queue asks for its items one by one.
+                if (result.optString("code") != "multi_item" && !journal.record(jobId, result.toString())) {
+                    Log.w(TAG, "Could not store the result of $jobId")
                 }
-                // Last: the first item starts at once under this jobId, in the staging folder cleared above.
-                multiItem?.let { call.resolve(it) }
+                stagingDir.deleteRecursively()
+                session.end(jobId)
+                CreelboxDownloadService.stopIfIdle()
+                // Last: the same job may start again at once, in the staging folder cleared above.
+                call.resolve(result)
+                emit("downloadFinished", result)
             }
         }
+    }
+
+    private fun failure(code: String, message: String) = JSObject().apply {
+        put("ok", false)
+        put("code", code)
+        put("message", message)
+    }
+
+    /** What the queue missed: the downloads that still run, and the results it has not acknowledged. */
+    @PluginMethod
+    fun getPendingResults(call: PluginCall) {
+        session.attach()
+        // Read first: a download that ends in between is then among the results.
+        val active = session.activeJobs()
+        val results = JSArray()
+        for (json in journal.pending()) {
+            try {
+                results.put(JSObject(json))
+            } catch (e: JSONException) {
+                Log.w(TAG, "Skipped an unreadable download result", e)
+            }
+        }
+        call.resolve(JSObject().apply {
+            put("activeJobIds", JSArray(active))
+            put("results", results)
+        })
+    }
+
+    @PluginMethod
+    fun ackResult(call: PluginCall) {
+        call.getString("jobId")?.trim()?.takeIf { it.isNotEmpty() }?.let { journal.ack(it) }
+        call.resolve()
+    }
+
+    /** The queue has nothing more to start. A download that still runs keeps the service. */
+    @PluginMethod
+    fun stopDownloadService(call: PluginCall) {
+        session.release()
+        CreelboxDownloadService.stopIfIdle()
+        call.resolve()
     }
 
     @PluginMethod
@@ -425,7 +471,13 @@ class CreelboxEnginePlugin : Plugin() {
             call.resolve()
             return
         }
-        executor.execute {
+        session.cancel(jobId)
+        cancelInEngine(jobId) { call.resolve() }
+    }
+
+    // On a thread of its own: four busy probes and downloads must not hold up a cancel.
+    private fun cancelInEngine(jobId: String, done: () -> Unit = {}) {
+        cancelExecutor.execute {
             try {
                 if (Python.isStarted()) {
                     engineModule().callAttr("cancel_job", jobId)
@@ -433,7 +485,7 @@ class CreelboxEnginePlugin : Plugin() {
             } catch (e: Exception) {
                 Log.w(TAG, "cancelJob error for $jobId", e)
             } finally {
-                call.resolve()
+                done()
             }
         }
     }
@@ -598,8 +650,9 @@ class CreelboxEnginePlugin : Plugin() {
     fun clearTempCache(call: PluginCall) {
         executor.execute {
             try {
+                val active = session.activeJobs()
                 File(context.filesDir, "staging").listFiles()?.forEach { f ->
-                    if (!activeJobIds.contains(f.name)) f.deleteRecursively()
+                    if (f.name !in active) f.deleteRecursively()
                 }
                 context.cacheDir.listFiles()?.forEach { f -> f.deleteRecursively() }
                 call.resolve(JSObject().apply { put("ok", true) })
@@ -955,5 +1008,26 @@ class CreelboxEnginePlugin : Plugin() {
         private const val TAG = "CreelboxEngine"
         private const val STORAGE_REFUSED = "Creelbox cannot save to Downloads without storage access. Allow it for Creelbox in Android Settings, or choose a save folder in Settings."
         private const val REQ_POST_NOTIFICATIONS = 9001
+
+        // One of each per process: a download outlives the activity, and the plugin, that started it.
+        private val session = CreelboxDownloadService.session
+        private val pyLock = Any()
+        private val executor = Executors.newFixedThreadPool(4, engineThreads("creelbox-engine"))
+        private val cancelExecutor = Executors.newSingleThreadExecutor(engineThreads("creelbox-cancel"))
+
+        @Volatile
+        private var current: CreelboxEnginePlugin? = null
+
+        /** Tells the page that is open now, whichever one started the download. */
+        private fun emit(event: String, data: JSObject) {
+            current?.notifyListeners(event, data)
+        }
+
+        private fun engineThreads(name: String) = ThreadFactory { runnable ->
+            Thread(runnable, name).apply {
+                priority = Thread.NORM_PRIORITY - 1
+                isDaemon = true
+            }
+        }
     }
 }

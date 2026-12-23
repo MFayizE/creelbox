@@ -57,11 +57,21 @@ export interface CreelboxEnginePlugin {
 	probe(options: {url: string; playlistMode?: string; jobId?: string; cookieFile?: string}): Promise<{json: string}>
 	startDownload(options: {jobId: string; url: string; formatSelector?: string; audioOnly?: boolean; subfolder?: string; treeUri?: string; title?: string; maxHeight?: number; cookieFile?: string; subtitleLangs?: string; includeAutoSubs?: boolean; itemIndex?: number; itemId?: string}): Promise<NativeDownloadResult>
 	cancelJob(options: {jobId: string}): Promise<void>
+	/** Downloads that still run, and stored results not yet acknowledged. Read with `readNativeDownloads`. */
+	getPendingResults(): Promise<{activeJobIds: unknown; results: unknown}>
+	/** Drops the stored result of a job. */
+	ackResult(options: {jobId: string}): Promise<void>
+	/** Ends the download service once no download runs. It stays up between downloads until then. */
+	stopDownloadService(): Promise<void>
 	openDownloadsFolder(options?: {treeUri?: string}): Promise<{opened: boolean}>
 	openSavedUri(options: {uri: string; mimeType?: string}): Promise<{opened: boolean}>
 	installApkFromUrl(options: {url: string}): Promise<{ok: boolean; needsPermission?: boolean; message?: string}>
 	saveDiagnostics(options: {summary?: string}): Promise<{ok: boolean; savedUri?: string; savedPath?: string; message?: string}>
 	addListener(eventName: 'downloadProgress', listenerFunc: (event: NativeDownloadProgressEvent) => void): Promise<PluginListenerHandle>
+	/** Every download's end, also of one that an earlier page started. Read with `parseFinishedDownload`. */
+	addListener(eventName: 'downloadFinished', listenerFunc: (event: unknown) => void): Promise<PluginListenerHandle>
+	/** Android would not start the download service, so it may stop downloads in the background. */
+	addListener(eventName: 'fgsRefused', listenerFunc: (event: {message: string}) => void): Promise<PluginListenerHandle>
 	addListener(eventName: 'fgsTimeout', listenerFunc: (event: {timedOut: boolean}) => void): Promise<PluginListenerHandle>
 	addListener(eventName: 'updateProgress', listenerFunc: (event: {percent: number; bytesPerSecond: number; transferred: number; total: number}) => void): Promise<PluginListenerHandle>
 }

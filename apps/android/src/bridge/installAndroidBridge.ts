@@ -3,7 +3,6 @@ import {fail, ok, type Result} from '@shared/result.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
 import {admitAgainstLive, canApplyQueueActionToItem} from '@shared/queueActions.js'
 import {illegalTransition, transition, type QueueEvent} from '@shared/queueTransition.js'
-import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {requestedSubtitles, requestFetchesAuto} from '@shared/subtitleTracks.js'
 import type {AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
 import type {AppApi, SettingsPatch} from '@shared/api.js'
@@ -11,8 +10,10 @@ import {installBrowserMock} from '@renderer/browserMock.js'
 import {createIntakeMock} from '@renderer/dev/intakeMock.js'
 import type {SharedIntentPayload} from './insetsPlugin.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
+import {acknowledgeResult, parseFinishedDownload, PAUSED_BY_TIME_LIMIT, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterMissedResult, rowWithResult, type FinishedDownload} from './downloadResults.js'
 import {rowsForPost} from './postRows.js'
 import {readPersistedQueue, savePersistedQueue} from './queueStorage.js'
+import {isWifiOnlyEnabled, readPersistedSafFolder, savePersistedSafFolder, type PersistedSafFolder} from './savePreferences.js'
 import {heldForStorage, isHeldForStorage, storageRefusal} from './storageAccess.js'
 import {createNativeExploreApi, isNativeAndroidExploreAvailable} from './androidExplorePlugin.js'
 import {createNativeAndroidUpdater} from './androidUpdater.js'
@@ -20,51 +21,8 @@ import {createNativeAndroidUpdater} from './androidUpdater.js'
 declare const __CREELBOX_ANDROID_VERSION__: string
 
 const SETTINGS_STORAGE_KEY = 'creelbox:android:settings:v1'
-const SAF_FOLDER_STORAGE_KEY = 'creelbox:android:saf-folder:v1'
-const WIFI_ONLY_STORAGE_KEY = 'creelbox:android:wifi-only:v1'
 const openedLinkListeners = new Set<(url: string) => void>()
 const pendingIncomingUrls: string[] = []
-
-interface PersistedSafFolder {
-	treeUri: string
-	displayName: string
-}
-
-function readPersistedSafFolder(): PersistedSafFolder | null {
-	try {
-		const raw = window.localStorage.getItem(SAF_FOLDER_STORAGE_KEY)
-		if (!raw) return null
-		const parsed: unknown = JSON.parse(raw)
-		if (typeof parsed !== 'object' || parsed === null) return null
-		const rec = parsed as Record<string, unknown>
-		if (typeof rec.treeUri === 'string' && rec.treeUri.length > 0 && typeof rec.displayName === 'string') {
-			return {treeUri: rec.treeUri, displayName: rec.displayName}
-		}
-		return null
-	} catch {
-		return null
-	}
-}
-
-function savePersistedSafFolder(folder: PersistedSafFolder | null): void {
-	try {
-		if (!folder) {
-			window.localStorage.removeItem(SAF_FOLDER_STORAGE_KEY)
-			return
-		}
-		window.localStorage.setItem(SAF_FOLDER_STORAGE_KEY, JSON.stringify(folder))
-	} catch {
-		// Ignore quota errors
-	}
-}
-
-function isWifiOnlyEnabled(): boolean {
-	try {
-		return window.localStorage.getItem(WIFI_ONLY_STORAGE_KEY) === 'true'
-	} catch {
-		return false
-	}
-}
 
 function resolveMaxHeightFromJob(job: QueueItem['job']): number | undefined {
 	if (job.kind === 'ranged-format' && job.intent.kind !== 'audio-only') {
@@ -124,6 +82,9 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 	let schedulerPaused = false
 	let pausedByNetwork = false
 	let activeItemId: string | null = null
+	// Downloads of an earlier page that still run. Nothing else starts until they end.
+	const adoptedJobIds = new Set<string>()
+	let holdsDownloadService = false
 	let notifPrompted = false
 	let activeTransfer: Record<string, QueueTransferSample> = {}
 	let activeProbeJobId: string | null = null
@@ -221,14 +182,22 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		emitTransfer()
 	})
 
-	void CreelboxEngine.addListener('fgsTimeout', () => {
+	const pauseScheduler = (): void => {
 		schedulerPaused = true
 		for (const listener of schedulerListeners) listener({paused: true})
+	}
+
+	void CreelboxEngine.addListener('fgsTimeout', () => {
+		pauseScheduler()
 		for (const item of queueItems) {
 			if (item.status === QUEUE_STATUS.running) {
-				setQueueItem({...item, status: QUEUE_STATUS.pausedActive, progressDetail: 'Paused after 6-hour background limit'})
+				setQueueItem({...item, status: QUEUE_STATUS.pausedActive, progressDetail: PAUSED_BY_TIME_LIMIT})
 			}
 		}
+	})
+
+	void CreelboxEngine.addListener('fgsRefused', ({message}) => {
+		if (activeItemId !== null) appendJobLog(activeItemId, `Android refused the download service, so it may stop this download in the background: ${message}`)
 	})
 
 	void Network.addListener('networkStatusChange', status => {
@@ -267,10 +236,69 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		for (const row of queueItems.filter(isHeldForStorage)) setQueueItem({...row, status: QUEUE_STATUS.pending, progressDetail: null, error: null})
 	}
 
+	const outputLabel = (): string => safFolder?.displayName ?? 'Downloads/Creelbox'
+
+	// Stores what became of a download that no page was waiting for.
+	const applyMissedResult = (result: FinishedDownload): void => {
+		const row = queueItemById.get(result.jobId)
+		if (result.code === 'multi_item') {
+			if (row?.status === QUEUE_STATUS.running) expandPost(row, result)
+			return
+		}
+		if (result.code === 'timeout') pauseScheduler()
+		const next = rowAfterMissedResult(row, result, outputLabel())
+		if (next) setQueueItem(next)
+		void acknowledgeResult(result.jobId)
+	}
+
+	let reconciled = false
+	let startAsked = false
+	// The page may have been gone while downloads went on: catch up before anything starts.
+	const catchUp = async (): Promise<void> => {
+		const {activeJobIds, results} = await readNativeDownloads()
+		for (const result of results) applyMissedResult(result)
+		const ended = new Set(results.map(result => result.jobId))
+		for (const jobId of activeJobIds) if (!ended.has(jobId)) adoptedJobIds.add(jobId)
+		activeItemId = [...adoptedJobIds][0] ?? null
+		for (const row of queueItems.filter(i => i.status === QUEUE_STATUS.running && !adoptedJobIds.has(i.id))) setQueueItem(rowAfterAppStop(row))
+		reconciled = true
+		holdsDownloadService = true
+		if (startAsked || results.length > 0) maybeStartNext()
+		else if (activeItemId === null) letServiceGo()
+	}
+	// Listens before it asks, so that no end falls in between.
+	void CreelboxEngine.addListener('downloadFinished', event => {
+		const result = parseFinishedDownload(event)
+		// The event can arrive before the answer that names its job.
+		void caughtUp.then(() => {
+			// A download this page started settles where it was started.
+			if (!result || !adoptedJobIds.delete(result.jobId)) return
+			delete activeTransfer[result.jobId]
+			emitTransfer()
+			applyMissedResult(result)
+			activeItemId = [...adoptedJobIds][0] ?? null
+			maybeStartNext()
+		})
+	})
+	const caughtUp = catchUp()
+
+	const letServiceGo = (): void => {
+		if (!holdsDownloadService) return
+		holdsDownloadService = false
+		void releaseDownloadService()
+	}
+
 	const maybeStartNext = (): void => {
-		if (activeItemId !== null || schedulerPaused) return
-		const next = queueItems.find(item => item.status === QUEUE_STATUS.pending)
-		if (!next) return
+		if (!reconciled) {
+			startAsked = true
+			return
+		}
+		if (activeItemId !== null) return
+		const next = schedulerPaused ? undefined : queueItems.find(item => item.status === QUEUE_STATUS.pending)
+		if (!next) {
+			letServiceGo()
+			return
+		}
 		activeItemId = next.id
 		void runNativeDownload(next)
 	}
@@ -282,12 +310,14 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 				pausedByNetwork = true
 				setQueueItem({...item, status: QUEUE_STATUS.pausedHeld, progressDetail: 'Waiting for internet connection…'})
 				if (activeItemId === item.id) activeItemId = null
+				letServiceGo()
 				return
 			}
 			if (net.metered && isWifiOnlyEnabled()) {
 				pausedByNetwork = true
 				setQueueItem({...item, status: QUEUE_STATUS.pausedHeld, progressDetail: 'Waiting for Wi-Fi (metered data paused)'})
 				if (activeItemId === item.id) activeItemId = null
+				letServiceGo()
 				return
 			}
 		} catch {
@@ -322,6 +352,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			const subLanguages = jobSubs ? requestedSubtitles(jobSubs.request) : []
 			const subtitleLangs = subLanguages.length > 0 ? subLanguages.join(',') : undefined
 			const includeAutoSubs = jobSubs ? requestFetchesAuto(jobSubs.request) : false
+			holdsDownloadService = true
 			const res = await CreelboxEngine.startDownload({
 				jobId: item.id,
 				url: item.url,
@@ -345,39 +376,14 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 				return
 			}
 
-			if (!res.ok) {
-				if (res.code === 'multi_item') {
-					// Anything but running means the user stopped this row while the post was read.
-					if (latest.status === QUEUE_STATUS.running) expandPost(latest, res)
-				} else if (res.code === 'item_changed') {
-					setQueueItem({...latest, status: QUEUE_STATUS.error, progressDetail: null, finishedAt: new Date().toISOString(), error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}})
-				} else if (res.code === 'cancelled') {
-					setQueueItem({...latest, status: QUEUE_STATUS.cancelled, progressDetail: null, finishedAt: new Date().toISOString()})
-				} else {
-					setQueueItem({...latest, status: QUEUE_STATUS.error, progressDetail: null, finishedAt: new Date().toISOString(), error: {kind: 'unknown', raw: res.message ?? 'Download failed'}})
-				}
+			if (res.code === 'multi_item') {
+				// Anything but running means the user stopped this row while the post was read.
+				if (latest.status === QUEUE_STATUS.running) expandPost(latest, res)
 				return
 			}
-
-			const now = new Date().toISOString()
-			const outputLabel = safFolder?.displayName ?? 'Downloads/Creelbox'
-			const savedPath = res.savedPath ?? res.savedUri ?? outputLabel
-			const fileName = res.filename ?? `${latest.title}.mp4`
-			const finalTitle = res.title && res.title.trim().length > 0 ? res.title.trim() : latest.title
-			const finalThumb = res.thumbnail && res.thumbnail.trim().length > 0 ? res.thumbnail.trim() : latest.thumbnail
-			appendJobLog(item.id, `Saved ${fileName} (${formatSizeMb(res.fileSize) || 'complete'}) -> ${outputLabel}`)
-			setQueueItem({
-				...latest,
-				title: finalTitle,
-				thumbnail: finalThumb,
-				status: QUEUE_STATUS.done,
-				progressPercent: 100,
-				progressDetail: null,
-				lastStatus: {key: STATUS_KEY.complete},
-				finishedAt: now,
-				outputDir: outputLabel,
-				artifacts: [{id: `${item.id}-media`, kind: 'media', path: res.savedUri ?? savedPath, fileName, sizeBytes: res.fileSize, discoveredAt: now}]
-			})
+			const finished = rowWithResult(latest, res, outputLabel())
+			if (res.ok) appendJobLog(item.id, `Saved ${finished.artifacts[0]?.fileName} (${formatSizeMb(res.fileSize) || 'complete'}) -> ${finished.outputDir}`)
+			setQueueItem(finished)
 		} catch (error) {
 			delete activeTransfer[item.id]
 			emitTransfer()
@@ -386,6 +392,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 				setQueueItem({...latest, status: QUEUE_STATUS.error, progressDetail: null, finishedAt: new Date().toISOString(), error: {kind: 'unknown', raw: error instanceof Error ? error.message : String(error)}})
 			}
 		} finally {
+			// The row has it now, or the user stopped the row.
+			void acknowledgeResult(item.id)
 			if (activeItemId === item.id) activeItemId = null
 			maybeStartNext()
 		}
@@ -569,8 +577,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			return Promise.resolve(ok({action, appliedIds, skipped}))
 		},
 		pauseAll: () => {
-			schedulerPaused = true
-			for (const listener of schedulerListeners) listener({paused: true})
+			pauseScheduler()
 			const done: string[] = []
 			for (const item of queueItems) {
 				if (item.status === QUEUE_STATUS.running) {
