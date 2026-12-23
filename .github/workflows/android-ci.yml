@@ -7,12 +7,16 @@ on:
       - 'apps/android/**'
       - 'src/shared/**'
       - 'src/renderer/**'
+      - 'package.json'
+      - 'bun.lock'
       - '.github/workflows/android-ci.yml'
   pull_request:
     paths:
       - 'apps/android/**'
       - 'src/shared/**'
       - 'src/renderer/**'
+      - 'package.json'
+      - 'bun.lock'
       - '.github/workflows/android-ci.yml'
   workflow_dispatch:
 
