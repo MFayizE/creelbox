@@ -22,6 +22,8 @@ import urllib.request
 import zipfile
 from typing import Any, Callable
 
+import creelbox_links
+
 _cancelled_lock = threading.Lock()
 # What was told to stop: runs of downloads, which have a name each, and link checks. Oldest first.
 _cancelled: dict[str, None] = {}
@@ -442,6 +444,22 @@ def _read_link(ydl_opts: dict[str, Any], url: str) -> tuple[dict[str, Any], list
     raise _NothingFound("playlist_empty", "This playlist has no videos.")
 
 
+def _has_own_reader(url: str) -> bool:
+    """Whether yt-dlp knows this kind of link, and need not guess from the page."""
+    from yt_dlp.extractor import gen_extractor_classes
+
+    return any(ie.suitable(url) for ie in gen_extractor_classes() if ie.ie_key() != "Generic")
+
+
+def resolve_link(url: str, overlay_dir: str | None = None) -> str:
+    """The page behind a share or short link. Cookies are chosen for that page, not for the link."""
+    _ensure_overlay(overlay_dir)
+    try:
+        return json.dumps({"ok": True, "url": creelbox_links.follow(_normalize_url(url), _has_own_reader)})
+    except creelbox_links.LinkRefused as exc:
+        return json.dumps({"ok": False, "code": "blocked_link", "message": str(exc)})
+
+
 def probe(
     url: str,
     overlay_dir: str | None = None,
@@ -457,11 +475,9 @@ def probe(
     url = _normalize_url(url)
     want_playlist = playlist_mode == "playlist"
     if want_playlist:
-        parsed_u = urllib.parse.urlparse(url)
-        host = (parsed_u.hostname or "").lower()
-        qs = urllib.parse.parse_qs(parsed_u.query)
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
         list_ids = qs.get("list")
-        if list_ids and list_ids[0] and ("youtube.com" in host or host == "youtu.be"):
+        if list_ids and list_ids[0] and _is_youtube(url):
             url = f"https://www.youtube.com/playlist?list={urllib.parse.quote(list_ids[0], safe='')}"
     ydl_opts: dict[str, Any] = {
         "quiet": True,

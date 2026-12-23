@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import {expect, test} from '@playwright/test'
-import {buildCreelboxLink} from '../../src/main/linkScheme/creelboxLink.js'
+import {buildCreelboxLink} from '../../src/shared/creelboxLink.js'
 import {FIXTURE_VIDEO_IDS, fixtureUrl} from './fixtureHarness.js'
 import {withFixtureProductApp} from './fixtureProductE2E.js'
 

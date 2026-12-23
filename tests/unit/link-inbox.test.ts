@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi, type Mock} from 'vite-plus/test'
-import {buildCreelboxLink} from '@main/linkScheme/creelboxLink.js'
+import {buildCreelboxLink} from '@shared/creelboxLink.js'
 import {LinkInbox, type LinkInboxLog, type LinkInboxTarget} from '@main/linkScheme/LinkInbox.js'
 import {registerLinkScheme} from '@main/linkScheme/registerLinkScheme.js'
 import {createLinkDelivery, type LinkWindow} from '@main/linkScheme/linkDelivery.js'

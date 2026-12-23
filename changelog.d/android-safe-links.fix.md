@@ -1,0 +1,1 @@
+On Android, share and short links such as b23.tv or redd.it now open the video behind them, and links other apps hand to Creelbox are checked before they are used. A sign-in stays with its own site: an imported cookies file and the accounts you use in Explore now work side by side, and neither is sent to any other site.

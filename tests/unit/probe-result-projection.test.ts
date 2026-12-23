@@ -58,6 +58,15 @@ function appState(overrides: Partial<AppState> = {}): AppState {
 }
 
 describe('ProbeResultProjection', () => {
+	it('goes on with the page behind a share link, and otherwise with the link as given', () => {
+		const state = appState({wizardUrl: 'https://short.test/abc'})
+		const page = 'https://video.test/watch/1?t=30'
+		expect(projectVideoProbeResult({...VIDEO_PROBE, resolvedLink: page}, state, true)).toMatchObject({wizardUrl: page, wizardUrlStartSeconds: 30})
+		expect(projectPlaylistProbeResult({...PLAYLIST_PROBE, resolvedLink: page}, state, true)).toMatchObject({wizardUrl: page})
+		expect(projectVideoProbeResult(VIDEO_PROBE, state, true)).not.toHaveProperty('wizardUrl')
+		expect(projectPlaylistProbeResult(PLAYLIST_PROBE, state, true)).not.toHaveProperty('wizardUrl')
+	})
+
 	it('projects probe start into the correct loading lane', () => {
 		const projection = projectProbeStart(appState({wizardStep: 'url'}), 'https://example.com/video', 'playlist')
 

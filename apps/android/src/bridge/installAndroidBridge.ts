@@ -11,6 +11,7 @@ import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, ty
 import {cookieFileOf, downloadRequest} from './downloadRequest.js'
 import {acknowledgeResult, formatSizeMb, isOtherRun, newRunId, parseFinishedDownload, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterResult, rowWithProgress, type FinishedDownload} from './downloadResults.js'
 import {classifyEngineError, messageOf, probeErrorFor} from './errorClassification.js'
+import {IncomingLinks} from './incomingLinks.js'
 import {currentNetworkBlock, watchNetwork} from './networkWatch.js'
 import {rowsForPost} from './postRows.js'
 import {heldByTimeLimit, heldForNetwork, heldForStorage, isHeldFor, pausedByUser, released, withValidHold, type AndroidQueueRow} from './queueHolds.js'
@@ -23,20 +24,9 @@ import {createNativeAndroidUpdater} from './androidUpdater.js'
 declare const __CREELBOX_ANDROID_VERSION__: string
 
 const SETTINGS_STORAGE_KEY = 'creelbox:android:settings:v1'
-const openedLinkListeners = new Set<(url: string) => void>()
-const pendingIncomingUrls: string[] = []
+const incomingLinks = new IncomingLinks()
 
-export function dispatchIncomingAndroidUrl(payload: SharedIntentPayload): void {
-	const raw = payload.url.trim()
-	if (!raw) return
-	if (openedLinkListeners.size === 0) {
-		pendingIncomingUrls.push(raw)
-		return
-	}
-	for (const listener of openedLinkListeners) {
-		listener(raw)
-	}
-}
+export const dispatchIncomingAndroidUrl = (payload: SharedIntentPayload): void => incomingLinks.receive(payload)
 
 function readPersistedSettings(): Partial<AppSettings> | null {
 	try {
@@ -660,24 +650,10 @@ export function installAndroidBridge(): void {
 
 	window.appApi = {
 		...bridgedApi,
-		events: {
-			...bridgedApi.events,
-			onOpenedLink: callback => {
-				openedLinkListeners.add(callback)
-				return () => {
-					openedLinkListeners.delete(callback)
-				}
-			}
-		},
+		events: {...bridgedApi.events, onOpenedLink: callback => incomingLinks.listen(callback)},
 		links: {
 			rendererReady: () => {
-				while (pendingIncomingUrls.length > 0) {
-					const next = pendingIncomingUrls.shift()
-					if (!next) continue
-					for (const listener of openedLinkListeners) {
-						listener(next)
-					}
-				}
+				incomingLinks.flush()
 				return Promise.resolve(ok(undefined))
 			}
 		},

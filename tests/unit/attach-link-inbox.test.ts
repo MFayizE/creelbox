@@ -11,7 +11,7 @@ vi.mock('@main/ipc/utils.js', () => ({
 }))
 
 import {IPC_CHANNELS} from '@shared/ipc.js'
-import {buildCreelboxLink} from '@main/linkScheme/creelboxLink.js'
+import {buildCreelboxLink} from '@shared/creelboxLink.js'
 import {LinkInbox} from '@main/linkScheme/LinkInbox.js'
 import {attachLinkInbox} from '@main/linkScheme/attachLinkInbox.js'
 

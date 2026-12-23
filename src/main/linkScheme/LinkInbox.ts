@@ -1,4 +1,4 @@
-import {creelboxLinkArgs, parseCreelboxLink} from './creelboxLink.js'
+import {creelboxLinkArgs, parseCreelboxLink} from '@shared/creelboxLink.js'
 
 export type LinkSource = 'open-url' | 'launch' | 'second-instance'
 
