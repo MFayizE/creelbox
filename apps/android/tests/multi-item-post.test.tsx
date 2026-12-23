@@ -92,7 +92,12 @@ beforeEach(() => {
 	engine.cancelJob.mockReset().mockResolvedValue(undefined)
 })
 
-afterEach(cleanup)
+// A bridge outlives its test, and a row still waiting there would start in the next one, on that test's engine.
+afterEach(async () => {
+	cleanup()
+	const bridge = (window as {appApi?: typeof window.appApi}).appApi
+	if (bridge) for (const {id} of await queued()) await bridge.queue.cmd.remove({itemId: id})
+})
 
 describe('probing a post', () => {
 	it('names each item of a post, by its place in the whole post', () => {
