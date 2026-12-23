@@ -37,6 +37,15 @@ jobs:
         with:
           persist-credentials: false
 
+      # The version the APK bundles.
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+
+      # Offline: the suite fakes yt-dlp, so there is nothing to install.
+      - name: Test the Android download engine
+        run: python -m unittest discover -s apps/android/tests/engine -v
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version

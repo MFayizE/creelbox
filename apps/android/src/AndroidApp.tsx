@@ -2,6 +2,7 @@ import {useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode
 import {App as CapacitorApp} from '@capacitor/app'
 import {AlertCircle, Check, Compass, FolderOpen, Inbox, Link2, ListVideo, Loader2, Moon, Play, Plus, RotateCcw, Search, Settings, Sun, Users, X, Zap} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
+import type {SourceItem} from '@shared/sourceItem.js'
 import type {ExploreTabsState, ExploreViewState, ProbeResult, QueueItem} from '@shared/types.js'
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
 import {CreelboxExplore, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
@@ -168,7 +169,7 @@ function createUuid(): string {
 	return `cb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-function buildQueueItemForUrl(url: string, profile: AndroidProfileSummary, outputDir: string, override?: {tier?: string; audioOnly?: boolean; subtitleLangs?: string[]; title?: string; thumbnail?: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number}): QueueItem {
+function buildQueueItemForUrl(url: string, profile: AndroidProfileSummary, outputDir: string, override?: {tier?: string; audioOnly?: boolean; subtitleLangs?: string[]; title?: string; thumbnail?: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}): QueueItem {
 	const id = createUuid()
 	const isAudio = override?.audioOnly ?? profile.tier === 'audio'
 	const tier = override?.tier ?? profile.tier
@@ -192,6 +193,7 @@ function buildQueueItemForUrl(url: string, profile: AndroidProfileSummary, outpu
 		addedAt: new Date().toISOString(),
 		finishedAt: null,
 		playlistGroupId: override?.playlistTitle,
+		...(override?.sourceItem ? {sourceItem: override.sourceItem} : {}),
 		writeM3u: false,
 		retryCount: 0,
 		artifacts: [],
@@ -397,13 +399,26 @@ export function AndroidApp(): ReactNode {
 	}, [profileDraft, profiles, persistProfiles, showToast])
 
 	const enqueueUrls = useCallback(
-		async (urls: string[], override?: {tier?: string; audioOnly?: boolean; subtitleLangs?: string[]; title?: string; switchToDownloads?: boolean; singleVideoOnly?: boolean; entries?: Array<{url: string; title: string; thumbnail: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number}>}) => {
+		async (
+			urls: string[],
+			override?: {tier?: string; audioOnly?: boolean; subtitleLangs?: string[]; title?: string; switchToDownloads?: boolean; singleVideoOnly?: boolean; entries?: Array<{url: string; title: string; thumbnail: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}>}
+		) => {
 			if (urls.length === 0 && (!override?.entries || override.entries.length === 0)) return
 
 			// Pre-resolved entries (from Interactive playlist picker or Share Sheet)
 			if (override?.entries && override.entries.length > 0) {
 				const items = override.entries.map(e =>
-					buildQueueItemForUrl(e.url, activeProfile, saveFolderLabel, {tier: override.tier, audioOnly: override.audioOnly, subtitleLangs: override.subtitleLangs, title: e.title, thumbnail: e.thumbnail, playlistTitle: e.playlistTitle, playlistIndex: e.playlistIndex, playlistCount: e.playlistCount})
+					buildQueueItemForUrl(e.url, activeProfile, saveFolderLabel, {
+						tier: override.tier,
+						audioOnly: override.audioOnly,
+						subtitleLangs: override.subtitleLangs,
+						title: e.title,
+						thumbnail: e.thumbnail,
+						playlistTitle: e.playlistTitle,
+						playlistIndex: e.playlistIndex,
+						playlistCount: e.playlistCount,
+						sourceItem: e.sourceItem
+					})
 				)
 				const res = await window.appApi.queue.cmd.add(items)
 				if (res.ok) {
@@ -442,7 +457,8 @@ export function AndroidApp(): ReactNode {
 									thumbnail: entry.thumbnail,
 									playlistTitle: pl.playlistTitle,
 									playlistIndex: entry.playlistIndex ?? i + 1,
-									playlistCount: pl.entries.length
+									playlistCount: pl.entries.length,
+									sourceItem: entry.sourceItem
 								})
 							)
 						}
@@ -554,7 +570,12 @@ export function AndroidApp(): ReactNode {
 		})
 
 		const unsubAdded = window.appApi.queue.events.onAdded(({items}) => {
-			setQueueItems(prev => [...items, ...prev.filter(p => !items.some(i => i.id === p.id))])
+			setQueueItems(prev => {
+				// New rows go on top. Rows that take over one already shown (a post becoming its items) stay in its place.
+				const isReplaced = (row: QueueItem): boolean => items.some(i => i.id === row.id)
+				const at = Math.max(0, prev.findIndex(isReplaced))
+				return [...prev.slice(0, at), ...items, ...prev.slice(at).filter(row => !isReplaced(row))]
+			})
 		})
 		const unsubUpdated = window.appApi.queue.events.onUpdated(({item}) => {
 			setQueueItems(prev => prev.map(row => (row.id === item.id ? {...item, title: item.title || row.title, thumbnail: item.thumbnail || row.thumbnail} : row)))
@@ -1183,7 +1204,7 @@ export function AndroidApp(): ReactNode {
 									return
 								}
 								if (cached?.kind === 'playlist' && cached.entries.length > 0) {
-									void enqueueUrls([u], {entries: cached.entries.map((e, i) => ({url: e.url, title: e.title, thumbnail: e.thumbnail, playlistTitle: cached.playlistTitle, playlistIndex: e.playlistIndex ?? i + 1, playlistCount: cached.entries.length}))})
+									void enqueueUrls([u], {entries: cached.entries.map((e, i) => ({url: e.url, title: e.title, thumbnail: e.thumbnail, playlistTitle: cached.playlistTitle, playlistIndex: e.playlistIndex ?? i + 1, playlistCount: cached.entries.length, sourceItem: e.sourceItem}))})
 								} else {
 									void enqueueUrls([u])
 								}

@@ -230,9 +230,19 @@ class CreelboxEnginePlugin : Plugin() {
         val cookieFile = call.getString("cookieFile")?.trim()?.takeIf { it.isNotEmpty() }
         val subtitleLangs = call.getString("subtitleLangs")?.trim() ?: ""
         val includeAutoSubs = call.getBoolean("includeAutoSubs", false) ?: false
+        // One item of a post that holds several. A position that cannot be read must not become the whole post.
+        // Only a JSON integer is one: not 1.5, true, "2" or null (which reads as JSONObject.NULL).
+        val rawItemIndex: Any? = call.data.opt("itemIndex")
+        val itemIndex = rawItemIndex as? Int
+        if (rawItemIndex != null && itemIndex == null) {
+            call.reject("itemIndex must be a whole number")
+            return
+        }
+        val itemId = call.getString("itemId")?.takeIf { it.isNotEmpty() }
 
         executor.execute {
             val stagingDir = File(File(context.filesDir, "staging"), jobId.replace(Regex("[^A-Za-z0-9_-]"), "_"))
+            var multiItem: JSObject? = null
             activeJobIds.add(jobId)
             activeDownloads.incrementAndGet()
             CreelboxDownloadService.startOrUpdate(
@@ -285,11 +295,18 @@ class CreelboxEnginePlugin : Plugin() {
                     maxHeight,
                     effectiveCookie,
                     subtitleLangs,
-                    includeAutoSubs
+                    includeAutoSubs,
+                    itemIndex,
+                    itemId
                 ).toString()
 
                 val json = JSONObject(raw)
                 if (!json.optBoolean("ok", false)) {
+                    if (json.optString("code") == "multi_item") {
+                        // Not a failure: the queue swaps this row for one per item.
+                        multiItem = JSObject(raw)
+                        return@execute
+                    }
                     call.resolve(JSObject().apply {
                         put("ok", false)
                         put("code", json.optString("code", "ytdlp"))
@@ -357,6 +374,8 @@ class CreelboxEnginePlugin : Plugin() {
                     activeDownloads.set(0)
                     CreelboxDownloadService.stop(context)
                 }
+                // Last: the first item starts at once under this jobId, in the staging folder cleared above.
+                multiItem?.let { call.resolve(it) }
             }
         }
     }

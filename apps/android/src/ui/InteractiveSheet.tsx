@@ -1,12 +1,13 @@
 import {useEffect, useMemo, useState, type ReactNode} from 'react'
 import {AlertCircle, Check, Download, ListVideo, Loader2, RotateCcw, Search} from 'lucide-react'
+import type {SourceItem} from '@shared/sourceItem.js'
 import type {PlaylistEntry, ProbeResult} from '@shared/types.js'
 import {BottomSheet} from './BottomSheet.js'
 import {formatDuration, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
 
 export interface InteractiveQueueSelection {
 	urls: string[]
-	entries?: Array<{url: string; title: string; thumbnail: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number}>
+	entries?: Array<{url: string; title: string; thumbnail: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}>
 	tier: string
 	audioOnly: boolean
 	opt: 'best' | 'tv'
@@ -153,7 +154,15 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 		if (isPlaylist && probeResult?.kind === 'playlist') {
 			const chosen = selectedEntries
 			if (chosen.length === 0) return
-			onQueue({urls: chosen.map(e => e.url), entries: chosen.map((e, i) => ({url: e.url, title: e.title, thumbnail: e.thumbnail, playlistTitle: probeResult.playlistTitle, playlistIndex: e.playlistIndex ?? i + 1, playlistCount: probeResult.entries.length})), tier, audioOnly, opt, subtitleLangs: subs ? ['en'] : [], sb})
+			onQueue({
+				urls: chosen.map(e => e.url),
+				entries: chosen.map((e, i) => ({url: e.url, title: e.title, thumbnail: e.thumbnail, playlistTitle: probeResult.playlistTitle, playlistIndex: e.playlistIndex ?? i + 1, playlistCount: probeResult.entries.length, sourceItem: e.sourceItem})),
+				tier,
+				audioOnly,
+				opt,
+				subtitleLangs: subs ? ['en'] : [],
+				sb
+			})
 		} else {
 			const targetUrl = scopeMode === 'video' && isMixedVideoAndPlaylistUrl(url) ? stripPlaylistParam(url) : url
 			const singleEntry = probeResult?.kind === 'video' ? [{url: targetUrl, title: probeResult.title, thumbnail: probeResult.thumbnail}] : undefined

@@ -3,20 +3,22 @@ import {fail, ok, type Result} from '@shared/result.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
 import {admitAgainstLive, canApplyQueueActionToItem} from '@shared/queueActions.js'
 import {illegalTransition, transition, type QueueEvent} from '@shared/queueTransition.js'
+import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {requestedSubtitles, requestFetchesAuto} from '@shared/subtitleTracks.js'
 import type {AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
 import type {AppApi, SettingsPatch} from '@shared/api.js'
 import {installBrowserMock} from '@renderer/browserMock.js'
 import {createIntakeMock} from '@renderer/dev/intakeMock.js'
 import type {SharedIntentPayload} from './insetsPlugin.js'
-import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent} from './androidEnginePlugin.js'
+import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
+import {rowsForPost} from './postRows.js'
+import {readPersistedQueue, savePersistedQueue} from './queueStorage.js'
 import {createNativeExploreApi, isNativeAndroidExploreAvailable} from './androidExplorePlugin.js'
 import {createNativeAndroidUpdater} from './androidUpdater.js'
 
 declare const __CREELBOX_ANDROID_VERSION__: string
 
 const SETTINGS_STORAGE_KEY = 'creelbox:android:settings:v1'
-const QUEUE_STORAGE_KEY = 'creelbox:android:queue:v1'
 const SAF_FOLDER_STORAGE_KEY = 'creelbox:android:saf-folder:v1'
 const WIFI_ONLY_STORAGE_KEY = 'creelbox:android:wifi-only:v1'
 const openedLinkListeners = new Set<(url: string) => void>()
@@ -61,58 +63,6 @@ function isWifiOnlyEnabled(): boolean {
 	} catch {
 		return false
 	}
-}
-
-function readPersistedQueue(): QueueItem[] {
-	try {
-		const raw = window.localStorage.getItem(QUEUE_STORAGE_KEY)
-		if (!raw) return []
-		const parsed: unknown = JSON.parse(raw)
-		if (!Array.isArray(parsed)) return []
-		// Crash recovery: any item that was `running` when Android killed the process
-		// resumes safely as `paused-active` rather than looking stuck.
-		return (parsed as QueueItem[]).map(item => (item.status === QUEUE_STATUS.running ? {...item, status: QUEUE_STATUS.pausedActive, progressDetail: 'Paused after app restart'} : item))
-	} catch {
-		return []
-	}
-}
-
-let persistQueueTimer: number | null = null
-let pendingPersistItems: readonly QueueItem[] | null = null
-
-function flushPersistedQueue(): void {
-	if (persistQueueTimer !== null) {
-		window.clearTimeout(persistQueueTimer)
-		persistQueueTimer = null
-	}
-	if (!pendingPersistItems) return
-	const snapshot = pendingPersistItems
-	pendingPersistItems = null
-	try {
-		window.localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(snapshot.slice(0, 150)))
-	} catch {
-		// Ignore quota errors
-	}
-}
-
-function savePersistedQueue(items: readonly QueueItem[], immediate = true): void {
-	pendingPersistItems = items
-	if (immediate) {
-		flushPersistedQueue()
-		return
-	}
-	if (persistQueueTimer !== null) return
-	persistQueueTimer = window.setTimeout(() => {
-		persistQueueTimer = null
-		flushPersistedQueue()
-	}, 600)
-}
-
-if (typeof window !== 'undefined') {
-	window.addEventListener('pagehide', flushPersistedQueue)
-	document.addEventListener('visibilitychange', () => {
-		if (document.visibilityState === 'hidden') flushPersistedQueue()
-	})
 }
 
 function resolveMaxHeightFromJob(job: QueueItem['job']): number | undefined {
@@ -206,6 +156,33 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		queueItemById.delete(itemId)
 		savePersistedQueue(queueItems)
 		for (const listener of removedListeners) listener({itemId})
+	}
+	// Puts `rows` where the row `itemId` was. `added` replaces a row of the same id, so its details stay open.
+	const swapQueueItem = (itemId: string, rows: QueueItem[]): void => {
+		const atIdx = queueItems.findIndex(i => i.id === itemId)
+		if (atIdx < 0) return
+		queueItems.splice(atIdx, 1, ...rows)
+		queueItemById.delete(itemId)
+		for (const row of rows) queueItemById.set(row.id, row)
+		savePersistedQueue(queueItems)
+		for (const listener of addedListeners) listener({items: rows, atIdx})
+	}
+	// Quick Pull gave the engine a post: one row per item takes the place of the row that ran.
+	const expandPost = (row: QueueItem, answer: NativeDownloadResult): void => {
+		const rows = rowsForPost(row, answer)
+		if (rows.length === 0) {
+			setQueueItem({...row, status: QUEUE_STATUS.error, progressDetail: null, finishedAt: new Date().toISOString(), error: {kind: 'unknown', raw: 'Could not read the items of this post'}})
+			return
+		}
+		const others = queueItems.filter(i => i.id !== row.id)
+		const admission = admitAgainstLive(rows, others)
+		if (!admission.ok) {
+			removeQueueItem(row.id)
+			return
+		}
+		const [first, ...rest] = admission.admitted
+		appendJobLog(row.id, `Post with ${rows.length} items: queued ${admission.admitted.length}`)
+		swapQueueItem(row.id, [{...first, id: row.id}, ...rest])
 	}
 	const isPlaceholder = (item: QueueItem): boolean => item.status === QUEUE_STATUS.probing || item.status === QUEUE_STATUS.needsChoice
 
@@ -328,7 +305,20 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			const subLanguages = jobSubs ? requestedSubtitles(jobSubs.request) : []
 			const subtitleLangs = subLanguages.length > 0 ? subLanguages.join(',') : undefined
 			const includeAutoSubs = jobSubs ? requestFetchesAuto(jobSubs.request) : false
-			const res = await CreelboxEngine.startDownload({jobId: item.id, url: item.url, formatSelector, audioOnly, subfolder: '', treeUri: safFolder?.treeUri, title: item.title, maxHeight, cookieFile, subtitleLangs, includeAutoSubs})
+			const res = await CreelboxEngine.startDownload({
+				jobId: item.id,
+				url: item.url,
+				formatSelector,
+				audioOnly,
+				subfolder: '',
+				treeUri: safFolder?.treeUri,
+				title: item.title,
+				maxHeight,
+				cookieFile,
+				subtitleLangs,
+				includeAutoSubs,
+				...(item.sourceItem ? {itemIndex: item.sourceItem.index, itemId: item.sourceItem.id} : {})
+			})
 
 			delete activeTransfer[item.id]
 			emitTransfer()
@@ -339,7 +329,12 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			}
 
 			if (!res.ok) {
-				if (res.code === 'cancelled') {
+				if (res.code === 'multi_item') {
+					// Anything but running means the user stopped this row while the post was read.
+					if (latest.status === QUEUE_STATUS.running) expandPost(latest, res)
+				} else if (res.code === 'item_changed') {
+					setQueueItem({...latest, status: QUEUE_STATUS.error, progressDetail: null, finishedAt: new Date().toISOString(), error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}})
+				} else if (res.code === 'cancelled') {
 					setQueueItem({...latest, status: QUEUE_STATUS.cancelled, progressDetail: null, finishedAt: new Date().toISOString()})
 				} else {
 					setQueueItem({...latest, status: QUEUE_STATUS.error, progressDetail: null, finishedAt: new Date().toISOString(), error: {kind: 'unknown', raw: res.message ?? 'Download failed'}})

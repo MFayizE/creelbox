@@ -241,6 +241,92 @@ _YT_FALLBACK_EXTRACTOR_ARGS: dict[str, Any] = {
 }
 
 
+# As many entries as one link may put in the queue.
+_MAX_ENTRIES = 200
+
+
+def _playlist_details(info: dict[str, Any], url: str) -> dict[str, Any]:
+    extractor = str(info.get("extractor") or "generic")
+    return {
+        "extractor": extractor,
+        "extractorKey": str(info.get("extractor_key") or extractor),
+        "webpageUrl": str(info.get("webpage_url") or url),
+        "isMultiVideo": info.get("_type") == "multi_video",
+        "playlistId": str(info.get("id") or "playlist"),
+        "playlistTitle": str(info.get("title") or "Playlist"),
+    }
+
+
+def _is_position(value: Any) -> bool:
+    # bool is an int in Python, and True is no position.
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 1
+
+
+def _map_entries(raw_entries: Any, extractor: str, url: str) -> list[dict[str, Any]]:
+    is_yt = "youtube" in extractor.lower()
+    mapped_entries: list[dict[str, Any]] = []
+    # yt-dlp extract_flat frequently returns a generator rather than a list.
+    entries_iter = raw_entries if isinstance(raw_entries, list) else itertools.islice(raw_entries, _MAX_ENTRIES)
+    for idx, entry in enumerate(entries_iter):
+        if len(mapped_entries) >= _MAX_ENTRIES:
+            break
+        if not isinstance(entry, dict):
+            continue
+        raw_title = str(entry.get("title") or "").strip()
+        if raw_title in ("[Private video]", "[Deleted video]"):
+            continue
+        e_id = str(entry.get("id") or f"entry-{idx + 1}")
+        e_url = entry.get("webpage_url") or entry.get("url") or ""
+        if is_yt and len(e_id) == 11 and (not isinstance(e_url, str) or not e_url.startswith("http") or "watch?v=" not in e_url):
+            e_url = f"https://www.youtube.com/watch?v={e_id}"
+        thumb = _best_thumbnail(entry)
+        if not thumb and is_yt and len(e_id) == 11:
+            thumb = f"https://i.ytimg.com/vi/{e_id}/hqdefault.jpg"
+        position = entry.get("playlist_index")
+        mapped_entries.append(
+            {
+                "id": e_id,
+                "url": str(e_url or url),
+                "title": raw_title or f"Untitled #{idx + 1}",
+                "thumbnail": thumb,
+                "duration": int(entry["duration"]) if isinstance(entry.get("duration"), (int, float)) else None,
+                # The place in the whole list, skipped entries included: `playlist_items` counts the same way.
+                "playlistIndex": position if _is_position(position) else idx + 1,
+                "videoId": str(entry.get("id")) if entry.get("id") else None,
+                "uploader": str(entry.get("uploader") or entry.get("channel") or "") or None,
+            }
+        )
+    return mapped_entries
+
+
+def _has_post_items(entries: list[dict[str, Any]]) -> bool:
+    """Whether different media share one URL. The same rule as `withSourceItems` in src/shared/sourceItem.ts."""
+    media_by_url: dict[str, set[tuple[str, str]]] = {}
+    for entry in entries:
+        media = ("row", entry["id"]) if entry["videoId"] is None else ("id", entry["videoId"])
+        media_by_url.setdefault(entry["url"], set()).add(media)
+    return any(len(media) > 1 for media in media_by_url.values())
+
+
+def _find_item(info: Any, item_index: int, item_id: str | None) -> dict[str, Any] | None:
+    """The one item that was asked for, or None when the post no longer has it there."""
+    if not isinstance(info, dict):
+        return None
+    if info.get("_type") in ("playlist", "multi_video") or "entries" in info:
+        # `playlist_items` already left only the item at that position.
+        entry = next((e for e in info.get("entries") or () if isinstance(e, dict)), None)
+    else:
+        # The post is a single video now: without an id, only the first position can mean it.
+        entry = info if item_id or item_index == 1 else None
+    if entry is None or (item_id and str(entry.get("id") or "") != item_id):
+        return None
+    return entry
+
+
+def _item_changed() -> str:
+    return json.dumps({"ok": False, "code": "item_changed", "message": "This item is no longer at that position in the post"})
+
+
 def probe(
     url: str,
     overlay_dir: str | None = None,
@@ -303,48 +389,12 @@ def probe(
             raw_entries = info.get("entries")
             is_playlist_type = info.get("_type") in ("playlist", "multi_video") or raw_entries is not None
             if is_playlist_type and raw_entries is not None:
-                # yt-dlp extract_flat frequently returns a generator rather than a list.
-                entries_iter = raw_entries if isinstance(raw_entries, list) else itertools.islice(raw_entries, 200)
-                mapped_entries: list[dict[str, Any]] = []
-                for idx, entry in enumerate(entries_iter):
-                    if len(mapped_entries) >= 200:
-                        break
-                    if not isinstance(entry, dict):
-                        continue
-                    raw_title = str(entry.get("title") or "").strip()
-                    if raw_title in ("[Private video]", "[Deleted video]"):
-                        continue
-                    e_id = str(entry.get("id") or f"entry-{idx + 1}")
-                    e_url = entry.get("webpage_url") or entry.get("url") or ""
-                    is_yt = "youtube" in extractor.lower()
-                    if is_yt and e_id and len(e_id) == 11 and (not isinstance(e_url, str) or not e_url.startswith("http") or "watch?v=" not in e_url):
-                        e_url = f"https://www.youtube.com/watch?v={e_id}"
-                    thumb = _best_thumbnail(entry)
-                    if not thumb and is_yt and e_id and len(e_id) == 11:
-                        thumb = f"https://i.ytimg.com/vi/{e_id}/hqdefault.jpg"
-                    mapped_entries.append(
-                        {
-                            "id": e_id,
-                            "url": str(e_url or url),
-                            "title": raw_title or f"Untitled #{idx + 1}",
-                            "thumbnail": thumb,
-                            "duration": int(entry["duration"]) if isinstance(entry.get("duration"), (int, float)) else None,
-                            "playlistIndex": len(mapped_entries) + 1,
-                            "videoId": str(entry.get("id")) if entry.get("id") else None,
-                            "uploader": str(entry.get("uploader") or entry.get("channel") or "") or None,
-                        }
-                    )
                 return json.dumps(
                     {
                         "ok": True,
                         "kind": "playlist",
-                        "extractor": extractor,
-                        "extractorKey": extractor_key,
-                        "webpageUrl": webpage_url,
-                        "isMultiVideo": info.get("_type") == "multi_video",
-                        "playlistId": str(info.get("id") or "playlist"),
-                        "playlistTitle": str(info.get("title") or "Playlist"),
-                        "entries": mapped_entries,
+                        **_playlist_details(info, url),
+                        "entries": _map_entries(raw_entries, extractor, url),
                     }
                 )
 
@@ -519,7 +569,12 @@ def download(
     cookiefile: str | None = None,
     subtitle_langs: str = "",
     include_auto_subs: bool = False,
+    item_index: int | None = None,
+    item_id: str | None = None,
 ) -> str:
+    """Download one video. `item_index` (from 1) and `item_id` name one item of a post that holds several."""
+    if item_index is not None and not _is_position(item_index):
+        return json.dumps({"ok": False, "code": "invalid_item", "message": f"Invalid item position: {item_index!r}"})
     _ensure_overlay(overlay_dir)
     clear_cancelled(job_id)
     os.makedirs(out_dir, exist_ok=True)
@@ -602,6 +657,9 @@ def download(
     }
     if cookiefile and os.path.isfile(cookiefile):
         base_opts["cookiefile"] = cookiefile
+    if item_index is not None:
+        # Every yt-dlp call below inherits this: extraction, each track, and subtitles.
+        base_opts["playlist_items"] = str(item_index)
     parsed_sub_langs = [lang.strip() for lang in (subtitle_langs or "").split(",") if lang.strip()]
 
     try:
@@ -611,47 +669,59 @@ def download(
         info_meta: dict[str, Any] = {}
         active_opts = dict(base_opts)
 
-        if not audio_only:
-            try:
-                with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as probe_ydl:
-                    extracted = probe_ydl.extract_info(url, download=False)
-            except Exception as first_exc:
-                if _should_retry_youtube_client(first_exc) and not cookiefile:
-                    active_opts = {**base_opts, "extractor_args": _YT_FALLBACK_EXTRACTOR_ARGS}
-                    with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as probe_ydl_fb:
-                        extracted = probe_ydl_fb.extract_info(url, download=False)
-                else:
-                    raise
-            if _is_cancelled(job_id):
-                return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
-            if isinstance(extracted, dict):
-                # Safety guard: if a raw playlist URL somehow reaches download(), unwrap its first playable entry.
-                if extracted.get("_type") in ("playlist", "multi_video") and extracted.get("entries") is not None:
-                    first_entry = next((e for e in extracted["entries"] if isinstance(e, dict)), None)
-                    if first_entry is not None:
-                        entry_url = first_entry.get("webpage_url") or first_entry.get("url")
-                        if isinstance(entry_url, str) and entry_url.startswith("http"):
-                            url = entry_url
-                            with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as re_ydl:
-                                re_extracted = re_ydl.extract_info(url, download=False)
-                                if isinstance(re_extracted, dict):
-                                    extracted = re_extracted
-                info_meta = extracted
-                emit(
-                    {
-                        "jobId": job_id,
-                        "status": "downloading",
-                        "percent": 1.0,
-                        "title": str(extracted.get("title") or ""),
-                        "thumbnail": _best_thumbnail(extracted),
-                    },
-                    force=True,
+        # Audio-only pulls are inspected too: only this shows that a link is a post with several items.
+        try:
+            with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as probe_ydl:
+                extracted = probe_ydl.extract_info(url, download=False)
+        except Exception as first_exc:
+            if _should_retry_youtube_client(first_exc) and not cookiefile:
+                active_opts = {**base_opts, "extractor_args": _YT_FALLBACK_EXTRACTOR_ARGS}
+                with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as probe_ydl_fb:
+                    extracted = probe_ydl_fb.extract_info(url, download=False)
+            else:
+                raise
+        if _is_cancelled(job_id):
+            return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
+        if item_index is not None:
+            extracted = _find_item(extracted, item_index, item_id)
+            if extracted is None:
+                return _item_changed()
+        elif isinstance(extracted, dict) and extracted.get("_type") in ("playlist", "multi_video") and extracted.get("entries") is not None:
+            # Read once: yt-dlp may hand over a generator.
+            listed = list(itertools.islice(extracted["entries"], _MAX_ENTRIES))
+            details = _playlist_details(extracted, url)
+            entries = _map_entries(listed, details["extractor"], url)
+            if _has_post_items(entries):
+                return json.dumps(
+                    {"ok": False, "code": "multi_item", "message": "This link is a post with several items", **details, "entries": entries}
                 )
-                fmts = extracted.get("formats")
-                if isinstance(fmts, list):
-                    # Only pick adaptive if a specific single format without '+' wasn't explicitly forced
-                    if not format_selector or "+" in format_selector:
-                        adaptive_pair = _pick_adaptive_pair(fmts, max_height)
+            # Safety guard: if a raw playlist URL somehow reaches download(), unwrap its first playable entry.
+            first_entry = next((e for e in listed if isinstance(e, dict)), None)
+            if first_entry is not None and not audio_only:
+                entry_url = first_entry.get("webpage_url") or first_entry.get("url")
+                if isinstance(entry_url, str) and entry_url.startswith("http"):
+                    url = entry_url
+                    with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as re_ydl:
+                        re_extracted = re_ydl.extract_info(url, download=False)
+                        if isinstance(re_extracted, dict):
+                            extracted = re_extracted
+        if isinstance(extracted, dict):
+            info_meta = extracted
+            emit(
+                {
+                    "jobId": job_id,
+                    "status": "downloading",
+                    "percent": 1.0,
+                    "title": str(extracted.get("title") or ""),
+                    "thumbnail": _best_thumbnail(extracted),
+                },
+                force=True,
+            )
+            fmts = extracted.get("formats")
+            if isinstance(fmts, list) and not audio_only:
+                # Only pick adaptive if a specific single format without '+' wasn't explicitly forced
+                if not format_selector or "+" in format_selector:
+                    adaptive_pair = _pick_adaptive_pair(fmts, max_height)
 
         # 2. Adaptive HD video + audio download -> hand off both tracks to AndroidMediaMuxer
         if adaptive_pair is not None:
@@ -738,6 +808,13 @@ def download(
         if True:
             if _is_cancelled(job_id):
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
+
+            if item_index is not None:
+                # The post was read again to download: its own item, not the post, names the file.
+                info = _find_item(info, item_index, item_id)
+                if info is None:
+                    return _item_changed()
+                prepared_name = ""
 
             emit({"jobId": job_id, "status": "saving", "percent": 99.0, "speedBps": 0}, force=True)
 
