@@ -16,6 +16,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 import zipfile
@@ -519,90 +520,123 @@ def probe(
         return json.dumps({"ok": False, "code": "ytdlp", "message": _error_text(exc)})
 
 
-def _sanitize_filename(name: str, max_len: int = 110) -> str:
-    cleaned = "".join("_" if ch in '\\/:*?"<>|\r\n\t' else ch for ch in name).strip(" .")
-    if not cleaned:
-        cleaned = "Creelbox Video"
-    return cleaned[:max_len].strip(" .")
+# Android's shared storage allows 255 bytes per name, and counts what Android itself adds:
+# ".pending-<expiry>-" while the file is written, and " (12)" when the name is taken.
+_NAME_BYTES = 255 - 25
+_TITLE_CHARS = 110
+# Ids are kept whole up to here; a generic link's id is the last part of its address, of any length.
+_ID_BYTES = 100
+
+
+def _joins(before: str, after: str) -> bool:
+    """Whether `after` belongs to the letter or emoji that `before` is part of."""
+    return unicodedata.category(after).startswith("M") or "\u200d" in (before, after) or "\U0001f3fb" <= after <= "\U0001f3ff"
+
+
+def _clip(text: str, max_bytes: int, max_chars: int = _TITLE_CHARS) -> str:
+    """The start of `text` that fits, cut between whole letters and emoji."""
+    size = 0
+    for cut, char in enumerate(text):
+        size += len(char.encode("utf-8"))
+        if size > max_bytes or cut >= max_chars:
+            whole = cut
+            while whole > 0 and _joins(text[whole - 1], text[whole]):
+                whole -= 1
+            return text[: whole or cut]
+    return text
+
+
+def _clean_name(name: str, max_bytes: int) -> str:
+    valid = name.encode("utf-8", "replace").decode("utf-8")
+    cleaned = "".join("_" if ch in '\\/:*?"<>|\x7f' or ch < " " else ch for ch in valid)
+    return _clip(cleaned.strip(" ."), max_bytes).strip(" .")
+
+
+def _media_stem(info: dict[str, Any], suffixes: list[str]) -> str:
+    """The name shared by a video and its subtitles, short enough for the longest of `suffixes` (ADR 0004)."""
+    video_id = _clean_name(str(info.get("id") or ""), _ID_BYTES)
+    tail = f" [{video_id}]" if video_id else ""
+    room = _NAME_BYTES - len(tail.encode("utf-8")) - max(len(suffix.encode("utf-8")) for suffix in suffixes)
+    return (_clean_name(str(info.get("title") or ""), room) or "Creelbox Video") + tail
+
+
+_CODECS = {
+    "avc1": "h264", "avc3": "h264", "h264": "h264",
+    "hev1": "hevc", "hvc1": "hevc", "hevc": "hevc", "h265": "hevc",
+    "av01": "av1", "av1": "av1",
+    "vp9": "vp9", "vp09": "vp9", "vp8": "vp8", "vp08": "vp8",
+    "mp4a": "aac", "aac": "aac", "opus": "opus", "vorbis": "vorbis",
+}  # fmt: skip
+# At one height: what the most players and TVs can play.
+_VIDEO_RANK = {"h264": 5, "hevc": 4, "av1": 3, "vp9": 2, "vp8": 1}
+_AUDIO_EXT = {"mp4": "m4a", "webm": "webm"}
+_ANDROID_8, _ANDROID_10, _ANDROID_14 = 26, 29, 34
+
+
+def _codec(raw: Any) -> str:
+    name, _, profile = str(raw or "").lower().partition(".")
+    if name == "mp4a" and profile and not profile.startswith("40"):
+        return ""  # AC-3 or MP3 in an MP4 track
+    return _CODECS.get(name, "")
+
+
+def _can_mux(container: str, video: str, audio: str, sdk_int: int) -> bool:
+    """Whether Android's MediaMuxer writes these codecs into this container (its MPEG4Writer and WebmWriter)."""
+    if container == "mp4":
+        return audio == "aac" and (video in ("h264", "hevc") or (video == "av1" and sdk_int >= _ANDROID_14))
+    if container == "webm":
+        return video in ("vp8", "vp9") and (audio == "vorbis" or (audio == "opus" and sdk_int >= _ANDROID_10))
+    return False
+
+
+def _has(track: Any) -> bool:
+    return track not in (None, "none")
 
 
 def _pick_adaptive_pair(
     formats: list[dict[str, Any]],
     max_height: int | None,
+    sdk_int: int,
+    h264_only: bool,
 ) -> tuple[dict[str, Any], dict[str, Any], bool] | None:
-    """Pick the best MediaMuxer-compatible adaptive (video, audio, is_webm) pair."""
-    mp4_videos = [
+    """The best (video, audio, is_webm) that this Android version can join, highest resolution first."""
+    direct = [f for f in formats if f.get("url") and str(f.get("protocol") or "").startswith("http")]
+    videos = [
         f
-        for f in formats
-        if f.get("url")
-        and f.get("ext") == "mp4"
-        and f.get("vcodec") not in (None, "none")
-        and f.get("acodec") in (None, "none")
-        and str(f.get("protocol") or "").startswith("http")
+        for f in direct
+        if _has(f.get("vcodec"))
+        and not _has(f.get("acodec"))
         and isinstance(f.get("height"), (int, float))
         and (max_height is None or int(f["height"]) <= max_height)
+        and (not h264_only or _codec(f["vcodec"]) == "h264")
     ]
-    m4a_audios = [
-        f
-        for f in formats
-        if f.get("url")
-        and f.get("ext") == "m4a"
-        and f.get("vcodec") in (None, "none")
-        and f.get("acodec") not in (None, "none")
-        and str(f.get("protocol") or "").startswith("http")
-        and "drc" not in str(f.get("format_id") or "").lower()
-    ]
-    if mp4_videos and m4a_audios:
-        # Prefer H.264 (avc1) for universal Android/TV playback, then HEVC/AV1, highest resolution within ceiling
-        def v_rank(f: dict[str, Any]) -> tuple[int, int, float, float]:
-            vc = str(f.get("vcodec") or "").lower()
-            is_h264 = 1 if vc.startswith("avc") else 0
-            return (int(f.get("height") or 0), is_h264, float(f.get("fps") or 0), float(f.get("tbr") or 0))
+    audios = [f for f in direct if _has(f.get("acodec")) and not _has(f.get("vcodec")) and "drc" not in str(f.get("format_id") or "").lower()]
 
-        def a_rank(f: dict[str, Any]) -> float:
-            return float(f.get("abr") or f.get("tbr") or 0)
+    def partners(v: dict[str, Any]) -> list[dict[str, Any]]:
+        ext = str(v.get("ext"))
+        return [a for a in audios if a.get("ext") == _AUDIO_EXT.get(ext) and _can_mux(ext, _codec(v["vcodec"]), _codec(a["acodec"]), sdk_int)]
 
-        return (max(mp4_videos, key=v_rank), max(m4a_audios, key=a_rank), False)
+    def rank(v: dict[str, Any]) -> tuple[int, int, float, float]:
+        return (int(v["height"]), _VIDEO_RANK[_codec(v["vcodec"])], float(v.get("fps") or 0), float(v.get("tbr") or 0))
 
-    webm_videos = [
-        f
-        for f in formats
-        if f.get("url")
-        and f.get("ext") == "webm"
-        and f.get("vcodec") not in (None, "none")
-        and f.get("acodec") in (None, "none")
-        and str(f.get("protocol") or "").startswith("http")
-        and isinstance(f.get("height"), (int, float))
-        and (max_height is None or int(f["height"]) <= max_height)
-    ]
-    webm_audios = [
-        f
-        for f in formats
-        if f.get("url")
-        and f.get("ext") == "webm"
-        and f.get("vcodec") in (None, "none")
-        and f.get("acodec") not in (None, "none")
-        and str(f.get("protocol") or "").startswith("http")
-        and "drc" not in str(f.get("format_id") or "").lower()
-    ]
-    if webm_videos and webm_audios:
-        v = max(webm_videos, key=lambda f: (int(f.get("height") or 0), float(f.get("fps") or 0), float(f.get("tbr") or 0)))
-        a = max(webm_audios, key=lambda f: float(f.get("abr") or f.get("tbr") or 0))
-        return (v, a, True)
+    video = max((v for v in videos if partners(v)), key=rank, default=None)
+    if video is None:
+        return None
+    return (video, max(partners(video), key=lambda a: float(a.get("abr") or a.get("tbr") or 0)), video["ext"] == "webm")
 
-    return None
+
+_SUBTITLE_STEM = "subtitles"
 
 
 def _download_sidecar_subtitles(
     yt_dlp_mod: Any,
     url: str,
     out_dir: str,
-    media_stem: str,
     base_opts: dict[str, Any],
     subtitle_langs: list[str],
     include_auto_subs: bool,
 ) -> tuple[list[dict[str, str]], bool]:
-    """Soft phase-2 subtitle download (ADR 0002): never fails the media download."""
+    """Soft phase-2 subtitle download (ADR 0002): never fails the media download. `_name_files` names the results."""
     if not subtitle_langs:
         return ([], False)
     sub_dir = os.path.join(out_dir, "_subs")
@@ -614,7 +648,7 @@ def _download_sidecar_subtitles(
         "writeautomaticsub": include_auto_subs,
         "subtitleslangs": subtitle_langs,
         "subtitlesformat": "vtt/srt/best",
-        "outtmpl": os.path.join(sub_dir, f"{media_stem}.%(ext)s"),
+        "outtmpl": os.path.join(sub_dir, f"{_SUBTITLE_STEM}.%(ext)s"),
     }
     try:
         with yt_dlp_mod.YoutubeDL(sub_opts) as sub_ydl:
@@ -628,10 +662,16 @@ def _download_sidecar_subtitles(
             if ext not in (".vtt", ".srt", ".ass", ".ssa", ".ttml", ".lrc"):
                 continue
             mime = "text/vtt" if ext == ".vtt" else "application/x-subrip" if ext == ".srt" else "text/plain"
-            results.append({"filePath": fpath, "filename": fname, "mimeType": mime})
+            results.append({"filePath": fpath, "suffix": fname[len(_SUBTITLE_STEM) :], "mimeType": mime})
         return (results, False)
     except Exception:
         return ([], True)
+
+
+def _name_files(info: dict[str, Any], media_ext: str, subtitles: list[dict[str, str]]) -> tuple[str, list[dict[str, str]]]:
+    """The names to save under. Staged files have fixed names, so no title ever reaches a path or a yt-dlp template."""
+    stem = _media_stem(info, [media_ext, *(sub["suffix"] for sub in subtitles)])
+    return stem + media_ext, [{"filePath": sub["filePath"], "filename": stem + sub["suffix"], "mimeType": sub["mimeType"]} for sub in subtitles]
 
 
 def download(
@@ -649,8 +689,15 @@ def download(
     include_auto_subs: bool = False,
     item_index: int | None = None,
     item_id: str | None = None,
+    sdk_int: int = _ANDROID_8,
+    goal: str | None = None,
+    mux_fallback: str = "",
 ) -> str:
-    """Download one video. `item_index` (from 1) and `item_id` name one item of a post that holds several."""
+    """Download one video. `item_index` (from 1) and `item_id` name one item of a post that holds several.
+
+    `goal` is the profile's: "smart-tv" prefers H.264 in MP4. `mux_fallback` is for the one retry after the
+    phone could not join the tracks: "compatible" asks for H.264 with AAC, "progressive" for one combined file.
+    """
     if item_index is not None and not _is_position(item_index):
         return json.dumps({"ok": False, "code": "invalid_item", "message": f"Invalid item position: {item_index!r}"})
     _ensure_overlay(overlay_dir)
@@ -662,7 +709,7 @@ def download(
     url = _normalize_url(url)
     last_emit = 0.0
     saw_first_byte = False
-    final_path: dict[str, str] = {"path": ""}
+    final_path: dict[str, Any] = {"path": "", "info": None}
 
     def emit(payload: dict[str, Any], force: bool = False) -> None:
         nonlocal last_emit
@@ -718,6 +765,7 @@ def download(
                 fn = d.get("filename")
                 if isinstance(fn, str) and fn:
                     final_path["path"] = fn
+                    final_path["info"] = d.get("info_dict")
 
         return progress_hook
 
@@ -738,6 +786,7 @@ def download(
     if item_index is not None:
         # Every yt-dlp call below inherits this: extraction, each track, and subtitles.
         base_opts["playlist_items"] = str(item_index)
+    compatible = goal == "smart-tv" or bool(mux_fallback)
     parsed_sub_langs = [lang.strip() for lang in (subtitle_langs or "").split(",") if lang.strip()]
 
     try:
@@ -792,8 +841,12 @@ def download(
             fmts = extracted.get("formats")
             if isinstance(fmts, list) and not audio_only:
                 # Only pick adaptive if a specific single format without '+' wasn't explicitly forced
-                if not format_selector or "+" in format_selector:
-                    adaptive_pair = _pick_adaptive_pair(fmts, max_height)
+                if mux_fallback != "progressive" and (not format_selector or "+" in format_selector):
+                    adaptive_pair = _pick_adaptive_pair(fmts, max_height, sdk_int, h264_only=compatible)
+                    has_combined = any(_has(f.get("vcodec")) and _has(f.get("acodec")) for f in fmts)
+                    if adaptive_pair is None and compatible and not mux_fallback and not has_combined:
+                        # Nothing compatible at all: another codec is better than no video.
+                        adaptive_pair = _pick_adaptive_pair(fmts, max_height, sdk_int, h264_only=False)
 
         # 2. Adaptive HD video + audio download -> hand off both tracks to AndroidMediaMuxer
         if adaptive_pair is not None:
@@ -821,17 +874,8 @@ def download(
 
             emit({"jobId": job_id, "status": "saving", "percent": 98.0, "speedBps": 0}, force=True)
 
-            raw_title = str(info_meta.get("title") or "Creelbox Video")
-            thumb_url = _best_thumbnail(info_meta)
-            title = _sanitize_filename(raw_title)
-            vid_id = str(info_meta.get("id") or "")
-            out_ext = "webm" if is_webm else "mp4"
-            media_stem = f"{title} [{vid_id}]" if vid_id else title
-            out_name = f"{media_stem}.{out_ext}"
-            mime_type = "video/webm" if is_webm else "video/mp4"
-            sub_files, subs_failed = _download_sidecar_subtitles(
-                yt_dlp, url, out_dir, media_stem, active_opts, parsed_sub_langs, include_auto_subs
-            )
+            subs, subs_failed = _download_sidecar_subtitles(yt_dlp, url, out_dir, active_opts, parsed_sub_langs, include_auto_subs)
+            out_name, sub_files = _name_files(info_meta, ".webm" if is_webm else ".mp4", subs)
 
             return json.dumps(
                 {
@@ -840,10 +884,11 @@ def download(
                     "isWebm": is_webm,
                     "videoPath": v_target,
                     "audioPath": a_target,
+                    "compatible": _codec(v_fmt["vcodec"]) == "h264",
                     "filename": out_name,
-                    "title": raw_title,
-                    "thumbnail": thumb_url,
-                    "mimeType": mime_type,
+                    "title": str(info_meta.get("title") or "Creelbox Video"),
+                    "thumbnail": _best_thumbnail(info_meta),
+                    "mimeType": "video/webm" if is_webm else "video/mp4",
                     "height": int(v_fmt.get("height") or 0),
                     "subtitleFiles": sub_files,
                     "subtitlesFailed": subs_failed,
@@ -857,11 +902,13 @@ def download(
             effective_format = f"{format_selector}/best[vcodec!=none][acodec!=none]/best"
         else:
             effective_format = "best[ext=mp4][vcodec!=none][acodec!=none]/best[vcodec!=none][acodec!=none]/best"
+            if compatible:
+                effective_format = f"best[ext=mp4][vcodec^=avc][acodec^=mp4a]/{effective_format}"
 
         ydl_opts = {
             **active_opts,
             "format": effective_format,
-            "outtmpl": os.path.join(out_dir, "%(title).120B [%(id)s].%(ext)s"),
+            "outtmpl": os.path.join(out_dir, "media-%(autonumber)s.%(ext)s"),
             "progress_hooks": [make_hook(0.0, 0.98)],
         }
 
@@ -892,7 +939,7 @@ def download(
                 files = [
                     os.path.join(out_dir, f)
                     for f in os.listdir(out_dir)
-                    if os.path.isfile(os.path.join(out_dir, f)) and not f.endswith(".part")
+                    if f.startswith("media-") and os.path.isfile(os.path.join(out_dir, f)) and not f.endswith(".part")
                 ]
                 if files:
                     resolved = max(files, key=os.path.getmtime)
@@ -900,15 +947,14 @@ def download(
             if not resolved or not os.path.isfile(resolved):
                 return json.dumps({"ok": False, "code": "no_output", "message": "Download finished but no output file was found."})
 
-            filename = os.path.basename(resolved)
-            media_stem = os.path.splitext(filename)[0]
+            subs, subs_failed = _download_sidecar_subtitles(yt_dlp, url, out_dir, active_opts, parsed_sub_langs, include_auto_subs)
+            # A playlist is read as a whole, but the saved file is the last video of it.
+            named = info if item_index is not None else final_path["info"] or info
+            filename, sub_files = _name_files(named if isinstance(named, dict) else {}, os.path.splitext(resolved)[1], subs)
             mime_type = mimetypes.guess_type(filename)[0] or ("audio/mp4" if audio_only else "video/mp4")
             size_bytes = os.path.getsize(resolved)
-            raw_title = str((info.get("title") if isinstance(info, dict) else None) or media_stem)
+            raw_title = str((info.get("title") if isinstance(info, dict) else None) or "Creelbox Video")
             thumb_url = _best_thumbnail(info) if isinstance(info, dict) else ""
-            sub_files, subs_failed = _download_sidecar_subtitles(
-                yt_dlp, url, out_dir, media_stem, active_opts, parsed_sub_langs, include_auto_subs
-            )
 
             return json.dumps(
                 {

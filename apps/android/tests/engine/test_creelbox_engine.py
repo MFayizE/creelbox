@@ -85,6 +85,7 @@ class FakeYoutubeDL:
     """
 
     pages: dict[str, Any] = {}
+    subtitle = "en.vtt"
     calls: list[dict[str, Any]] = []
 
     def __init__(self, params: dict[str, Any]) -> None:
@@ -126,12 +127,12 @@ class FakeYoutubeDL:
                 continue
             if self.params.get("skip_download"):
                 if self.params.get("writesubtitles"):
-                    self._write(self.params["outtmpl"].replace("%(ext)s", "en.vtt"))
+                    self._write(self.params["outtmpl"].replace("%(ext)s", self.subtitle))
                 continue
             path = self.prepare_filename(entry)
             self._write(path)
             for hook in self.params.get("progress_hooks", []):
-                hook({"status": "finished", "filename": path})
+                hook({"status": "finished", "filename": path, "info_dict": entry})
 
     @staticmethod
     def _write(path: str) -> None:
@@ -153,7 +154,7 @@ class FakeYoutubeDL:
 
     def prepare_filename(self, info: dict[str, Any]) -> str:
         name = self.params["outtmpl"]
-        return name.replace("%(title).120B", str(info["title"])).replace("%(id)s", str(info["id"])).replace("%(ext)s", info.get("ext", "mp4"))
+        return name.replace("%(title).120B", str(info["title"])).replace("%(id)s", str(info["id"])).replace("%(autonumber)s", "00001").replace("%(ext)s", info.get("ext", "mp4"))
 
 
 class EngineTest(unittest.TestCase):
@@ -377,7 +378,7 @@ class DownloadOneItem(EngineTest):
                 result = self.download(item_index=3, item_id="media-3", audio_only=audio_only, subtitle_langs="en")
                 self.assertEqual((result["ok"], result["needsMux"]), (True, False))
                 self.assertEqual((result["title"], result["filename"], result["thumbnail"]), ("Video 3", "Video 3 [media-3].mp4", "https://cdn.test/media-3.jpg"))
-                self.assertEqual(self.saved(), ["Video 3 [media-3].mp4"])
+                self.assertEqual([os.path.join(self.out_dir, name) for name in self.saved()], [result["filePath"]])
                 self.assertEqual(self.kinds(), ["inspect", "download", "subtitles"])
                 self.assert_every_call_asks_for(3)
 
@@ -492,6 +493,168 @@ class DownloadWholeLink(EngineTest):
                 result = self.download(url, audio_only=audio_only)
                 self.assertEqual((result["title"], result["filename"]), ("Video one", "Video one [one].mp4"))
                 self.assertFalse([c for c in FakeYoutubeDL.calls if "playlist_items" in c["params"]])
+
+
+def stream(format_id: str, ext: str, vcodec: str, acodec: str = "none", height: int | None = None, **extra: Any) -> dict[str, Any]:
+    return {"format_id": format_id, "url": f"https://cdn.test/{format_id}", "ext": ext, "vcodec": vcodec, "acodec": acodec, "protocol": "https", "height": height, **extra}
+
+
+AV1_2160 = stream("av1-2160", "mp4", "av01.0.12M.08", height=2160)
+VP9_2160 = stream("vp9-2160", "webm", "vp9", height=2160)
+VP9_1080 = stream("vp9-1080", "webm", "vp09.00.40.08", height=1080)
+VP9_MP4_1080 = stream("vp9mp4-1080", "mp4", "vp09.00.40.08", height=1080, tbr=9000)
+HEVC_1080 = stream("hevc-1080", "mp4", "hev1.1.6.L120.90", height=1080, fps=60)
+H264_1080 = stream("h264-1080", "mp4", "avc1.640028", height=1080, fps=30)
+OPUS = stream("opus", "webm", "none", "opus", abr=160)
+VORBIS = stream("vorbis", "webm", "none", "vorbis", abr=128)
+AAC = stream("aac", "m4a", "none", "mp4a.40.2", abr=128)
+AC3 = stream("ac3", "m4a", "none", "ac-3", abr=384)
+COMBINED = stream("combined", "mp4", "avc1.42001E", "mp4a.40.2", height=360)
+YOUTUBE = [AV1_2160, VP9_2160, VP9_1080, VP9_MP4_1080, HEVC_1080, H264_1080, OPUS, AAC, COMBINED]
+
+
+class MuxableTracks(EngineTest):
+    """Which tracks are taken, by what this Android version's own muxer can write."""
+
+    def picked(self, formats: list[dict[str, Any]], **options: Any) -> tuple[Any, ...]:
+        FakeYoutubeDL.calls = []
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=formats)
+        self.result = self.download(WATCH, **options)
+        self.assertTrue(self.result["ok"], self.result)
+        return tuple(call["params"]["format"] for call in FakeYoutubeDL.calls if call["kind"] == "download")
+
+    def test_best_picture_on_each_android_version(self) -> None:
+        for sdk, tracks, name in (
+            # Android 8 and 9 cannot write Opus, so the 4K WebM has no sound they can add.
+            (26, ("h264-1080", "aac"), "Video one [one].mp4"),
+            (28, ("h264-1080", "aac"), "Video one [one].mp4"),
+            (29, ("vp9-2160", "opus"), "Video one [one].webm"),
+            (33, ("vp9-2160", "opus"), "Video one [one].webm"),
+            (34, ("av1-2160", "aac"), "Video one [one].mp4"),
+        ):
+            with self.subTest(sdk=sdk):
+                self.assertEqual(self.picked(YOUTUBE, sdk_int=sdk, goal="best-picture"), tracks)
+                self.assertEqual((self.result["filename"], self.result["isWebm"]), (name, name.endswith(".webm")))
+
+    def test_webm_with_vorbis_works_from_android_8(self) -> None:
+        self.assertEqual(self.picked([H264_1080, VP9_2160, VORBIS, AAC], sdk_int=26), ("vp9-2160", "vorbis"))
+
+    def test_smart_tv_takes_h264_on_every_android_version(self) -> None:
+        for sdk in (26, 33, 34):
+            with self.subTest(sdk=sdk):
+                self.assertEqual(self.picked(YOUTUBE, sdk_int=sdk, goal="smart-tv"), ("h264-1080", "aac"))
+                self.assertTrue(self.result["compatible"])
+
+    def test_smart_tv_without_h264_tracks_takes_a_combined_file_or_else_the_best_there_is(self) -> None:
+        (chosen,) = self.picked([VP9_2160, OPUS, COMBINED], sdk_int=33, goal="smart-tv")
+        self.assertTrue(chosen.startswith("best[ext=mp4][vcodec^=avc]"), chosen)
+        self.assertEqual(self.picked([VP9_2160, OPUS], sdk_int=33, goal="smart-tv"), ("vp9-2160", "opus"))
+
+    def test_at_one_height_the_most_widely_playable_codec_wins(self) -> None:
+        for formats, tracks in (
+            ([VP9_1080, HEVC_1080, H264_1080, OPUS, AAC], ("h264-1080", "aac")),
+            ([VP9_1080, HEVC_1080, OPUS, AAC], ("hevc-1080", "aac")),
+            ([VP9_1080, OPUS, AAC], ("vp9-1080", "opus")),
+        ):
+            with self.subTest(tracks):
+                self.assertEqual(self.picked(formats, sdk_int=33), tracks)
+
+    def test_the_height_limit_still_holds(self) -> None:
+        self.assertEqual(self.picked(YOUTUBE, sdk_int=34, max_height=1080), ("h264-1080", "aac"))
+
+    def test_never_pairs_what_no_muxer_writes(self) -> None:
+        pairs = {
+            "VP9 in MP4": [VP9_MP4_1080, AAC],
+            "VP9 with AAC": [VP9_2160, AAC],
+            "VP8 with AAC": [stream("vp8", "webm", "vp8", height=480), AAC],
+            "AV1 in WebM": [stream("av1-webm", "webm", "av01.0.12M.08", height=2160), OPUS],
+            "H.264 with AC-3": [H264_1080, AC3],
+            "Dolby Vision": [stream("dv", "mp4", "dvh1.05.06", height=2160), AAC],
+        }
+        for sdk in (26, 33, 34):
+            for name, formats in pairs.items():
+                with self.subTest(name, sdk=sdk):
+                    self.assertEqual(len(self.picked([*formats, COMBINED], sdk_int=sdk)), 1)
+                    self.assertFalse(self.result["needsMux"])
+
+
+class MuxFallback(EngineTest):
+    """The one retry after the phone could not join the tracks."""
+
+    def formats_asked(self, mode: str, formats: list[dict[str, Any]]) -> list[str]:
+        FakeYoutubeDL.calls = []
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=formats)
+        self.result = self.download(WATCH, sdk_int=34, goal="best-picture", mux_fallback=mode)
+        return [call["params"]["format"] for call in FakeYoutubeDL.calls if call["kind"] == "download"]
+
+    def test_compatible_asks_for_h264_with_aac(self) -> None:
+        self.assertEqual(self.formats_asked("compatible", YOUTUBE), ["h264-1080", "aac"])
+
+    def test_compatible_without_h264_takes_a_combined_file_and_never_another_pair(self) -> None:
+        for formats in ([VP9_2160, OPUS, COMBINED], [VP9_2160, OPUS]):
+            self.assertEqual(len(self.formats_asked("compatible", formats)), 1)
+            self.assertFalse(self.result["needsMux"])
+
+    def test_progressive_never_needs_the_muxer(self) -> None:
+        self.assertEqual(len(self.formats_asked("progressive", YOUTUBE)), 1)
+        self.assertFalse(self.result["needsMux"])
+
+
+# Every name also has to survive what Android adds: ".pending-<10 digits>-" while writing, " (12)" for a taken name.
+ANDROID_ADDS = len(".pending-1766480000-") + len(" (12)")
+LONG_TITLES = {
+    "Malayalam": "തിരുവനന്തപുരത്തെ ഇന്നത്തെ പ്രധാന വാര്‍ത്തകള്‍ " * 12,
+    "Arabic": "أخبار اليوم المهمة من القاهرة " * 20,
+    "CJK": "今日の主なニュースと天気予報" * 20,
+    "emoji": "👩‍👩‍👧‍👦👍🏽🎬" * 40,
+    "Latin": "Plain words " * 60,
+}
+
+
+class FileNames(EngineTest):
+    def names(self, title: str, video_id: str, formats: list[dict[str, Any]], **options: Any) -> list[str]:
+        FakeYoutubeDL.pages[WATCH] = video(video_id, webpage_url=WATCH, title=title, formats=formats)
+        result = self.download(WATCH, **options)
+        self.assertTrue(result["ok"], result)
+        return [result["filename"], *(sub["filename"] for sub in result["subtitleFiles"])]
+
+    def test_long_names_fit_whatever_the_script(self) -> None:
+        for path, formats in (("adaptive", adaptive("one")), ("single file", [PROGRESSIVE])):
+            for script, title in LONG_TITLES.items():
+                for video_id in ("abcdefghijk", "9" * 90, "വീഡിയോ" * 40):
+                    with self.subTest(path, script=script, id=video_id[:8]), mock.patch.object(FakeYoutubeDL, "subtitle", "zh-Hans-en-orig.vtt"):
+                        names = self.names(title, video_id, formats, subtitle_langs="zh-Hans")
+                        self.assertEqual(len(names), 2)
+                        for name in names:
+                            self.assertLessEqual(len(name.encode("utf-8")) + ANDROID_ADDS, 255, name)
+                        self.assertEqual(names[1], names[0].rsplit(".", 1)[0] + ".zh-Hans-en-orig.vtt")
+                        # Still a useful part of the title, and an ordinary id is whole.
+                        self.assertTrue(names[0].startswith(title[:10].strip()), names[0])
+                        if len(video_id) < 100:
+                            self.assertIn(f"[{video_id}]", names[0])
+
+    def test_a_cut_never_splits_a_letter_or_an_emoji(self) -> None:
+        for text, unit in (("👩‍👩‍👧‍👦" * 9, 7), ("👍🏽" * 20, 2), ("കി" * 40, 2), ("e\u0301" * 60, 2)):
+            with self.subTest(text=text[:unit]):
+                for size in range(4, 60):
+                    cut = engine._clip(text, size)
+                    self.assertLessEqual(len(cut.encode("utf-8")), size)
+                    self.assertTrue(text.startswith(cut))
+                    if size >= len(text[:unit].encode("utf-8")):
+                        self.assertTrue(cut)
+                        self.assertEqual(len(cut) % unit, 0, cut)
+
+    def test_signs_in_a_title_or_id_stay_out_of_paths_and_templates(self) -> None:
+        for formats in (adaptive("one"), [PROGRESSIVE]):
+            with self.subTest(formats=len(formats)):
+                self.assertEqual(self.names("100% %(id)s $HOME a/b", "x/../y", formats, subtitle_langs="en"), ["100% %(id)s $HOME a_b [x_.._y].mp4", "100% %(id)s $HOME a_b [x_.._y].en.vtt"])
+                templates = [call["params"]["outtmpl"] for call in FakeYoutubeDL.calls if "outtmpl" in call["params"]]
+                self.assertFalse([t for t in templates if "HOME" in t])
+
+    def test_a_title_of_nothing_usable_still_gets_a_name(self) -> None:
+        for title in ("", " . ", "\ud83d"):
+            with self.subTest(title=title):
+                self.assertRegex(self.names(title, "one", [PROGRESSIVE])[0], r"^(Creelbox Video|\?|_) \[one\]\.mp4$")
 
 
 if __name__ == "__main__":

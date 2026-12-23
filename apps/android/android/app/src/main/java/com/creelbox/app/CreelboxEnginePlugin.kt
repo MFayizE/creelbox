@@ -257,6 +257,7 @@ class CreelboxEnginePlugin : Plugin() {
         val treeUri = call.getString("treeUri")?.trim()?.takeIf { it.isNotEmpty() }
         val displayTitle = call.getString("title")?.takeIf { it.isNotBlank() } ?: "Creelbox Download"
         val maxHeight: Int? = call.getInt("maxHeight")?.takeIf { it > 0 }
+        val goal = call.getString("goal") ?: ""
         val cookieFile = call.getString("cookieFile")?.trim()?.takeIf { it.isNotEmpty() }
         val subtitleLangs = call.getString("subtitleLangs")?.trim() ?: ""
         val includeAutoSubs = call.getBoolean("includeAutoSubs", false) ?: false
@@ -329,58 +330,55 @@ class CreelboxEnginePlugin : Plugin() {
                 }
 
                 val effectiveCookie = cookieFile ?: writeScopedExploreCookieFile(url, stagingDir)?.absolutePath
-                val raw = engineModule().callAttr(
-                    "download",
-                    jobId,
-                    url,
-                    stagingDir.absolutePath,
-                    formatSelector,
-                    audioOnly,
-                    overlayDir(),
-                    progressCallback,
-                    qjsPath(),
-                    maxHeight,
-                    effectiveCookie,
-                    subtitleLangs,
-                    includeAutoSubs,
-                    itemIndex,
-                    itemId
-                ).toString()
-
-                val json = JSONObject(raw)
-                if (!json.optBoolean("ok", false)) {
-                    if (json.optString("code") == "multi_item") {
-                        // Not a failure: the queue swaps this row for one per item.
-                        result = JSObject(raw)
-                        return@execute
-                    }
-                    result = failure(json.optString("code", "ytdlp"), json.optString("message", "Download failed"))
-                    return@execute
+                fun fetch(muxFallback: String): JSONObject {
+                    val raw = engineModule().callAttr(
+                        "download",
+                        jobId,
+                        url,
+                        stagingDir.absolutePath,
+                        formatSelector,
+                        audioOnly,
+                        overlayDir(),
+                        progressCallback,
+                        qjsPath(),
+                        maxHeight,
+                        effectiveCookie,
+                        subtitleLangs,
+                        includeAutoSubs,
+                        itemIndex,
+                        itemId,
+                        Build.VERSION.SDK_INT,
+                        goal,
+                        muxFallback
+                    ).toString()
+                    val answer = JSONObject(raw)
+                    if (answer.optBoolean("ok", false)) return answer
+                    // A post is not a failure: the queue swaps this row for one per item.
+                    throw NotDownloaded(
+                        if (answer.optString("code") == "multi_item") JSObject(raw)
+                        else failure(answer.optString("code", "ytdlp"), answer.optString("message", "Download failed"))
+                    )
                 }
 
+                val (json, finalStagedFile) = MuxScheduler.withOneFallback(
+                    fetch(""),
+                    build = { answer -> stagedFile(answer, stagingDir, displayTitle) }
+                ) { failed ->
+                    if (!failed.optBoolean("needsMux", false) || session.isCancelled(jobId)) return@withOneFallback null
+                    // Tracks of another format under the same names would be continued instead of replaced.
+                    stagingDir.listFiles()?.filter { it.absolutePath != effectiveCookie }?.forEach { it.deleteRecursively() }
+                    val mode = if (failed.optBoolean("compatible", false)) "progressive" else "compatible"
+                    Log.w(TAG, "Could not merge ${failed.optString("mimeType")} at ${failed.optInt("height")}p, trying once more: $mode")
+                    try {
+                        fetch(mode)
+                    } catch (e: NotDownloaded) {
+                        if (e.result.optString("code") == "cancelled") throw e
+                        null
+                    }
+                }
                 val filename = json.getString("filename")
                 val mimeType = json.optString("mimeType", "video/mp4")
                 val needsMux = json.optBoolean("needsMux", false)
-
-                val finalStagedFile: File = if (needsMux) {
-                    val videoFile = File(json.getString("videoPath"))
-                    val audioFile = File(json.getString("audioPath"))
-                    val isWebm = json.optBoolean("isWebm", false)
-                    val muxedOut = File(stagingDir, filename)
-                    val t0 = System.currentTimeMillis()
-                    CreelboxDownloadService.startOrUpdate(
-                        context,
-                        displayTitle,
-                        "Merging HD video & audio…",
-                        99,
-                        indeterminate = true
-                    )
-                    AndroidMediaMuxer.mux(videoFile, audioFile, muxedOut, isWebm)
-                    Log.i(TAG, "Muxed ${json.optInt("height")}p ($filename) in ${System.currentTimeMillis() - t0}ms")
-                    muxedOut
-                } else {
-                    File(json.getString("filePath"))
-                }
 
                 val fileSize = finalStagedFile.length()
                 val saved = saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
@@ -403,6 +401,8 @@ class CreelboxEnginePlugin : Plugin() {
                     put("subtitlesFailed", json.optBoolean("subtitlesFailed", false))
                     if (needsMux) put("height", json.optInt("height", 0))
                 }
+            } catch (e: NotDownloaded) {
+                result = e.result
             } catch (e: Exception) {
                 Log.e(TAG, "startDownload failed for $jobId", e)
                 result = failure("download", e.message ?: "Download failed")
@@ -422,6 +422,21 @@ class CreelboxEnginePlugin : Plugin() {
                 emit("downloadFinished", result)
             }
         }
+    }
+
+    /** The engine's answer when it saved nothing. */
+    private class NotDownloaded(val result: JSObject) : Exception()
+
+    /** The finished file, after joining its two tracks if it came as such. */
+    private fun stagedFile(answer: JSONObject, stagingDir: File, displayTitle: String): File {
+        if (!answer.optBoolean("needsMux", false)) return File(answer.getString("filePath"))
+        val isWebm = answer.optBoolean("isWebm", false)
+        val merged = File(stagingDir, if (isWebm) "merged.webm" else "merged.mp4")
+        val t0 = System.currentTimeMillis()
+        CreelboxDownloadService.startOrUpdate(context, displayTitle, "Merging HD video & audio…", 99, indeterminate = true)
+        AndroidMediaMuxer.mux(File(answer.getString("videoPath")), File(answer.getString("audioPath")), merged, isWebm)
+        Log.i(TAG, "Muxed ${answer.optInt("height")}p (${answer.optString("filename")}) in ${System.currentTimeMillis() - t0}ms")
+        return merged
     }
 
     private fun failure(code: String, message: String) = JSObject().apply {

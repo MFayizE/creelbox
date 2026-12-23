@@ -172,7 +172,12 @@ function createUuid(): string {
 	return `cb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-function buildQueueItemForUrl(url: string, profile: AndroidProfileSummary, outputDir: string, override?: {tier?: string; audioOnly?: boolean; subtitleLangs?: string[]; title?: string; thumbnail?: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}): QueueItem {
+function buildQueueItemForUrl(
+	url: string,
+	profile: AndroidProfileSummary,
+	outputDir: string,
+	override?: {tier?: string; audioOnly?: boolean; opt?: 'best' | 'tv'; subtitleLangs?: string[]; title?: string; thumbnail?: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}
+): QueueItem {
 	const id = createUuid()
 	const isAudio = override?.audioOnly ?? profile.tier === 'audio'
 	const tier = override?.tier ?? profile.tier
@@ -204,7 +209,7 @@ function buildQueueItemForUrl(url: string, profile: AndroidProfileSummary, outpu
 			kind: 'ranged-format',
 			extractor: 'generic',
 			extractorKey: 'Generic',
-			intent: isAudio ? {kind: 'audio-only', audio: {format: 'best'}} : {kind: 'video-audio', goal: 'best-picture', tier: normalizedTier, fileType: 'auto', audio: {native: {kind: 'default'}}},
+			intent: isAudio ? {kind: 'audio-only', audio: {format: 'best'}} : {kind: 'video-audio', goal: (override?.opt ?? profile.opt) === 'tv' ? 'smart-tv' : 'best-picture', tier: normalizedTier, fileType: 'auto', audio: {native: {kind: 'default'}}},
 			filenameTemplate: '%(title)s [%(id)s].%(ext)s',
 			subtitles,
 			sponsorBlock: {mode: 'off'},
@@ -408,7 +413,16 @@ export function AndroidApp(): ReactNode {
 	const enqueueUrls = useCallback(
 		async (
 			urls: string[],
-			override?: {tier?: string; audioOnly?: boolean; subtitleLangs?: string[]; title?: string; switchToDownloads?: boolean; singleVideoOnly?: boolean; entries?: Array<{url: string; title: string; thumbnail: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}>}
+			override?: {
+				tier?: string
+				audioOnly?: boolean
+				opt?: 'best' | 'tv'
+				subtitleLangs?: string[]
+				title?: string
+				switchToDownloads?: boolean
+				singleVideoOnly?: boolean
+				entries?: Array<{url: string; title: string; thumbnail: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}>
+			}
 		) => {
 			if (urls.length === 0 && (!override?.entries || override.entries.length === 0)) return
 
@@ -418,6 +432,7 @@ export function AndroidApp(): ReactNode {
 					buildQueueItemForUrl(e.url, activeProfile, saveFolderLabel, {
 						tier: override.tier,
 						audioOnly: override.audioOnly,
+						opt: override.opt,
 						subtitleLangs: override.subtitleLangs,
 						title: e.title,
 						thumbnail: e.thumbnail,
@@ -459,6 +474,7 @@ export function AndroidApp(): ReactNode {
 								buildQueueItemForUrl(entry.url, activeProfile, saveFolderLabel, {
 									tier: override?.tier,
 									audioOnly: override?.audioOnly,
+									opt: override?.opt,
 									subtitleLangs: override?.subtitleLangs,
 									title: entry.title,
 									thumbnail: entry.thumbnail,
@@ -1318,7 +1334,7 @@ export function AndroidApp(): ReactNode {
 				onQueue={(selection: InteractiveQueueSelection) => {
 					setInteractiveUrl(null)
 					setInteractiveInitialProbe(null)
-					void enqueueUrls(selection.urls, {entries: selection.entries, tier: selection.tier, audioOnly: selection.audioOnly, subtitleLangs: selection.subtitleLangs, singleVideoOnly: !selection.entries || selection.entries.length <= 1})
+					void enqueueUrls(selection.urls, {entries: selection.entries, tier: selection.tier, audioOnly: selection.audioOnly, opt: selection.opt, subtitleLangs: selection.subtitleLangs, singleVideoOnly: !selection.entries || selection.entries.length <= 1})
 				}}
 			/>
 
