@@ -2,6 +2,7 @@ import {memo, useEffect, useRef, useState, type ReactNode, type SyntheticEvent} 
 import {ArrowLeft, Compass, Home, Settings, ShieldCheck, ShieldOff} from 'lucide-react'
 import type {ExploreTabsState, ExploreViewState} from '@shared/types.js'
 import type {DetectedExploreLink} from '../bridge/androidExplorePlugin.js'
+import {searchAddress, type SearchEngine} from './searchEngines.js'
 
 interface ExploreScreenProps {
 	overlayOpen: boolean
@@ -9,6 +10,7 @@ interface ExploreScreenProps {
 	tabsState: ExploreTabsState
 	detectedLinks: readonly DetectedExploreLink[]
 	hasCookies: boolean
+	searchEngine: SearchEngine
 	onQuickPullUrl: (url: string) => void
 	onOpenSniffSheet: () => void
 	onOpenTabsSheet: () => void
@@ -24,15 +26,15 @@ const SPEED_DIAL = [
 	{id: 'soundcloud', label: 'SoundCloud', sub: 'Tracks, sets and playlists', url: 'https://m.soundcloud.com/', badge: 'SC', color: '#FF5500'}
 ] as const
 
-function normalizeAddress(raw: string): string {
+function normalizeAddress(raw: string, engine: SearchEngine): string {
 	const trimmed = raw.trim()
 	if (!trimmed) return 'https://m.youtube.com/'
 	if (/^https?:\/\//i.test(trimmed)) return trimmed
 	if (/^[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(trimmed)) return `https://${trimmed}`
-	return `https://duckduckgo.com/?q=${encodeURIComponent(trimmed)}`
+	return searchAddress(engine, trimmed)
 }
 
-export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState, tabsState, detectedLinks, hasCookies, onQuickPullUrl, onOpenSniffSheet, onOpenTabsSheet, onToggleAdBlock, onOpenCookiesSettings, onOpenSettings}: ExploreScreenProps): ReactNode {
+export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState, tabsState, detectedLinks, hasCookies, searchEngine, onQuickPullUrl, onOpenSniffSheet, onOpenTabsSheet, onToggleAdBlock, onOpenCookiesSettings, onOpenSettings}: ExploreScreenProps): ReactNode {
 	const viewportRef = useRef<HTMLDivElement>(null)
 	const [addressDraft, setAddressDraft] = useState(viewState.url || '')
 	const [editingAddress, setEditingAddress] = useState(false)
@@ -76,7 +78,7 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 	function handleSubmit(e: SyntheticEvent<HTMLFormElement>): void {
 		e.preventDefault()
 		setEditingAddress(false)
-		const target = normalizeAddress(addressDraft)
+		const target = normalizeAddress(addressDraft, searchEngine)
 		void window.appApi.explore.navigate({kind: 'address', url: target})
 	}
 
@@ -92,7 +94,7 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 						<strong>YouTube:</strong> {hasCookies ? 'Desktop cookies active' : 'Google blocks sign-in in built-in browsers'}
 					</span>
 					<button type="button" className="cb-sec-link" style={{minHeight: '36px', fontSize: '12.5px'}} onClick={onOpenCookiesSettings}>
-						{hasCookies ? 'Manage' : 'Desktop sync'}
+						{hasCookies ? 'Manage' : 'Import cookies'}
 					</button>
 				</div>
 			) : null}
@@ -135,7 +137,8 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 					</button>
 				)}
 
-				<form className="cb-exp-pill" onSubmit={handleSubmit}>
+				{/* The field takes words to search for too, which are no valid address. */}
+				<form className="cb-exp-pill" noValidate onSubmit={handleSubmit}>
 					<input
 						className="cb-exp-input"
 						type="url"

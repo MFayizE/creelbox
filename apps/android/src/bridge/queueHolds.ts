@@ -8,6 +8,8 @@ export type HoldReason = (typeof HOLD_REASONS)[number]
 /** A row of the Android queue. Without `hold`, a paused row goes on only when the user says so. */
 export interface AndroidQueueRow extends QueueItem {
 	hold?: HoldReason
+	/** The name of the profile's folder in the save folder. Without it, files go into the save folder itself. */
+	subfolder?: string
 }
 
 const HOLD_DETAILS = {storage: 'Storage access needed', connection: 'Waiting for internet connection…', wifi: 'Waiting for Wi-Fi (metered data paused)', timeLimit: 'Paused after 6-hour background limit'} as const
@@ -19,6 +21,12 @@ const REASON_BY_DETAIL = new Map<string, HoldReason>([
 	[HOLD_DETAILS.wifi, 'network'],
 	[HOLD_DETAILS.timeLimit, 'time-limit']
 ])
+
+/** The row to start next: the first with high priority, else the first. */
+export function nextPending(rows: readonly AndroidQueueRow[]): AndroidQueueRow | undefined {
+	const waiting = rows.filter(row => row.status === QUEUE_STATUS.pending)
+	return waiting.find(row => row.lane === 'priority') ?? waiting[0]
+}
 
 const isPaused = (row: QueueItem): boolean => row.status === QUEUE_STATUS.pausedActive || row.status === QUEUE_STATUS.pausedHeld
 

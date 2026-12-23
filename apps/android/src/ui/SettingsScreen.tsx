@@ -1,24 +1,16 @@
 import {memo, useEffect, useState, type ReactNode} from 'react'
-import {ArrowLeft, ChevronRight, Compass, Cookie, Download, FolderOpen, Globe, Info, RefreshCw, Search, Shield, SlidersHorizontal, Trash2, X} from 'lucide-react'
+import {ArrowLeft, ChevronRight, Compass, Cookie, FolderOpen, Info, RefreshCw, Search, Shield, Smartphone, SlidersHorizontal, Trash2, X} from 'lucide-react'
 import type {UpdateCheckStatus} from '@shared/updaterTypes.js'
 import {CreelboxEngine} from '../bridge/androidEnginePlugin.js'
 import {EngineUpdateCard} from './EngineUpdateCard.js'
+import {SEARCH_ENGINES, type SearchEngine} from './searchEngines.js'
 
-export type SettingsSection = null | 'downloads' | 'storage' | 'cookies' | 'explore' | 'network' | 'media' | 'system'
+export type SettingsSection = null | 'downloads' | 'storage' | 'cookies' | 'explore' | 'media' | 'system'
 
 export interface AndroidPrefsState {
-	meteredPolicy: 'pause' | 'warn' | 'allow'
-	concurrent: number
-	connections: number
-	retries: number
-	removeFinished: boolean
+	wifiOnly: boolean
 	showExplore: boolean
-	searchEngine: 'DuckDuckGo' | 'Brave' | 'Google' | 'YouTube'
-	pacing: 'off' | 'balanced' | 'careful'
-	playlistScan: '25 items' | '50 items' | '100 items'
-	audioPref: 'compatible' | 'surround'
-	hdrPref: 'auto' | 'sdr' | 'hdr'
-	filenameTpl: string
+	searchEngine: SearchEngine
 }
 
 interface SettingsScreenProps {
@@ -54,33 +46,6 @@ function SwitchRow({label, description, checked, onChange}: {label: string; desc
 	)
 }
 
-function StepperRow({label, description, value, min = 1, max, onChange}: {label: string; description: string; value: number; min?: number; max: number; onChange: (next: number) => void}): ReactNode {
-	return (
-		<div className="cb-set-item">
-			<div style={{minWidth: 0, flex: 1}}>
-				<div style={{fontSize: '14.5px', fontWeight: 700}}>{label}</div>
-				<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '2px'}}>{description}</div>
-			</div>
-			<div style={{display: 'flex', alignItems: 'center', gap: '8px'}} className="cb-num">
-				<button type="button" className="cb-btn-tonal cb-step-btn" aria-label={`Decrease ${label}`} onClick={() => onChange(Math.max(min, value - 1))}>
-					−
-				</button>
-				<strong style={{minWidth: '24px', textAlign: 'center', fontSize: '15px'}}>{value}</strong>
-				<button type="button" className="cb-btn-tonal cb-step-btn" aria-label={`Increase ${label}`} onClick={() => onChange(Math.min(max, value + 1))}>
-					+
-				</button>
-			</div>
-		</div>
-	)
-}
-
-const METERED_OPTS: readonly AndroidPrefsState['meteredPolicy'][] = ['pause', 'warn', 'allow']
-const SEARCH_OPTS: readonly AndroidPrefsState['searchEngine'][] = ['DuckDuckGo', 'Brave', 'Google', 'YouTube']
-const PACING_OPTS: readonly AndroidPrefsState['pacing'][] = ['off', 'balanced', 'careful']
-const SCAN_OPTS: readonly AndroidPrefsState['playlistScan'][] = ['25 items', '50 items', '100 items']
-const AUDIO_OPTS: readonly AndroidPrefsState['audioPref'][] = ['compatible', 'surround']
-const HDR_OPTS: readonly AndroidPrefsState['hdrPref'][] = ['auto', 'sdr', 'hdr']
-
 function nextOf<T>(opts: readonly T[], current: T): T {
 	return opts[(opts.indexOf(current) + 1) % opts.length]
 }
@@ -102,17 +67,16 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 			.catch(() => undefined)
 	}, [])
 
-	const sectionTitles: Record<Exclude<SettingsSection, null>, string> = {downloads: 'Downloads & Mobile Data', storage: 'Storage & Filenames', cookies: 'Cookies & Sign-Ins', explore: 'Explore Browser', network: 'Network & Playlists', media: 'Media & Appearance', system: 'Diagnostics & Updates'}
+	const sectionTitles: Record<Exclude<SettingsSection, null>, string> = {downloads: 'Mobile Data', storage: 'Storage', cookies: 'Cookies & Sign-Ins', explore: 'Explore Browser', media: 'Appearance', system: 'Diagnostics & Updates'}
 
 	const title = section ? sectionTitles[section] : 'Settings'
 
 	const categories: {id: Exclude<SettingsSection, null>; title: string; sub: string; keywords: string; icon: ReactNode}[] = [
-		{id: 'downloads', title: 'Downloads & Mobile Data', sub: `${prefs.concurrent} concurrent · Mobile data: ${prefs.meteredPolicy}`, keywords: 'concurrent connections retries metered 4g 5g wifi mobile data', icon: <Download size={19} aria-hidden />},
-		{id: 'storage', title: 'Storage & Filenames', sub: `${saveFolderLabel} · ${cacheMb} MB temp`, keywords: 'storage saf folder filename template cache temp', icon: <FolderOpen size={19} aria-hidden />},
-		{id: 'cookies', title: 'Cookies & Sign-Ins', sub: cookiesFilePath ? 'Custom cookies.txt active' : 'Desktop sync · Import cookies.txt', keywords: 'cookies sign in login youtube google desktop netscape', icon: <Cookie size={19} aria-hidden />},
+		{id: 'downloads', title: 'Mobile Data', sub: prefs.wifiOnly ? 'Wi-Fi only' : 'Any network', keywords: 'metered 4g 5g wifi mobile data', icon: <Smartphone size={19} aria-hidden />},
+		{id: 'storage', title: 'Storage', sub: `${saveFolderLabel} · ${cacheMb} MB temp`, keywords: 'storage save folder cache temp', icon: <FolderOpen size={19} aria-hidden />},
+		{id: 'cookies', title: 'Cookies & Sign-Ins', sub: cookiesFilePath ? 'Custom cookies.txt active' : 'Import cookies.txt', keywords: 'cookies sign in login youtube google desktop netscape', icon: <Cookie size={19} aria-hidden />},
 		{id: 'explore', title: 'Explore Browser', sub: `${prefs.showExplore ? 'Shown' : 'Hidden'} · Ad-Block · ${prefs.searchEngine}`, keywords: 'explore browser webview search engine ad block clear data', icon: <Compass size={19} aria-hidden />},
-		{id: 'network', title: 'Network & Playlists', sub: `Pacing: ${prefs.pacing} · Scan ${prefs.playlistScan}`, keywords: 'network pacing playlist scan cooldown rate limit', icon: <Globe size={19} aria-hidden />},
-		{id: 'media', title: 'Media & Appearance', sub: `Theme: ${themeMode} · ${prefs.audioPref} · HDR ${prefs.hdrPref}`, keywords: 'theme dark light system audio hdr appearance', icon: <SlidersHorizontal size={19} aria-hidden />},
+		{id: 'media', title: 'Appearance', sub: `Theme: ${themeMode}`, keywords: 'theme dark light system appearance', icon: <SlidersHorizontal size={19} aria-hidden />},
 		{id: 'system', title: 'Diagnostics & Updates', sub: `Creelbox v${window.appVersion} · yt-dlp ${ytDlpVersion}`, keywords: 'diagnostics logs update apk version chaquopy gpl', icon: <Info size={19} aria-hidden />}
 	]
 
@@ -216,19 +180,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 
 					{section === 'downloads' ? (
 						<div className="cb-card" style={{gap: 0, padding: '4px 16px'}}>
-							<div className="cb-set-item">
-								<div>
-									<div style={{fontSize: '14.5px', fontWeight: 700}}>Mobile data policy</div>
-									<div style={{fontSize: '12.5px', color: 'var(--fg-2)'}}>Pause, warn, or allow on 4G and 5G</div>
-								</div>
-								<button type="button" className="cb-btn-tonal cb-btn-sm on" onClick={() => onUpdatePrefs({meteredPolicy: nextOf(METERED_OPTS, prefs.meteredPolicy)})}>
-									{prefs.meteredPolicy}
-								</button>
-							</div>
-							<StepperRow label="Downloads at once" description="Max 4 · lower saves battery" value={prefs.concurrent} max={4} onChange={v => onUpdatePrefs({concurrent: v})} />
-							<StepperRow label="Connections per video" description="Max 8 parallel chunks" value={prefs.connections} max={8} onChange={v => onUpdatePrefs({connections: v})} />
-							<StepperRow label="Auto-retry failed jobs" description="Max 5 automatic attempts" value={prefs.retries} min={0} max={5} onChange={v => onUpdatePrefs({retries: v})} />
-							<SwitchRow label="Remove finished from queue" description="Saved files stay safely in your folder" checked={prefs.removeFinished} onChange={v => onUpdatePrefs({removeFinished: v})} />
+							<SwitchRow label="Download on Wi-Fi only" description="Downloads wait while the phone is on mobile data or another metered network" checked={prefs.wifiOnly} onChange={v => onUpdatePrefs({wifiOnly: v})} />
 						</div>
 					) : null}
 
@@ -236,7 +188,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 						<>
 							<div className="cb-card">
 								<strong style={{fontSize: '14.5px'}}>Save Folder</strong>
-								<div style={{fontSize: '12.5px', color: 'var(--fg-2)', lineHeight: 1.45}}>Downloads finish in private temporary storage, then copy to your chosen folder cleanly.</div>
+								<div style={{fontSize: '12.5px', color: 'var(--fg-2)', lineHeight: 1.45}}>Downloads finish in private temporary storage, then copy to your chosen folder cleanly. Each profile has a folder of its own in there.</div>
 								<div className="cb-mono" style={{fontSize: '12.5px', color: 'var(--acc-fg)', wordBreak: 'break-all'}}>
 									{saveFolderLabel}
 								</div>
@@ -263,27 +215,6 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 										<Trash2 size={16} aria-hidden />
 										<span>Clear</span>
 									</button>
-								</div>
-							</div>
-
-							<div className="cb-card">
-								<label htmlFor="cb-tpl-inp" style={{fontSize: '13px', fontWeight: 700, color: 'var(--fg-2)'}}>
-									Filename template
-								</label>
-								<input
-									id="cb-tpl-inp"
-									type="text"
-									className="cb-mono"
-									value={prefs.filenameTpl}
-									onChange={e => onUpdatePrefs({filenameTpl: e.target.value})}
-									style={{minHeight: '48px', borderRadius: '12px', border: '1px solid var(--border-med)', background: 'var(--input)', color: 'var(--fg)', padding: '0 12px', fontSize: '13px'}}
-								/>
-								<div className="cb-chips">
-									{['{title}', '{uploader}', '{id}', '{date}', '{resolution}'].map(tk => (
-										<button key={tk} type="button" className="cb-chip" onClick={() => onUpdatePrefs({filenameTpl: `${prefs.filenameTpl.trim()} ${tk}`.trim()})}>
-											{tk}
-										</button>
-									))}
 								</div>
 							</div>
 						</>
@@ -321,7 +252,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 								<SwitchRow label="Show Explore tab" description="Built-in ad-free browser for browsing sites" checked={prefs.showExplore} onChange={v => onUpdatePrefs({showExplore: v})} />
 								<div className="cb-set-item">
 									<div style={{fontSize: '14.5px', fontWeight: 700}}>Search engine</div>
-									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onUpdatePrefs({searchEngine: nextOf(SEARCH_OPTS, prefs.searchEngine)})}>
+									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onUpdatePrefs({searchEngine: nextOf(SEARCH_ENGINES, prefs.searchEngine)})}>
 										{prefs.searchEngine}
 									</button>
 								</div>
@@ -331,29 +262,6 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 								<span>Clear Explore browsing data</span>
 							</button>
 						</>
-					) : null}
-
-					{section === 'network' ? (
-						<div className="cb-card" style={{gap: 0, padding: '4px 16px'}}>
-							<div className="cb-set-item">
-								<div>
-									<div style={{fontSize: '14.5px', fontWeight: 700}}>Gentle download pacing</div>
-									<div style={{fontSize: '12.5px', color: 'var(--fg-2)'}}>Spaced waits to avoid site blocks</div>
-								</div>
-								<button type="button" className="cb-btn-tonal cb-btn-sm on" onClick={() => onUpdatePrefs({pacing: nextOf(PACING_OPTS, prefs.pacing)})}>
-									{prefs.pacing}
-								</button>
-							</div>
-							<div className="cb-set-item">
-								<div>
-									<div style={{fontSize: '14.5px', fontWeight: 700}}>Playlist items to scan</div>
-									<div style={{fontSize: '12.5px', color: 'var(--fg-2)'}}>Initial entries scanned on open</div>
-								</div>
-								<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onUpdatePrefs({playlistScan: nextOf(SCAN_OPTS, prefs.playlistScan)})}>
-									{prefs.playlistScan}
-								</button>
-							</div>
-						</div>
 					) : null}
 
 					{section === 'media' ? (
@@ -372,23 +280,6 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 											{label}
 										</button>
 									))}
-								</div>
-							</div>
-							<div className="cb-card" style={{gap: 0, padding: '4px 16px'}}>
-								<div className="cb-set-item">
-									<div style={{fontSize: '14.5px', fontWeight: 700}}>Audio preference</div>
-									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onUpdatePrefs({audioPref: nextOf(AUDIO_OPTS, prefs.audioPref)})}>
-										{prefs.audioPref}
-									</button>
-								</div>
-								<div className="cb-set-item">
-									<div>
-										<div style={{fontSize: '14.5px', fontWeight: 700}}>HDR video</div>
-										<div style={{fontSize: '12.5px', color: 'var(--fg-2)'}}>Auto matches your phone display</div>
-									</div>
-									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onUpdatePrefs({hdrPref: nextOf(HDR_OPTS, prefs.hdrPref)})}>
-										{prefs.hdrPref.toUpperCase()}
-									</button>
 								</div>
 							</div>
 						</>

@@ -79,6 +79,8 @@ export interface CreelboxEnginePlugin {
 	getDeviceAbi(): Promise<{abi: string}>
 	getTempCacheStats(): Promise<{bytes: number; mb: number}>
 	clearTempCache(): Promise<{ok: boolean; message?: string}>
+	/** Whether an imported cookies file is still there. Backups leave it out. */
+	hasCookieFile(options: {path: string}): Promise<{exists: boolean}>
 	chooseFolder(): Promise<{cancelled: boolean; treeUri?: string; displayName?: string}>
 	chooseFile(): Promise<{cancelled: boolean; path?: string; displayName?: string}>
 	readClipboard(): Promise<{text: string}>

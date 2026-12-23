@@ -4,6 +4,7 @@ import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
 import {readAndroidClipboard} from '../bridge/androidEnginePlugin.js'
 import {triggerLightHaptic} from '../bridge/capacitorRuntime.js'
+import {folderLabel} from '../bridge/savePreferences.js'
 import {isLikelyPlaylistUrl} from './playlistUtils.js'
 
 export type AndroidProfileIcon = 'film' | 'sliders' | 'scissors' | 'audio' | 'subtitles'
@@ -15,7 +16,6 @@ export interface AndroidProfileSummary {
 	tier: string
 	res: string
 	opt: 'best' | 'tv'
-	sb: 'off' | 'chapters' | 'remove'
 	hidden?: boolean
 	subfolder: string
 	icon: AndroidProfileIcon
@@ -172,7 +172,7 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 								{activeProfile.name} <span style={{fontWeight: 500, color: 'var(--fg-2)'}}>· {activeProfile.codec}</span>
 							</div>
 							<div className="cb-mono" style={{fontSize: '12px', color: 'var(--fg-3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
-								Save to: {saveFolderLabel}
+								{`Save to: ${folderLabel(saveFolderLabel, activeProfile.subfolder)}`}
 							</div>
 						</div>
 					</div>

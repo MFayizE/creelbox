@@ -8,16 +8,16 @@ import {installBrowserMock} from '@renderer/browserMock.js'
 import {createIntakeMock} from '@renderer/dev/intakeMock.js'
 import type {SharedIntentPayload} from './insetsPlugin.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
-import {cookieFileOf, downloadRequest} from './downloadRequest.js'
+import {cookieFileIsGone, cookieFileOf, downloadRequest} from './downloadRequest.js'
 import {acknowledgeResult, formatSizeMb, isOtherRun, newRunId, parseFinishedDownload, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterResult, rowWithProgress, type FinishedDownload} from './downloadResults.js'
 import {noteEngineStart} from './engineUpdate.js'
 import {classifyEngineError, messageOf, probeErrorFor} from './errorClassification.js'
 import {IncomingLinks} from './incomingLinks.js'
 import {currentNetworkBlock, watchNetwork} from './networkWatch.js'
 import {rowsForPost} from './postRows.js'
-import {heldByTimeLimit, heldForNetwork, heldForStorage, isHeldFor, pausedByUser, released, withValidHold, type AndroidQueueRow} from './queueHolds.js'
+import {heldByTimeLimit, heldForNetwork, heldForStorage, isHeldFor, nextPending, pausedByUser, released, withValidHold, type AndroidQueueRow} from './queueHolds.js'
 import {readPersistedQueue, savePersistedQueue} from './queueStorage.js'
-import {readPersistedSafFolder, savePersistedSafFolder, type PersistedSafFolder} from './savePreferences.js'
+import {folderLabel, readPersistedSafFolder, savePersistedSafFolder, type PersistedSafFolder} from './savePreferences.js'
 import {storageRefusal} from './storageAccess.js'
 import {createNativeExploreApi, isNativeAndroidExploreAvailable} from './androidExplorePlugin.js'
 import {createNativeAndroidUpdater} from './androidUpdater.js'
@@ -209,7 +209,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			if (result.code === 'multi_item') {
 				if (row?.status === QUEUE_STATUS.running) expandPost(row, result)
 			} else {
-				const next = rowAfterResult(row, result, outputLabel())
+				const next = rowAfterResult(row, result, folderLabel(outputLabel(), row?.subfolder))
 				if (next && result.ok) appendJobLog(next.id, `Saved ${next.artifacts[0]?.fileName} (${formatSizeMb(result.fileSize) || 'complete'}) -> ${next.outputDir}`)
 				if (next) setQueueItem(next)
 			}
@@ -257,7 +257,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 
 	const maybeStartNext = (): void => {
 		if (!reconciled || activeItemId !== null) return
-		const next = schedulerPause !== null ? undefined : queueItems.find(item => item.status === QUEUE_STATUS.pending)
+		const next = schedulerPause !== null ? undefined : nextPending(queueItems)
 		if (!next) {
 			letServiceGo()
 			return
@@ -335,7 +335,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		const persisted = readPersistedSettings()
 		const persistedDir = persisted?.common?.defaultOutputDir
 		const defaultDir = safFolder?.displayName ?? (persistedDir && persistedDir.length > 0 ? persistedDir : 'Downloads/Creelbox')
-		cachedSettings = {...baseRes.data, common: {...baseRes.data.common, ...(persisted?.common ?? {}), defaultOutputDir: defaultDir}, playlist: {...baseRes.data.playlist, ...(persisted?.playlist ?? {})}, profiles: {...baseRes.data.profiles, ...(persisted?.profiles ?? {})}}
+		const common = {...baseRes.data.common, ...(persisted?.common ?? {}), defaultOutputDir: defaultDir}
+		cachedSettings = {...baseRes.data, common: (await cookieFileIsGone(common)) ? {...common, cookiesMode: 'off', cookiesPath: ''} : common, playlist: {...baseRes.data.playlist, ...(persisted?.playlist ?? {})}, profiles: {...baseRes.data.profiles, ...(persisted?.profiles ?? {})}}
 		return ok(cachedSettings)
 	}
 	// Prime cachedSettings eagerly so synchronous IntakeMockDeps.settings() always has Android defaults.

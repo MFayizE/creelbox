@@ -6,6 +6,11 @@ export interface PersistedSafFolder {
 	displayName: string
 }
 
+/** The folder files go to, as shown: inside the save folder, the profile can have one of its own. */
+export function folderLabel(saveFolder: string, subfolder?: string): string {
+	return subfolder ? `${saveFolder}/${subfolder}` : saveFolder
+}
+
 export function readPersistedSafFolder(): PersistedSafFolder | null {
 	try {
 		const raw = window.localStorage.getItem(SAF_FOLDER_STORAGE_KEY)
