@@ -1,4 +1,5 @@
 import {Capacitor, registerPlugin, type PluginListenerHandle} from '@capacitor/core'
+import {withSourceItems} from '@shared/sourceItem.js'
 import type {FormatOption, PlaylistEntry, PlaylistProbeResult, ProbeResult, SubtitleMap, VideoChapter, VideoProbeResult} from '@shared/types.js'
 
 export interface NativeWarmUpResult {
@@ -34,6 +35,10 @@ export interface NativeDownloadResult {
 	fileSize?: number
 	muxed?: boolean
 	height?: number
+	/** With `code: 'multi_item'`: the link is a post, and these are its items. Read with `parseNativeEntries`. */
+	entries?: unknown
+	webpageUrl?: string
+	playlistTitle?: string
 }
 
 export interface CreelboxEnginePlugin {
@@ -48,7 +53,7 @@ export interface CreelboxEnginePlugin {
 	chooseFile(): Promise<{cancelled: boolean; path?: string; displayName?: string}>
 	readClipboard(): Promise<{text: string}>
 	probe(options: {url: string; playlistMode?: string; jobId?: string; cookieFile?: string}): Promise<{json: string}>
-	startDownload(options: {jobId: string; url: string; formatSelector?: string; audioOnly?: boolean; subfolder?: string; treeUri?: string; title?: string; maxHeight?: number; cookieFile?: string; subtitleLangs?: string; includeAutoSubs?: boolean}): Promise<NativeDownloadResult>
+	startDownload(options: {jobId: string; url: string; formatSelector?: string; audioOnly?: boolean; subfolder?: string; treeUri?: string; title?: string; maxHeight?: number; cookieFile?: string; subtitleLangs?: string; includeAutoSubs?: boolean; itemIndex?: number; itemId?: string}): Promise<NativeDownloadResult>
 	cancelJob(options: {jobId: string}): Promise<void>
 	openDownloadsFolder(options?: {treeUri?: string}): Promise<{opened: boolean}>
 	openSavedUri(options: {uri: string; mimeType?: string}): Promise<{opened: boolean}>
@@ -159,6 +164,28 @@ function parseChapters(raw: unknown): VideoChapter[] | undefined {
 	return out.length > 0 ? out : undefined
 }
 
+/** The engine's list of entries, each item of a post naming which one it is. */
+export function parseNativeEntries(raw: unknown, fallbackUrl: string): PlaylistEntry[] {
+	if (!Array.isArray(raw)) return []
+	const entries = raw
+		.map((item, idx): PlaylistEntry | null => {
+			const e = asRecord(item)
+			if (!e) return null
+			return {
+				id: asString(e.id, `entry-${idx + 1}`),
+				url: asString(e.url, fallbackUrl),
+				title: asString(e.title, `Untitled #${idx + 1}`),
+				thumbnail: asString(e.thumbnail),
+				duration: asOptionalNumber(e.duration),
+				playlistIndex: asOptionalNumber(e.playlistIndex) ?? idx + 1,
+				videoId: typeof e.videoId === 'string' ? e.videoId : null,
+				uploader: typeof e.uploader === 'string' && e.uploader ? e.uploader : undefined
+			}
+		})
+		.filter((e): e is PlaylistEntry => e !== null)
+	return withSourceItems(entries)
+}
+
 export type ParsedNativeProbe = {ok: true; data: ProbeResult} | {ok: false; code: string; message: string}
 
 export function parseNativeProbeJson(rawJson: string, fallbackUrl: string): ParsedNativeProbe {
@@ -179,24 +206,7 @@ export function parseNativeProbeJson(rawJson: string, fallbackUrl: string): Pars
 	const webpageUrl = asString(obj.webpageUrl, fallbackUrl)
 
 	if (obj.kind === 'playlist') {
-		const rawEntries = Array.isArray(obj.entries) ? obj.entries : []
-		const entries: PlaylistEntry[] = rawEntries
-			.map((item, idx): PlaylistEntry | null => {
-				const e = asRecord(item)
-				if (!e) return null
-				return {
-					id: asString(e.id, `entry-${idx + 1}`),
-					url: asString(e.url, webpageUrl),
-					title: asString(e.title, `Untitled #${idx + 1}`),
-					thumbnail: asString(e.thumbnail),
-					duration: asOptionalNumber(e.duration),
-					playlistIndex: asOptionalNumber(e.playlistIndex) ?? idx + 1,
-					videoId: typeof e.videoId === 'string' ? e.videoId : null,
-					uploader: typeof e.uploader === 'string' && e.uploader ? e.uploader : undefined
-				}
-			})
-			.filter((e): e is PlaylistEntry => e !== null)
-
+		const entries = parseNativeEntries(obj.entries, webpageUrl)
 		const playlist: PlaylistProbeResult = {kind: 'playlist', extractor, extractorKey, webpageUrl, isAudioOnlySource: false, isMultiVideo: obj.isMultiVideo === true, playlistId: asString(obj.playlistId, 'playlist'), playlistTitle: asString(obj.playlistTitle, 'Playlist'), entries}
 		return {ok: true, data: playlist}
 	}
