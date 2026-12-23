@@ -13,6 +13,7 @@ import type {SharedIntentPayload} from './insetsPlugin.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
 import {rowsForPost} from './postRows.js'
 import {readPersistedQueue, savePersistedQueue} from './queueStorage.js'
+import {heldForStorage, isHeldForStorage, storageRefusal} from './storageAccess.js'
 import {createNativeExploreApi, isNativeAndroidExploreAvailable} from './androidExplorePlugin.js'
 import {createNativeAndroidUpdater} from './androidUpdater.js'
 
@@ -262,6 +263,10 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		}
 	})
 
+	const releaseHeldForStorage = (): void => {
+		for (const row of queueItems.filter(isHeldForStorage)) setQueueItem({...row, status: QUEUE_STATUS.pending, progressDetail: null, error: null})
+	}
+
 	const maybeStartNext = (): void => {
 		if (activeItemId !== null || schedulerPaused) return
 		const next = queueItems.find(item => item.status === QUEUE_STATUS.pending)
@@ -289,7 +294,19 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			// Proceed if network probe fails
 		}
 
-		setQueueItem({...item, status: QUEUE_STATUS.running, progressPercent: 0, progressDetail: 'Starting yt-dlp…', lastStatus: {key: STATUS_KEY.startingYtdlp}, error: null})
+		const refusal = await storageRefusal(safFolder?.treeUri)
+		// The user may have paused, cancelled or removed the row while Android was asking.
+		const current = queueItemById.get(item.id)
+		if (refusal !== null || current?.status !== QUEUE_STATUS.pending) {
+			// Every waiting row needs the same access: hold them all, not ask again for each.
+			if (refusal !== null) for (const row of queueItems.filter(i => i.status === QUEUE_STATUS.pending)) setQueueItem(heldForStorage(row, refusal))
+			if (activeItemId === item.id) activeItemId = null
+			maybeStartNext()
+			return
+		}
+		releaseHeldForStorage()
+
+		setQueueItem({...current, status: QUEUE_STATUS.running, progressPercent: 0, progressDetail: 'Starting yt-dlp…', lastStatus: {key: STATUS_KEY.startingYtdlp}, error: null})
 
 		try {
 			if (!notifPrompted) {
@@ -678,6 +695,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 				const displayName = trimmedName && trimmedName.length > 0 ? trimmedName : 'Selected Folder'
 				safFolder = {treeUri: picked.treeUri, displayName}
 				savePersistedSafFolder(safFolder)
+				releaseHeldForStorage()
+				maybeStartNext()
 				return ok({path: displayName})
 			},
 			chooseFile: async () => {
@@ -691,6 +710,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		logs: {
 			...baseApi.logs,
 			saveDiagnostics: async () => {
+				// These always go to Downloads, whatever folder is chosen.
+				if ((await storageRefusal(undefined)) !== null) return fail({code: 'unknown', message: 'Allow storage access for Creelbox to save diagnostics to Downloads.'})
 				const summary = `App version: ${window.appVersion}\nQueued items: ${queueItems.length}\nSAF folder: ${safFolder?.displayName ?? 'Downloads/Creelbox'}`
 				const res = await CreelboxEngine.saveDiagnostics({summary})
 				if (!res.ok) {
@@ -703,7 +724,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		shell: {
 			...baseApi.shell,
 			openFolder: async (targetPath?: string) => {
-				if (targetPath && targetPath.startsWith('content://')) {
+				if (targetPath && /^(content|file):\/\//.test(targetPath)) {
 					const res = await CreelboxEngine.openSavedUri({uri: targetPath})
 					return ok({opened: res.opened})
 				}
