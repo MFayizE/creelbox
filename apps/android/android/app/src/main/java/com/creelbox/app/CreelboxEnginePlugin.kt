@@ -8,6 +8,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.MediaScannerConnection
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -27,11 +28,14 @@ import com.chaquo.python.PyObject
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import com.getcapacitor.JSObject
+import com.getcapacitor.PermissionState
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
@@ -45,7 +49,10 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-@CapacitorPlugin(name = "CreelboxEngine")
+@CapacitorPlugin(
+    name = "CreelboxEngine",
+    permissions = [Permission(alias = "storage", strings = [Manifest.permission.WRITE_EXTERNAL_STORAGE])]
+)
 class CreelboxEnginePlugin : Plugin() {
 
     private val executor = Executors.newFixedThreadPool(4) { runnable ->
@@ -117,6 +124,29 @@ class CreelboxEnginePlugin : Plugin() {
             )
             call.resolve(JSObject().apply { put("granted", false); put("requested", true) })
         }
+    }
+
+    // Android 10 and later save to Downloads through MediaStore, which needs no permission.
+    private fun canSaveToDownloads(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+
+    @PluginMethod
+    fun requestStoragePermission(call: PluginCall) {
+        if (canSaveToDownloads()) {
+            call.resolve(JSObject().apply { put("granted", true) })
+        } else {
+            requestPermissionForAlias("storage", call, "handleStoragePermission")
+        }
+    }
+
+    @PermissionCallback
+    private fun handleStoragePermission(call: PluginCall) {
+        call.resolve(JSObject().apply {
+            put("granted", canSaveToDownloads())
+            // DENIED means Android will not ask again; one refusal alone is PROMPT_WITH_RATIONALE.
+            put("permanentlyDenied", getPermissionState("storage") == PermissionState.DENIED)
+        })
     }
 
     @PluginMethod
@@ -239,6 +269,14 @@ class CreelboxEnginePlugin : Plugin() {
             return
         }
         val itemId = call.getString("itemId")?.takeIf { it.isNotEmpty() }
+        if (treeUri == null && !canSaveToDownloads()) {
+            call.resolve(JSObject().apply {
+                put("ok", false)
+                put("code", "storage_permission")
+                put("message", STORAGE_REFUSED)
+            })
+            return
+        }
 
         executor.execute {
             val stagingDir = File(File(context.filesDir, "staging"), jobId.replace(Regex("[^A-Za-z0-9_-]"), "_"))
@@ -659,7 +697,7 @@ class CreelboxEnginePlugin : Plugin() {
                 }
                 conn.disconnect()
 
-                val contentUri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apkFile)
+                val contentUri = shareableUri(apkFile)
                 activity.runOnUiThread {
                     val installIntent = Intent(Intent.ACTION_VIEW).apply {
                         setDataAndType(contentUri, "application/vnd.android.package-archive")
@@ -738,8 +776,11 @@ class CreelboxEnginePlugin : Plugin() {
         }
         activity.runOnUiThread {
             try {
+                val saved = Uri.parse(uriString)
+                // Rows saved on Android 8 and 9 by older versions hold a file:// link, which Android refuses to pass on.
+                val uri = if (saved.scheme == "file") shareableUri(File(requireNotNull(saved.path))) else saved
                 val intent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(Uri.parse(uriString), mimeType)
+                    setDataAndType(uri, mimeType)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(intent)
@@ -750,6 +791,8 @@ class CreelboxEnginePlugin : Plugin() {
             }
         }
     }
+
+    private fun shareableUri(file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
     private fun sanitizeSubfolder(raw: String): String {
         val cleaned = raw.trim()
@@ -892,6 +935,8 @@ class CreelboxEnginePlugin : Plugin() {
                 throw e
             }
         } else {
+            // A chosen folder that cannot be written falls back to here without anyone having asked.
+            if (!canSaveToDownloads()) throw IllegalStateException(STORAGE_REFUSED)
             val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), relativeSubfolder)
             dir.mkdirs()
             val target = File(dir, filename)
@@ -900,12 +945,15 @@ class CreelboxEnginePlugin : Plugin() {
                     input.copyTo(output, bufferSize = 64 * 1024)
                 }
             }
-            return Uri.fromFile(target).toString() to target.absolutePath
+            // Nothing else tells the gallery and file apps about a file written directly.
+            MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mimeType), null)
+            return shareableUri(target).toString() to target.absolutePath
         }
     }
 
     companion object {
         private const val TAG = "CreelboxEngine"
+        private const val STORAGE_REFUSED = "Creelbox cannot save to Downloads without storage access. Allow it for Creelbox in Android Settings, or choose a save folder in Settings."
         private const val REQ_POST_NOTIFICATIONS = 9001
     }
 }

@@ -44,6 +44,8 @@ export interface NativeDownloadResult {
 export interface CreelboxEnginePlugin {
 	warmUp(): Promise<NativeWarmUpResult>
 	updateYtDlp(): Promise<{ok: boolean; updated?: boolean; version?: string; message?: string}>
+	/** Settles once the user has answered. Granted at once where saving to Downloads needs no permission. */
+	requestStoragePermission(): Promise<{granted: boolean; permanentlyDenied?: boolean}>
 	requestNotificationPermission(): Promise<{granted: boolean; requested?: boolean}>
 	getNetworkInfo(): Promise<{connected: boolean; metered: boolean}>
 	getDeviceAbi(): Promise<{abi: string}>
