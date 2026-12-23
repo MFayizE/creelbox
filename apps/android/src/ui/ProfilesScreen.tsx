@@ -98,7 +98,6 @@ export const ProfilesScreen = memo(function ProfilesScreen({profiles, activeProf
 										</div>
 										<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '2px'}}>
 											{p.res} · {p.codec}
-											{p.sb !== 'off' ? ' · SponsorBlock' : ''}
 										</div>
 									</div>
 									<button type="button" className={`cb-ic-btn${isPinned ? ' on' : ''}`} aria-label={isPinned ? `Unpin ${p.name}` : `Pin ${p.name}`} aria-pressed={isPinned} onClick={() => onTogglePin(p.id)}>

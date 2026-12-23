@@ -1,0 +1,1 @@
+On Android, each profile now saves to its own folder, "Prioritize" and the Explore search engine work, and options that did nothing are gone. Imported cookies and Explore sign-ins are left out of phone backups.

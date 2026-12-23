@@ -174,6 +174,7 @@ class CreelboxEnginePlugin : Plugin() {
                     put("ytDlpVersion", json.optString("ytDlpVersion", "unknown"))
                     put("pythonVersion", json.optString("pythonVersion", "3.11"))
                     put("overlayActive", json.optBoolean("overlayActive", false))
+                    if (!json.isNull("pendingVersion")) put("pendingVersion", json.getString("pendingVersion"))
                     put("downloadsDir", "Downloads/Creelbox")
                 }
                 call.resolve(out)
@@ -185,25 +186,37 @@ class CreelboxEnginePlugin : Plugin() {
     }
 
     @PluginMethod
-    fun updateYtDlp(call: PluginCall) {
+    fun checkYtDlp(call: PluginCall) = answerFromEngine(call) { it.callAttr("check_ytdlp_update", overlayDir()) }
+
+    /** Installs for the next start of the app: this one goes on with the yt-dlp it has. */
+    @PluginMethod
+    fun updateYtDlp(call: PluginCall) = answerFromEngine(call) { engine ->
+        session.unlessRunning { engine.callAttr("update_ytdlp_overlay", overlayDir()) }
+    }
+
+    /** [ask] gives JSON, or null when a download is in the way. */
+    private fun answerFromEngine(call: PluginCall, ask: (PyObject) -> PyObject?) {
         executor.execute {
             try {
-                val raw = engineModule().callAttr("update_ytdlp_overlay", overlayDir()).toString()
-                val json = JSONObject(raw)
-                call.resolve(JSObject().apply {
-                    put("ok", json.optBoolean("ok", false))
-                    put("updated", json.optBoolean("updated", false))
-                    put("version", json.optString("version", ""))
-                    if (json.has("message")) put("message", json.optString("message", ""))
-                })
+                call.resolve(ask(engineModule())?.let { JSObject(it.toString()) } ?: busy("Update yt-dlp when it is done."))
             } catch (e: Exception) {
-                Log.e(TAG, "updateYtDlp failed", e)
-                call.resolve(JSObject().apply {
-                    put("ok", false)
-                    put("message", e.message ?: "Failed to update yt-dlp")
-                })
+                Log.e(TAG, "yt-dlp update failed", e)
+                call.resolve(failure("failed", e.message ?: "Failed to update yt-dlp"))
             }
         }
+    }
+
+    private fun busy(advice: String) = failure("busy", "A download is running. $advice")
+
+    /** Closing the app often leaves its process running, and with it the old yt-dlp. */
+    @PluginMethod
+    fun restartApp(call: PluginCall) {
+        val component = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
+        val restarted = session.unlessRunning {
+            context.startActivity(Intent.makeRestartActivityTask(component))
+            Runtime.getRuntime().exit(0)
+        }
+        if (restarted == null) call.resolve(busy("Restart Creelbox when it is done."))
     }
 
     @PluginMethod
@@ -249,7 +262,7 @@ class CreelboxEnginePlugin : Plugin() {
         }
         val formatSelector = call.getString("formatSelector") ?: ""
         val audioOnly = call.getBoolean("audioOnly", false) ?: false
-        val subfolder = sanitizeSubfolder(call.getString("subfolder") ?: "")
+        val subfolder = SaveFolder.nameOf(call.getString("subfolder") ?: "")
         val treeUri = call.getString("treeUri")?.trim()?.takeIf { it.isNotEmpty() }
         val displayTitle = call.getString("title")?.takeIf { it.isNotBlank() } ?: "Creelbox Download"
         val maxHeight: Int? = call.getInt("maxHeight")?.takeIf { it > 0 }
@@ -550,7 +563,7 @@ class CreelboxEnginePlugin : Plugin() {
                         }
                     }
                 }
-                val cookiesDir = File(context.filesDir, "cookies").apply { mkdirs() }
+                val cookiesDir = importedCookies().apply { mkdirs() }
                 val safeName = displayName.replace(Regex("[^A-Za-z0-9._-]"), "_")
                 val dest = File(cookiesDir, safeName)
                 context.contentResolver.openInputStream(uri)?.use { input ->
@@ -568,6 +581,15 @@ class CreelboxEnginePlugin : Plugin() {
                 call.resolve(JSObject().apply { put("cancelled", true) })
             }
         }
+    }
+
+    /** Not in backups, see `backup_rules.xml`: on a new phone the settings can name a file that is not there. */
+    private fun importedCookies() = File(context.filesDir, "cookies")
+
+    @PluginMethod
+    fun hasCookieFile(call: PluginCall) {
+        val path = call.getString("path") ?: ""
+        call.resolve(JSObject().apply { put("exists", CookieFiles.imported(path, importedCookies()) != null) })
     }
 
     @PluginMethod
@@ -659,11 +681,12 @@ class CreelboxEnginePlugin : Plugin() {
         }
     }
 
+    private fun tempCache() = TempCache(context.filesDir, context.cacheDir, session)
+
     @PluginMethod
     fun getTempCacheStats(call: PluginCall) {
         executor.execute {
-            val stagingDir = File(context.filesDir, "staging")
-            val cacheBytes = dirSizeBytes(stagingDir) + dirSizeBytes(context.cacheDir)
+            val cacheBytes = tempCache().bytes()
             call.resolve(JSObject().apply {
                 put("bytes", cacheBytes)
                 put("mb", Math.round((cacheBytes / (1024.0 * 1024.0)) * 10.0) / 10.0)
@@ -675,24 +698,12 @@ class CreelboxEnginePlugin : Plugin() {
     fun clearTempCache(call: PluginCall) {
         executor.execute {
             try {
-                // Also what paused downloads kept: they start over when resumed.
-                File(context.filesDir, "staging").listFiles()?.forEach { f ->
-                    session.whenIdle(f.name) { f.deleteRecursively() }
-                }
-                context.cacheDir.listFiles()?.forEach { f -> f.deleteRecursively() }
+                tempCache().clear()
                 call.resolve(JSObject().apply { put("ok", true) })
             } catch (e: Exception) {
                 call.resolve(JSObject().apply { put("ok", false); put("message", e.message ?: "Failed") })
             }
         }
-    }
-
-    private fun dirSizeBytes(dir: File): Long {
-        if (!dir.exists()) return 0L
-        if (dir.isFile) return dir.length()
-        var total = 0L
-        dir.listFiles()?.forEach { child -> total += dirSizeBytes(child) }
-        return total
     }
 
     @PluginMethod
@@ -872,13 +883,6 @@ class CreelboxEnginePlugin : Plugin() {
 
     private fun shareableUri(file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
-    private fun sanitizeSubfolder(raw: String): String {
-        val cleaned = raw.trim()
-            .replace(Regex("[\\\\:*?\"<>|]"), "_")
-            .trim('/')
-        return if (cleaned.isEmpty()) "Creelbox" else "Creelbox/$cleaned"
-    }
-
     private fun saveOutputFile(
         source: File,
         filename: String,
@@ -888,7 +892,7 @@ class CreelboxEnginePlugin : Plugin() {
     ): Pair<String, String> {
         return if (treeUri != null) {
             try {
-                copyToSafFolder(source, filename, mimeType, Uri.parse(treeUri))
+                copyToSafFolder(source, filename, mimeType, Uri.parse(treeUri), subfolder)
             } catch (e: Exception) {
                 Log.w(TAG, "SAF write failed for $treeUri, falling back to Downloads/Creelbox", e)
                 copyToPublicDownloads(source, filename, mimeType, subfolder)
@@ -933,7 +937,7 @@ class CreelboxEnginePlugin : Plugin() {
 
     /** Runs [block] with a file of the cookies that belong to the site of [url], or null. */
     private fun <T> withCookies(url: String, cookieFile: String?, block: (String?) -> T): T {
-        val imported = cookieFile?.let { CookieFiles.imported(it, File(context.filesDir, "cookies")) }?.readText()
+        val imported = cookieFile?.let { CookieFiles.imported(it, importedCookies()) }?.readText()
         // yt-dlp says what is wrong with a file that is no cookie file.
         val text = if (imported != null && !SiteCookies.isReadable(imported)) imported
         else SiteCookies.forUrl(url, imported) { CookieManager.getInstance().getCookie(it) }
@@ -944,11 +948,15 @@ class CreelboxEnginePlugin : Plugin() {
         source: File,
         filename: String,
         mimeType: String,
-        treeUri: Uri
+        treeUri: Uri,
+        subfolder: String
     ): Pair<String, String> {
         val rootDoc = DocumentFile.fromTreeUri(context, treeUri)
             ?: throw IllegalStateException("Selected SAF folder is no longer accessible")
-        val targetDoc = rootDoc.createFile(mimeType, filename)
+        val folder = if (subfolder.isEmpty()) rootDoc
+        else rootDoc.findFile(subfolder)?.takeIf { it.isDirectory } ?: rootDoc.createDirectory(subfolder)
+            ?: throw IllegalStateException("Could not create the folder $subfolder in the selected folder")
+        val targetDoc = folder.createFile(mimeType, filename)
             ?: throw IllegalStateException("Could not create $filename in selected folder")
         val out = context.contentResolver.openOutputStream(targetDoc.uri)
             ?: throw IllegalStateException("Could not open SAF output stream")
@@ -957,17 +965,18 @@ class CreelboxEnginePlugin : Plugin() {
                 input.copyTo(stream, bufferSize = 64 * 1024)
             }
         }
-        val folderName = rootDoc.name?.takeIf { it.isNotBlank() } ?: "Selected Folder"
-        return targetDoc.uri.toString() to "$folderName/$filename"
+        val shown = listOf(rootDoc.name?.takeIf { it.isNotBlank() } ?: "Selected Folder", subfolder, filename)
+        return targetDoc.uri.toString() to shown.filter { it.isNotEmpty() }.joinToString("/")
     }
 
     private fun copyToPublicDownloads(
         source: File,
         filename: String,
         mimeType: String,
-        relativeSubfolder: String
+        subfolder: String
     ): Pair<String, String> {
-        val relPath = "${Environment.DIRECTORY_DOWNLOADS}/$relativeSubfolder"
+        val creelboxFolder = if (subfolder.isEmpty()) "Creelbox" else "Creelbox/$subfolder"
+        val relPath = "${Environment.DIRECTORY_DOWNLOADS}/$creelboxFolder"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
             val values = ContentValues().apply {
@@ -998,7 +1007,7 @@ class CreelboxEnginePlugin : Plugin() {
         } else {
             // A chosen folder that cannot be written falls back to here without anyone having asked.
             if (!canSaveToDownloads()) throw IllegalStateException(STORAGE_REFUSED)
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), relativeSubfolder)
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), creelboxFolder)
             dir.mkdirs()
             val target = File(dir, filename)
             FileInputStream(source).use { input ->

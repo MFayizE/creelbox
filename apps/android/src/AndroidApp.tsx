@@ -7,17 +7,21 @@ import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, Qu
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
 import {CreelboxExplore, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
+import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
-import {setWifiOnly} from './bridge/savePreferences.js'
+import type {AndroidQueueRow} from './bridge/queueHolds.js'
+import {folderLabel, isWifiOnlyEnabled, setWifiOnly} from './bridge/savePreferences.js'
 import {BottomSheet} from './ui/BottomSheet.js'
 import {DownloadsScreen} from './ui/DownloadsScreen.js'
 import {probeFailure} from './ui/errorGuidance.js'
 import {ErrorNotice} from './ui/ErrorNotice.js'
 import {ExploreScreen} from './ui/ExploreScreen.js'
+import {codecName, formatName} from './ui/formatName.js'
 import {InteractiveSheet, type InteractiveQueueSelection} from './ui/InteractiveSheet.js'
 import {isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, stripPlaylistParam} from './ui/playlistUtils.js'
 import {ProfilesScreen} from './ui/ProfilesScreen.js'
 import {ProfileIcon, PullScreen, type AndroidProfileSummary} from './ui/PullScreen.js'
+import {SEARCH_ENGINES} from './ui/searchEngines.js'
 import {SettingsScreen, type AndroidPrefsState, type SettingsSection} from './ui/SettingsScreen.js'
 
 type AndroidTab = 'pull' | 'explore' | 'downloads' | 'profiles'
@@ -31,15 +35,13 @@ const PREFS_STORAGE_KEY = 'creelbox:android:prefs:v1'
 const ONBOARDED_KEY = 'creelbox:android:onboarded:v1'
 
 const DEFAULT_PROFILES: readonly AndroidProfileSummary[] = [
-	{id: '1080p', name: 'Full HD 1080p', codec: 'MP4 · H.264', tier: '1080', res: 'Up to 1080p', opt: 'tv', sb: 'off', subfolder: 'Full HD 1080p', icon: 'film'},
-	{id: 'best', name: 'Best available', codec: 'AV1 · VP9', tier: 'best', res: 'Best quality', opt: 'best', sb: 'off', subfolder: 'Best available', icon: 'film'},
-	{id: '4k', name: '4K UHD 2160p', codec: 'AV1 · VP9', tier: '2160', res: 'Up to 4K', opt: 'best', sb: 'chapters', subfolder: '4K UHD 2160p', icon: 'film'},
-	{id: '720p', name: 'Balanced 720p', codec: 'MP4 · H.264', tier: '720', res: 'Up to 720p', opt: 'tv', sb: 'off', subfolder: 'Balanced 720p', icon: 'sliders'},
-	{id: '480p', name: 'Data saver 480p', codec: 'MP4 · H.264', tier: '480', res: 'Up to 480p', opt: 'tv', sb: 'off', subfolder: 'Data saver 480p', icon: 'scissors'},
-	{id: 'audio', name: 'Audio only', codec: 'M4A · Opus', tier: 'audio', res: 'Audio only', opt: 'best', sb: 'off', subfolder: 'Audio only', icon: 'audio'}
+	{id: '1080p', name: 'Full HD 1080p', codec: 'MP4 · H.264', tier: '1080', res: 'Up to 1080p', opt: 'tv', subfolder: 'Full HD 1080p', icon: 'film'},
+	{id: 'best', name: 'Best available', codec: 'AV1 · VP9', tier: 'best', res: 'Best quality', opt: 'best', subfolder: 'Best available', icon: 'film'},
+	{id: '4k', name: '4K UHD 2160p', codec: 'AV1 · VP9', tier: '2160', res: 'Up to 4K', opt: 'best', subfolder: '4K UHD 2160p', icon: 'film'},
+	{id: '720p', name: 'Balanced 720p', codec: 'MP4 · H.264', tier: '720', res: 'Up to 720p', opt: 'tv', subfolder: 'Balanced 720p', icon: 'sliders'},
+	{id: '480p', name: 'Data saver 480p', codec: 'MP4 · H.264', tier: '480', res: 'Up to 480p', opt: 'tv', subfolder: 'Data saver 480p', icon: 'scissors'},
+	{id: 'audio', name: 'Audio only', codec: 'M4A · Opus', tier: 'audio', res: 'Audio only', opt: 'best', subfolder: 'Audio only', icon: 'audio'}
 ]
-
-const DEFAULT_PREFS: AndroidPrefsState = {meteredPolicy: 'allow', concurrent: 1, connections: 4, retries: 2, removeFinished: false, showExplore: true, searchEngine: 'DuckDuckGo', pacing: 'balanced', playlistScan: '50 items', audioPref: 'compatible', hdrPref: 'auto', filenameTpl: '{title} [{id}]'}
 
 interface ConfirmDialogState {
 	title: string
@@ -56,8 +58,6 @@ interface ProfileDraft {
 	opt: 'best' | 'tv'
 	res: string
 	tier: string
-	sb: 'off' | 'chapters' | 'remove'
-	subfolder: string
 	icon: AndroidProfileSummary['icon']
 }
 
@@ -77,18 +77,15 @@ function readStoredProfiles(): AndroidProfileSummary[] {
 }
 
 function readStoredPrefs(): AndroidPrefsState {
+	let stored: Record<string, unknown> = {}
 	try {
-		const raw = window.localStorage.getItem(PREFS_STORAGE_KEY)
-		if (raw) {
-			const parsed: unknown = JSON.parse(raw)
-			if (typeof parsed === 'object' && parsed !== null) {
-				return {...DEFAULT_PREFS, ...(parsed as Partial<AndroidPrefsState>)}
-			}
-		}
+		const parsed: unknown = JSON.parse(window.localStorage.getItem(PREFS_STORAGE_KEY) ?? '{}')
+		if (typeof parsed === 'object' && parsed !== null) stored = parsed as Record<string, unknown>
 	} catch {
 		// ignore
 	}
-	return DEFAULT_PREFS
+	// The queue reads `wifiOnly` by itself, so that it is stored in one place only.
+	return {wifiOnly: isWifiOnlyEnabled(), showExplore: stored.showExplore !== false, searchEngine: SEARCH_ENGINES.find(engine => engine === stored.searchEngine) ?? 'DuckDuckGo'}
 }
 
 function readStoredTheme(): ThemeMode {
@@ -177,10 +174,14 @@ function buildQueueItemForUrl(
 	profile: AndroidProfileSummary,
 	outputDir: string,
 	override?: {tier?: string; audioOnly?: boolean; opt?: 'best' | 'tv'; subtitleLangs?: string[]; title?: string; thumbnail?: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}
-): QueueItem {
+): AndroidQueueRow {
 	const id = createUuid()
 	const isAudio = override?.audioOnly ?? profile.tier === 'audio'
 	const tier = override?.tier ?? profile.tier
+	const opt = override?.opt ?? profile.opt
+	// Interactive chooses for itself, so its files do not belong to the profile.
+	const chosen = override?.tier !== undefined
+	const subfolder = chosen ? undefined : profile.subfolder
 	const normalizedTier = tier === 'best' || tier === '2160' || tier === '1440' || tier === '1080' || tier === '720' || tier === '480' || tier === '360' ? tier : '1080'
 	const subLangs = override?.subtitleLangs ?? []
 	const subtitles = subLangs.length > 0 ? {request: {kind: 'languages' as const, languages: subLangs, source: 'manual-and-auto' as const}, mode: 'sidecar' as const, format: 'vtt' as const} : undefined
@@ -190,8 +191,9 @@ function buildQueueItemForUrl(
 		url,
 		title: override?.title?.trim() ? override.title.trim() : url.replace(/^https?:\/\/(www\.|m\.)?/, '').slice(0, 60),
 		thumbnail: override?.thumbnail ?? '',
-		outputDir,
-		formatLabel: isAudio ? 'Audio only' : `${profile.name} · ${profile.codec}`,
+		outputDir: folderLabel(outputDir, subfolder),
+		subfolder,
+		formatLabel: isAudio || chosen ? formatName({audioOnly: isAudio, tier: normalizedTier, opt}) : `${profile.name} · ${profile.codec}`,
 		status: QUEUE_STATUS.pending,
 		lane: 'normal',
 		progressPercent: 0,
@@ -209,7 +211,7 @@ function buildQueueItemForUrl(
 			kind: 'ranged-format',
 			extractor: 'generic',
 			extractorKey: 'Generic',
-			intent: isAudio ? {kind: 'audio-only', audio: {format: 'best'}} : {kind: 'video-audio', goal: (override?.opt ?? profile.opt) === 'tv' ? 'smart-tv' : 'best-picture', tier: normalizedTier, fileType: 'auto', audio: {native: {kind: 'default'}}},
+			intent: isAudio ? {kind: 'audio-only', audio: {format: 'best'}} : {kind: 'video-audio', goal: opt === 'tv' ? 'smart-tv' : 'best-picture', tier: normalizedTier, fileType: 'auto', audio: {native: {kind: 'default'}}},
 			filenameTemplate: '%(title)s [%(id)s].%(ext)s',
 			subtitles,
 			sponsorBlock: {mode: 'off'},
@@ -313,8 +315,9 @@ export function AndroidApp(): ReactNode {
 		setPrefs(prev => {
 			const next = {...prev, ...patch}
 			try {
-				window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next))
-				setWifiOnly(next.meteredPolicy === 'pause')
+				const {wifiOnly, ...stored} = next
+				window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(stored))
+				setWifiOnly(wifiOnly)
 			} catch {
 				// ignore
 			}
@@ -385,12 +388,12 @@ export function AndroidApp(): ReactNode {
 
 	const openNewProfileSheet = useCallback(() => {
 		setProfileDraftErr('')
-		setProfileDraft({id: `custom-${Date.now()}`, isNew: true, name: 'Mobile 1080p', opt: 'tv', res: 'Up to 1080p', tier: '1080', sb: 'off', subfolder: 'Mobile 1080p', icon: 'sliders'})
+		setProfileDraft({id: `custom-${Date.now()}`, isNew: true, name: 'Mobile 1080p', opt: 'tv', res: 'Up to 1080p', tier: '1080', icon: 'sliders'})
 	}, [])
 
 	const openEditProfileSheet = useCallback((p: AndroidProfileSummary) => {
 		setProfileDraftErr('')
-		setProfileDraft({id: p.id, isNew: false, name: p.name, opt: p.opt, res: p.res, tier: p.tier, sb: p.sb, subfolder: p.subfolder, icon: p.icon})
+		setProfileDraft({id: p.id, isNew: false, name: p.name, opt: p.opt, res: p.res, tier: p.tier, icon: p.icon})
 	}, [])
 
 	const saveProfileDraft = useCallback(() => {
@@ -402,7 +405,7 @@ export function AndroidApp(): ReactNode {
 		}
 		const tier = RES_TO_TIER[profileDraft.res] ?? profileDraft.tier
 		const isAudio = tier === 'audio'
-		const updated: AndroidProfileSummary = {id: profileDraft.id, name: cleanName, opt: profileDraft.opt, res: profileDraft.res, tier, codec: isAudio ? 'M4A · Opus' : profileDraft.opt === 'tv' ? 'MP4 · H.264' : 'AV1 · VP9', sb: profileDraft.sb, subfolder: cleanName, icon: isAudio ? 'audio' : profileDraft.icon}
+		const updated: AndroidProfileSummary = {id: profileDraft.id, name: cleanName, opt: profileDraft.opt, res: profileDraft.res, tier, codec: isAudio ? 'M4A · Opus' : codecName(profileDraft.opt), subfolder: cleanName, icon: isAudio ? 'audio' : profileDraft.icon}
 		const exists = profiles.some(p => p.id === updated.id)
 		const next = exists ? profiles.map(p => (p.id === updated.id ? {...p, ...updated} : p)) : [updated, ...profiles]
 		persistProfiles(next)
@@ -583,6 +586,9 @@ export function AndroidApp(): ReactNode {
 			}
 			setSplashPhase('done')
 			window.setTimeout(() => setSplashPhase('hidden'), 380)
+			void findEngineUpdateDaily().then(version => {
+				if (version) showToast(`yt-dlp ${version} is available in Settings`)
+			})
 		})
 
 		const splashSafetyTimer = window.setTimeout(() => {
@@ -806,6 +812,7 @@ export function AndroidApp(): ReactNode {
 							tabsState={exploreTabs}
 							detectedLinks={detectedLinks}
 							hasCookies={cookiesFilePath !== null}
+							searchEngine={prefs.searchEngine}
 							onQuickPullUrl={u => void enqueueUrls([u], {switchToDownloads: false})}
 							onOpenSniffSheet={() => setSniffSheetOpen(true)}
 							onOpenTabsSheet={() => setExploreTabsOpen(true)}
@@ -1078,7 +1085,7 @@ export function AndroidApp(): ReactNode {
 								value={profileDraft.name}
 								onChange={e => {
 									setProfileDraftErr('')
-									setProfileDraft(prev => (prev ? {...prev, name: e.target.value, subfolder: e.target.value || prev.subfolder} : null))
+									setProfileDraft(prev => (prev ? {...prev, name: e.target.value} : null))
 								}}
 								style={{width: '100%', minHeight: '48px', borderRadius: '13px', border: `1px solid ${profileDraftErr ? 'var(--err)' : 'var(--border-med)'}`, background: 'var(--input)', color: 'var(--fg)', padding: '0 14px', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700}}
 							/>
@@ -1090,17 +1097,21 @@ export function AndroidApp(): ReactNode {
 							) : null}
 						</div>
 
-						<div className="cb-sec-row">
-							<span>Codec</span>
-						</div>
-						<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-							<button type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.opt === 'best' ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, opt: 'best'} : null))}>
-								Best (AV1/VP9)
-							</button>
-							<button type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.opt === 'tv' ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, opt: 'tv'} : null))}>
-								Smart TV H.264
-							</button>
-						</div>
+						{profileDraft.tier === 'audio' ? null : (
+							<>
+								<div className="cb-sec-row">
+									<span>Codec</span>
+								</div>
+								<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
+									<button type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.opt === 'best' ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, opt: 'best'} : null))}>
+										Best (AV1/VP9)
+									</button>
+									<button type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.opt === 'tv' ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, opt: 'tv'} : null))}>
+										Smart TV H.264
+									</button>
+								</div>
+							</>
+						)}
 
 						<div className="cb-sec-row">
 							<span>Resolution</span>
@@ -1113,27 +1124,10 @@ export function AndroidApp(): ReactNode {
 							))}
 						</div>
 
-						<div className="cb-sec-row">
-							<span>SponsorBlock</span>
-						</div>
-						<div className="cb-chips">
-							{(
-								[
-									['off', 'Off'],
-									['chapters', 'Mark Chapters'],
-									['remove', 'Remove']
-								] as const
-							).map(([k, lbl]) => (
-								<button key={k} type="button" className={`cb-chip${profileDraft.sb === k ? ' active' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, sb: k} : null))}>
-									{lbl}
-								</button>
-							))}
-						</div>
-
 						<div className="cb-card" style={{background: 'var(--surf-2)', gap: '4px'}}>
 							<span style={{fontSize: '12px', color: 'var(--fg-2)'}}>Save folder</span>
 							<span className="cb-mono" style={{fontSize: '12px', color: 'var(--acc-fg)'}}>
-								{saveFolderLabel} / {profileDraft.name.trim() || profileDraft.subfolder}
+								{folderLabel(saveFolderLabel, profileDraft.name.trim())}
 							</span>
 						</div>
 					</>
@@ -1325,7 +1319,6 @@ export function AndroidApp(): ReactNode {
 				defaultOpt={activeProfile.opt}
 				defaultTier={activeProfile.tier === 'audio' ? '1080' : activeProfile.tier}
 				defaultAudioOnly={activeProfile.tier === 'audio'}
-				defaultSb={activeProfile.sb}
 				renderError={(error, onRetry) => renderError(error, interactiveUrl, () => setInteractiveUrl(null), {title: 'Could not inspect link', onRetry})}
 				onClose={() => {
 					setInteractiveUrl(null)

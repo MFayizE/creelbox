@@ -5,6 +5,7 @@ import type {LocalizedError, PlaylistEntry, ProbeResult} from '@shared/types.js'
 import {classifyEngineError, messageOf} from '../bridge/errorClassification.js'
 import {BottomSheet} from './BottomSheet.js'
 import {probeFailure} from './errorGuidance.js'
+import {formatName} from './formatName.js'
 import {formatDuration, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
 
 export interface InteractiveQueueSelection {
@@ -14,7 +15,6 @@ export interface InteractiveQueueSelection {
 	audioOnly: boolean
 	opt: 'best' | 'tv'
 	subtitleLangs: string[]
-	sb: 'off' | 'chapters' | 'remove'
 }
 
 interface InteractiveSheetProps {
@@ -24,13 +24,12 @@ interface InteractiveSheetProps {
 	defaultOpt: 'best' | 'tv'
 	defaultTier: string
 	defaultAudioOnly: boolean
-	defaultSb: 'off' | 'chapters' | 'remove'
 	renderError: (error: LocalizedError, onRetry: () => void) => ReactNode
 	onClose: () => void
 	onQueue: (selection: InteractiveQueueSelection) => void
 }
 
-export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt, defaultTier, defaultAudioOnly, defaultSb, renderError, onClose, onQueue}: InteractiveSheetProps): ReactNode {
+export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt, defaultTier, defaultAudioOnly, renderError, onClose, onQueue}: InteractiveSheetProps): ReactNode {
 	const [probeLoading, setProbeLoading] = useState(false)
 	const [probeError, setProbeError] = useState<LocalizedError | null>(null)
 	const [probeResult, setProbeResult] = useState<ProbeResult | null>(null)
@@ -43,7 +42,6 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 	const [tier, setTier] = useState<string>(defaultTier)
 	const [audioOnly, setAudioOnly] = useState(defaultAudioOnly)
 	const [subs, setSubs] = useState(false)
-	const [sb, setSb] = useState<'off' | 'chapters' | 'remove'>(defaultSb)
 	const [probeTick, setProbeTick] = useState(0)
 
 	const isMixed = useMemo(() => (url ? isMixedVideoAndPlaylistUrl(url) : false), [url])
@@ -54,10 +52,9 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 		setTier(defaultTier)
 		setAudioOnly(defaultAudioOnly)
 		setSubs(false)
-		setSb(defaultSb)
 		setFilterText('')
 		setScopeMode(isLikelyPlaylistUrl(url) ? 'playlist' : 'video')
-	}, [url, defaultOpt, defaultTier, defaultAudioOnly, defaultSb])
+	}, [url, defaultOpt, defaultTier, defaultAudioOnly])
 
 	useEffect(() => {
 		if (!url) {
@@ -162,13 +159,12 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 				tier,
 				audioOnly,
 				opt,
-				subtitleLangs: subs ? ['en'] : [],
-				sb
+				subtitleLangs: subs ? ['en'] : []
 			})
 		} else {
 			const targetUrl = scopeMode === 'video' && isMixedVideoAndPlaylistUrl(url) ? stripPlaylistParam(url) : url
 			const singleEntry = probeResult?.kind === 'video' ? [{url: targetUrl, title: probeResult.title, thumbnail: probeResult.thumbnail}] : undefined
-			onQueue({urls: [targetUrl], entries: singleEntry, tier, audioOnly, opt, subtitleLangs: subs ? ['en'] : [], sb})
+			onQueue({urls: [targetUrl], entries: singleEntry, tier, audioOnly, opt, subtitleLangs: subs ? ['en'] : []})
 		}
 	}
 
@@ -307,17 +303,21 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 								</div>
 							) : null}
 
-							<div className="cb-sec-row">
-								<span>Codec</span>
-							</div>
-							<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-								<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'best' ? ' on' : ''}`} onClick={() => setOpt('best')}>
-									Best (AV1/VP9)
-								</button>
-								<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'tv' ? ' on' : ''}`} onClick={() => setOpt('tv')}>
-									Smart TV H.264
-								</button>
-							</div>
+							{audioOnly ? null : (
+								<>
+									<div className="cb-sec-row">
+										<span>Codec</span>
+									</div>
+									<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
+										<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'best' ? ' on' : ''}`} onClick={() => setOpt('best')}>
+											Best (AV1/VP9)
+										</button>
+										<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'tv' ? ' on' : ''}`} onClick={() => setOpt('tv')}>
+											Smart TV H.264
+										</button>
+									</div>
+								</>
+							)}
 
 							<div className="cb-sec-row">
 								<span>Resolution</span>
@@ -349,31 +349,12 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 									)
 								})}
 							</div>
-
-							<div className="cb-sec-row">
-								<span>SponsorBlock</span>
-							</div>
-							<div className="cb-chips">
-								{(
-									[
-										['off', 'Off'],
-										['chapters', 'Mark Chapters'],
-										['remove', 'Remove']
-									] as const
-								).map(([k, lbl]) => (
-									<button key={k} type="button" className={`cb-chip${sb === k ? ' active' : ''}`} onClick={() => setSb(k)}>
-										{lbl}
-									</button>
-								))}
-							</div>
 						</>
 					) : (
 						<>
 							<div className="cb-card" style={{borderColor: 'var(--border-acc)', background: 'var(--acc-soft)'}}>
 								<strong style={{fontSize: '15.5px'}}>{isPlaylist && probeResult?.kind === 'playlist' ? `${selectedEntries.length} videos from "${probeResult.playlistTitle}"` : probeResult?.kind === 'video' ? probeResult.title : 'Ready to queue'}</strong>
-								<div style={{fontSize: '13px', color: 'var(--fg-2)'}}>
-									{audioOnly ? 'Audio only' : tier === 'best' ? 'Best quality' : `Up to ${tier}p`} · {opt === 'tv' ? 'MP4 H.264' : 'AV1 / VP9'} · SponsorBlock: {sb}
-								</div>
+								<div style={{fontSize: '13px', color: 'var(--fg-2)'}}>{formatName({audioOnly, tier, opt})}</div>
 								<div className="cb-mono" style={{fontSize: '12px', color: 'var(--acc-fg)'}}>
 									{saveFolderLabel}
 								</div>

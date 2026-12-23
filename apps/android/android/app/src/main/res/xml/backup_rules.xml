@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Up to Android 11. Logins stay on the phone; keep this the same as data_extraction_rules.xml. -->
+<full-backup-content>
+    <!-- The cookies file the user imported. -->
+    <exclude domain="file" path="cookies/" />
+    <!-- Sites the user signed in to in Explore. Newer WebViews have a folder per profile. -->
+    <exclude domain="root" path="app_webview/Cookies" />
+    <exclude domain="root" path="app_webview/Cookies-journal" />
+    <exclude domain="root" path="app_webview/Default/Cookies" />
+    <exclude domain="root" path="app_webview/Default/Cookies-journal" />
+</full-backup-content>

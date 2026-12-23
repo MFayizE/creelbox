@@ -82,6 +82,9 @@ internal class DownloadSession {
         if (runs.isNotEmpty()) queueHasMore = true
     }
 
+    /** What [action] gives, or null while a download runs: yt-dlp must not change under it, nor the app end. */
+    fun <T : Any> unlessRunning(action: () -> T): T? = if (activeRuns().isEmpty()) action() else null
+
     @Synchronized
     fun activeRuns(): Map<String, String> = runs.toMap()
 
