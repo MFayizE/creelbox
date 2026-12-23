@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
@@ -27,37 +28,27 @@ class CreelboxDownloadService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_STOP -> {
-                isRunning = false
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
-                return START_NOT_STICKY
+        try {
+            val notification = buildProgressNotification(this, latest)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIF_ID_PROGRESS, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            } else {
+                startForeground(NOTIF_ID_PROGRESS, notification)
             }
-            else -> {
-                isRunning = true
-                val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Downloading"
-                val detail = intent?.getStringExtra(EXTRA_DETAIL) ?: "Preparing transfer…"
-                val percent = intent?.getIntExtra(EXTRA_PERCENT, 0) ?: 0
-                val indeterminate = intent?.getBooleanExtra(EXTRA_INDETERMINATE, false) ?: false
-
-                val notification = buildProgressNotification(this, title, detail, percent, indeterminate)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    startForeground(
-                        NOTIF_ID_PROGRESS,
-                        notification,
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-                    )
-                } else {
-                    startForeground(NOTIF_ID_PROGRESS, notification)
-                }
-            }
+        } catch (e: Exception) {
+            refused(e)
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
+        refusalReported = false
+        // The downloads may have ended while Android was starting this.
+        if (!session.started(this, startId)) stopSelf(startId)
         return START_NOT_STICKY
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
-        onTimeoutHandler?.invoke()
+        Log.w(TAG, "Android's time limit for background downloads was reached")
+        onTimeoutHandler?.invoke(session.timedOut())
         val manager = getSystemService(NotificationManager::class.java)
         val openIntent = PendingIntent.getActivity(
             this,
@@ -78,11 +69,14 @@ class CreelboxDownloadService : Service() {
     }
 
     override fun onDestroy() {
-        isRunning = false
+        session.destroyed(this)
         super.onDestroy()
     }
 
+    private class Progress(val title: String, val detail: String, val percent: Int, val indeterminate: Boolean)
+
     companion object {
+        private const val TAG = "CreelboxDownloadService"
         const val CHANNEL_PROGRESS = "creelbox_downloads"
         const val CHANNEL_ALERTS = "creelbox_alerts"
         private const val NOTIF_ID_PROGRESS = 4101
@@ -90,29 +84,35 @@ class CreelboxDownloadService : Service() {
         private const val NOTIF_ID_DONE = 4103
         private const val NOTIF_THROTTLE_MS = 500L
 
-        private const val ACTION_UPDATE = "com.creelbox.app.action.UPDATE_PROGRESS"
-        private const val ACTION_STOP = "com.creelbox.app.action.STOP_DOWNLOAD_SERVICE"
-        private const val EXTRA_TITLE = "title"
-        private const val EXTRA_DETAIL = "detail"
-        private const val EXTRA_PERCENT = "percent"
-        private const val EXTRA_INDETERMINATE = "indeterminate"
+        internal val session = DownloadSession()
 
         @Volatile
-        private var isRunning = false
+        private var latest = Progress("Downloading", "Preparing transfer…", 0, true)
 
         @Volatile
         private var lastNotifyMs = 0L
 
         @Volatile
-        var onTimeoutHandler: (() -> Unit)? = null
+        private var refusalReported = false
 
-        private fun buildProgressNotification(
-            context: Context,
-            title: String,
-            detail: String,
-            percent: Int,
-            indeterminate: Boolean
-        ): Notification {
+        /** Gets the downloads to cancel. */
+        @Volatile
+        var onTimeoutHandler: ((List<String>) -> Unit)? = null
+
+        /** Android would not start the service: downloads go on, but Android may stop them in the background. */
+        @Volatile
+        var onRefusedHandler: ((String) -> Unit)? = null
+
+        private fun refused(cause: Exception) {
+            session.startRefused()
+            // Every progress update tries again. Once is enough to know.
+            if (refusalReported) return
+            refusalReported = true
+            Log.w(TAG, "Android refused the foreground service, so a background download may be stopped", cause)
+            onRefusedHandler?.invoke(cause.message ?: cause.javaClass.simpleName)
+        }
+
+        private fun buildProgressNotification(context: Context, progress: Progress): Notification {
             val openIntent = PendingIntent.getActivity(
                 context,
                 0,
@@ -121,13 +121,13 @@ class CreelboxDownloadService : Service() {
             )
             return NotificationCompat.Builder(context, CHANNEL_PROGRESS)
                 .setSmallIcon(R.drawable.ic_stat_creelbox)
-                .setContentTitle(title)
-                .setContentText(detail)
+                .setContentTitle(progress.title)
+                .setContentText(progress.detail)
                 .setContentIntent(openIntent)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
-                .setProgress(100, percent.coerceIn(0, 100), indeterminate)
+                .setProgress(100, progress.percent.coerceIn(0, 100), progress.indeterminate)
                 .build()
         }
 
@@ -160,41 +160,37 @@ class CreelboxDownloadService : Service() {
             percent: Int,
             indeterminate: Boolean = false
         ) {
+            val now = System.currentTimeMillis()
+            if (!indeterminate && now - lastNotifyMs < NOTIF_THROTTLE_MS) return
+            lastNotifyMs = now
+            val progress = Progress(title, detail, percent, indeterminate)
+            latest = progress
+            if (session.requestStart()) {
+                try {
+                    ensureChannels(context)
+                    ContextCompat.startForegroundService(context, Intent(context, CreelboxDownloadService::class.java))
+                } catch (e: Exception) {
+                    refused(e)
+                }
+                return
+            }
             try {
-                val now = System.currentTimeMillis()
-                if (isRunning) {
-                    if (!indeterminate && now - lastNotifyMs < NOTIF_THROTTLE_MS) return
-                    lastNotifyMs = now
-                    val manager = context.getSystemService(NotificationManager::class.java) ?: return
-                    manager.notify(
-                        NOTIF_ID_PROGRESS,
-                        buildProgressNotification(context, title, detail, percent, indeterminate)
-                    )
-                    return
+                // Only while the service is up: a later notification would stay behind without it.
+                session.whileOn {
+                    context.getSystemService(NotificationManager::class.java)
+                        ?.notify(NOTIF_ID_PROGRESS, buildProgressNotification(context, progress))
                 }
-                lastNotifyMs = now
-                ensureChannels(context)
-                val intent = Intent(context, CreelboxDownloadService::class.java).apply {
-                    action = ACTION_UPDATE
-                    putExtra(EXTRA_TITLE, title)
-                    putExtra(EXTRA_DETAIL, detail)
-                    putExtra(EXTRA_PERCENT, percent)
-                    putExtra(EXTRA_INDETERMINATE, indeterminate)
-                }
-                ContextCompat.startForegroundService(context, intent)
-            } catch (_: Exception) {
-                // Gracefully skip if OS restricts background FGS start
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not update the download notification", e)
             }
         }
 
-        fun stop(context: Context) {
-            try {
-                val intent = Intent(context, CreelboxDownloadService::class.java).apply {
-                    action = ACTION_STOP
-                }
-                context.startService(intent)
-            } catch (_: Exception) {
-            }
+        /** Stops the service, and its notification with it, unless a download runs or the queue has more. */
+        fun stopIfIdle() {
+            val stop = session.takeStop()
+            // A refusal of a later download is news again.
+            if (stop != null || session.activeJobs().isEmpty()) refusalReported = false
+            (stop?.owner as? Service)?.stopSelf(stop.startId)
         }
 
         fun notifyFinished(context: Context, title: String, savedPath: String) {

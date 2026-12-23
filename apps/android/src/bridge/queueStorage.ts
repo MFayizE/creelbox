@@ -1,4 +1,3 @@
-import {QUEUE_STATUS} from '@shared/schemas.js'
 import {sourceItemSchema} from '@shared/sourceItem.js'
 import type {QueueItem} from '@shared/types.js'
 
@@ -18,9 +17,8 @@ export function readPersistedQueue(): QueueItem[] {
 		if (!raw) return []
 		const parsed: unknown = JSON.parse(raw)
 		if (!Array.isArray(parsed)) return []
-		// Crash recovery: any item that was `running` when Android killed the process
-		// resumes safely as `paused-active` rather than looking stuck.
-		return (parsed as QueueItem[]).map(withValidSourceItem).map(item => (item.status === QUEUE_STATUS.running ? {...item, status: QUEUE_STATUS.pausedActive, progressDetail: 'Paused after app restart'} : item))
+		// A `running` row stays so until the bridge has asked the native side what became of it.
+		return (parsed as QueueItem[]).map(withValidSourceItem)
 	} catch {
 		return []
 	}

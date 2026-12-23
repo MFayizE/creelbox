@@ -129,6 +129,11 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      # Only the app's own tests, not those of the Capacitor libraries in node_modules.
+      - name: Run Kotlin unit tests
+        working-directory: apps/android/android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
       - name: Smoke-verify APK contents & package metadata
         run: |
           APK="apps/android/android/app/build/outputs/apk/debug/app-debug.apk"
