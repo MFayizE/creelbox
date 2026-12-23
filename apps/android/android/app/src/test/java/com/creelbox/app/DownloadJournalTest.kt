@@ -44,6 +44,13 @@ class DownloadJournalTest {
     }
 
     @Test
+    fun `a result goes by its run, and by its job if the run has no name`() {
+        assertEquals("r1", DownloadJournal.keyOf(" r1 ", "job"))
+        for (none in listOf(null, "", "  ")) assertEquals("job", DownloadJournal.keyOf(none, " job"))
+        assertEquals(null, DownloadJournal.keyOf("", " "))
+    }
+
+    @Test
     fun `ids cannot leave the folder or collide`() {
         val ids = listOf("../../evil", "a/b", "a_b", "a:b", "..", "Ü ñ")
         ids.forEach { now += 10; assertTrue(journal().record(it, it)) }

@@ -67,8 +67,12 @@ internal class DownloadJournal(
         return results.takeLast(maxEntries)
     }
 
-    private companion object {
+    companion object {
         // Shared: a new activity reads while the download of the last one still writes.
-        val LOCK = Any()
+        private val LOCK = Any()
+
+        /** What a result is stored under. One from before runs had names goes by its job. */
+        fun keyOf(runId: String?, jobId: String?): String? =
+            listOf(runId, jobId).firstNotNullOfOrNull { id -> id?.trim()?.takeIf { it.isNotEmpty() } }
     }
 }

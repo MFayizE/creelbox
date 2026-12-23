@@ -244,6 +244,15 @@ class DownloadSessionTest {
     }
 
     @Test
+    fun `a job is found by the name of its folder, whatever its id holds`() {
+        begin("post:1/a b", "r1")
+        val touched = mutableListOf<String>()
+        listOf(DownloadSession.folderOf("post:1/a b"), "post_2").forEach { folder -> session.whenIdle(folder) { touched += folder } }
+        assertEquals(listOf("post_2"), touched)
+        assertEquals("post_1_a_b", DownloadSession.folderOf("post:1/a b"))
+    }
+
+    @Test
     fun `the memory of stops is bounded, and keeps the newest`() {
         (1..1000).forEach { session.halt("r$it", Halt.CANCEL) }
         assertNull(session.haltOf("r1"))

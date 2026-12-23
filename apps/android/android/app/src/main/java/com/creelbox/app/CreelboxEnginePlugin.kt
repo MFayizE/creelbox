@@ -428,7 +428,7 @@ class CreelboxEnginePlugin : Plugin() {
         }
     }
 
-    private fun stagingDirOf(jobId: String) = File(File(context.filesDir, "staging"), jobId.replace(Regex("[^A-Za-z0-9_-]"), "_"))
+    private fun stagingDirOf(jobId: String) = File(File(context.filesDir, "staging"), DownloadSession.folderOf(jobId))
 
     /** The engine's answer when it saved nothing. */
     private class NotDownloaded(val result: JSObject) : Exception()
@@ -473,8 +473,7 @@ class CreelboxEnginePlugin : Plugin() {
 
     @PluginMethod
     fun ackResult(call: PluginCall) {
-        // A result from before runs had names is stored under its job.
-        (call.getString("runId") ?: call.getString("jobId"))?.let { journal.ack(it) }
+        DownloadJournal.keyOf(call.getString("runId"), call.getString("jobId"))?.let { journal.ack(it) }
         call.resolve()
     }
 
@@ -503,7 +502,7 @@ class CreelboxEnginePlugin : Plugin() {
         session.halt(runId, if (keepPartial) Halt.PAUSE else Halt.CANCEL)
         cancelInEngine(runId) {
             // A paused run has ended and left its files. One that still goes on clears them itself.
-            if (!keepPartial) session.whenIdle(jobId) { stagingDirOf(jobId).deleteRecursively() }
+            if (!keepPartial) stagingDirOf(jobId).let { dir -> session.whenIdle(dir.name) { dir.deleteRecursively() } }
             call.resolve()
         }
     }

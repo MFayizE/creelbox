@@ -120,6 +120,18 @@ describe('the queue after the app was closed', () => {
 		await waitFor(async () => expect(await statuses()).toEqual(['done', 'done']))
 	})
 
+	it('starts rows that are resumed or retried together', async () => {
+		const failed = {finishedAt: '2026-12-01T00:00:00.000Z', error: {kind: 'unknown' as const, raw: 'gone'}}
+		await openPage([row('one', 'paused-active'), row('two', 'error', failed)])
+		expect(started()).toEqual([])
+		await cmd().applySelectionAction({action: 'resume', itemIds: ['one']})
+		;(await run(0)).finish(SAVED)
+		await waitFor(async () => expect(await statuses()).toEqual(['done', 'error']))
+		await cmd().applySelectionAction({action: 'retry', itemIds: ['two']})
+		;(await run(1)).finish(SAVED)
+		await waitFor(async () => expect(await statuses()).toEqual(['done', 'done']))
+	})
+
 	it('waits for a download that still runs', async () => {
 		await openPage([row('one', 'running', {lastJobId: 'r1'}), row('two')], {activeRuns: [{jobId: 'one', runId: 'r1'}]})
 		expect(started()).toEqual([])

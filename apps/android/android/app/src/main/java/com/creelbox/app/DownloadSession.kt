@@ -64,10 +64,10 @@ internal class DownloadSession {
         }
     }
 
-    /** Runs [action] if no run of the job goes on, and keeps one from beginning meanwhile. */
+    /** Runs [action] if no run uses the staging folder [folder], and keeps one from beginning meanwhile. */
     @Synchronized
-    fun whenIdle(jobId: String, action: () -> Unit) {
-        if (jobId !in runs) action()
+    fun whenIdle(folder: String, action: () -> Unit) {
+        if (runs.keys.none { folderOf(it) == folder }) action()
     }
 
     /** The queue has nothing more to start, or nobody is left to start it. */
@@ -152,7 +152,10 @@ internal class DownloadSession {
         if (this.owner === owner) off()
     }
 
-    private companion object {
-        const val MAX_HALTS = 256
+    companion object {
+        private const val MAX_HALTS = 256
+
+        /** The name of the job's staging folder. */
+        fun folderOf(jobId: String): String = jobId.replace(Regex("[^A-Za-z0-9_-]"), "_")
     }
 }

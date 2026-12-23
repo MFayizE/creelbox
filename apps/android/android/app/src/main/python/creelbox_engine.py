@@ -229,9 +229,24 @@ def _js_runtime_opts(qjs_path: str | None) -> dict[str, Any]:
     return opts
 
 
-def _should_retry_youtube_client(exc: Exception) -> bool:
+_YOUTUBE_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com")
+
+
+def _is_youtube(url: str) -> bool:
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return any(host == known or host.endswith(f".{known}") for known in _YOUTUBE_HOSTS)
+
+
+def _is_refused(exc: Exception) -> bool:
+    return bool(re.search(r"\b403\b|\bforbidden\b", str(exc), re.IGNORECASE))
+
+
+def _should_retry_youtube_client(exc: Exception, url: str) -> bool:
     msg = str(exc).lower()
-    return ("confirm you" in msg and "not a bot" in msg) or "403" in msg or "forbidden" in msg
+    # yt-dlp starts an error with the site's name, which also tells a YouTube video inside another page.
+    if not _is_youtube(url) and "[youtube" not in msg:
+        return False
+    return ("confirm you" in msg and "not a bot" in msg) or _is_refused(exc)
 
 
 def _normalize_url(url: str) -> str:
@@ -278,7 +293,13 @@ class _ErrorLog:
             self.errors.append(text)
 
 
-def _with_client_fallback(opts: dict[str, Any], run: Callable[[dict[str, Any]], Any], is_cancelled: Callable[[], bool]) -> tuple[Any, dict[str, Any]]:
+def _failure(errors: list[str]) -> Exception:
+    """What to say about a list of which nothing could be read. To yt-dlp, each picture in a post is an error."""
+    reasons = [error for error in errors if "no video formats found" not in error.lower()]
+    return RuntimeError(reasons[-1] if reasons else "There is no video in this post.")
+
+
+def _with_client_fallback(url: str, opts: dict[str, Any], run: Callable[[dict[str, Any]], Any], is_cancelled: Callable[[], bool]) -> tuple[Any, dict[str, Any]]:
     """`run(opts)`, and once more with other YouTube clients if YouTube refused. Also returns the options that worked."""
     try:
         return run(opts), opts
@@ -287,7 +308,7 @@ def _with_client_fallback(opts: dict[str, Any], run: Callable[[dict[str, Any]], 
     except Exception as first_exc:
         if is_cancelled():
             raise _JobCancelled() from None
-        if "cookiefile" in opts or not _should_retry_youtube_client(first_exc):
+        if "cookiefile" in opts or not _should_retry_youtube_client(first_exc, url):
             raise
         fallback_opts = {**opts, "extractor_args": _YT_FALLBACK_EXTRACTOR_ARGS}
         try:
@@ -413,7 +434,7 @@ def _read_link(ydl_opts: dict[str, Any], url: str) -> tuple[dict[str, Any], list
             # Entries that failed are left out; they do not spoil the others.
             return info, entries
     if log.errors:
-        raise RuntimeError(log.errors[-1])
+        raise RuntimeError(log.errors[-1]) if entries is None else _failure(log.errors)
     if entries is None:
         raise _NothingFound("parse", "No metadata returned for this link.")
     if any(isinstance(entry, dict) for entry in listed):
@@ -463,7 +484,7 @@ def probe(
         return bool(job_id) and _is_cancelled(job_id)
 
     try:
-        (info, entries), _ = _with_client_fallback(ydl_opts, lambda opts: _read_link(opts, url), is_cancelled)
+        (info, entries), _ = _with_client_fallback(url, ydl_opts, lambda opts: _read_link(opts, url), is_cancelled)
         if True:
             if is_cancelled():
                 raise _JobCancelled()
@@ -600,6 +621,26 @@ def _has(track: Any) -> bool:
     return track not in (None, "none")
 
 
+def _short_side(fmt: dict[str, Any]) -> int:
+    """The number in "1080p", whichever way the picture stands. 0 when the site does not say."""
+    height, width = (value if isinstance(value, (int, float)) and value > 0 else 0 for value in (fmt.get("height"), fmt.get("width")))
+    return int(min(height, width) if width else height)
+
+
+def _within(fmt: dict[str, Any], limit: int | None) -> bool:
+    return limit is None or 0 < _short_side(fmt) <= limit
+
+
+def _pick_combined(formats: list[dict[str, Any]], limit: int | None, h264_first: bool) -> dict[str, Any] | None:
+    """The best file with picture and sound within `limit`. `formats` go from worst to best, as yt-dlp sorts them."""
+    # A codec that the site does not name may well be there; only "none" means it is not.
+    combined = [f for f in formats if f.get("url") and f.get("vcodec") != "none" and f.get("acodec") != "none" and _within(f, limit)]
+    named = [f for f in combined if f.get("vcodec") and f.get("acodec")]
+    mp4 = [f for f in named if f.get("ext") == "mp4"]
+    h264 = [f for f in mp4 if _codec(f["vcodec"]) == "h264" and _codec(f["acodec"]) == "aac"]
+    return next((group[-1] for group in ([h264] if h264_first else []) + [mp4, named, combined] if group), None)
+
+
 def _pick_adaptive_pair(
     formats: list[dict[str, Any]],
     max_height: int | None,
@@ -613,8 +654,8 @@ def _pick_adaptive_pair(
         for f in direct
         if _has(f.get("vcodec"))
         and not _has(f.get("acodec"))
-        and isinstance(f.get("height"), (int, float))
-        and (max_height is None or int(f["height"]) <= max_height)
+        and _short_side(f)
+        and _within(f, max_height)
         and (not h264_only or _codec(f["vcodec"]) == "h264")
     ]
     audios = [f for f in direct if _has(f.get("acodec")) and not _has(f.get("vcodec")) and "drc" not in str(f.get("format_id") or "").lower()]
@@ -624,7 +665,7 @@ def _pick_adaptive_pair(
         return [a for a in audios if a.get("ext") == _AUDIO_EXT.get(ext) and _can_mux(ext, _codec(v["vcodec"]), _codec(a["acodec"]), sdk_int)]
 
     def rank(v: dict[str, Any]) -> tuple[int, int, float, float]:
-        return (int(v["height"]), _VIDEO_RANK[_codec(v["vcodec"])], float(v.get("fps") or 0), float(v.get("tbr") or 0))
+        return (_short_side(v), _VIDEO_RANK[_codec(v["vcodec"])], float(v.get("fps") or 0), float(v.get("tbr") or 0))
 
     video = max((v for v in videos if partners(v)), key=rank, default=None)
     if video is None:
@@ -636,10 +677,8 @@ _SUBTITLE_STEM = "subtitles"
 
 
 def _download_sidecar_subtitles(
-    yt_dlp_mod: Any,
-    url: str,
+    fetch: Callable[[dict[str, Any]], Any],
     out_dir: str,
-    base_opts: dict[str, Any],
     subtitle_langs: list[str],
     include_auto_subs: bool,
 ) -> tuple[list[dict[str, str]], bool]:
@@ -649,7 +688,6 @@ def _download_sidecar_subtitles(
     sub_dir = os.path.join(out_dir, "_subs")
     os.makedirs(sub_dir, exist_ok=True)
     sub_opts = {
-        **base_opts,
         "skip_download": True,
         "writesubtitles": True,
         "writeautomaticsub": include_auto_subs,
@@ -658,8 +696,7 @@ def _download_sidecar_subtitles(
         "outtmpl": os.path.join(sub_dir, f"{_SUBTITLE_STEM}.%(ext)s"),
     }
     try:
-        with yt_dlp_mod.YoutubeDL(sub_opts) as sub_ydl:
-            sub_ydl.download([url])
+        fetch(sub_opts)
         results: list[dict[str, str]] = []
         for fname in sorted(os.listdir(sub_dir)):
             fpath = os.path.join(sub_dir, fname)
@@ -680,6 +717,14 @@ def _name_files(info: dict[str, Any], media_ext: str, subtitles: list[dict[str, 
     stem = _media_stem(info, [media_ext, *(sub["suffix"] for sub in subtitles)])
     return stem + media_ext, [{"filePath": sub["filePath"], "filename": stem + sub["suffix"], "mimeType": sub["mimeType"]} for sub in subtitles]
 
+
+def _track_id(fmt: dict[str, Any]) -> list[Any]:
+    """Tells one file on the server from another."""
+    return [str(fmt["format_id"]), fmt.get("ext"), fmt.get("vcodec"), fmt.get("acodec"), fmt.get("filesize")]
+
+
+# The addresses of files expire, on some sites within minutes. A younger one that is refused will be refused again.
+_ADDRESS_IS_NEW_SECONDS = 60
 
 _RESUME_NOTE = "resume.json"
 
@@ -746,6 +791,8 @@ def download(
     last_emit = 0.0
     saw_first_byte = False
     final_path: dict[str, Any] = {"path": "", "info": None}
+    read_at = 0.0
+    subs_unreadable = False
 
     def stopped() -> bool:
         return _is_cancelled(run_id)
@@ -836,12 +883,45 @@ def download(
         adaptive_pair: tuple[dict[str, Any], dict[str, Any], bool] | None = None
         info_meta: dict[str, Any] = {}
 
-        def inspect(opts: dict[str, Any]) -> Any:
-            with yt_dlp.YoutubeDL({**opts, "skip_download": True}) as probe_ydl:
-                return probe_ydl.extract_info(url, download=False)
+        wanted_subs = {"writesubtitles": bool(parsed_sub_langs), "writeautomaticsub": bool(parsed_sub_langs) and include_auto_subs}
+
+        def inspect(opts: dict[str, Any], subs: dict[str, bool] = wanted_subs) -> Any:
+            """What yt-dlp knows about the link. In a list, what cannot be read is None."""
+            nonlocal read_at
+            read_at = time.monotonic()
+            log = _ErrorLog()
+            # One picture in a post must not cost the videos.
+            with yt_dlp.YoutubeDL({**opts, **subs, "skip_download": True, "ignoreerrors": True, "logger": log}) as probe_ydl:
+                info = probe_ydl.extract_info(url, download=False)
+            if isinstance(info, dict) and info.get("entries") is not None:
+                # Read once: yt-dlp may hand over a generator.
+                info = {**info, "entries": list(itertools.islice(info["entries"], _MAX_ENTRIES))}
+                if log.errors and not any(isinstance(entry, dict) for entry in info["entries"]):
+                    raise _failure(log.errors)
+            elif info is None and log.errors:
+                raise RuntimeError(log.errors[-1])
+            return info
+
+        def read_link() -> tuple[Any, dict[str, Any]]:
+            nonlocal subs_unreadable
+            try:
+                return _with_client_fallback(url, base_opts, inspect, stopped)
+            except _JobCancelled:
+                raise
+            except Exception as reason:
+                # Some sites read the subtitles along with the link. They never cost the video (ADR 0002).
+                if not parsed_sub_langs or _is_youtube(url):
+                    raise
+                subs_unreadable = True
+                try:
+                    return inspect(base_opts, {}), base_opts
+                except Exception:
+                    if stopped():
+                        raise _JobCancelled() from None
+                    raise reason from None
 
         # Audio-only pulls are inspected too: only this shows that a link is a post with several items.
-        extracted, active_opts = _with_client_fallback(base_opts, inspect, stopped)
+        extracted, active_opts = read_link()
         if stopped():
             return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
         if item_index is not None:
@@ -849,24 +929,17 @@ def download(
             if extracted is None:
                 return _item_changed()
         elif isinstance(extracted, dict) and extracted.get("_type") in ("playlist", "multi_video") and extracted.get("entries") is not None:
-            # Read once: yt-dlp may hand over a generator.
-            listed = list(itertools.islice(extracted["entries"], _MAX_ENTRIES))
+            listed = extracted["entries"]
             details = _playlist_details(extracted, url)
             entries = _map_entries(listed, details["extractor"], url)
             if _has_post_items(entries):
                 return json.dumps(
                     {"ok": False, "code": "multi_item", "message": "This link is a post with several items", **details, "entries": entries}
                 )
-            # Safety guard: if a raw playlist URL somehow reaches download(), unwrap its first playable entry.
-            first_entry = next((e for e in listed if isinstance(e, dict)), None)
-            if first_entry is not None and not audio_only:
-                entry_url = first_entry.get("webpage_url") or first_entry.get("url")
-                if isinstance(entry_url, str) and entry_url.startswith("http"):
-                    url = entry_url
-                    with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as re_ydl:
-                        re_extracted = re_ydl.extract_info(url, download=False)
-                        if isinstance(re_extracted, dict):
-                            extracted = re_extracted
+            # The only video among the pictures of a post, or, should a raw playlist URL reach download(), its first video.
+            usable = [entry for entry in listed if isinstance(entry, dict)]
+            if usable and (not audio_only or len(usable) == 1):
+                extracted = usable[0]
         if isinstance(extracted, dict):
             info_meta = extracted
             emit(
@@ -883,10 +956,61 @@ def download(
                 # Only pick adaptive if a specific single format without '+' wasn't explicitly forced
                 if mux_fallback != "progressive" and (not format_selector or "+" in format_selector):
                     adaptive_pair = _pick_adaptive_pair(fmts, max_height, sdk_int, h264_only=compatible)
-                    has_combined = any(_has(f.get("vcodec")) and _has(f.get("acodec")) for f in fmts)
-                    if adaptive_pair is None and compatible and not mux_fallback and not has_combined:
-                        # Nothing compatible at all: another codec is better than no video.
+                    if adaptive_pair is None and compatible and not mux_fallback and _pick_combined(fmts, max_height, h264_first=True) is None:
+                        # Nothing compatible at all: another codec is better than no video, or one above the limit.
                         adaptive_pair = _pick_adaptive_pair(fmts, max_height, sdk_int, h264_only=False)
+
+        # A playlist is not one video: yt-dlp goes through it by itself.
+        known = None if info_meta.get("entries") is not None else info_meta or None
+
+        def go_on(info: dict[str, Any] | None, opts: dict[str, Any]) -> tuple[Any, str]:
+            """Lets yt-dlp save what `opts` ask for, from an answer it gave before: `--load-info-json` does the same."""
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                done = ydl.extract_info(url, download=True) if info is None else ydl.process_ie_result(ydl.sanitize_info(info, True), download=True)
+                return done, ydl.prepare_filename(done) if isinstance(done, dict) and "outtmpl" in opts else ""
+
+        def fetch(opts: dict[str, Any], track: dict[str, Any] | None = None) -> tuple[Any, str]:
+            """Saves without asking the site again, unless the server refuses an address that is old, or meant for other YouTube clients."""
+            nonlocal known, active_opts
+            try:
+                return go_on(known, {**active_opts, **opts})
+            except _JobCancelled:
+                raise
+            except Exception as first_exc:
+                if stopped():
+                    raise _JobCancelled() from None
+                other_clients = "extractor_args" not in active_opts and "cookiefile" not in active_opts and _should_retry_youtube_client(first_exc, url)
+                too_old = known is not None and _is_refused(first_exc) and time.monotonic() - read_at > _ADDRESS_IS_NEW_SECONDS
+                if not other_clients and not too_old:
+                    raise
+                again = {**active_opts, "extractor_args": _YT_FALLBACK_EXTRACTOR_ARGS} if other_clients else active_opts
+                try:
+                    if known is not None:
+                        info = inspect(again, {} if subs_unreadable else wanted_subs)
+                        if item_index is not None:
+                            info = _find_item(info, item_index, item_id)
+                        elif isinstance(info, dict) and info.get("entries") is not None:
+                            info = next((entry for entry in info["entries"] if isinstance(entry, dict)), None)
+                        if not isinstance(info, dict) or info.get("id") != known.get("id"):
+                            raise first_exc
+                        # The file goes on where it stopped, so it has to be the same one.
+                        if track is not None and _track_id(track) not in [_track_id(f) for f in info.get("formats") or [] if f.get("format_id")]:
+                            raise first_exc
+                        known = info
+                    active_opts = again
+                    return go_on(known, {**active_opts, **opts})
+                except _JobCancelled:
+                    raise
+                except Exception:
+                    if stopped():
+                        raise _JobCancelled() from None
+                    # The first answer is about the file; the second may only be about the new attempt.
+                    raise first_exc from None
+
+        def fetch_subtitles() -> tuple[list[dict[str, str]], bool]:
+            if subs_unreadable:
+                return ([], True)
+            return _download_sidecar_subtitles(fetch, out_dir, parsed_sub_langs, include_auto_subs)
 
         source: dict[str, Any] = {"url": url, "item": [item_index, item_id], "id": info_meta.get("id")}
 
@@ -899,26 +1023,20 @@ def download(
             a_target = os.path.join(out_dir, f"track_audio.{a_ext}")
             v_expected = float(v_fmt.get("filesize") or v_fmt.get("filesize_approx") or 0)
             a_expected = float(a_fmt.get("filesize") or a_fmt.get("filesize_approx") or 0)
-            source["tracks"] = [[str(f["format_id"]), f.get("ext"), f.get("vcodec"), f.get("acodec"), f.get("filesize")] for f in (v_fmt, a_fmt)]
+            source["tracks"] = [_track_id(v_fmt), _track_id(a_fmt)]
             _keep_only_partials_of(source, out_dir, cookiefile)
 
-            with yt_dlp.YoutubeDL(
-                {**active_opts, "format": str(v_fmt["format_id"]), "outtmpl": v_target, "progress_hooks": [make_hook(2.0, 0.76, v_expected)]}
-            ) as ydl_v:
-                ydl_v.download([url])
+            fetch({"format": str(v_fmt["format_id"]), "outtmpl": v_target, "progress_hooks": [make_hook(2.0, 0.76, v_expected)]}, v_fmt)
             if stopped():
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
 
-            with yt_dlp.YoutubeDL(
-                {**active_opts, "format": str(a_fmt["format_id"]), "outtmpl": a_target, "progress_hooks": [make_hook(78.0, 0.18, a_expected)]}
-            ) as ydl_a:
-                ydl_a.download([url])
+            fetch({"format": str(a_fmt["format_id"]), "outtmpl": a_target, "progress_hooks": [make_hook(78.0, 0.18, a_expected)]}, a_fmt)
             if stopped():
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
 
             emit({"status": "saving", "percent": 98.0, "speedBps": 0}, force=True)
 
-            subs, subs_failed = _download_sidecar_subtitles(yt_dlp, url, out_dir, active_opts, parsed_sub_langs, include_auto_subs)
+            subs, subs_failed = fetch_subtitles()
             out_name, sub_files = _name_files(info_meta, ".webm" if is_webm else ".mp4", subs)
 
             return json.dumps(
@@ -942,39 +1060,33 @@ def download(
         # 3. Single-file path (audio-only or progressive stream)
         if audio_only:
             effective_format = format_selector or "bestaudio[ext=m4a]/bestaudio/best"
-        elif format_selector and "+" not in format_selector:
-            effective_format = f"{format_selector}/best[vcodec!=none][acodec!=none]/best"
         else:
-            effective_format = "best[ext=mp4][vcodec!=none][acodec!=none]/best[vcodec!=none][acodec!=none]/best"
-            if compatible:
-                effective_format = f"best[ext=mp4][vcodec^=avc][acodec^=mp4a]/{effective_format}"
+            # Some sites give one address and no list.
+            fmts = info_meta.get("formats") or [info_meta]
+            combined = _pick_combined(fmts, max_height, compatible) or _pick_combined(fmts, None, compatible)
+            # Only counts when YouTube's other clients do not offer that file. yt-dlp cannot compare the short side.
+            effective_format = "best" if max_height is None else f"best[height<={max_height}]/best[width<={max_height}]/best[height<=?{max_height}]/best"
+            if combined is not None and combined.get("format_id") is not None:
+                # As a filter, since an id could also read as a selector.
+                quoted_id = str(combined["format_id"]).replace("\\", "\\\\").replace('"', '\\"')
+                effective_format = f'b*[format_id="{quoted_id}"]/{effective_format}'
+            if format_selector and "+" not in format_selector:
+                effective_format = f"{format_selector}/{effective_format}"
 
         source["format"] = effective_format
         _keep_only_partials_of(source, out_dir, cookiefile)
         ydl_opts = {
-            **active_opts,
             "format": effective_format,
             # yt-dlp chooses the format only now. With its id and size in the name, another choice starts a new file.
             "outtmpl": os.path.join(out_dir, "media-%(autonumber)s-%(format_id).60B-%(filesize|0)s.%(ext)s"),
             "progress_hooks": [make_hook(0.0, 0.98)],
         }
 
-        def fetch(opts: dict[str, Any]) -> tuple[Any, str]:
-            with yt_dlp.YoutubeDL(opts) as ydl:
-                fetched = ydl.extract_info(url, download=True)
-                return fetched, ydl.prepare_filename(fetched) if isinstance(fetched, dict) else ""
-
-        (info, prepared_name), _ = _with_client_fallback(ydl_opts, fetch, stopped)
+        saved, prepared_name = fetch(ydl_opts)
+        info = known or saved
         if True:
             if stopped():
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
-
-            if item_index is not None:
-                # The post was read again to download: its own item, not the post, names the file.
-                info = _find_item(info, item_index, item_id)
-                if info is None:
-                    return _item_changed()
-                prepared_name = ""
 
             emit({"status": "saving", "percent": 99.0, "speedBps": 0}, force=True)
 
@@ -994,9 +1106,9 @@ def download(
             if not resolved or not os.path.isfile(resolved):
                 return json.dumps({"ok": False, "code": "no_output", "message": "Download finished but no output file was found."})
 
-            subs, subs_failed = _download_sidecar_subtitles(yt_dlp, url, out_dir, active_opts, parsed_sub_langs, include_auto_subs)
+            subs, subs_failed = fetch_subtitles()
             # A playlist is read as a whole, but the saved file is the last video of it.
-            named = info if item_index is not None else final_path["info"] or info
+            named = known or final_path["info"] or info
             filename, sub_files = _name_files(named if isinstance(named, dict) else {}, os.path.splitext(resolved)[1], subs)
             mime_type = mimetypes.guess_type(filename)[0] or ("audio/mp4" if audio_only else "video/mp4")
             size_bytes = os.path.getsize(resolved)
