@@ -1,4 +1,5 @@
 import {Capacitor, registerPlugin, type PluginListenerHandle} from '@capacitor/core'
+import type {VideoGoal} from '@shared/schemas.js'
 import {withSourceItems} from '@shared/sourceItem.js'
 import type {FormatOption, PlaylistEntry, PlaylistProbeResult, ProbeResult, SubtitleMap, VideoChapter, VideoProbeResult} from '@shared/types.js'
 
@@ -55,7 +56,22 @@ export interface CreelboxEnginePlugin {
 	chooseFile(): Promise<{cancelled: boolean; path?: string; displayName?: string}>
 	readClipboard(): Promise<{text: string}>
 	probe(options: {url: string; playlistMode?: string; jobId?: string; cookieFile?: string}): Promise<{json: string}>
-	startDownload(options: {jobId: string; url: string; formatSelector?: string; audioOnly?: boolean; subfolder?: string; treeUri?: string; title?: string; maxHeight?: number; cookieFile?: string; subtitleLangs?: string; includeAutoSubs?: boolean; itemIndex?: number; itemId?: string}): Promise<NativeDownloadResult>
+	startDownload(options: {
+		jobId: string
+		url: string
+		formatSelector?: string
+		audioOnly?: boolean
+		subfolder?: string
+		treeUri?: string
+		title?: string
+		maxHeight?: number
+		goal?: VideoGoal
+		cookieFile?: string
+		subtitleLangs?: string
+		includeAutoSubs?: boolean
+		itemIndex?: number
+		itemId?: string
+	}): Promise<NativeDownloadResult>
 	cancelJob(options: {jobId: string}): Promise<void>
 	/** Downloads that still run, and stored results not yet acknowledged. Read with `readNativeDownloads`. */
 	getPendingResults(): Promise<{activeJobIds: unknown; results: unknown}>

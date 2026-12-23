@@ -363,6 +363,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 				treeUri: safFolder?.treeUri,
 				title: item.title,
 				maxHeight,
+				goal: job.kind === 'ranged-format' && job.intent.kind !== 'audio-only' ? job.intent.goal : undefined,
 				cookieFile,
 				subtitleLangs,
 				includeAutoSubs,
