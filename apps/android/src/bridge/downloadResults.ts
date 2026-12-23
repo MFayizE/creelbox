@@ -2,6 +2,7 @@ import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
 import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import type {QueueItem} from '@shared/types.js'
 import {CreelboxEngine, type NativeDownloadResult} from './androidEnginePlugin.js'
+import {classifyEngineError} from './errorClassification.js'
 
 export const PAUSED_BY_TIME_LIMIT = 'Paused after 6-hour background limit'
 
@@ -79,7 +80,7 @@ export function rowWithResult(row: QueueItem, result: NativeDownloadResult, fold
 		if (result.code === 'timeout') return {...row, status: QUEUE_STATUS.pausedActive, progressDetail: PAUSED_BY_TIME_LIMIT}
 		if (result.code === 'cancelled') return {...ended, status: QUEUE_STATUS.cancelled}
 		if (result.code === 'item_changed') return {...ended, status: QUEUE_STATUS.error, error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}}
-		return {...ended, status: QUEUE_STATUS.error, error: {kind: 'unknown', raw: result.message ?? 'Download failed'}}
+		return {...ended, status: QUEUE_STATUS.error, error: classifyEngineError(result.message ?? 'Download failed')}
 	}
 	return {
 		...row,

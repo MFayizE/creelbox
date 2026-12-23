@@ -1,8 +1,10 @@
 import {useEffect, useMemo, useState, type ReactNode} from 'react'
-import {AlertCircle, Check, Download, ListVideo, Loader2, RotateCcw, Search} from 'lucide-react'
+import {Check, Download, ListVideo, Loader2, Search} from 'lucide-react'
 import type {SourceItem} from '@shared/sourceItem.js'
-import type {PlaylistEntry, ProbeResult} from '@shared/types.js'
+import type {LocalizedError, PlaylistEntry, ProbeResult} from '@shared/types.js'
+import {classifyEngineError, messageOf} from '../bridge/errorClassification.js'
 import {BottomSheet} from './BottomSheet.js'
+import {probeFailure} from './errorGuidance.js'
 import {formatDuration, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
 
 export interface InteractiveQueueSelection {
@@ -23,13 +25,14 @@ interface InteractiveSheetProps {
 	defaultTier: string
 	defaultAudioOnly: boolean
 	defaultSb: 'off' | 'chapters' | 'remove'
+	renderError: (error: LocalizedError, onRetry: () => void) => ReactNode
 	onClose: () => void
 	onQueue: (selection: InteractiveQueueSelection) => void
 }
 
-export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt, defaultTier, defaultAudioOnly, defaultSb, onClose, onQueue}: InteractiveSheetProps): ReactNode {
+export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt, defaultTier, defaultAudioOnly, defaultSb, renderError, onClose, onQueue}: InteractiveSheetProps): ReactNode {
 	const [probeLoading, setProbeLoading] = useState(false)
-	const [probeError, setProbeError] = useState<string | null>(null)
+	const [probeError, setProbeError] = useState<LocalizedError | null>(null)
 	const [probeResult, setProbeResult] = useState<ProbeResult | null>(null)
 	const [scopeMode, setScopeMode] = useState<'playlist' | 'video'>('playlist')
 	const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -101,15 +104,14 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 						setStep('format')
 					}
 				} else {
-					const errMsg = res.error.kind === 'ytdlp' ? (res.error.error.raw ?? 'Could not inspect this link.') : res.error.message || 'Could not inspect this link.'
-					setProbeError(errMsg)
+					setProbeError(probeFailure(res.error))
 					setStep('format')
 				}
 			})
 			.catch(err => {
 				if (cancelled) return
 				setProbeLoading(false)
-				setProbeError(err instanceof Error ? err.message : 'Could not inspect this link.')
+				setProbeError(classifyEngineError(messageOf(err)))
 				setStep('format')
 			})
 
@@ -221,19 +223,7 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 				</div>
 			) : (
 				<>
-					{probeError ? (
-						<div className="cb-banner err" style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
-							<div style={{display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700}}>
-								<AlertCircle size={15} aria-hidden />
-								<span>Could not inspect link</span>
-							</div>
-							<div style={{fontSize: '12.5px'}}>{probeError}</div>
-							<button type="button" className="cb-btn-tonal cb-btn-sm" style={{alignSelf: 'flex-start'}} onClick={() => setProbeTick(t => t + 1)}>
-								<RotateCcw size={14} aria-hidden />
-								<span>Retry inspect</span>
-							</button>
-						</div>
-					) : null}
+					{probeError ? renderError(probeError, () => setProbeTick(t => t + 1)) : null}
 
 					{/* Step navigation pills */}
 					<div className="cb-chips">
