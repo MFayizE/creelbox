@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import tempfile
 import types
 import unittest
-from typing import Any
+from typing import Any, Callable
 from unittest import mock
 
 ENGINE_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "android", "app", "src", "main", "python")
@@ -52,8 +53,36 @@ def video(video_id: str, **extra: Any) -> dict[str, Any]:
     return {"id": video_id, "title": f"Video {video_id}", "ext": "mp4", "webpage_url": f"https://site.test/{video_id}", "formats": [PROGRESSIVE], **extra}
 
 
+def fails(message: str) -> Callable[[], Any]:
+    """A page whose extractor reports `message`."""
+
+    def page() -> Any:
+        raise RuntimeError(message)
+
+    return page
+
+
+def answers(*pages: Any) -> Callable[[], Any]:
+    """A page that answers each request with the next of `pages`."""
+    left = iter(pages)
+
+    def page() -> Any:
+        answer = next(left)
+        return answer() if callable(answer) else answer
+
+    return page
+
+
+class DownloadError(Exception):
+    pass
+
+
 class FakeYoutubeDL:
-    """Serves `pages[url]`, applies `playlist_items` as yt-dlp does, and writes one file per downloaded video."""
+    """Serves `pages[url]`, applies `playlist_items` as yt-dlp does, and writes one file per downloaded video.
+
+    An error goes where yt-dlp sends it: always to the logger, and it is only raised without `ignoreerrors`.
+    An exception among the entries is an entry that failed.
+    """
 
     pages: dict[str, Any] = {}
     calls: list[dict[str, Any]] = []
@@ -67,10 +96,25 @@ class FakeYoutubeDL:
     def __exit__(self, *_args: object) -> None:
         return None
 
+    def _report(self, error: Exception) -> None:
+        message = f"\x1b[0;31mERROR:\x1b[0m {error}"
+        if "logger" in self.params:
+            self.params["logger"].debug("[debug] a detail")
+            self.params["logger"].warning("a warning")
+            self.params["logger"].error("Deprecated Feature: not an error")
+            self.params["logger"].error(message)
+        if not self.params.get("ignoreerrors"):
+            raise DownloadError(message)
+
     def _extract(self, url: str) -> Any:
         info = self.pages[url]
         if callable(info):
-            info = info()
+            try:
+                info = info()
+            except RuntimeError as error:
+                return self._report(error)
+        if isinstance(info, dict) and isinstance(info.get("entries"), list):
+            info = {**info, "entries": [self._report(e) if isinstance(e, Exception) else e for e in info["entries"]]}
         wanted = self.params.get("playlist_items")
         if wanted is None or not isinstance(info, dict) or info.get("entries") is None:
             return info
@@ -125,8 +169,8 @@ class EngineTest(unittest.TestCase):
         self.addCleanup(staging.cleanup)
         self.out_dir = staging.name
 
-    def probe(self, url: str = POST, mode: str = "video") -> dict[str, Any]:
-        return json.loads(engine.probe(url, playlist_mode=mode))
+    def probe(self, url: str = POST, mode: str = "video", **options: Any) -> dict[str, Any]:
+        return json.loads(engine.probe(url, playlist_mode=mode, **options))
 
     def download(self, url: str = POST, **options: Any) -> dict[str, Any]:
         self.events: list[dict[str, Any]] = []
@@ -134,6 +178,10 @@ class EngineTest(unittest.TestCase):
 
     def kinds(self) -> list[str]:
         return [call["kind"] for call in FakeYoutubeDL.calls]
+
+    def clients(self) -> list[Any]:
+        """The YouTube player clients each request asked for."""
+        return [call["params"].get("extractor_args", {}).get("youtube", {}).get("player_client") for call in FakeYoutubeDL.calls]
 
     def saved(self) -> list[str]:
         return sorted(name for name in os.listdir(self.out_dir) if os.path.isfile(os.path.join(self.out_dir, name)))
@@ -157,6 +205,153 @@ class ProbePositions(EngineTest):
     def test_ignores_a_position_that_is_no_position(self) -> None:
         FakeYoutubeDL.pages[POST] = playlist([item(1, playlist_index=bad) for bad in (0, -1, True, "3", None)])
         self.assertEqual([e["playlistIndex"] for e in self.probe()["entries"]], [1, 2, 3, 4, 5])
+
+
+WATCH = "https://www.youtube.com/watch?v=abcdefghijk"
+BOT_CHECK = "[youtube] abcdefghijk: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication."
+FALLBACK_CLIENTS = engine._YT_FALLBACK_EXTRACTOR_ARGS["youtube"]["player_client"]
+MODES = ("video", "auto", "playlist")
+
+
+class ProbeErrors(EngineTest):
+    def assert_fails(self, result: dict[str, Any], code: str, message: str) -> None:
+        self.assertEqual((result["ok"], result.get("code"), result.get("message")), (False, code, message))
+
+    def test_says_what_the_extractor_said(self) -> None:
+        reasons = {
+            "sign-in": "[Instagram] post: Instagram sent an empty media response. Use --cookies-from-browser or --cookies for the authentication.",
+            "unavailable": "[youtube] abcdefghijk: Video unavailable. This video has been removed by the uploader",
+            "unsupported": "Unsupported URL: https://example.com/",
+            "impersonation": "[TikTok] 1: The extractor is attempting impersonation, but no impersonate target is available.",
+            "timeout": "[generic] Unable to download webpage: The read operation timed out (caused by TransportError('The read operation timed out'))",
+        }
+        for name, reason in reasons.items():
+            for mode in MODES:
+                with self.subTest(name, mode=mode):
+                    FakeYoutubeDL.calls = []
+                    FakeYoutubeDL.pages[POST] = fails(reason)
+                    self.assert_fails(self.probe(mode=mode), "ytdlp", f"ERROR: {reason}")
+                    self.assertEqual(self.kinds(), ["inspect"])
+
+    def test_an_error_without_words_still_names_itself(self) -> None:
+        def page() -> Any:
+            raise KeyError
+
+        FakeYoutubeDL.pages[POST] = page
+        self.assert_fails(self.probe(), "ytdlp", "KeyError")
+
+    def test_no_result_and_no_reason(self) -> None:
+        FakeYoutubeDL.pages[POST] = lambda: None
+        self.assert_fails(self.probe(), "parse", "No metadata returned for this link.")
+
+    def test_a_bot_check_is_tried_once_more_with_other_clients(self) -> None:
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                FakeYoutubeDL.calls = []
+                FakeYoutubeDL.pages[WATCH] = answers(fails(BOT_CHECK), video("abcdefghijk"))
+                result = self.probe(WATCH, mode)
+                self.assertEqual((result["ok"], result.get("title")), (True, "Video abcdefghijk"))
+                self.assertEqual(self.clients(), [None, FALLBACK_CLIENTS])
+
+    def test_a_retry_that_fails_too_reports_the_first_reason(self) -> None:
+        FakeYoutubeDL.pages[WATCH] = answers(fails(BOT_CHECK), fails("[youtube] abcdefghijk: Requested format is not available"))
+        self.assert_fails(self.probe(WATCH), "ytdlp", f"ERROR: {BOT_CHECK}")
+        self.assertEqual(self.clients(), [None, FALLBACK_CLIENTS])
+
+    def test_signed_in_requests_are_not_retried(self) -> None:
+        cookies = os.path.join(self.out_dir, "cookies.txt")
+        with open(cookies, "w", encoding="utf-8") as out:
+            out.write("# Netscape HTTP Cookie File\n")
+        FakeYoutubeDL.pages[WATCH] = fails(BOT_CHECK)
+        self.assert_fails(self.probe(WATCH, cookiefile=cookies), "ytdlp", f"ERROR: {BOT_CHECK}")
+        self.assertEqual(self.clients(), [None])
+
+    def test_other_entries_survive_one_that_failed(self) -> None:
+        # One reason even looks like a bot check: what was read is kept, not asked for again.
+        for reason in ("[youtube] b: Private video", "[Instagram] b: No video formats found!", BOT_CHECK):
+            for mode in MODES:
+                with self.subTest(reason, mode=mode):
+                    FakeYoutubeDL.calls = []
+                    FakeYoutubeDL.pages[POST] = playlist([item(1), RuntimeError(reason), item(3)])
+                    result = self.probe(mode=mode)
+                    self.assertTrue(result["ok"])
+                    self.assertEqual([(e["videoId"], e["playlistIndex"]) for e in result["entries"]], [("media-1", 1), ("media-3", 3)])
+                    self.assertEqual(self.kinds(), ["inspect"])
+
+    def test_a_list_with_nothing_to_download(self) -> None:
+        hidden = [item(1, title="[Private video]"), item(2, title="[Deleted video]")]
+        cases: dict[str, tuple[Any, str, str]] = {
+            "empty": ([], "playlist_empty", "This playlist has no videos."),
+            "all private": (hidden, "playlist_empty", "Every video in this playlist is private or deleted."),
+            "every entry failed": ([RuntimeError("[x] 1: gone"), RuntimeError("[x] 2: Private video")], "ytdlp", "ERROR: [x] 2: Private video"),
+        }
+        for name, (entries, code, message) in cases.items():
+            for served in ("list", "generator"):
+                if served == "generator" and name == "every entry failed":
+                    continue
+                with self.subTest(name, served=served):
+                    FakeYoutubeDL.pages[POST] = playlist(entries if served == "list" else iter(entries))
+                    self.assert_fails(self.probe(mode="playlist"), code, message)
+
+    def test_a_cancelled_check_is_no_error(self) -> None:
+        def cancelled_then(page: Any) -> Callable[[], Any]:
+            def answer() -> Any:
+                engine.cancel_job("check")
+                return page() if callable(page) else page
+
+            return answer
+
+        for name, page in {"a result": video("abcdefghijk"), "an error": fails("HTTP Error 404: Not Found"), "a bot check": fails(BOT_CHECK)}.items():
+            for mode in MODES:
+                with self.subTest(name, mode=mode):
+                    FakeYoutubeDL.calls = []
+                    FakeYoutubeDL.pages[WATCH] = cancelled_then(page)
+                    self.assert_fails(self.probe(WATCH, mode, job_id="check"), "cancelled", "Probe cancelled")
+                    self.assertEqual(self.kinds(), ["inspect"])
+
+    def test_a_check_cancelled_during_the_retry_is_no_error(self) -> None:
+        def second() -> Any:
+            engine.cancel_job("check")
+            raise RuntimeError(BOT_CHECK)
+
+        FakeYoutubeDL.pages[WATCH] = answers(fails(BOT_CHECK), second)
+        self.assert_fails(self.probe(WATCH, job_id="check"), "cancelled", "Probe cancelled")
+        self.assertEqual(self.clients(), [None, FALLBACK_CLIENTS])
+
+
+class FallbackClients(unittest.TestCase):
+    # The YouTube clients of the bundled yt-dlp (extractor/youtube/_base.py, INNERTUBE_CLIENTS). After a new pin, look again.
+    CHECKED_VERSION = "2026.12.12"
+    CLIENTS = frozenset(
+        "android android_vr ios ios_producer mweb tv tv_downgraded tv_samsung tv_simply visionos web web_creator web_embedded web_music web_safari".split()
+    )
+    DEFAULTS = frozenset(("tv_samsung", "visionos"))
+
+    def test_the_bundled_versions_are_pinned_and_checked(self) -> None:
+        with open(os.path.join(ENGINE_DIR, "..", "..", "..", "build.gradle"), encoding="utf-8") as gradle:
+            pins = dict(re.findall(r'install\("([\w-]+)==([\w.]+)"\)', gradle.read()))
+        self.assertEqual(pins, {"yt-dlp": self.CHECKED_VERSION, "yt-dlp-ejs": "0.9.0"})
+
+    def test_the_retry_asks_clients_that_exist_and_were_not_just_asked(self) -> None:
+        self.assertTrue(FALLBACK_CLIENTS)
+        self.assertLessEqual(set(FALLBACK_CLIENTS), self.CLIENTS - self.DEFAULTS)
+
+
+class DownloadErrors(EngineTest):
+    def test_a_retry_that_fails_too_reports_the_first_reason(self) -> None:
+        FakeYoutubeDL.pages[WATCH] = answers(fails(BOT_CHECK), fails("[youtube] abcdefghijk: Requested format is not available"))
+        result = self.download(WATCH)
+        self.assertEqual((result["code"], result["message"]), ("ytdlp", f"ERROR: {BOT_CHECK}"))
+        self.assertEqual(self.clients(), [None, FALLBACK_CLIENTS])
+
+    def test_a_download_cancelled_while_it_reads_the_link_is_no_error(self) -> None:
+        def page() -> Any:
+            engine.cancel_job("job")
+            raise RuntimeError(BOT_CHECK)
+
+        FakeYoutubeDL.pages[WATCH] = page
+        self.assertEqual(self.download(WATCH)["code"], "cancelled")
+        self.assertEqual(self.kinds(), ["inspect"])
 
 
 class DownloadOneItem(EngineTest):

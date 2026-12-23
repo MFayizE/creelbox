@@ -11,6 +11,7 @@ import {createIntakeMock} from '@renderer/dev/intakeMock.js'
 import type {SharedIntentPayload} from './insetsPlugin.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
 import {acknowledgeResult, parseFinishedDownload, PAUSED_BY_TIME_LIMIT, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterMissedResult, rowWithResult, type FinishedDownload} from './downloadResults.js'
+import {classifyEngineError, messageOf, probeErrorFor} from './errorClassification.js'
 import {rowsForPost} from './postRows.js'
 import {readPersistedQueue, savePersistedQueue} from './queueStorage.js'
 import {isWifiOnlyEnabled, readPersistedSafFolder, savePersistedSafFolder, type PersistedSafFolder} from './savePreferences.js'
@@ -389,7 +390,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			emitTransfer()
 			const latest = queueItemById.get(item.id)
 			if (latest && latest.status === QUEUE_STATUS.running) {
-				setQueueItem({...latest, status: QUEUE_STATUS.error, progressDetail: null, finishedAt: new Date().toISOString(), error: {kind: 'unknown', raw: error instanceof Error ? error.message : String(error)}})
+				setQueueItem({...latest, status: QUEUE_STATUS.error, progressDetail: null, finishedAt: new Date().toISOString(), error: classifyEngineError(messageOf(error))})
 			}
 		} finally {
 			// The row has it now, or the user stopped the row.
@@ -406,15 +407,9 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			const cookieFile = cachedSettings?.common.cookiesMode === 'file' && cachedSettings.common.cookiesPath ? cachedSettings.common.cookiesPath : undefined
 			const raw = await CreelboxEngine.probe({url: input.url, playlistMode: input.playlistMode ?? 'auto', jobId, cookieFile})
 			const parsed = parseNativeProbeJson(raw.json, input.url)
-			if (!parsed.ok) {
-				if (parsed.code === 'cancelled') {
-					return fail({kind: 'other', code: 'cancelled', message: parsed.message})
-				}
-				return fail({kind: 'ytdlp', error: {kind: 'unknown', raw: parsed.message}})
-			}
-			return ok(parsed.data)
+			return parsed.ok ? ok(parsed.data) : fail(probeErrorFor(parsed.code, parsed.message))
 		} catch (error) {
-			return fail({kind: 'other', code: 'unknown', message: error instanceof Error ? error.message : String(error)})
+			return fail(probeErrorFor('unknown', messageOf(error)))
 		} finally {
 			if (activeProbeJobId === jobId) activeProbeJobId = null
 		}

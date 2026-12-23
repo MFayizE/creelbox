@@ -10,6 +10,7 @@ import itertools
 import json
 import mimetypes
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -234,11 +235,62 @@ def _normalize_url(url: str) -> str:
     return trimmed
 
 
+# Clients the pinned yt-dlp knows, does not ask by default, and needs no PO token for.
+# `ios_producer` also works without a JavaScript runtime.
 _YT_FALLBACK_EXTRACTOR_ARGS: dict[str, Any] = {
     "youtube": {
-        "player_client": ["tv_embedded", "ios", "mweb", "android_vr"],
+        "player_client": ["tv_downgraded", "ios_producer"],
     }
 }
+
+
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _error_text(exc: Exception) -> str:
+    return _ANSI.sub("", str(exc)).strip() or type(exc).__name__
+
+
+class _ErrorLog:
+    """yt-dlp's logger. With `ignoreerrors`, this is the only place an error shows up."""
+
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+
+    def debug(self, _message: str) -> None:
+        pass
+
+    def warning(self, _message: str) -> None:
+        pass
+
+    def error(self, message: str) -> None:
+        # yt-dlp sends everything it would write to stderr here; only its errors start like this.
+        text = _ANSI.sub("", str(message)).strip()
+        if text.startswith("ERROR:"):
+            self.errors.append(text)
+
+
+def _with_client_fallback(opts: dict[str, Any], run: Callable[[dict[str, Any]], Any], is_cancelled: Callable[[], bool]) -> tuple[Any, dict[str, Any]]:
+    """`run(opts)`, and once more with other YouTube clients if YouTube refused. Also returns the options that worked."""
+    try:
+        return run(opts), opts
+    except _JobCancelled:
+        raise
+    except Exception as first_exc:
+        if is_cancelled():
+            raise _JobCancelled() from None
+        if "cookiefile" in opts or not _should_retry_youtube_client(first_exc):
+            raise
+        fallback_opts = {**opts, "extractor_args": _YT_FALLBACK_EXTRACTOR_ARGS}
+        try:
+            return run(fallback_opts), fallback_opts
+        except _JobCancelled:
+            raise
+        except Exception:
+            if is_cancelled():
+                raise _JobCancelled() from None
+            # The first answer is about the link; the second may only be about the other clients.
+            raise first_exc from None
 
 
 # As many entries as one link may put in the queue.
@@ -327,6 +379,40 @@ def _item_changed() -> str:
     return json.dumps({"ok": False, "code": "item_changed", "message": "This item is no longer at that position in the post"})
 
 
+class _NothingFound(Exception):
+    """yt-dlp read the link without an error, and there is nothing to download."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _read_link(ydl_opts: dict[str, Any], url: str) -> tuple[dict[str, Any], list[dict[str, Any]] | None]:
+    """What yt-dlp knows about the link, and the entries of a list. Raises when nothing in it can be used."""
+    import yt_dlp
+
+    log = _ErrorLog()
+    with yt_dlp.YoutubeDL({**ydl_opts, "logger": log}) as ydl:
+        info = ydl.extract_info(url, download=False)
+    entries: list[dict[str, Any]] | None = None
+    if isinstance(info, dict):
+        raw_entries = info.get("entries")
+        if raw_entries is None:
+            return info, None
+        listed = raw_entries if isinstance(raw_entries, list) else list(itertools.islice(raw_entries, _MAX_ENTRIES))
+        entries = _map_entries(listed, str(info.get("extractor") or "generic"), url)
+        if entries:
+            # Entries that failed are left out; they do not spoil the others.
+            return info, entries
+    if log.errors:
+        raise RuntimeError(log.errors[-1])
+    if entries is None:
+        raise _NothingFound("parse", "No metadata returned for this link.")
+    if any(isinstance(entry, dict) for entry in listed):
+        raise _NothingFound("playlist_empty", "Every video in this playlist is private or deleted.")
+    raise _NothingFound("playlist_empty", "This playlist has no videos.")
+
+
 def probe(
     url: str,
     overlay_dir: str | None = None,
@@ -338,8 +424,6 @@ def probe(
     _ensure_overlay(overlay_dir)
     if job_id:
         clear_cancelled(job_id)
-
-    import yt_dlp
 
     url = _normalize_url(url)
     want_playlist = playlist_mode == "playlist"
@@ -359,42 +443,34 @@ def probe(
         "noplaylist": playlist_mode == "video",
         "yes_playlist": want_playlist,
         "extract_flat": "in_playlist" if playlist_mode != "video" else False,
-        "ignoreerrors": "only_download" if playlist_mode == "video" else True,
+        # One broken entry (an image in a post, a private video) must not cost the others.
+        # `_read_link` raises what this swallows when nothing is left.
+        "ignoreerrors": True,
         **_js_runtime_opts(qjs_path),
     }
     if cookiefile and os.path.isfile(cookiefile):
         ydl_opts["cookiefile"] = cookiefile
 
+    def is_cancelled() -> bool:
+        return bool(job_id) and _is_cancelled(job_id)
+
     try:
-        try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(url, download=False)
-        except Exception as first_exc:
-            if _should_retry_youtube_client(first_exc) and not cookiefile:
-                fallback_opts = {**ydl_opts, "extractor_args": _YT_FALLBACK_EXTRACTOR_ARGS}
-                with yt_dlp.YoutubeDL(fallback_opts) as ydl_fb:
-                    info = ydl_fb.extract_info(url, download=False)
-            else:
-                raise
+        (info, entries), _ = _with_client_fallback(ydl_opts, lambda opts: _read_link(opts, url), is_cancelled)
         if True:
-            if job_id and _is_cancelled(job_id):
-                return json.dumps({"ok": False, "code": "cancelled", "message": "Probe cancelled"})
-            if not isinstance(info, dict):
-                return json.dumps({"ok": False, "code": "parse", "message": "No metadata returned for this link."})
+            if is_cancelled():
+                raise _JobCancelled()
 
             extractor = str(info.get("extractor") or "generic")
             extractor_key = str(info.get("extractor_key") or extractor)
             webpage_url = str(info.get("webpage_url") or url)
 
-            raw_entries = info.get("entries")
-            is_playlist_type = info.get("_type") in ("playlist", "multi_video") or raw_entries is not None
-            if is_playlist_type and raw_entries is not None:
+            if entries is not None:
                 return json.dumps(
                     {
                         "ok": True,
                         "kind": "playlist",
                         **_playlist_details(info, url),
-                        "entries": _map_entries(raw_entries, extractor, url),
+                        "entries": entries,
                     }
                 )
 
@@ -437,8 +513,10 @@ def probe(
             )
     except _JobCancelled:
         return json.dumps({"ok": False, "code": "cancelled", "message": "Probe cancelled"})
+    except _NothingFound as exc:
+        return json.dumps({"ok": False, "code": exc.code, "message": str(exc)})
     except Exception as exc:
-        return json.dumps({"ok": False, "code": "ytdlp", "message": str(exc)})
+        return json.dumps({"ok": False, "code": "ytdlp", "message": _error_text(exc)})
 
 
 def _sanitize_filename(name: str, max_len: int = 110) -> str:
@@ -667,19 +745,13 @@ def download(
         # 1. Inspect available formats to decide between HD adaptive muxing vs single-file stream
         adaptive_pair: tuple[dict[str, Any], dict[str, Any], bool] | None = None
         info_meta: dict[str, Any] = {}
-        active_opts = dict(base_opts)
+
+        def inspect(opts: dict[str, Any]) -> Any:
+            with yt_dlp.YoutubeDL({**opts, "skip_download": True}) as probe_ydl:
+                return probe_ydl.extract_info(url, download=False)
 
         # Audio-only pulls are inspected too: only this shows that a link is a post with several items.
-        try:
-            with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as probe_ydl:
-                extracted = probe_ydl.extract_info(url, download=False)
-        except Exception as first_exc:
-            if _should_retry_youtube_client(first_exc) and not cookiefile:
-                active_opts = {**base_opts, "extractor_args": _YT_FALLBACK_EXTRACTOR_ARGS}
-                with yt_dlp.YoutubeDL({**active_opts, "skip_download": True}) as probe_ydl_fb:
-                    extracted = probe_ydl_fb.extract_info(url, download=False)
-            else:
-                raise
+        extracted, active_opts = _with_client_fallback(base_opts, inspect, lambda: _is_cancelled(job_id))
         if _is_cancelled(job_id):
             return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
         if item_index is not None:
@@ -793,18 +865,12 @@ def download(
             "progress_hooks": [make_hook(0.0, 0.98)],
         }
 
-        try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(url, download=True)
-                prepared_name = ydl.prepare_filename(info) if isinstance(info, dict) else ""
-        except Exception as first_exc:
-            if _should_retry_youtube_client(first_exc) and not cookiefile:
-                fb_opts = {**ydl_opts, "extractor_args": _YT_FALLBACK_EXTRACTOR_ARGS}
-                with yt_dlp.YoutubeDL(fb_opts) as ydl_fb:
-                    info = ydl_fb.extract_info(url, download=True)
-                    prepared_name = ydl_fb.prepare_filename(info) if isinstance(info, dict) else ""
-            else:
-                raise
+        def fetch(opts: dict[str, Any]) -> tuple[Any, str]:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                fetched = ydl.extract_info(url, download=True)
+                return fetched, ydl.prepare_filename(fetched) if isinstance(fetched, dict) else ""
+
+        (info, prepared_name), _ = _with_client_fallback(ydl_opts, fetch, lambda: _is_cancelled(job_id))
         if True:
             if _is_cancelled(job_id):
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
@@ -861,6 +927,8 @@ def download(
     except _JobCancelled:
         return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
     except Exception as exc:
-        return json.dumps({"ok": False, "code": "ytdlp", "message": str(exc)})
+        if _is_cancelled(job_id):
+            return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
+        return json.dumps({"ok": False, "code": "ytdlp", "message": _error_text(exc)})
     finally:
         clear_cancelled(job_id)

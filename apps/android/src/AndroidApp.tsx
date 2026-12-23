@@ -3,12 +3,15 @@ import {App as CapacitorApp} from '@capacitor/app'
 import {AlertCircle, Check, Compass, FolderOpen, Inbox, Link2, ListVideo, Loader2, Moon, Play, Plus, RotateCcw, Search, Settings, Sun, Users, X, Zap} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {SourceItem} from '@shared/sourceItem.js'
-import type {ExploreTabsState, ExploreViewState, ProbeResult, QueueItem} from '@shared/types.js'
+import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, QueueItem} from '@shared/types.js'
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
 import {CreelboxExplore, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
+import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
 import {BottomSheet} from './ui/BottomSheet.js'
 import {DownloadsScreen} from './ui/DownloadsScreen.js'
+import {probeFailure} from './ui/errorGuidance.js'
+import {ErrorNotice} from './ui/ErrorNotice.js'
 import {ExploreScreen} from './ui/ExploreScreen.js'
 import {InteractiveSheet, type InteractiveQueueSelection} from './ui/InteractiveSheet.js'
 import {isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, stripPlaylistParam} from './ui/playlistUtils.js'
@@ -277,6 +280,10 @@ export function AndroidApp(): ReactNode {
 	const [sharedUrlSheet, setSharedUrlSheet] = useState<string | null>(null)
 	const [sharedProbe, setSharedProbe] = useState<ProbeResult | null>(null)
 	const [sharedProbeLoading, setSharedProbeLoading] = useState(false)
+	const [sharedProbeError, setSharedProbeError] = useState<LocalizedError | null>(null)
+	const [sharedProbeTick, setSharedProbeTick] = useState(0)
+	// A Quick Pull that stopped at a playlist it could not read.
+	const [pullFailure, setPullFailure] = useState<{url: string; error: LocalizedError; retry: () => void} | null>(null)
 	const [sharedScope, setSharedScope] = useState<'playlist' | 'video'>('playlist')
 	const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null)
 	const [toastState, setToastState] = useState<{msg: string; undo?: () => void} | null>(null)
@@ -465,8 +472,9 @@ export function AndroidApp(): ReactNode {
 						continue
 					}
 					if (!probeRes.ok) {
-						const errMsg = probeRes.error.kind === 'ytdlp' ? (probeRes.error.error.raw ?? 'Could not load playlist') : probeRes.error.message || 'Could not load playlist'
-						showToast(errMsg)
+						setToastState(null)
+						const error = probeFailure(probeRes.error)
+						if (error) setPullFailure({url: rawUrl, error, retry: () => void enqueueUrls(urls, override)})
 						return
 					}
 				}
@@ -490,6 +498,7 @@ export function AndroidApp(): ReactNode {
 
 	// Background probe whenever Share Sheet opens for a playlist or mixed link
 	useEffect(() => {
+		setSharedProbeError(null)
 		if (!sharedUrlSheet) {
 			setSharedProbe(null)
 			setSharedProbeLoading(false)
@@ -512,15 +521,18 @@ export function AndroidApp(): ReactNode {
 				if (cancelled) return
 				setSharedProbeLoading(false)
 				if (res.ok) setSharedProbe(res.data)
+				else setSharedProbeError(probeFailure(res.error))
 			})
-			.catch(() => {
-				if (!cancelled) setSharedProbeLoading(false)
+			.catch((error: unknown) => {
+				if (cancelled) return
+				setSharedProbeLoading(false)
+				setSharedProbeError(classifyEngineError(messageOf(error)))
 			})
 		return () => {
 			cancelled = true
 			void window.appApi.downloads.probeCancelOwned(ownerKey)
 		}
-	}, [sharedUrlSheet])
+	}, [sharedUrlSheet, sharedProbeTick])
 
 	// Load logs whenever Logs tab is opened in Queue Detail sheet
 	useEffect(() => {
@@ -661,6 +673,7 @@ export function AndroidApp(): ReactNode {
 		const onKeyDown = (e: KeyboardEvent): void => {
 			if (e.key !== 'Escape') return
 			if (confirmDialog) setConfirmDialog(null)
+			else if (pullFailure) setPullFailure(null)
 			else if (sharedUrlSheet) setSharedUrlSheet(null)
 			else if (profileDraft) setProfileDraft(null)
 			else if (interactiveUrl) setInteractiveUrl(null)
@@ -673,11 +686,30 @@ export function AndroidApp(): ReactNode {
 		}
 		document.addEventListener('keydown', onKeyDown)
 		return () => document.removeEventListener('keydown', onKeyDown)
-	}, [confirmDialog, sharedUrlSheet, profileDraft, interactiveUrl, selectedQueueItemId, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab])
+	}, [confirmDialog, pullFailure, sharedUrlSheet, profileDraft, interactiveUrl, selectedQueueItemId, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab])
 
 	const badgeCount = queueItems.filter(q => q.status === QUEUE_STATUS.running || q.status === QUEUE_STATUS.probing || q.status === QUEUE_STATUS.needsChoice || q.status === QUEUE_STATUS.error).length
 	const activeJob = queueItems.find(q => q.status === QUEUE_STATUS.running) ?? null
-	const anyOverlayOpen = showOnboarding || settingsOpen || profilePickerOpen || profileDraft !== null || exploreTabsOpen || sniffSheetOpen || selectedQueueItemId !== null || interactiveUrl !== null || sharedUrlSheet !== null || confirmDialog !== null
+	const anyOverlayOpen = showOnboarding || settingsOpen || profilePickerOpen || profileDraft !== null || exploreTabsOpen || sniffSheetOpen || selectedQueueItemId !== null || interactiveUrl !== null || pullFailure !== null || sharedUrlSheet !== null || confirmDialog !== null
+
+	const renderError = (error: LocalizedError, url: string | null, close: () => void, options: {title?: string; onRetry?: () => void} = {}): ReactNode => (
+		<ErrorNotice
+			error={error}
+			url={url}
+			means={{explore: prefs.showExplore, cookiesFile: cookiesFilePath !== null}}
+			{...options}
+			onSignIn={address => {
+				close()
+				setTab('explore')
+				void window.appApi.explore.tabCommand({kind: 'open', url: address})
+			}}
+			onCookies={() => {
+				close()
+				setSettingsInitialSection('cookies')
+				setSettingsOpen(true)
+			}}
+		/>
+	)
 
 	const navTabs = [['pull', 'Pull', Link2, 0] as const, ...(prefs.showExplore ? [['explore', 'Explore', Compass, 0] as const] : []), ['downloads', 'Downloads', Inbox, badgeCount] as const, ['profiles', 'Profiles', Users, 0] as const]
 
@@ -1227,6 +1259,8 @@ export function AndroidApp(): ReactNode {
 					</div>
 				) : null}
 
+				{sharedProbeError && sharedScope === 'playlist' ? renderError(sharedProbeError, sharedUrlSheet, () => setSharedUrlSheet(null), {title: 'Could not read this playlist', onRetry: () => setSharedProbeTick(t => t + 1)}) : null}
+
 				<div className="cb-card" style={{background: 'var(--surf-2)', gap: '6px'}}>
 					{sharedProbeLoading ? (
 						<div style={{display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: 'var(--acc-fg)'}}>
@@ -1255,6 +1289,18 @@ export function AndroidApp(): ReactNode {
 				</div>
 			</BottomSheet>
 
+			{/* Quick Pull could not read a playlist */}
+			<BottomSheet open={pullFailure !== null} title="Playlist not queued" onClose={() => setPullFailure(null)}>
+				{pullFailure
+					? renderError(pullFailure.error, pullFailure.url, () => setPullFailure(null), {
+							onRetry: () => {
+								setPullFailure(null)
+								pullFailure.retry()
+							}
+						})
+					: null}
+			</BottomSheet>
+
 			{/* Interactive Download & Playlist Picker Sheet */}
 			<InteractiveSheet
 				url={interactiveUrl}
@@ -1264,6 +1310,7 @@ export function AndroidApp(): ReactNode {
 				defaultTier={activeProfile.tier === 'audio' ? '1080' : activeProfile.tier}
 				defaultAudioOnly={activeProfile.tier === 'audio'}
 				defaultSb={activeProfile.sb}
+				renderError={(error, onRetry) => renderError(error, interactiveUrl, () => setInteractiveUrl(null), {title: 'Could not inspect link', onRetry})}
 				onClose={() => {
 					setInteractiveUrl(null)
 					setInteractiveInitialProbe(null)
@@ -1384,7 +1431,7 @@ export function AndroidApp(): ReactNode {
 
 						{queueDetailTab === 'overview' ? (
 							<>
-								{selectedQueueItem.error ? <div className="cb-banner err">{selectedQueueItem.error.raw ?? 'Download failed'}</div> : null}
+								{selectedQueueItem.error ? renderError(selectedQueueItem.error, selectedQueueItem.url, () => setSelectedQueueItemId(null)) : null}
 								<div className="cb-card" style={{gap: 0, padding: '4px 16px'}}>
 									<div className="cb-set-item">
 										<span style={{color: 'var(--fg-2)'}}>Status</span>
