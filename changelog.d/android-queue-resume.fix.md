@@ -1,0 +1,1 @@
+On Android, a paused download now goes on from where it stopped instead of starting over. Links that were still waiting start by themselves when you open the app again, a download that waited for a connection no longer wakes the ones you paused yourself, and tapping Resume right after Pause no longer cancels the download.

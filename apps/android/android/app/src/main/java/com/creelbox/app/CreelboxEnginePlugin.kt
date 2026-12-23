@@ -61,8 +61,8 @@ class CreelboxEnginePlugin : Plugin() {
     override fun load() {
         super.load()
         current = this
-        CreelboxDownloadService.onTimeoutHandler = { jobIds ->
-            jobIds.forEach { cancelInEngine(it) }
+        CreelboxDownloadService.onTimeoutHandler = { runIds ->
+            runIds.forEach { cancelInEngine(it) }
             emit("fgsTimeout", JSObject().apply { put("timedOut", true) })
         }
         CreelboxDownloadService.onRefusedHandler = { message ->
@@ -247,8 +247,10 @@ class CreelboxEnginePlugin : Plugin() {
     fun startDownload(call: PluginCall) {
         val jobId = call.getString("jobId")?.trim()
         val url = call.getString("url")?.trim()
-        if (jobId.isNullOrEmpty() || url.isNullOrEmpty()) {
-            call.reject("jobId and url are required")
+        // This attempt at the job. A stop, progress and the result all name it.
+        val runId = call.getString("runId")?.trim()
+        if (jobId.isNullOrEmpty() || runId.isNullOrEmpty() || url.isNullOrEmpty()) {
+            call.reject("jobId, runId and url are required")
             return
         }
         val formatSelector = call.getString("formatSelector") ?: ""
@@ -279,15 +281,15 @@ class CreelboxEnginePlugin : Plugin() {
             return
         }
 
-        if (!session.begin(jobId)) {
+        if (!session.begin(jobId, runId)) {
             call.reject("This download is already running")
             return
         }
-        // An older run of this job has nothing left to say.
-        journal.ack(jobId)
 
         executor.execute {
-            val stagingDir = File(File(context.filesDir, "staging"), jobId.replace(Regex("[^A-Za-z0-9_-]"), "_"))
+            val stagingDir = stagingDirOf(jobId)
+            var exploreCookie: File? = null
+            val stopped = { session.haltOf(runId) != null }
             var result = failure("download", "Download failed")
             CreelboxDownloadService.startOrUpdate(
                 context,
@@ -298,10 +300,7 @@ class CreelboxEnginePlugin : Plugin() {
             )
 
             try {
-                if (session.isCancelled(jobId)) {
-                    result = failure("cancelled", "Download cancelled")
-                    return@execute
-                }
+                if (stopped()) throw MergeStopped()
                 stagingDir.mkdirs()
 
                 val progressCallback = object : ProgressBridge {
@@ -329,11 +328,12 @@ class CreelboxEnginePlugin : Plugin() {
                     }
                 }
 
-                val effectiveCookie = cookieFile ?: writeScopedExploreCookieFile(url, stagingDir)?.absolutePath
+                val effectiveCookie = cookieFile ?: writeScopedExploreCookieFile(url, stagingDir)?.also { exploreCookie = it }?.absolutePath
                 fun fetch(muxFallback: String): JSONObject {
                     val raw = engineModule().callAttr(
                         "download",
                         jobId,
+                        runId,
                         url,
                         stagingDir.absolutePath,
                         formatSelector,
@@ -362,11 +362,9 @@ class CreelboxEnginePlugin : Plugin() {
 
                 val (json, finalStagedFile) = MuxScheduler.withOneFallback(
                     fetch(""),
-                    build = { answer -> stagedFile(answer, stagingDir, displayTitle) }
+                    build = { answer -> stagedFile(answer, stagingDir, displayTitle, stopped) }
                 ) { failed ->
-                    if (!failed.optBoolean("needsMux", false) || session.isCancelled(jobId)) return@withOneFallback null
-                    // Tracks of another format under the same names would be continued instead of replaced.
-                    stagingDir.listFiles()?.filter { it.absolutePath != effectiveCookie }?.forEach { it.deleteRecursively() }
+                    if (!failed.optBoolean("needsMux", false) || stopped()) return@withOneFallback null
                     val mode = if (failed.optBoolean("compatible", false)) "progressive" else "compatible"
                     Log.w(TAG, "Could not merge ${failed.optString("mimeType")} at ${failed.optInt("height")}p, trying once more: $mode")
                     try {
@@ -380,6 +378,7 @@ class CreelboxEnginePlugin : Plugin() {
                 val mimeType = json.optString("mimeType", "video/mp4")
                 val needsMux = json.optBoolean("needsMux", false)
 
+                if (stopped()) throw MergeStopped()
                 val fileSize = finalStagedFile.length()
                 val saved = saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
 
@@ -404,37 +403,44 @@ class CreelboxEnginePlugin : Plugin() {
             } catch (e: NotDownloaded) {
                 result = e.result
             } catch (e: Exception) {
-                Log.e(TAG, "startDownload failed for $jobId", e)
+                if (!stopped()) Log.e(TAG, "startDownload failed for $jobId", e)
                 result = failure("download", e.message ?: "Download failed")
             } finally {
-                if (result.optString("code") == "cancelled" && session.endedByTimeout(jobId)) result.put("code", "timeout")
+                // A stop undoes neither a saved file nor a post. Any failure of a stopped run is the stop.
+                val failed = !result.optBoolean("ok", false) && result.optString("code") != "multi_item"
+                if (failed) session.haltOf(runId)?.let { result.put("code", it.code) }
                 result.put("jobId", jobId)
+                result.put("runId", runId)
                 result.put("finishedAt", System.currentTimeMillis())
                 // A post is not an outcome: the queue asks for its items one by one.
-                if (result.optString("code") != "multi_item" && !journal.record(jobId, result.toString())) {
+                if (result.optString("code") != "multi_item" && !journal.record(runId, result.toString())) {
                     Log.w(TAG, "Could not store the result of $jobId")
                 }
-                stagingDir.deleteRecursively()
-                session.end(jobId)
+                exploreCookie?.delete()
+                session.end(jobId) { halt ->
+                    if (!failed || halt?.keepsPartial != true) stagingDir.deleteRecursively()
+                }
                 CreelboxDownloadService.stopIfIdle()
-                // Last: the same job may start again at once, in the staging folder cleared above.
+                // Last: the same job may start again at once.
                 call.resolve(result)
                 emit("downloadFinished", result)
             }
         }
     }
 
+    private fun stagingDirOf(jobId: String) = File(File(context.filesDir, "staging"), DownloadSession.folderOf(jobId))
+
     /** The engine's answer when it saved nothing. */
     private class NotDownloaded(val result: JSObject) : Exception()
 
     /** The finished file, after joining its two tracks if it came as such. */
-    private fun stagedFile(answer: JSONObject, stagingDir: File, displayTitle: String): File {
+    private fun stagedFile(answer: JSONObject, stagingDir: File, displayTitle: String, isCancelled: () -> Boolean): File {
         if (!answer.optBoolean("needsMux", false)) return File(answer.getString("filePath"))
         val isWebm = answer.optBoolean("isWebm", false)
         val merged = File(stagingDir, if (isWebm) "merged.webm" else "merged.mp4")
         val t0 = System.currentTimeMillis()
         CreelboxDownloadService.startOrUpdate(context, displayTitle, "Merging HD video & audio…", 99, indeterminate = true)
-        AndroidMediaMuxer.mux(File(answer.getString("videoPath")), File(answer.getString("audioPath")), merged, isWebm)
+        AndroidMediaMuxer.mux(File(answer.getString("videoPath")), File(answer.getString("audioPath")), merged, isWebm, isCancelled)
         Log.i(TAG, "Muxed ${answer.optInt("height")}p (${answer.optString("filename")}) in ${System.currentTimeMillis() - t0}ms")
         return merged
     }
@@ -450,7 +456,7 @@ class CreelboxEnginePlugin : Plugin() {
     fun getPendingResults(call: PluginCall) {
         session.attach()
         // Read first: a download that ends in between is then among the results.
-        val active = session.activeJobs()
+        val active = session.activeRuns().map { (jobId, runId) -> JSObject().put("jobId", jobId).put("runId", runId) }
         val results = JSArray()
         for (json in journal.pending()) {
             try {
@@ -460,14 +466,14 @@ class CreelboxEnginePlugin : Plugin() {
             }
         }
         call.resolve(JSObject().apply {
-            put("activeJobIds", JSArray(active))
+            put("activeRuns", JSArray(active))
             put("results", results)
         })
     }
 
     @PluginMethod
     fun ackResult(call: PluginCall) {
-        call.getString("jobId")?.trim()?.takeIf { it.isNotEmpty() }?.let { journal.ack(it) }
+        DownloadJournal.keyOf(call.getString("runId"), call.getString("jobId"))?.let { journal.ack(it) }
         call.resolve()
     }
 
@@ -486,19 +492,30 @@ class CreelboxEnginePlugin : Plugin() {
             call.resolve()
             return
         }
-        session.cancel(jobId)
-        cancelInEngine(jobId) { call.resolve() }
+        // A link check has no runs, and goes by its job alone.
+        val runId = call.getString("runId")?.trim()?.takeIf { it.isNotEmpty() }
+        if (runId == null) {
+            cancelInEngine(jobId) { call.resolve() }
+            return
+        }
+        val keepPartial = call.getBoolean("keepPartial", false) ?: false
+        session.halt(runId, if (keepPartial) Halt.PAUSE else Halt.CANCEL)
+        cancelInEngine(runId) {
+            // A paused run has ended and left its files. One that still goes on clears them itself.
+            if (!keepPartial) stagingDirOf(jobId).let { dir -> session.whenIdle(dir.name) { dir.deleteRecursively() } }
+            call.resolve()
+        }
     }
 
     // On a thread of its own: four busy probes and downloads must not hold up a cancel.
-    private fun cancelInEngine(jobId: String, done: () -> Unit = {}) {
+    private fun cancelInEngine(id: String, done: () -> Unit = {}) {
         cancelExecutor.execute {
             try {
                 if (Python.isStarted()) {
-                    engineModule().callAttr("cancel_job", jobId)
+                    engineModule().callAttr("cancel_job", id)
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "cancelJob error for $jobId", e)
+                Log.w(TAG, "cancelJob error for $id", e)
             } finally {
                 done()
             }
@@ -665,9 +682,9 @@ class CreelboxEnginePlugin : Plugin() {
     fun clearTempCache(call: PluginCall) {
         executor.execute {
             try {
-                val active = session.activeJobs()
+                // Also what paused downloads kept: they start over when resumed.
                 File(context.filesDir, "staging").listFiles()?.forEach { f ->
-                    if (f.name !in active) f.deleteRecursively()
+                    session.whenIdle(f.name) { f.deleteRecursively() }
                 }
                 context.cacheDir.listFiles()?.forEach { f -> f.deleteRecursively() }
                 call.resolve(JSObject().apply { put("ok", true) })

@@ -72,9 +72,9 @@ const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 3
 const emit = (name: string, event: unknown): void => native.listeners.get(name)?.forEach(listener => listener(event))
 
 /** The app's page starts, with what the last page stored and what the native side still knows. */
-function openPage(rows: QueueItem[], nativeState: {activeJobIds?: string[]; results?: unknown[]} = {}): void {
+function openPage(rows: QueueItem[], nativeState: {activeRuns?: Array<{jobId: string; runId?: string}>; results?: unknown[]} = {}): void {
 	localStorage.setItem(QUEUE_KEY, JSON.stringify(rows))
-	engine.getPendingResults.mockResolvedValue({activeJobIds: [], results: [], ...nativeState})
+	engine.getPendingResults.mockResolvedValue({activeRuns: [], results: [], ...nativeState})
 	installAndroidBridge()
 }
 
@@ -95,7 +95,7 @@ beforeEach(() => {
 	engine.ackResult.mockResolvedValue(undefined)
 	engine.stopDownloadService.mockResolvedValue(undefined)
 	engine.getNetworkInfo.mockResolvedValue({connected: true, metered: false})
-	engine.getPendingResults.mockResolvedValue({activeJobIds: [], results: []})
+	engine.getPendingResults.mockResolvedValue({activeRuns: [], results: []})
 })
 
 describe('a download that ended while the page was gone', () => {
@@ -160,7 +160,7 @@ describe('a download that ended while the page was gone', () => {
 
 describe('a download still running when the page comes back', () => {
 	it('stays running, is not started twice, and the queue goes on once it ends', async () => {
-		openPage([row('one', 'running'), row('two')], {activeJobIds: ['one']})
+		openPage([row('one', 'running'), row('two')], {activeRuns: [{jobId: 'one'}]})
 		await settle()
 		expect(await statuses()).toEqual(['running', 'pending'])
 		expect(stored()).toEqual(['running', 'pending'])
@@ -189,12 +189,12 @@ describe('a download still running when the page comes back', () => {
 		installAndroidBridge()
 		expect(listening).toBe(true)
 		emit('downloadFinished', {...SAVED, jobId: 'one', finishedAt: FINISHED_AT})
-		answer({activeJobIds: ['one'], results: []})
+		answer({activeRuns: [{jobId: 'one'}], results: []})
 		await waitFor(async () => expect(await statuses()).toEqual(['done']))
 	})
 
 	it('pauses the queue when that download was stopped by the time limit', async () => {
-		openPage([row('one', 'running'), row('two')], {activeJobIds: ['one']})
+		openPage([row('one', 'running'), row('two')], {activeRuns: [{jobId: 'one'}]})
 		await settle()
 		emit('downloadFinished', {ok: false, code: 'timeout', message: 'Cancelled', jobId: 'one', finishedAt: FINISHED_AT})
 		await settle()
@@ -203,7 +203,7 @@ describe('a download still running when the page comes back', () => {
 	})
 
 	it('waits for one the user already stopped before it starts another', async () => {
-		openPage([row('one', 'paused-active'), row('two')], {activeJobIds: ['one']})
+		openPage([row('one', 'paused-active'), row('two')], {activeRuns: [{jobId: 'one'}]})
 		await window.appApi.queue.cmd.resume({itemId: 'one'})
 		await settle()
 		expect(started()).toEqual([])
@@ -214,7 +214,7 @@ describe('a download still running when the page comes back', () => {
 
 	it('still becomes one row per item when it turns out to be a post', async () => {
 		const entry = (n: number): unknown => ({id: `e${n}`, url: 'https://site.test/post', title: `Item ${n}`, playlistIndex: n, videoId: `v${n}`})
-		openPage([row('one', 'running')], {activeJobIds: ['one']})
+		openPage([row('one', 'running')], {activeRuns: [{jobId: 'one'}]})
 		await settle()
 		emit('downloadFinished', {ok: false, code: 'multi_item', jobId: 'one', finishedAt: FINISHED_AT, webpageUrl: 'https://site.test/post', playlistTitle: 'Post', entries: [entry(1), entry(2)]})
 		await waitFor(async () => expect(await statuses()).toEqual(['done', 'done']))
@@ -222,12 +222,12 @@ describe('a download still running when the page comes back', () => {
 })
 
 describe('a download that died with the app', () => {
-	it('is paused, and nothing is acknowledged or started', async () => {
+	it('is paused, and the rows that waited behind it start', async () => {
 		openPage([row('one', 'running'), row('two')])
-		await waitFor(async () => expect(await statuses()).toEqual(['paused-active', 'pending']))
+		await waitFor(async () => expect(await statuses()).toEqual(['paused-active', 'done']))
 		expect((await queued())[0]?.progressDetail).toBe('Paused after app restart')
-		expect(started()).toEqual([])
-		expect(acked()).toEqual([])
+		expect(started()).toEqual(['two'])
+		expect(acked()).toEqual(['two'])
 	})
 
 	it('is paused too when the native side cannot answer', async () => {

@@ -72,6 +72,8 @@ const CASES: {name: string; files: string[]; runs: Scope[]}[] = [
 	{name: 'unit and renderer tests', files: ['tests/unit/queue.test.ts', 'tests/renderer/wizard.test.tsx', 'tests/scripts/embedded-payload.test.ts', 'packages/yt-dlp-bridge/tests/bridge.test.ts'], runs: []},
 	{name: 'the remux matrix and VM scripts', files: ['scripts/ffmpeg-matrix/run.ts', 'tests/fixtures/ffmpeg-remux/vp9-hls.mp4', 'scripts/vm/win-sync.sh'], runs: []},
 	{name: 'the feedback worker', files: ['workers/feedback-upload/src/index.ts'], runs: []},
+	{name: 'the Android app', files: ['apps/android/src/bridge/installAndroidBridge.ts', 'apps/android/android/app/src/main/python/creelbox_engine.py', 'apps/android/package.json'], runs: []},
+	{name: 'the Android app with shared code', files: ['apps/android/src/bridge/installAndroidBridge.ts', 'src/shared/videoTier.ts'], runs: ['e2e', 'browser', 'installer']},
 	{name: 'main-process code', files: ['src/main/services/YtDlp.ts'], runs: ['e2e', 'browser', 'installer']},
 	{name: 'renderer code', files: ['src/renderer/src/App.tsx'], runs: ['e2e', 'browser', 'installer']},
 	{name: 'runtime locale JSON', files: ['src/shared/i18n/locales/de.json'], runs: ['e2e', 'browser', 'installer']},

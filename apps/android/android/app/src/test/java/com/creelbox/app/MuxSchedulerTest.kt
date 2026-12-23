@@ -30,7 +30,7 @@ class MuxSchedulerTest {
 
     private fun written(video: List<Long>, audio: List<Long>, forwardOnly: Boolean = false): List<Pair<Int, Long>> {
         val out = mutableListOf<Pair<Int, Long>>()
-        MuxScheduler.copy(listOf(FakeTrack(video), FakeTrack(audio)), SampleBuffer(0), forwardOnly) { track, _, _, time, _ -> out += track to time }
+        MuxScheduler.copy(listOf(FakeTrack(video), FakeTrack(audio)), SampleBuffer(0), forwardOnly, { false }) { track, _, _, time, _ -> out += track to time }
         return out
     }
 
@@ -72,8 +72,17 @@ class MuxSchedulerTest {
     @Test
     fun `each sample keeps its own size and flags`() {
         val out = mutableListOf<Pair<Int, Int>>()
-        MuxScheduler.copy(listOf(FakeTrack(listOf(0, 1), listOf(5, 9))), SampleBuffer(0), false) { _, _, size, _, flags -> out += size to flags }
+        MuxScheduler.copy(listOf(FakeTrack(listOf(0, 1), listOf(5, 9))), SampleBuffer(0), false, { false }) { _, _, size, _, flags -> out += size to flags }
         assertEquals(listOf(5 to 0, 9 to 1), out)
+    }
+
+    @Test
+    fun `a stop ends the merge before the next sample`() {
+        var written = 0
+        assertThrows(MergeStopped::class.java) {
+            MuxScheduler.copy(listOf(FakeTrack(listOf(0, 1, 2, 3)), FakeTrack(listOf(0, 1, 2, 3))), SampleBuffer(0), false, { written == 3 }) { _, _, _, _, _ -> written++ }
+        }
+        assertEquals(3, written)
     }
 
     @Test

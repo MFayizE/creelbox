@@ -136,6 +136,8 @@ class FakeYoutubeDL:
 
     @staticmethod
     def _write(path: str) -> None:
+        if os.path.exists(f"{path}.part"):
+            os.remove(f"{path}.part")
         with open(path, "w", encoding="utf-8") as out:
             out.write(path)
 
@@ -152,9 +154,29 @@ class FakeYoutubeDL:
             self.calls.append({"kind": kind, "url": url, "params": self.params})
             self._save(self._extract(url))
 
+    def process_ie_result(self, info: dict[str, Any], download: bool = True) -> Any:
+        """Goes on from an answer that was read before, and asks the site nothing."""
+        kind = "subtitles" if self.params.get("skip_download") else "download"
+        self.calls.append({"kind": kind, "url": None, "params": self.params, "info": info})
+        wanted = re.search(r'format_id="([^"]+)"', str(self.params.get("format"))) or re.fullmatch(r"(?!best$)([\w-]+)", str(self.params.get("format") or ""))
+        if wanted and "/" not in str(self.params["format"]) and not any(f["format_id"] == wanted[1] for f in info.get("formats") or [info]):
+            raise DownloadError("ERROR: Requested format is not available")
+        self._save(info)
+        return info
+
+    @staticmethod
+    def sanitize_info(info: dict[str, Any], remove_private_keys: bool = False) -> dict[str, Any]:
+        copy: dict[str, Any] = json.loads(json.dumps(info))
+        return {key: value for key, value in copy.items() if value is not None and not (remove_private_keys and key.startswith(("__", "requested_", "entries")))}
+
     def prepare_filename(self, info: dict[str, Any]) -> str:
         name = self.params["outtmpl"]
-        return name.replace("%(title).120B", str(info["title"])).replace("%(id)s", str(info["id"])).replace("%(autonumber)s", "00001").replace("%(ext)s", info.get("ext", "mp4"))
+        # Like yt-dlp: a field that is unknown reads "NA", and `|0` gives another word for it.
+        chosen = {"format_id": "NA", "filesize": 0, **(info.get("formats") or [{}])[0]}
+        fields = {"title).120B": info["title"], "id)s": info["id"], "autonumber)s": "00001", "format_id).60B": chosen["format_id"], "filesize|0)s": chosen["filesize"] or 0, "ext)s": info.get("ext", "mp4")}
+        for field, value in fields.items():
+            name = name.replace(f"%({field}", str(value))
+        return name
 
 
 class EngineTest(unittest.TestCase):
@@ -169,23 +191,31 @@ class EngineTest(unittest.TestCase):
         staging = tempfile.TemporaryDirectory()
         self.addCleanup(staging.cleanup)
         self.out_dir = staging.name
+        self.run_id = f"run-{self.id()}"
+        self.addCleanup(engine._cancelled.clear)
 
     def probe(self, url: str = POST, mode: str = "video", **options: Any) -> dict[str, Any]:
         return json.loads(engine.probe(url, playlist_mode=mode, **options))
 
     def download(self, url: str = POST, **options: Any) -> dict[str, Any]:
         self.events: list[dict[str, Any]] = []
-        return json.loads(engine.download("job", url, self.out_dir, progress_cb=lambda raw: self.events.append(json.loads(raw)), **options))
+        run_id = options.pop("run_id", self.run_id)
+        return json.loads(engine.download("job", run_id, url, self.out_dir, progress_cb=lambda raw: self.events.append(json.loads(raw)), **options))
 
     def kinds(self) -> list[str]:
         return [call["kind"] for call in FakeYoutubeDL.calls]
+
+    def reads(self) -> int:
+        """How often a site was asked what is behind a link."""
+        return sum(call["url"] is not None for call in FakeYoutubeDL.calls)
 
     def clients(self) -> list[Any]:
         """The YouTube player clients each request asked for."""
         return [call["params"].get("extractor_args", {}).get("youtube", {}).get("player_client") for call in FakeYoutubeDL.calls]
 
     def saved(self) -> list[str]:
-        return sorted(name for name in os.listdir(self.out_dir) if os.path.isfile(os.path.join(self.out_dir, name)))
+        """The files in the staging folder, without the engine's own note."""
+        return sorted(name for name in os.listdir(self.out_dir) if name != "resume.json" and os.path.isfile(os.path.join(self.out_dir, name)))
 
 
 class ProbePositions(EngineTest):
@@ -347,7 +377,7 @@ class DownloadErrors(EngineTest):
 
     def test_a_download_cancelled_while_it_reads_the_link_is_no_error(self) -> None:
         def page() -> Any:
-            engine.cancel_job("job")
+            engine.cancel_job(self.run_id)
             raise RuntimeError(BOT_CHECK)
 
         FakeYoutubeDL.pages[WATCH] = page
@@ -395,8 +425,8 @@ class DownloadOneItem(EngineTest):
                 raise answer
             return answer
 
-        FakeYoutubeDL.pages[POST] = page
-        self.assertEqual(self.download(item_index=2, item_id="media-2")["title"], "Video 2")
+        FakeYoutubeDL.pages[WATCH] = page
+        self.assertEqual(self.download(WATCH, item_index=2, item_id="media-2")["title"], "Video 2")
         self.assert_every_call_asks_for(2)
 
     def test_a_post_that_changed_downloads_nothing(self) -> None:
@@ -547,7 +577,7 @@ class MuxableTracks(EngineTest):
 
     def test_smart_tv_without_h264_tracks_takes_a_combined_file_or_else_the_best_there_is(self) -> None:
         (chosen,) = self.picked([VP9_2160, OPUS, COMBINED], sdk_int=33, goal="smart-tv")
-        self.assertTrue(chosen.startswith("best[ext=mp4][vcodec^=avc]"), chosen)
+        self.assertIn("combined", chosen)
         self.assertEqual(self.picked([VP9_2160, OPUS], sdk_int=33, goal="smart-tv"), ("vp9-2160", "opus"))
 
     def test_at_one_height_the_most_widely_playable_codec_wins(self) -> None:
@@ -576,6 +606,442 @@ class MuxableTracks(EngineTest):
                 with self.subTest(name, sdk=sdk):
                     self.assertEqual(len(self.picked([*formats, COMBINED], sdk_int=sdk)), 1)
                     self.assertFalse(self.result["needsMux"])
+
+
+class Runs(EngineTest):
+    """A row runs again after a pause or a retry. A stop belongs to one run, never to the row."""
+
+    def test_a_stop_reaches_only_its_own_run(self) -> None:
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH)
+        engine.cancel_job("r1")
+        self.assertTrue(self.download(WATCH, run_id="r2")["ok"])
+        # It came before the run did, and the run after it did not wash it away.
+        self.assertEqual(self.download(WATCH, run_id="r1")["code"], "cancelled")
+
+    def test_a_late_stop_of_the_run_before_leaves_the_new_run_alone(self) -> None:
+        def page() -> Any:
+            engine.cancel_job("r1")
+            return video("one", webpage_url=WATCH)
+
+        FakeYoutubeDL.pages[WATCH] = page
+        self.assertTrue(self.download(WATCH, run_id="r2")["ok"])
+
+    def test_a_stop_holds_for_the_retry_after_a_failed_merge(self) -> None:
+        # Both requests are one run. The end of the first must not forget the stop.
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH)
+        self.assertTrue(self.download(WATCH, run_id="r1")["ok"])
+        engine.cancel_job("r1")
+        self.assertEqual([self.download(WATCH, run_id="r1", mux_fallback=mode)["code"] for mode in ("compatible", "progressive")], ["cancelled"] * 2)
+
+    def test_the_memory_of_stops_is_bounded(self) -> None:
+        for n in range(2000):
+            engine.cancel_job(f"old-{n}")
+        engine.cancel_job("r1")
+        self.assertLessEqual(len(engine._cancelled), 256)
+        self.assertEqual(self.download(run_id="r1", url=self.page())["code"], "cancelled")
+
+    def test_progress_names_the_run(self) -> None:
+        self.download(self.page(), run_id="r7")
+        self.assertEqual({(event["jobId"], event["runId"]) for event in self.events}, {("job", "r7")})
+
+    def page(self) -> str:
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH)
+        return WATCH
+
+
+class Resume(EngineTest):
+    """What a stopped run leaves behind, and when the next run may go on from it."""
+
+    def stop_midway(self, formats: list[dict[str, Any]], track: int = 1, **options: Any) -> dict[str, Any]:
+        """A run that is stopped while it writes its `track`-th file, which stays behind as a `.part`."""
+        self.run_id += "+"
+        written = 0
+
+        def write(path: str) -> None:
+            nonlocal written
+            written += 1
+            stopped = written == track
+            with open(f"{path}.part" if stopped else path, "w", encoding="utf-8") as out:
+                out.write("bytes")
+            if stopped:
+                engine.cancel_job(self.run_id)
+
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=formats)
+        with mock.patch.object(FakeYoutubeDL, "_write", staticmethod(write)):
+            result = self.download(WATCH, **options)
+        self.assertEqual(result["code"], "cancelled")
+        return result
+
+    def found_by_next_run(self, formats: list[dict[str, Any]], url: str = WATCH, **options: Any) -> list[str]:
+        """The media files that yt-dlp finds when the next run hands over to it."""
+        self.run_id += "+"
+        found: list[list[str]] = []
+        save = FakeYoutubeDL._save
+
+        def look(ydl: FakeYoutubeDL, info: Any) -> None:
+            found.append([name for name in self.saved() if name.startswith(("track_", "media-"))])
+            save(ydl, info)
+
+        FakeYoutubeDL.pages[url] = video("one", webpage_url=url, formats=formats)
+        with mock.patch.object(FakeYoutubeDL, "_save", look):
+            self.result = self.download(url, **options)
+        self.assertTrue(self.result["ok"], self.result)
+        return found[0]
+
+    def test_a_stopped_track_stays_and_the_next_run_goes_on_from_it(self) -> None:
+        self.stop_midway(adaptive("one"))
+        self.assertEqual(self.found_by_next_run(adaptive("one")), ["track_video.mp4.part"])
+
+    def test_a_finished_track_stays_when_the_second_one_is_stopped(self) -> None:
+        self.stop_midway(adaptive("one"), track=2)
+        self.assertEqual(self.found_by_next_run(adaptive("one")), ["track_audio.m4a.part", "track_video.mp4"])
+
+    def test_a_stop_at_the_last_byte_lets_the_file_be_finished(self) -> None:
+        # A complete `.part` cannot be continued: the server answers 416, and yt-dlp gives up.
+        for done, total, left in ((50, 100, "track_video.mp4.part"), (100, 100, "track_video.mp4")):
+            with self.subTest(done=done):
+                self.run_id += "+"
+                save = FakeYoutubeDL._save
+
+                def in_steps(ydl: FakeYoutubeDL, info: Any) -> None:
+                    path = os.path.join(self.out_dir, "track_video.mp4.part")
+                    with open(path, "w", encoding="utf-8") as out:
+                        out.write("bytes")
+                    engine.cancel_job(self.run_id)
+                    for hook in ydl.params["progress_hooks"]:
+                        hook({"status": "downloading", "downloaded_bytes": done, "total_bytes": total})
+                    save(ydl, info)
+
+                FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=adaptive("one"))
+                with mock.patch.object(FakeYoutubeDL, "_save", in_steps):
+                    self.assertEqual(self.download(WATCH)["code"], "cancelled")
+                self.assertEqual(self.saved(), [left])
+
+    def test_a_single_file_goes_on_too(self) -> None:
+        for options in ({}, {"audio_only": True}):
+            with self.subTest(options):
+                self.stop_midway([PROGRESSIVE], **options)
+                self.assertEqual(self.found_by_next_run([PROGRESSIVE], **options), ["media-00001-prog-0.mp4.part"])
+
+    def test_bytes_of_anything_else_are_dropped(self) -> None:
+        other = "https://www.youtube.com/watch?v=other"
+        bigger = [{**adaptive("one")[0], "filesize": 999}, adaptive("one")[1]]
+        cases: dict[str, tuple[Any, dict[str, Any]]] = {
+            "another format": (adaptive("two"), {}),
+            "the same format id with another size": (bigger, {}),
+            "another link": (adaptive("one"), {"url": other}),
+            "a single file": ([PROGRESSIVE], {}),
+            "audio only": (adaptive("one"), {"audio_only": True}),
+            "after a failed merge": (adaptive("one"), {"mux_fallback": "progressive"}),
+        }
+        for name, (formats, options) in cases.items():
+            with self.subTest(name):
+                self.stop_midway(adaptive("one"))
+                self.assertEqual(self.found_by_next_run(formats, **options), [])
+
+    def test_bytes_of_another_item_of_the_post_are_dropped(self) -> None:
+        # Instagram gives every item the same format ids.
+        FakeYoutubeDL.pages[POST] = playlist([item(1, adaptive("same")), item(2, adaptive("same"))])
+        self.assertTrue(self.download(item_index=1, item_id="media-1")["ok"])
+        seen: list[list[str]] = []
+        save = FakeYoutubeDL._save
+        with mock.patch.object(FakeYoutubeDL, "_save", lambda ydl, info: (seen.append(self.saved()), save(ydl, info))[1]):
+            self.assertTrue(self.download(item_index=2, item_id="media-2")["ok"])
+        self.assertFalse([name for name in seen[0] if name.startswith("track_")])
+
+    def test_bytes_nobody_can_account_for_are_dropped(self) -> None:
+        for note in (None, "", "[]", "{not json"):
+            with self.subTest(note=note):
+                self.stop_midway(adaptive("one"))
+                path = os.path.join(self.out_dir, "resume.json")
+                if note is None:
+                    os.remove(path)
+                else:
+                    with open(path, "w", encoding="utf-8") as out:
+                        out.write(note)
+                self.assertEqual(self.found_by_next_run(adaptive("one")), [])
+
+    def test_only_media_and_the_cookies_of_this_run_are_kept(self) -> None:
+        self.stop_midway(adaptive("one"))
+        os.makedirs(os.path.join(self.out_dir, "_subs"))
+        for name in ("explore-cookies-1.txt", "explore-cookies-2.txt", "merged.mp4", os.path.join("_subs", "subtitles.en.vtt")):
+            with open(os.path.join(self.out_dir, name), "w", encoding="utf-8") as out:
+                out.write("x")
+        self.found_by_next_run(adaptive("one"), cookiefile=os.path.join(self.out_dir, "explore-cookies-2.txt"))
+        self.assertEqual(self.saved(), ["explore-cookies-2.txt", "track_audio.m4a", "track_video.mp4"])
+        self.assertFalse(os.path.exists(os.path.join(self.out_dir, "_subs")))
+
+
+class PictureSize(EngineTest):
+    """A limit of 1080 means the short side, as in "1080p", whichever way the picture stands."""
+
+    def picked(self, formats: list[dict[str, Any]], max_height: int | None = 1080, **options: Any) -> list[str]:
+        FakeYoutubeDL.calls = []
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=formats)
+        self.result = self.download(WATCH, max_height=max_height, sdk_int=33, **options)
+        self.assertTrue(self.result["ok"], self.result)
+        asked = [call["params"]["format"] for call in FakeYoutubeDL.calls if call["kind"] == "download"]
+        return [name for name in re.findall(r"[\w-]+", asked[0]) if name in {f["format_id"] for f in formats}] or asked
+
+    def test_tracks_are_measured_by_their_short_side(self) -> None:
+        def track(width: int | None, height: int) -> dict[str, Any]:
+            return stream(f"{width}x{height}", "mp4", "avc1.640028", height=height, **({} if width is None else {"width": width}))
+
+        for name, tracks, best in (
+            ("portrait", [track(360, 640), track(720, 1280), track(1080, 1920)], "1080x1920"),
+            ("portrait 4K", [track(720, 1280), track(1080, 1920), track(2160, 3840)], "1080x1920"),
+            ("landscape", [track(1280, 720), track(1920, 1080), track(3840, 2160)], "1920x1080"),
+            ("square", [track(720, 720), track(1080, 1080), track(1440, 1440)], "1080x1080"),
+            ("no width", [track(None, 720), track(None, 1080), track(None, 1920)], "Nonex1080"),
+            ("a width of 0", [track(0, 720), track(0, 1920)], "0x720"),
+        ):
+            with self.subTest(name):
+                self.assertEqual(self.picked([*tracks, AAC]), [best])
+
+    def test_a_combined_file_keeps_to_the_limit_too(self) -> None:
+        def whole(width: int | None, height: int | None, ext: str = "mp4", vcodec: str | None = "avc1.640028") -> dict[str, Any]:
+            return stream(f"{width}x{height}{ext}", ext, vcodec, "mp4a.40.2", height, width=width)  # type: ignore[arg-type]
+
+        # yt-dlp lists formats from worst to best.
+        for name, limit, formats, best in (
+            ("landscape", 720, [whole(640, 360), whole(1280, 720), whole(1920, 1080), whole(3840, 2160)], "1280x720mp4"),
+            ("portrait", 1080, [whole(360, 640), whole(1080, 1920), whole(2160, 3840)], "1080x1920mp4"),
+            ("another container within the limit", 720, [whole(1280, 720, "webm"), whole(1920, 1080)], "1280x720webm"),
+            ("codecs the site does not name", 1080, [whole(720, 1280, vcodec=None), whole(1080, 1920, vcodec=None), whole(2160, 3840, vcodec=None)], "1080x1920mp4"),
+            ("nothing within the limit", 360, [whole(1280, 720), whole(1920, 1080)], "1920x1080mp4"),
+            ("no sizes", 360, [whole(None, None), whole(None, None, "webm")], "NonexNonemp4"),
+            ("no limit", None, [whole(1280, 720), whole(3840, 2160)], "3840x2160mp4"),
+        ):
+            for goal in ("best-picture", "smart-tv"):
+                with self.subTest(name, goal=goal):
+                    self.assertEqual(self.picked(formats, limit, goal=goal), [best])
+
+    def test_the_only_file_there_is_may_be_above_the_limit(self) -> None:
+        # Some sites give one address and no list of formats.
+        FakeYoutubeDL.pages[WATCH] = {**video("one", webpage_url=WATCH), **stream("0", "mp4", "avc1", "mp4a", 2160)}
+        del FakeYoutubeDL.pages[WATCH]["formats"]
+        self.assertTrue(self.download(WATCH, max_height=1080)["ok"])
+        self.assertIn('[format_id="0"]', FakeYoutubeDL.calls[-1]["params"]["format"])
+
+    def test_a_file_without_an_id_still_downloads(self) -> None:
+        nameless = {**video("one", webpage_url=WATCH), "url": "https://cdn.test/p", "vcodec": "avc1", "acodec": "mp4a", "height": 720}
+        del nameless["formats"]
+        FakeYoutubeDL.pages[WATCH] = nameless
+        result = self.download(WATCH, max_height=1080)
+        self.assertTrue(result["ok"], result)
+        self.assertNotIn("format_id", FakeYoutubeDL.calls[-1]["params"]["format"])
+
+    def test_signs_in_an_id_do_not_end_the_filter(self) -> None:
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=[stream('a"b\\c', "mp4", "avc1", "mp4a", 720)])
+        # Nothing is saved: the fake would use the id as a file name.
+        with mock.patch.object(FakeYoutubeDL, "_save"):
+            self.download(WATCH)
+        self.assertEqual(FakeYoutubeDL.calls[-1]["params"]["format"], 'b*[format_id="a\\"b\\\\c"]/best')
+
+    def test_without_a_known_file_a_known_size_goes_before_an_unknown_one(self) -> None:
+        self.assertEqual(self.picked([stream("only-picture", "mp4", "avc1", height=720)]), ["best[height<=1080]/best[width<=1080]/best[height<=?1080]/best"])
+
+    def test_a_format_chosen_by_hand_falls_back_within_the_limit(self) -> None:
+        formats = [stream("low", "mp4", "avc1", "mp4a", 720), stream("high", "mp4", "avc1", "mp4a", 2160)]
+        self.assertEqual(self.picked(formats, 1080, format_selector="gone"), ["low"])
+
+    def test_smart_tv_prefers_another_codec_to_a_file_above_the_limit(self) -> None:
+        formats = [stream("vp9-720", "webm", "vp9", height=720), OPUS, stream("high", "mp4", "avc1", "mp4a", 2160)]
+        self.assertEqual(self.picked(formats, 1080, goal="smart-tv"), ["vp9-720"])
+
+
+class ReadOnce(EngineTest):
+    """One download asks the site once what is behind the link."""
+
+    def test_tracks_and_subtitles_go_on_from_the_first_answer(self) -> None:
+        for name, page, options in (
+            ("one video", video("one", webpage_url=WATCH, formats=adaptive("one")), {}),
+            ("a combined file", video("one", webpage_url=WATCH), {}),
+            ("audio", video("one", webpage_url=WATCH), {"audio_only": True}),
+            ("an item of a post", playlist([item(1), item(2, adaptive("two"))]), {"item_index": 2, "item_id": "media-2"}),
+            ("the first of a playlist", playlist([video("one"), video("two")]), {}),
+        ):
+            with self.subTest(name):
+                FakeYoutubeDL.calls = []
+                FakeYoutubeDL.pages[WATCH] = page
+                result = self.download(WATCH, subtitle_langs="en", **options)
+                self.assertTrue(result["ok"], result)
+                self.assertEqual(self.reads(), 1, self.kinds())
+                self.assertEqual(self.kinds()[-1], "subtitles")
+                self.assertEqual(len(result["subtitleFiles"]), 1)
+                self.assertTrue(os.path.exists(os.path.join(self.out_dir, "resume.json")))
+
+    def test_what_a_download_needs_is_handed_on(self) -> None:
+        sent = {"http_headers": {"Referer": "https://site.test/"}, "cookies": "token=1; Domain=.cdn.test"}
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=[{**f, **sent} for f in adaptive("one")], requested_formats=[{"format_id": "x"}])
+        self.assertTrue(self.download(WATCH, subtitle_langs="en")["ok"])
+        for call in FakeYoutubeDL.calls[1:]:
+            self.assertTrue(call["params"]["continuedl"])
+            self.assertEqual([{key: f[key] for key in sent} for f in call["info"]["formats"]], [sent, sent])
+            # What yt-dlp chose while it read would be downloaded instead of the track that is asked for.
+            self.assertNotIn("requested_formats", call["info"])
+        self.assertTrue(all(call["params"]["progress_hooks"] for call in FakeYoutubeDL.calls if call["kind"] == "download"))
+
+    def test_some_sites_only_name_subtitles_when_asked_for_them(self) -> None:
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH)
+        for languages, auto in (("", False), ("en,ml", False), ("en,ml", True)):
+            with self.subTest(languages=languages, auto=auto):
+                FakeYoutubeDL.calls = []
+                self.download(WATCH, subtitle_langs=languages, include_auto_subs=auto)
+                asked = FakeYoutubeDL.calls[0]["params"]
+                self.assertEqual((asked["writesubtitles"], asked["writeautomaticsub"]), (bool(languages), auto))
+
+    def test_a_link_whose_subtitles_cannot_be_read_still_downloads(self) -> None:
+        url = "https://site.test/one"
+        FakeYoutubeDL.pages[url] = answers(fails("[site] one: Unable to download JSON subtitles"), video("one"), fails("[site] one: Unable to download JSON subtitles"))
+        result = self.download(url, subtitle_langs="en")
+        self.assertEqual((result["ok"], result["subtitleFiles"], result["subtitlesFailed"]), (True, [], True))
+
+    def test_the_name_comes_from_the_first_answer(self) -> None:
+        # yt-dlp adds the date to the title of a live stream each time it goes through it.
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH)
+        save = FakeYoutubeDL._save
+        with mock.patch.object(FakeYoutubeDL, "_save", lambda ydl, info: save(ydl, info if ydl.params.get("ignoreerrors") else {**info, "title": info["title"] + " 2026"})):
+            result = self.download(WATCH)
+        self.assertEqual((result["title"], result["filename"]), ("Video one", "Video one [one].mp4"))
+
+    def test_a_later_run_reads_the_link_again(self) -> None:
+        # Addresses expire: a resumed download needs new ones.
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=adaptive("one"))
+        for run_id in ("r1", "r2"):
+            self.assertTrue(self.download(WATCH, run_id=run_id)["ok"])
+        self.assertEqual(self.reads(), 2)
+
+
+class RefusedAddresses(EngineTest):
+    """The media server turns an address down that the first answer named."""
+
+    REFUSED = "ERROR: unable to download video data: HTTP Error 403: Forbidden"
+
+    def refused_once(self, format_id: str, url: str, pages: list[Any], minutes: int = 0, **options: Any) -> dict[str, Any]:
+        """A download where `format_id` is refused the first time, `minutes` after the link was read."""
+        FakeYoutubeDL.calls = []
+        FakeYoutubeDL.pages[url] = answers(*pages)
+        save, left, clock = FakeYoutubeDL._save, [format_id], [1000.0]
+
+        def turn_down(ydl: FakeYoutubeDL, info: Any) -> None:
+            if left and left[0] in str(ydl.params.get("format")):
+                left.clear()
+                clock[0] += minutes * 60
+                raise DownloadError(self.REFUSED)
+            save(ydl, info)
+
+        with mock.patch.object(FakeYoutubeDL, "_save", turn_down), mock.patch.object(engine.time, "monotonic", lambda: clock[0]):
+            return self.download(url, **options)
+
+    def test_an_old_address_is_asked_for_again(self) -> None:
+        url = "https://site.test/one"
+        page = video("one", formats=adaptive("one"))
+        result = self.refused_once("a-one", url, [page, page], minutes=30)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual((self.reads(), self.clients()), (2, [None] * 5))
+        self.assertEqual(self.saved(), ["track_audio.m4a", "track_video.mp4"])
+
+    def test_subtitles_that_could_not_be_read_are_not_asked_for_again(self) -> None:
+        def page() -> Any:
+            if FakeYoutubeDL.calls[-1]["params"].get("writesubtitles"):
+                raise RuntimeError("[site] one: Unable to download JSON subtitles")
+            return video("one", formats=adaptive("one"))
+
+        result = self.refused_once("a-one", "https://site.test/one", [page] * 3, minutes=30, subtitle_langs="en")
+        self.assertEqual((result["ok"], result.get("subtitlesFailed"), self.reads()), (True, True, 3), result)
+
+    def test_a_new_address_is_not(self) -> None:
+        url = "https://site.test/one"
+        for formats, refused in ((adaptive("one"), "v-one"), ([PROGRESSIVE], "prog")):
+            with self.subTest(refused):
+                result = self.refused_once(refused, url, [video("one", formats=formats)])
+                self.assertEqual((result["ok"], result["message"], self.reads()), (False, self.REFUSED, 1))
+
+    def test_never_puts_two_files_together(self) -> None:
+        url = "https://site.test/one"
+        other = [{**f, "filesize": 999} for f in adaptive("one")]
+        result = self.refused_once("a-one", url, [video("one", formats=adaptive("one")), video("one", formats=other)], minutes=30)
+        self.assertEqual((result["ok"], result["message"]), (False, self.REFUSED))
+
+    def test_youtube_is_asked_through_other_clients(self) -> None:
+        for formats, refused in (([PROGRESSIVE], "prog"), (adaptive("one"), "v-one")):
+            with self.subTest(refused):
+                page = video("one", webpage_url=WATCH, formats=formats)
+                self.assertTrue(self.refused_once(refused, WATCH, [page, page])["ok"])
+                self.assertEqual(self.reads(), 2)
+                self.assertEqual(self.clients()[:4], [None, None, FALLBACK_CLIENTS, FALLBACK_CLIENTS])
+
+
+class OnlyYoutubeHasOtherClients(EngineTest):
+    def test_other_sites_are_asked_once(self) -> None:
+        for reason in ("[Instagram] post: HTTP Error 403: Forbidden", "[site] x: Access forbidden", "[site] x: confirm you are not a bot"):
+            for url in (POST, "https://www.tiktok.com/@a/video/1", "https://notyoutube.com/watch?v=abcdefghijk", "https://site.test/youtube.com"):
+                with self.subTest(reason, url=url):
+                    FakeYoutubeDL.pages[url] = fails(reason)
+                    for ask in (self.probe, self.download):
+                        FakeYoutubeDL.calls = []
+                        self.assertFalse(ask(url)["ok"])
+                        self.assertEqual(self.kinds(), ["inspect"])
+
+    def test_every_address_of_youtube_counts(self) -> None:
+        for url in (WATCH, "https://youtu.be/abcdefghijk", "https://music.youtube.com/watch?v=abcdefghijk", "https://YouTube.com/shorts/abcdefghijk", "https://www.youtube-nocookie.com/embed/abcdefghijk"):
+            with self.subTest(url):
+                FakeYoutubeDL.calls = []
+                FakeYoutubeDL.pages[url] = fails("[youtube] abcdefghijk: HTTP Error 403: Forbidden")
+                self.assertFalse(self.probe(url)["ok"])
+                self.assertEqual(self.clients(), [None, FALLBACK_CLIENTS])
+
+    def test_a_youtube_video_inside_another_page_counts_too(self) -> None:
+        FakeYoutubeDL.pages["https://blog.test/a"] = fails(BOT_CHECK)
+        self.probe("https://blog.test/a")
+        self.assertEqual(self.clients(), [None, FALLBACK_CLIENTS])
+
+    def test_a_403_in_an_id_is_no_refusal(self) -> None:
+        FakeYoutubeDL.pages[WATCH] = fails("[youtube] ab403cdefgh: Video unavailable")
+        self.probe(WATCH)
+        self.assertEqual(self.clients(), [None])
+
+
+class PicturesInAPost(EngineTest):
+    """yt-dlp fails on each picture of a post, since it holds no video."""
+
+    PICTURE = RuntimeError("[Instagram] pic: No video formats found!; please report this issue")
+
+    def test_the_videos_come_back_and_keep_their_positions(self) -> None:
+        for audio_only in (False, True):
+            with self.subTest(audio_only=audio_only):
+                FakeYoutubeDL.calls = []
+                FakeYoutubeDL.pages[POST] = playlist([self.PICTURE, item(2), self.PICTURE, item(4)])
+                result = self.download(audio_only=audio_only)
+                self.assertEqual(result.get("code"), "multi_item", result)
+                self.assertEqual([(e["videoId"], e["playlistIndex"]) for e in result["entries"]], [("media-2", 2), ("media-4", 4)])
+                self.assertEqual(self.kinds(), ["inspect"])
+
+    def test_the_only_video_among_pictures_is_downloaded(self) -> None:
+        for formats, options in ((adaptive("one"), {}), ([PROGRESSIVE], {}), ([PROGRESSIVE], {"audio_only": True})):
+            with self.subTest(options, tracks=len(formats)):
+                FakeYoutubeDL.calls = []
+                FakeYoutubeDL.pages[POST] = playlist([self.PICTURE, item(2, formats), self.PICTURE])
+                result = self.download(**options)
+                self.assertEqual((result["ok"], result.get("title")), (True, "Video 2"), result)
+                self.assertEqual(self.reads(), 1)
+
+    def test_a_post_of_pictures_says_so(self) -> None:
+        FakeYoutubeDL.pages[POST] = playlist([self.PICTURE, self.PICTURE])
+        for ask in (self.probe, self.download):
+            result = ask()
+            self.assertEqual((result["ok"], result["message"]), (False, "There is no video in this post."), result)
+
+    def test_another_reason_is_not_hidden_behind_the_pictures(self) -> None:
+        private = RuntimeError("[Instagram] b: This post is private")
+        FakeYoutubeDL.pages[POST] = playlist([private, self.PICTURE])
+        for ask in (self.probe, self.download):
+            self.assertEqual(ask()["message"], "ERROR: [Instagram] b: This post is private")
+
+    def test_an_item_that_cannot_be_read_says_why(self) -> None:
+        FakeYoutubeDL.pages[POST] = playlist([item(1), RuntimeError("[Instagram] b: This post is private")])
+        self.assertEqual(self.download(item_index=2, item_id="media-2")["message"], "ERROR: [Instagram] b: This post is private")
 
 
 class MuxFallback(EngineTest):

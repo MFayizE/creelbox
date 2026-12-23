@@ -2,7 +2,8 @@ name: App changes
 description: Whether a pull request or a push to the default branch changed a file that can affect a heavy app suite (E2E, browser smoke, Windows installer)
 
 # The heavy suites skip a change that only touches files they cannot run:
-# docs, agent tooling, translation sources, unit tests, the remux matrix.
+# docs, agent tooling, translation sources, unit tests, the remux matrix, the
+# Android app (android-ci.yml tests that one).
 # Everything else counts, so a new top-level file or directory runs the suites
 # until someone lists it here. Tags, schedules and manual runs always run.
 #
@@ -72,6 +73,7 @@ runs:
             - '!GLOSSARY.md'
             - '!PRODUCT.md'
             - '!README.md'
+            - '!apps/android/**'
             - '!changelog.d/**'
             - '!dev-docs/**'
             - '!docs/**'

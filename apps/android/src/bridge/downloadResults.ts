@@ -1,20 +1,25 @@
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
 import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import type {QueueItem} from '@shared/types.js'
-import {CreelboxEngine, type NativeDownloadResult} from './androidEnginePlugin.js'
+import {CreelboxEngine, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
 import {classifyEngineError} from './errorClassification.js'
+import {heldByTimeLimit, type AndroidQueueRow} from './queueHolds.js'
 
-export const PAUSED_BY_TIME_LIMIT = 'Paused after 6-hour background limit'
-
-/** A result the native side kept because the page that asked for the download was gone. */
+/** How one run of a row ended. */
 export interface FinishedDownload extends NativeDownloadResult {
 	jobId: string
+	runId?: string
 	finishedAt: number
+}
+
+export interface NativeRun {
+	jobId: string
+	runId?: string
 }
 
 export interface NativeDownloads {
 	/** Downloads that still run. */
-	activeJobIds: string[]
+	activeRuns: NativeRun[]
 	/** How others ended, until they are acknowledged. */
 	results: FinishedDownload[]
 }
@@ -24,11 +29,12 @@ const count = (value: unknown): number | undefined => (typeof value === 'number'
 
 export function parseFinishedDownload(raw: unknown): FinishedDownload | null {
 	if (typeof raw !== 'object' || raw === null) return null
-	const {jobId, ok, finishedAt, code, message, savedUri, savedPath, filename, title, thumbnail, fileSize, entries, webpageUrl, playlistTitle} = raw as Record<string, unknown>
+	const {jobId, runId, ok, finishedAt, code, message, savedUri, savedPath, filename, title, thumbnail, fileSize, entries, webpageUrl, playlistTitle} = raw as Record<string, unknown>
 	const id = text(jobId)
 	if (!id || typeof ok !== 'boolean') return null
 	return {
 		jobId: id,
+		runId: text(runId),
 		ok,
 		finishedAt: count(finishedAt) ?? Date.now(),
 		code: text(code),
@@ -45,20 +51,27 @@ export function parseFinishedDownload(raw: unknown): FinishedDownload | null {
 	}
 }
 
+function parseRun(raw: unknown): NativeRun | null {
+	if (typeof raw !== 'object' || raw === null) return null
+	const {jobId, runId} = raw as Record<string, unknown>
+	const id = text(jobId)
+	return id ? {jobId: id, runId: text(runId)} : null
+}
+
 /** What went on while there was no page. Nothing, when the native side cannot say. */
 export async function readNativeDownloads(): Promise<NativeDownloads> {
 	try {
-		const {activeJobIds, results} = await CreelboxEngine.getPendingResults()
-		return {activeJobIds: Array.isArray(activeJobIds) ? activeJobIds.filter((id): id is string => typeof id === 'string') : [], results: Array.isArray(results) ? results.map(parseFinishedDownload).filter(result => result !== null) : []}
+		const {activeRuns, results} = await CreelboxEngine.getPendingResults()
+		return {activeRuns: Array.isArray(activeRuns) ? activeRuns.map(parseRun).filter(run => run !== null) : [], results: Array.isArray(results) ? results.map(parseFinishedDownload).filter(result => result !== null) : []}
 	} catch {
-		return {activeJobIds: [], results: []}
+		return {activeRuns: [], results: []}
 	}
 }
 
 /** Tells the native side that the queue has stored this result. */
-export async function acknowledgeResult(jobId: string): Promise<void> {
+export async function acknowledgeResult({jobId, runId}: NativeRun): Promise<void> {
 	try {
-		await CreelboxEngine.ackResult({jobId})
+		await CreelboxEngine.ackResult({jobId, runId})
 	} catch {
 		// Kept for the next start, where a finished row ignores it.
 	}
@@ -73,11 +86,42 @@ export async function releaseDownloadService(): Promise<void> {
 	}
 }
 
-export function rowWithResult(row: QueueItem, result: NativeDownloadResult, folder: string, finishedAt = Date.now()): QueueItem {
-	const at = new Date(finishedAt).toISOString()
+let runCount = 0
+
+/** A name for one attempt at a row, also unlike any that an earlier page gave. */
+export function newRunId(): string {
+	runCount += 1
+	return `run-${Date.now().toString(36)}-${runCount}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+/** Whether `runId` is another attempt than the row's last, whose name the row keeps in `lastJobId`. */
+export function isOtherRun(row: QueueItem, runId: string | undefined): boolean {
+	return row.lastJobId !== undefined && runId !== undefined && row.lastJobId !== runId
+}
+
+const megabytes = (bytes: number): string => `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+export const formatSizeMb = (bytes?: number | null): string => (bytes && bytes > 0 ? megabytes(bytes) : '')
+
+export function rowWithProgress(row: QueueItem, event: NativeDownloadProgressEvent): QueueItem {
+	const saving = event.status === 'saving'
+	const [done, total] = [formatSizeMb(event.downloadedBytes), formatSizeMb(event.totalBytes)]
+	const parts = [`${Math.round(event.percent)}%`, event.speedBps && event.speedBps > 0 ? `${megabytes(event.speedBps)}/s` : '', done && total ? `${done} / ${total}` : done]
+	return {
+		...row,
+		title: text(event.title) ?? row.title,
+		thumbnail: text(event.thumbnail) ?? row.thumbnail,
+		progressPercent: event.status === 'preparing' ? 0 : event.percent,
+		progressDetail: event.status === 'preparing' ? 'Fetching stream…' : saving ? 'Merging & saving to folder…' : parts.filter(Boolean).join(' · '),
+		lastStatus: {key: saving ? STATUS_KEY.movingFiles : STATUS_KEY.startingYtdlp}
+	}
+}
+
+function rowWithResult(row: QueueItem, result: FinishedDownload, folder: string): AndroidQueueRow {
+	const at = new Date(result.finishedAt).toISOString()
 	if (!result.ok) {
 		const ended = {...row, progressDetail: null, finishedAt: at}
-		if (result.code === 'timeout') return {...row, status: QUEUE_STATUS.pausedActive, progressDetail: PAUSED_BY_TIME_LIMIT}
+		if (result.code === 'timeout') return heldByTimeLimit(row)
+		if (result.code === 'paused') return {...row, status: QUEUE_STATUS.pausedActive, progressDetail: null}
 		if (result.code === 'cancelled') return {...ended, status: QUEUE_STATUS.cancelled}
 		if (result.code === 'item_changed') return {...ended, status: QUEUE_STATUS.error, error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}}
 		return {...ended, status: QUEUE_STATUS.error, error: classifyEngineError(result.message ?? 'Download failed')}
@@ -98,15 +142,15 @@ export function rowWithResult(row: QueueItem, result: NativeDownloadResult, fold
 }
 
 /**
- * The row after a result that no page was there to take, or null if it does not
- * apply. A saved file counts even if the user had just paused the row: it is
- * there, and would be downloaded again. Any other end only matters to a row
- * that still waits for it.
+ * The row after its last run ended, or null if that changes nothing. A saved
+ * file counts even if the user had just paused the row, or resumed it again: it
+ * is there, and would be downloaded once more. Any other end only matters to a
+ * row that still waits for it.
  */
-export function rowAfterMissedResult(row: QueueItem | undefined, result: FinishedDownload, folder: string): QueueItem | null {
+export function rowAfterResult(row: QueueItem | undefined, result: FinishedDownload, folder: string): AndroidQueueRow | null {
 	if (!row || row.status === QUEUE_STATUS.done || row.status === QUEUE_STATUS.cancelled) return null
 	if (!result.ok && row.status !== QUEUE_STATUS.running) return null
-	return rowWithResult(row, result, folder, result.finishedAt)
+	return rowWithResult(row, result, folder)
 }
 
 /** A row whose download is neither running nor ended: Android stopped the app. */

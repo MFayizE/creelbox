@@ -8,6 +8,7 @@ import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin
 import {CreelboxExplore, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
+import {setWifiOnly} from './bridge/savePreferences.js'
 import {BottomSheet} from './ui/BottomSheet.js'
 import {DownloadsScreen} from './ui/DownloadsScreen.js'
 import {probeFailure} from './ui/errorGuidance.js'
@@ -23,7 +24,6 @@ type AndroidTab = 'pull' | 'explore' | 'downloads' | 'profiles'
 type ThemeMode = 'system' | 'light' | 'dark'
 
 const THEME_STORAGE_KEY = 'creelbox:android:theme:v1'
-const WIFI_ONLY_STORAGE_KEY = 'creelbox:android:wifi-only:v1'
 const ACTIVE_PROFILE_KEY = 'creelbox:android:active-profile:v1'
 const PINNED_PROFILES_KEY = 'creelbox:android:pinned-profiles:v1'
 const PROFILES_STORAGE_KEY = 'creelbox:android:profiles:v1'
@@ -314,7 +314,7 @@ export function AndroidApp(): ReactNode {
 			const next = {...prev, ...patch}
 			try {
 				window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next))
-				window.localStorage.setItem(WIFI_ONLY_STORAGE_KEY, next.meteredPolicy === 'pause' ? 'true' : 'false')
+				setWifiOnly(next.meteredPolicy === 'pause')
 			} catch {
 				// ignore
 			}
