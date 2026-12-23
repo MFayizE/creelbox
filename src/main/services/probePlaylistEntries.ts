@@ -1,5 +1,6 @@
 import log from 'electron-log/main.js'
 import {placeholderTitleFlag} from '@shared/queueTitle.js'
+import {withSourceItems} from '@shared/sourceItem.js'
 import type {PlaylistEntry} from '@shared/types.js'
 import type {InfoDict, VideoInfo} from 'yt-dlp-bridge/info'
 import {siteForExtractor, type Site} from '@shared/sites/index.js'
@@ -46,7 +47,7 @@ function buildEntryUrl(entry: InfoDict): string | null {
 
 export function mapPlaylistEntries(entries: readonly InfoDict[], jobUrl: string, siteOrExtractor: Site | string): PlaylistEntry[] {
 	const site = typeof siteOrExtractor === 'string' ? siteForExtractor(siteOrExtractor) : siteOrExtractor
-	return mapPlaylistEntriesInner(entries, jobUrl, site)
+	return withSourceItems(mapPlaylistEntriesInner(entries, jobUrl, site))
 }
 
 function mapPlaylistEntriesInner(entries: readonly InfoDict[], jobUrl: string, site: Site): PlaylistEntry[] {

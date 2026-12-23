@@ -67,3 +67,35 @@ describe('thumbnail scheme normalization', () => {
 		expect(entries[1]?.thumbnail).toBe('data:image/png;base64,iVBOR')
 	})
 })
+
+describe('mapPlaylistEntries — items of a post', () => {
+	const POST = 'https://www.instagram.com/p/post/'
+	const media = (id: string, playlist_index?: number): InfoDict => ({id, title: 'Video by someone', webpage_url: POST, formats: [], ...(playlist_index === undefined ? {} : {playlist_index})})
+
+	it('names each item of a post by its id and position', () => {
+		expect(mapPlaylistEntries([media('a', 1), media('b', 2), media('c', 3)], POST, 'Instagram').map(entry => entry.sourceItem)).toEqual([
+			{index: 1, id: 'a'},
+			{index: 2, id: 'b'},
+			{index: 3, id: 'c'}
+		])
+	})
+
+	it("keeps yt-dlp's own positions when only part of the post was loaded", () => {
+		expect(mapPlaylistEntries([media('d', 4), media('e', 5)], POST, 'Instagram').map(entry => entry.sourceItem?.index)).toEqual([4, 5])
+	})
+
+	it('counts an entry without a URL, so the positions after it stay right', () => {
+		const noUrl = {id: 'x', title: 'No URL'} as unknown as InfoDict
+		expect(mapPlaylistEntries([media('a'), noUrl, media('c')], POST, 'Instagram').map(entry => entry.sourceItem)).toEqual([
+			{index: 1, id: 'a'},
+			{index: 3, id: 'c'}
+		])
+	})
+
+	it('names nothing in a YouTube playlist, or in a mix that repeats a video', () => {
+		const video = (id: string, playlist_index: number): InfoDict => playlistEntryFixture({id, title: id, url: `https://www.youtube.com/watch?v=${id}`, playlist_index})
+		const entries = mapPlaylistEntries([video('aaaaaaaaaaa', 1), video('bbbbbbbbbbb', 2), video('aaaaaaaaaaa', 3)], 'https://www.youtube.com/watch?v=aaaaaaaaaaa&list=RDaaaaaaaaaaa', 'youtube')
+		expect(entries).toHaveLength(3)
+		expect(entries.every(entry => !('sourceItem' in entry))).toBe(true)
+	})
+})

@@ -141,11 +141,12 @@ function probeScopeFor(scope: PlaylistScope, state: AppState): PlaylistScope {
 // extractors (YouTube, etc.) carry real titles and incur zero extra probes.
 // Bounded concurrency, run-seq cancellation, and write-back reuse the bulk
 // hydration worker, and the picker renders its counters too: the progress
-// banner and per-row status are shared surfaces, not bulk-only.
+// banner and per-row status are shared surfaces, not bulk-only. An item of a
+// post is left out: its URL is the whole post's, which no video probe answers.
 function startPlaylistPlaceholderHydration(set: SetState, get: GetState): void {
 	const state = get()
 	if (state.wizardMode !== 'playlist') return
-	const targets = state.playlistItems.flatMap((entry, index) => (entry.titleIsPlaceholder === true && entry.isContainer !== true ? [{id: entry.id, url: entry.url, index}] : []))
+	const targets = state.playlistItems.flatMap((entry, index) => (entry.titleIsPlaceholder === true && entry.isContainer !== true && !entry.sourceItem ? [{id: entry.id, url: entry.url, index}] : []))
 	if (targets.length === 0) {
 		// A completed reload with nothing to hydrate must not leave the previous
 		// run's `resolving` status behind — the workers were invalidated at

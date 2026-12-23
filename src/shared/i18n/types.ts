@@ -71,6 +71,8 @@ export interface LocalizedError {
 	raw: string
 	// `noSubtitles`: the requested languages the video has no subtitles in.
 	languageCodes?: string[]
+	// The row's item of a post is not where it was: another took its place, or none did.
+	sourceItemMissing?: true
 }
 
 export type EnTranslation = typeof en

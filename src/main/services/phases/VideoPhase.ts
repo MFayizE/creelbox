@@ -6,7 +6,7 @@ import {STATUS_KEY} from '@shared/schemas.js'
 import type {ResolvedStartDownloadInput} from '@shared/types.js'
 import {siteForJob, type Site} from '@shared/sites/index.js'
 import type {RunIdentity, YtDlpRequest, YtDlpResult} from '../YtDlp.js'
-import {classifyYtDlpFailure} from '../download/errorClassification.js'
+import {classifyYtDlpFailure, SOURCE_ITEM_MISSING} from '../download/errorClassification.js'
 import {sabrSkippedClient} from 'ytdlp-errors'
 import {assessQualityLimit, availableMaxHeight, isInfoJsonWriteLine, parseSelectedFormats, requiresSignIn, selectedMaxHeight, type QualityLimit} from '../download/formatLimitSignals.js'
 import {QueueResumeLifecycle} from '../download/QueueResumeLifecycle.js'
@@ -204,7 +204,7 @@ export const VideoPhase: Phase = {
 		const loadInfoJsonPath = resumeInfoJsonPath ?? probeInfoJsonPath
 
 		const site = siteForJob(preparedJob.extractor, input.url)
-		const buildRequest = (infoJsonPath: string | undefined): YtDlpRequest => buildMediaRequest({url: input.url, job: preparedJob, outputDir: job.outputDir, tempDir, infoJsonPath})
+		const buildRequest = (infoJsonPath: string | undefined): YtDlpRequest => buildMediaRequest({url: input.url, sourceItem: input.sourceItem, job: preparedJob, outputDir: job.outputDir, tempDir, infoJsonPath})
 		const finalPathFile = tempDir ? join(tempDir, FINAL_PATH_FILE_NAME) : undefined
 		// The print file the latest run wrote to; none when there is no temp
 		// folder or a leftover could not be cleared.
@@ -284,6 +284,7 @@ export const VideoPhase: Phase = {
 		const runWithInfoJsonFallback = async (infoJsonPath: string | undefined, mode: MediaRunMode): Promise<MediaRun> => {
 			const first = await runMedia(infoJsonPath, mode)
 			if (active.pauseRequested || active.cancelRequested || first.stoppedLimited || signedOut) return first
+			if (first.result.kind === 'exit-error' && first.result.sourceItemMissing) return first
 			if (!infoJsonPath || first.result.kind === 'success' || hasMediaTransferStarted(active) || isSkippableSponsorBlockApiFailure(first.result, first.req)) return first
 			// Dropping the info-json re-extracts, but extraction runs under the
 			// same session identity — and YouTube keys the googlevideo edge host
@@ -384,6 +385,13 @@ export const VideoPhase: Phase = {
 		}
 
 		await adoptFinalMedia(active, printedPathFile, tempDir)
+		// yt-dlp ends well with nothing saved when the post holds fewer items than
+		// the one asked for. A file it saved, or found already there, is known by now.
+		if (input.sourceItem && active.mediaPath === undefined) {
+			const {payload, statusKey, params} = SOURCE_ITEM_MISSING
+			ctx.emitStatus('error', statusKey, params, payload)
+			return {kind: 'hard-failed', error: payload}
+		}
 		if (result.usedExtractorFallback) active.usedExtractorFallback = true
 		const qualityLimit = await detectQualityLimit(preparedJob, tempDir, run.formatsWithheld)
 		if (qualityLimit) active.qualityLimit = qualityLimit

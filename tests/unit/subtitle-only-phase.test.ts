@@ -5,6 +5,7 @@ import {join} from 'node:path'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import {SubtitleOnlyPhase} from '@main/services/phases/SubtitleOnlyPhase.js'
 import {STATUS_KEY} from '@shared/schemas.js'
+import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {AsyncStack} from '@main/services/phases/types.js'
 import type {PhaseContext, ActiveDownload} from '@main/services/phases/types.js'
 import type {DownloadJob, ResolvedStartDownloadInput} from '@shared/types.js'
@@ -388,5 +389,45 @@ describe('SubtitleOnlyPhase: languages the video lacks', () => {
 
 	it('a failed fetch still fails the job', async () => {
 		expect((await SubtitleOnlyPhase.run(makeCtx({input: input({job: job(codes(['en', 'fr']))}), fake: {fetchResult: EXIT_ERROR}}))).kind).toBe('hard-failed')
+	})
+})
+
+describe('SubtitleOnlyPhase: one item of a post', () => {
+	const POST = 'https://www.instagram.com/p/post/'
+	const ITEM = {index: 2, id: 'media-2'}
+	const INFO = {id: 'media-2', title: 'Item Title', subtitles: {en: [{ext: 'vtt', name: 'English'}]}, automatic_captions: {}}
+	const LISTED = {_type: 'playlist', id: 'post', title: 'Post by someone', entries: [INFO]}
+	const ITEM_MISSING: YtDlpResult = {kind: 'exit-error', exitCode: 101, errorKind: 'unknown', rawError: SOURCE_ITEM_MISSING_MESSAGE, stdout: '', stderr: '', sourceItemMissing: true}
+	const MISSING = {kind: 'hard-failed', error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}}
+	const itemInput = (): ResolvedStartDownloadInput => ({url: POST, outputDir: outDir, job: job(MANUAL_EN, {extractor: 'Instagram', extractorKey: 'Instagram'}), sourceItem: ITEM})
+
+	// yt-dlp prints a post as a list, whichever item it was asked for.
+	it.each(['playlist', 'multi_video'])('lists the item, reads it out of the %s, and fetches it', async _type => {
+		const ctx = makeCtx({input: itemInput(), fake: {listing: {...LISTED, _type}}})
+		expect(await SubtitleOnlyPhase.run(ctx)).toEqual({kind: 'completed'})
+		expect(runs(ctx).map(([req]) => [req.kind, 'sourceItem' in req && req.sourceItem])).toEqual([
+			['subtitle-listing', ITEM],
+			['subtitles', ITEM]
+		])
+		expect(JSON.parse(await readFile(join(ctx.active.tempDir!, '_creelbox.subtitles.info.json'), 'utf8'))).toEqual(INFO)
+		expect(ctx.active.mediaTitle).toBe('Item Title')
+	})
+
+	it('takes a listing that is already the one item as it is', async () => {
+		const ctx = makeCtx({input: itemInput(), fake: {listing: INFO}})
+		expect(await SubtitleOnlyPhase.run(ctx)).toEqual({kind: 'completed'})
+	})
+
+	it('fails, saying why, when another item is at that position', async () => {
+		const ctx = makeCtx({input: itemInput(), fake: {listingResult: ITEM_MISSING}})
+		expect(await SubtitleOnlyPhase.run(ctx)).toMatchObject(MISSING)
+		expect(runs(ctx)).toHaveLength(1)
+	})
+
+	it.each([[[]], [[null]], [null], [undefined]])('fails, saying why, when the post has no item there (%j)', async entries => {
+		const ctx = makeCtx({input: itemInput(), fake: {listing: {...LISTED, entries}}})
+		expect(await SubtitleOnlyPhase.run(ctx)).toMatchObject(MISSING)
+		expect(ctx.emitStatus).toHaveBeenCalledWith('error', STATUS_KEY.ytdlpProcessError, {error: SOURCE_ITEM_MISSING_MESSAGE}, MISSING.error)
+		expect(runs(ctx)).toHaveLength(1)
 	})
 })

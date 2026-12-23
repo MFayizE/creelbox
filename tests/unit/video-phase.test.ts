@@ -6,6 +6,8 @@ import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi} fr
 import {VideoPhase} from '@main/services/phases/VideoPhase.js'
 import {hideTempDirRoot} from '@main/services/download/tempDirVisibility.js'
 import {STATUS_KEY} from '@shared/schemas.js'
+import {decideAutoRetry} from '@shared/autoRetry.js'
+import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {AsyncStack} from '@main/services/phases/types.js'
 import type {PhaseContext, ActiveDownload} from '@main/services/phases/types.js'
 import type {DownloadJob, QueueResumeContext, ResolvedStartDownloadInput} from '@shared/types.js'
@@ -736,5 +738,48 @@ describe('VideoPhase — signal callbacks', () => {
 
 		expect(ctx.safeConsume).toHaveBeenCalledWith('stdout line\n')
 		expect(ctx.safeConsume).toHaveBeenCalledWith('stderr line\n')
+	})
+})
+
+describe('VideoPhase — one item of a post', () => {
+	const ITEM_INPUT: ResolvedStartDownloadInput = {url: 'https://www.instagram.com/p/post/', outputDir: '/tmp', job: {...BASE_JOB, extractor: 'Instagram', extractorKey: 'Instagram'}, sourceItem: {index: 2, id: 'media-2'}}
+	const ITEM_MISSING: YtDlpResult = {kind: 'exit-error', exitCode: 101, errorKind: 'unknown', rawError: SOURCE_ITEM_MISSING_MESSAGE, stdout: '', stderr: '', sourceItemMissing: true}
+	const MISSING = {kind: 'hard-failed', error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}}
+
+	it('asks yt-dlp for the item', async () => {
+		const ctx = makeCtx(SUCCESS, {input: ITEM_INPUT, mediaPath: '/tmp/item.mp4'})
+		expect(await VideoPhase.run(ctx)).toEqual({kind: 'continue'})
+		expect(ctx.runMock.mock.calls[0]?.[0]).toMatchObject({kind: 'media', sourceItem: {index: 2, id: 'media-2'}})
+	})
+
+	it('fails the row, once and for good, when another item is at that position', async () => {
+		const ctx = makeCtx(ITEM_MISSING, {input: ITEM_INPUT})
+		const outcome = await VideoPhase.run(ctx)
+		expect(outcome).toMatchObject(MISSING)
+		expect(outcome.kind === 'hard-failed' && outcome.resumeContext).toBeUndefined()
+		expect(ctx.runMock).toHaveBeenCalledOnce()
+		expect(ctx.emitStatus).toHaveBeenCalledWith('error', STATUS_KEY.ytdlpProcessError, {error: SOURCE_ITEM_MISSING_MESSAGE}, MISSING.error)
+		expect(decideAutoRetry(MISSING.error.kind as 'unknown', 0, 5).retry).toBe(false)
+	})
+
+	// yt-dlp ends well, having saved nothing, when the post has fewer items now.
+	it('fails the row when yt-dlp ends well but saved nothing', async () => {
+		const ctx = makeCtx(SUCCESS, {input: ITEM_INPUT})
+		expect(await VideoPhase.run(ctx)).toMatchObject(MISSING)
+		expect(ctx.runMock).toHaveBeenCalledOnce()
+	})
+
+	it('keeps an item whose file was already in the folder', async () => {
+		const ctx = makeCtx(SUCCESS, {input: ITEM_INPUT})
+		ctx.runMock.mockImplementation(async (_req, signal) => {
+			signal?.onStdout?.('[download] item.mp4 has already been downloaded\n')
+			ctx.active.mediaPath = '/tmp/item.mp4'
+			return SUCCESS
+		})
+		expect(await VideoPhase.run(ctx)).toEqual({kind: 'continue'})
+	})
+
+	it('leaves an ordinary download that reports no file as it was', async () => {
+		expect(await VideoPhase.run(makeCtx(SUCCESS))).toEqual({kind: 'continue'})
 	})
 })

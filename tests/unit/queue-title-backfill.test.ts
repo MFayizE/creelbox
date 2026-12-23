@@ -151,3 +151,23 @@ describe('Layer 1 — deferred background fill', () => {
 		expect(qs.snapshot()[0]?.titleIsPlaceholder).toBe(true)
 	})
 })
+
+describe('Layer 1 — items of a post', () => {
+	// The lookup probes a URL, and an item's URL is the whole post's: it could
+	// only ever answer with a list. The job's own info-json names the row.
+	it('never probes the post for one item, and still fills the rows around it', async () => {
+		const ds = new FakeDownloadService()
+		const qs = new QueueService(fakeStore(), ds as unknown as DownloadService, 0, 1)
+		const probed: string[] = []
+		qs.setTitleBackfillProbe(async url => {
+			probed.push(url)
+			return {kind: 'found', title: 'Real Title'}
+		})
+
+		qs.add([makeItem({id: 'q-item', status: 'pending', url: 'https://example.com/post', sourceItem: {index: 1, id: 'a'}, title: 'Untitled · #1', titleIsPlaceholder: true}), makeItem({id: 'q-plain', status: 'pending', url: 'https://example.com/plain', title: 'Untitled · #2', titleIsPlaceholder: true})])
+
+		await vi.waitFor(() => expect(qs.snapshot()[1]?.title).toBe('Real Title'))
+		expect(probed).toEqual(['https://example.com/plain'])
+		expect(qs.snapshot()[0]).toMatchObject({title: 'Untitled · #1', titleIsPlaceholder: true})
+	})
+})

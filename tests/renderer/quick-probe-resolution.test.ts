@@ -238,3 +238,21 @@ describe('scopeForTake', () => {
 		expect(scopeForTake({kind: 'all'})).toEqual({items: {kind: 'first', count: 5000}})
 	})
 })
+
+describe('resolveQuickProbe — a post of several items', () => {
+	const POST = 'https://www.instagram.com/p/post/'
+	const post = (count: number): ProbeResult => ({
+		...playlist(0),
+		extractor: 'Instagram',
+		extractorKey: 'Instagram',
+		webpageUrl: POST,
+		entries: Array.from({length: count}, (_, i) => ({id: `${i + 1}::m${i + 1}`, title: 'Video by someone', url: POST, thumbnail: '', playlistIndex: i + 1, videoId: `m${i + 1}`, sourceItem: {index: i + 1, id: `m${i + 1}`}}))
+	})
+
+	it('queues every item on All, and the first ones on First N', () => {
+		const all = resolveQuickProbe(ok(post(3)), {url: POST, playlistMode: 'auto', limit: 100, take: {kind: 'all'}}, state())
+		expect(all.kind === 'queue' && all.prepared.items.map(item => item.sourceItem?.id)).toEqual(['m1', 'm2', 'm3'])
+		const first = resolveQuickProbe(ok(post(3)), {url: POST, playlistMode: 'auto', limit: 100, take: {kind: 'first', count: 2}}, state())
+		expect(first.kind === 'queue' && first.prepared.items.map(item => item.sourceItem?.id)).toEqual(['m1', 'm2'])
+	})
+})

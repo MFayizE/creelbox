@@ -14,6 +14,7 @@ import {
 	buildFixtureEnv,
 	electronExecutable,
 	fixtureOtherSiteListUrl,
+	fixturePostUrl,
 	fixtureOverlapPlaylistUrl,
 	fixturePlaylistUrl,
 	fixtureRepeatedPlaylistUrl,
@@ -70,6 +71,7 @@ interface UrlHelpers {
 	repeatedPlaylist: () => string
 	overlapPlaylist: () => string
 	otherSiteList: () => string
+	post: () => string
 	videos: (videoIds: readonly string[]) => string[]
 }
 
@@ -115,7 +117,7 @@ export interface FixtureYtDlpContext {
 }
 
 function urls(): UrlHelpers {
-	return {video: fixtureUrl, videoInPlaylist: fixtureVideoInPlaylistUrl, playlist: fixturePlaylistUrl, repeatedPlaylist: fixtureRepeatedPlaylistUrl, overlapPlaylist: fixtureOverlapPlaylistUrl, otherSiteList: fixtureOtherSiteListUrl, videos: videoIds => videoIds.map(fixtureUrl)}
+	return {video: fixtureUrl, videoInPlaylist: fixtureVideoInPlaylistUrl, playlist: fixturePlaylistUrl, repeatedPlaylist: fixtureRepeatedPlaylistUrl, overlapPlaylist: fixtureOverlapPlaylistUrl, otherSiteList: fixtureOtherSiteListUrl, post: fixturePostUrl, videos: videoIds => videoIds.map(fixtureUrl)}
 }
 
 function queue(page: Page): QueueHelpers {

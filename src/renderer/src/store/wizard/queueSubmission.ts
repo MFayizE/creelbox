@@ -8,10 +8,10 @@ import {placeholderTitleFlag} from '@shared/queueTitle.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import {sanitizeJobOptions} from '@shared/sanitizeJobOptions.js'
 import {fileTypeContainerArgs} from '@shared/selectionOrder.js'
-import {templateOutputDir} from '@shared/filenameTemplate.js'
+import {sourceItemSuffix, templateOutputDir} from '@shared/filenameTemplate.js'
 import {requestedFormats} from '@shared/nameBudget.js'
 import {canWriteM3u, playlistEntryTemplateMeta, playlistSelectionInFlight, profileInFlight, resolveJobFilenameTemplate, templateOwnsDirs} from '@shared/outputTemplates.js'
-import {buildProfileEntryQueueItem, firstOccurrencePerUrl, isQueueableEntry, withoutAlreadyQueued, type PlaylistManifestPayload, type PreparedQueueSubmission} from '@shared/queueSubmission.js'
+import {buildProfileEntryQueueItem, firstOccurrencePerSource, isQueueableEntry, sourceItemFields, withoutAlreadyQueued, type PlaylistManifestPayload, type PreparedQueueSubmission} from '@shared/queueSubmission.js'
 import {scaleBytesToPart, videoPartSuffix} from '@shared/videoPart.js'
 import {effectiveOutputDir} from '@renderer/lib/path.js'
 import {resolveAppHdr} from '@renderer/lib/displayHdr.js'
@@ -156,7 +156,7 @@ function buildPlaylistQueueItem(entry: PlaylistEntry, state: AppState, playlistG
 	// Per entry, not per playlist: a nesting template may sort entries into
 	// different folders (by uploader, by date) within the same playlist.
 	const baseDir = templateOwnsDirs(undefined, state.settings?.common?.filenameTemplate) ? templateOutputDir(effectiveOutputDir(state.wizardOutputDir, state.wizardSubfolderEnabled, state.wizardSubfolderName), template, templateMeta) : resolvePlaylistDir(state)
-	const filenameTemplate = bindJobFilenameTemplate(template, templateMeta, baseDir, playlistSelectionInFlight(playlistSelection, entry.probedFormats ?? []))
+	const filenameTemplate = bindJobFilenameTemplate(template, templateMeta, baseDir, playlistSelectionInFlight(playlistSelection, entry.probedFormats ?? []), sourceItemSuffix(template, entry.sourceItem))
 
 	// A subtitles batch skips the output and SponsorBlock steps, so the wizard
 	// state for them is stale; prepareJob ignores both for subtitle-only jobs.
@@ -172,6 +172,7 @@ function buildPlaylistQueueItem(entry: PlaylistEntry, state: AppState, playlistG
 		id: generateId(),
 		retryCount: 0,
 		url: entry.url,
+		...sourceItemFields(entry.sourceItem, entry.probeInfoJsonRef),
 		title: entry.title || entry.url,
 		...placeholderTitleFlag(entry.titleIsPlaceholder),
 		thumbnail: entry.thumbnail,
@@ -187,7 +188,6 @@ function buildPlaylistQueueItem(entry: PlaylistEntry, state: AppState, playlistG
 		finishedAt: null,
 		artifacts: [],
 		...(state.wizardMode === 'playlist' ? {playlistGroupId} : {}),
-		...(entry.probeInfoJsonRef ? {probeInfoJsonRef: entry.probeInfoJsonRef} : {}),
 		...(entry.auth ? {auth: entry.auth} : {}),
 		writeM3u,
 		job
@@ -196,7 +196,7 @@ function buildPlaylistQueueItem(entry: PlaylistEntry, state: AppState, playlistG
 
 function playlistManifestPayload(state: AppState, playlistGroupId: string, outputDir: string): PlaylistManifestPayload {
 	const removed = new Set(state.removedPlaylistItemIds)
-	const items = firstOccurrencePerUrl(state.playlistItems.filter(entry => !removed.has(entry.id)).filter(isQueueableEntry))
+	const items = firstOccurrencePerSource(state.playlistItems.filter(entry => !removed.has(entry.id)).filter(isQueueableEntry))
 	return {playlistGroupId, playlistTitle: state.playlistTitle || 'Playlist', outputDir, items: items.map(e => ({videoId: e.videoId, title: e.title, duration: e.duration}))}
 }
 
@@ -215,7 +215,7 @@ function selectedPlaylistEntries(state: AppState): PlaylistEntry[] {
 // control, so intake order is the order.
 function submissionOrderEntries(state: AppState): PlaylistEntry[] {
 	const selected = selectedPlaylistEntries(state)
-	return firstOccurrencePerUrl(state.wizardMode === 'bulk' ? selected : sortPlaylistEntries(selected, state.playlistSortMode))
+	return firstOccurrencePerSource(state.wizardMode === 'bulk' ? selected : sortPlaylistEntries(selected, state.playlistSortMode))
 }
 
 export function prepareManualQueueSubmission(state: AppState, lane: QueueLane): PreparedQueueSubmission | null {
@@ -263,7 +263,7 @@ export function prepareMultiProfileQueueSubmission(state: AppState, lane: QueueL
 		const outputDir = templateOutputDir(resolveDownloadProfileOutputDir(profile, outputContext), template, templateMeta)
 		return buildProfileEntryQueueItem({
 			id: generateId(),
-			entry: {url: entry.url, title: entry.title, thumbnail: entry.thumbnail, ...placeholderTitleFlag(entry.titleIsPlaceholder)},
+			entry,
 			...(entry.probeInfoJsonRef ? {probeInfoJsonRef: entry.probeInfoJsonRef} : {}),
 			auth: entry.auth,
 			outputDir,
@@ -272,7 +272,7 @@ export function prepareMultiProfileQueueSubmission(state: AppState, lane: QueueL
 			resolved,
 			profile,
 			formatLabel: profileFormatLabel(profile, i18next.t, i18next.language),
-			filenameTemplate: bindJobFilenameTemplate(template, templateMeta, outputDir, profileInFlight(resolved, entry.probedFormats ?? [])),
+			filenameTemplate: bindJobFilenameTemplate(template, templateMeta, outputDir, profileInFlight(resolved, entry.probedFormats ?? []), sourceItemSuffix(template, entry.sourceItem)),
 			nativeAudioPreference,
 			hdrPreference,
 			// No playlistGroupId: QueueService only writes an .m3u for grouped items,

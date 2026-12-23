@@ -11,6 +11,7 @@
 
 import log from 'electron-log/main.js'
 import {STATUS_KEY} from '@shared/schemas.js'
+import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {isPostprocessFailure} from 'ytdlp-errors'
 import {checkDiskSpace, type DiskSpaceResult} from '@main/utils/diskSpace.js'
 import type {LocalizedError, StatusKey} from '@shared/types.js'
@@ -24,6 +25,10 @@ export interface YtDlpFailureClassification {
 	params?: Record<string, string | number>
 }
 
+// The row's item of a post is not where it was. Never retried by itself: only
+// loading the post again can say what it holds now.
+export const SOURCE_ITEM_MISSING: YtDlpFailureClassification = {payload: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}, statusKey: STATUS_KEY.ytdlpProcessError, params: {error: SOURCE_ITEM_MISSING_MESSAGE}}
+
 export type DiskProbe = (dir: string) => Promise<DiskSpaceResult>
 
 export async function classifyYtDlpFailure(result: Exclude<YtDlpResult, {kind: 'success'}>, outputDir: string, jobId: string, diskProbe: DiskProbe = dir => checkDiskSpace(dir, undefined)): Promise<YtDlpFailureClassification> {
@@ -31,6 +36,8 @@ export async function classifyYtDlpFailure(result: Exclude<YtDlpResult, {kind: '
 		const payload: LocalizedError = {kind: 'unknown', raw: result.error.message}
 		return {payload, statusKey: STATUS_KEY.ytdlpProcessError, params: {error: result.error.message}}
 	}
+
+	if (result.sourceItemMissing) return SOURCE_ITEM_MISSING
 
 	let kind = result.errorKind
 	if (kind === 'postprocessFailure' && isPostprocessFailure(result.rawError)) {

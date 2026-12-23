@@ -80,6 +80,10 @@ _Avoid_: list, batch
 A single job's persistent entry in the queue, including its source, output target, status, and resume state.
 _Avoid_: row, entry, task
 
+**Item of a post**:
+One video of a link that holds several, all under the link's own URL (an Instagram carousel). Its queue item carries which one it is, by yt-dlp's id and its position in the post, so the queue tells it from the others and its download fetches it alone.
+_Avoid_: slide, child, sub-item, media index
+
 **Output target**:
 The folder assigned to a queue item and its artifacts.
 _Avoid_: save path, output path

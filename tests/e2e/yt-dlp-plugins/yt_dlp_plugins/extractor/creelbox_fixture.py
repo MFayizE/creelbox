@@ -283,3 +283,29 @@ class CreelboxFixtureOtherSiteListIE(InfoExtractor):
 
     def _real_extract(self, url):
         return _fixture_playlist_result(self, self._match_id(url), url)
+
+
+class CreelboxFixturePostIE(InfoExtractor):
+    # A post holding several videos, as Instagram serves one: whole videos, not
+    # links to them, that all carry the post's own URL and one shared title.
+    # The fixture playlist's videos are its items.
+    IE_NAME = 'creelboxfixture:post'
+    _VALID_URL = rf'https?://media\.creelbox-fixture\.test/posts/(?P<id>{_fixture_playlist_id_pattern()})(?:[?#].*)?$'
+
+    def _real_extract(self, url):
+        post_id = self._match_id(url)
+        catalog = _fixture_catalog()
+        post = next(candidate for candidate in _fixture_playlists(catalog) if candidate['id'] == post_id)
+        base_url = os.environ.get('CREELBOX_E2E_FIXTURE_BASE_URL', '').rstrip('/')
+        if not base_url:
+            raise ExtractorError('CREELBOX_E2E_FIXTURE_BASE_URL is required for Creelbox fixture extraction')
+        _notify_extraction(self, base_url, post_id, {})
+        entries = [{
+            'id': video_id,
+            'title': 'Video by fixture',
+            'webpage_url': url,
+            'thumbnail': f'{base_url}/thumbnails/{video_id}.jpg',
+            'duration': 42,
+            'formats': _fixture_formats(catalog, base_url, video_id, False),
+        } for video_id in post['videoIds']]
+        return self.playlist_result(entries, post_id, 'Post by fixture')

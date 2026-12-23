@@ -45,6 +45,7 @@ export async function spawnQueueJob(deps: QueueJobSpawnDeps, item: QueueItem, te
 	}
 	const result = await deps.downloadService.start({
 		url: item.url,
+		...(item.sourceItem ? {sourceItem: item.sourceItem} : {}),
 		outputDir: item.outputDir,
 		job: item.job,
 		tempDir: effectiveTempDir,

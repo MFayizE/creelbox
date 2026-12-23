@@ -1,4 +1,5 @@
 import type {QueueActionSkippedItem, QueueItem, QueueItemStatus, QueueSelectionAction} from './types.js'
+import {sourceKey} from './sourceItem.js'
 
 export type QueueOutputTargetAction = 'change-output-target'
 export type QueuePlannableAction = QueueSelectionAction | QueueOutputTargetAction
@@ -19,7 +20,8 @@ export function isLiveQueueItem(item: QueueItem): boolean {
 	return !TERMINAL_STATUSES.has(item.status)
 }
 
-// What a batch adds to the queue: each video once, and none already live.
+// What a batch adds to the queue: each video once, and none already live. The
+// items of one post share its URL and are different videos (`sourceKey`).
 // Rows whose video is live in `existing` are left out and counted; a video
 // repeated within the batch is queued once, and the repeat is not counted,
 // since nothing about it was already queued. A batch with only already-live
@@ -27,20 +29,21 @@ export function isLiveQueueItem(item: QueueItem): boolean {
 export type LiveAdmission = {ok: true; admitted: QueueItem[]; skippedAlreadyQueued: number} | {ok: false; duplicate: QueueItem}
 
 export function admitAgainstLive(items: readonly QueueItem[], existing: readonly QueueItem[]): LiveAdmission {
-	const liveUrls = new Set(existing.filter(isLiveQueueItem).map(item => item.url))
-	const batchUrls = new Set<string>()
+	const liveKeys = new Set(existing.filter(isLiveQueueItem).map(sourceKey))
+	const batchKeys = new Set<string>()
 	const admitted: QueueItem[] = []
 	let duplicate: QueueItem | undefined
 	let skippedAlreadyQueued = 0
 	for (const item of items) {
-		if (liveUrls.has(item.url)) {
+		const key = sourceKey(item)
+		if (liveKeys.has(key)) {
 			duplicate ??= item
 			skippedAlreadyQueued += 1
 			continue
 		}
 		if (isLiveQueueItem(item)) {
-			if (batchUrls.has(item.url)) continue
-			batchUrls.add(item.url)
+			if (batchKeys.has(key)) continue
+			batchKeys.add(key)
 		}
 		admitted.push(item)
 	}

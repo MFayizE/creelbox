@@ -126,12 +126,13 @@ export function SidecarSubsPhase(embedAfter: boolean): Phase {
 			// The media run's info-json first: same identity, and written moments ago.
 			let lists = await eagerSubtitleLists([join(tempDir, INFO_JSON_NAME), await probeInfoJsonInTemp(input.probeInfoJsonPath, tempDir, job.id)], site)
 			if (!lists) {
-				const listed = await settledRun({kind: 'subtitle-listing', url: input.url})
+				const listed = await settledRun({kind: 'subtitle-listing', url: input.url, ...(input.sourceItem ? {sourceItem: input.sourceItem} : {})})
 				if (listed.kind !== 'success') return listed
 				listingSignedIn = active.input.auth === 'exploreSession'
-				const saved = await saveSubtitleListing(listed.stdout, tempDir)
+				const saved = await saveSubtitleListing(listed.stdout, tempDir, input.sourceItem)
 				if (saved.kind !== 'saved') {
 					if (saved.kind === 'not-info-json') logger.warn('Subtitles skipped — the subtitle listing printed no info-json; video already saved', {jobId: job.id})
+					else if (saved.kind === 'item-missing') logger.warn('Subtitles skipped — the post no longer has this item at its position; video already saved', {jobId: job.id})
 					else logger.warn('Subtitles skipped — the subtitle listing could not be saved; video already saved', {jobId: job.id, raw: saved.raw})
 					return SUBTITLES_FAILED
 				}
@@ -152,7 +153,7 @@ export function SidecarSubsPhase(embedAfter: boolean): Phase {
 				logger.warn('Subtitles skipped — an earlier subtitle report could not be removed; video already saved', {jobId: job.id})
 				return SUBTITLES_FAILED
 			}
-			const fetched = await settledRun(subtitleFetchRequest(plan, {url: input.url, output, format: requested.format ?? DEFAULTS.subtitleFormat, lists, tempDir}))
+			const fetched = await settledRun(subtitleFetchRequest(plan, {url: input.url, sourceItem: input.sourceItem, output, format: requested.format ?? DEFAULTS.subtitleFormat, lists, tempDir}))
 			if (fetched.kind !== 'success') return fetched
 
 			const {saved: reported, unmoved} = await readSubtitleReport(subtitleReportFile(tempDir), output, job.id)

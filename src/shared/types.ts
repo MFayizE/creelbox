@@ -337,6 +337,7 @@ export interface QueueOutputTargetChangeResult {
 export interface QueueItem {
 	id: string
 	url: string
+	sourceItem?: import('./sourceItem.js').SourceItem
 	title: string
 	// Set only when the row title was fabricated by the flat-playlist probe
 	// fallback (`Untitled · #N`). Cleared the moment a real title lands from
@@ -436,6 +437,7 @@ export interface MediaTags {
 export interface PlaylistEntry {
 	id: string
 	url: string
+	sourceItem?: import('./sourceItem.js').SourceItem
 	title: string
 	thumbnail: string
 	duration?: number
@@ -715,6 +717,7 @@ export interface FeedbackDiagnosticUpload {
 
 export interface StartDownloadInput {
 	url: string
+	sourceItem?: import('./sourceItem.js').SourceItem
 	outputDir?: string
 	cookiesMode?: CookiesMode
 	job: PreparedJob

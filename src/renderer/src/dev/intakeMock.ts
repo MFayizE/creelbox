@@ -11,6 +11,7 @@ import type {IntakeEvent, IntakePlacement, QuickDownloadEvent} from '@shared/int
 import {resolvePinnedQuickProbe, scopeForTake, widenForSkip, type QuickProbeEnv, type QuickProbeResolution} from '@shared/intake/probeResolution.js'
 import {resolvePlaylistProbeLimit} from '@shared/networkPacing.js'
 import {isLiveQueueItem} from '@shared/queueActions.js'
+import {sourceKey} from '@shared/sourceItem.js'
 import {youtubeLinkVideoId} from '@shared/urlIntent.js'
 import {listKindForUrl} from '@shared/sites/youtubeListKind.js'
 import {profileFormatLabel} from '@shared/profileFormatLabel.js'
@@ -125,7 +126,7 @@ export function createIntakeMock(deps: IntakeMockDeps): IntakeMock {
 	}
 
 	async function place({requestId, url, playlistMode, title, profile: requested, take, listOffer, skipVideoId, ask}: PlaceRequest, caller: IntakeCaller): Promise<IntakePlacement> {
-		const live = deps.items().find(item => isLiveQueueItem(item) && item.url === url)
+		const live = deps.items().find(item => isLiveQueueItem(item) && sourceKey(item) === url)
 		if (live) return {kind: 'already-queued', itemId: live.id}
 		const intakeId = crypto.randomUUID()
 		const pinned = activePinned(requested)

@@ -637,6 +637,12 @@ export function fixtureOtherSiteListUrl(): string {
 	return `https://media.creelbox-fixture.test/lists/${FIXTURE_PLAYLIST_ID}`
 }
 
+// A post whose items are the fixture playlist's videos: every item has the
+// post's own URL, so only its id and position tell it from the others.
+export function fixturePostUrl(): string {
+	return `https://media.creelbox-fixture.test/posts/${FIXTURE_PLAYLIST_ID}`
+}
+
 async function canRunYtDlp(candidate: string): Promise<boolean> {
 	try {
 		const result = await runProcess(candidate, ['--version'], {timeoutMs: 20_000})

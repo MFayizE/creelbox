@@ -17,6 +17,7 @@ import {youtubeLinkVideoId} from '@shared/urlIntent.js'
 import type {IntakeEvent, IntakePlacement, QuickDownloadEvent} from '@shared/intake/intakeEvents.js'
 import {resolvePlaylistProbeLimit} from '@shared/networkPacing.js'
 import {isLiveQueueItem} from '@shared/queueActions.js'
+import {sourceKey} from '@shared/sourceItem.js'
 import type {PlaylistManifestPayload} from '@shared/queueSubmission.js'
 import {fail, type Result} from '@shared/result.js'
 import type {IntakeCaller, IntakeOrigin, IntakeOriginKind, IntakeTake, IntakeWindowContext, PinnedDownloadProfile} from '@shared/intake/intakeSchemas.js'
@@ -372,8 +373,8 @@ export class IntakeService {
 					const dropped = await this.deps.queue.replaceProbing(itemId, [])
 					if (!dropped.ok) return
 					this.kept.forget(itemId)
-					const urls = new Set(items.map(item => item.url))
-					tell({kind: 'already-queued', itemId: this.deps.queue.snapshot().find(item => item.id !== itemId && isLiveQueueItem(item) && urls.has(item.url))?.id ?? null})
+					const keys = new Set(items.map(sourceKey))
+					tell({kind: 'already-queued', itemId: this.deps.queue.snapshot().find(item => item.id !== itemId && isLiveQueueItem(item) && keys.has(sourceKey(item)))?.id ?? null})
 					return
 				}
 				if (replaced.error.code === 'limit') {
@@ -492,8 +493,10 @@ export class IntakeService {
 		return {...row, probeMode: row.probeMode}
 	}
 
+	// A live item of a post does not hold its link: the post can be taken in
+	// again for its other items, and the live ones are left out then.
 	private liveRowFor(url: string): QueueItem | undefined {
-		return this.deps.queue.snapshot().find(item => isLiveQueueItem(item) && item.url === url)
+		return this.deps.queue.snapshot().find(item => isLiveQueueItem(item) && sourceKey(item) === url)
 	}
 }
 

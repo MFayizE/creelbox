@@ -6,7 +6,7 @@
 
 import {DEFAULTS} from '@shared/constants.js'
 import {resolveChosenDownloadProfile, resolveDownloadProfile, resolveDownloadProfileBaseDir, resolveDownloadProfileOutputDir, type ResolvedDownloadProfile} from '@shared/downloadProfiles.js'
-import {templateOutputDir} from '@shared/filenameTemplate.js'
+import {sourceItemSuffix, templateOutputDir} from '@shared/filenameTemplate.js'
 import {resolveHdrSetting} from '@shared/hdrSetting.js'
 import {bindJobFilename, canWriteM3u, playlistEntryTemplateMeta, profileInFlight, resolveJobFilenameTemplate, templateOwnsDirs, videoProbeTemplateMeta, type FilenameBinding} from '@shared/outputTemplates.js'
 import {playlistTitleFallback} from '@shared/playlistTitle.js'
@@ -16,6 +16,7 @@ import {isLiveQueueItem} from '@shared/queueActions.js'
 import {placeholderTitleFlag} from '@shared/queueTitle.js'
 import type {PinnedDownloadProfile} from '@shared/intake/intakeSchemas.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
+import {sourceKey} from '@shared/sourceItem.js'
 import {playlistBaseDir} from '@shared/subfolder.js'
 import type {AppSettings, DownloadProfile, DownloadProfileRef, HdrPreference, JobAuth, NativeAudioPreference, PlaylistEntry, ProbeResult, QueueItem, QueueLane} from '@shared/types.js'
 
@@ -54,24 +55,25 @@ export interface QueuePreparationInputs {
 }
 
 /**
- * The queue admits a video once (its URL is the key), but a playlist or mix may
+ * The queue admits a video once (`sourceKey`), but a playlist or mix may
  * list one video at several positions and the probe keeps each position as its
- * own row. Every batch is reduced to the first occurrence of each URL before
+ * own row. Every batch is reduced to the first occurrence of each video before
  * items are built, so numbering and the playlist manifest describe exactly what
  * is queued; otherwise admission rejects the repeat as an in-batch duplicate
  * and the whole batch is lost.
  */
-export function firstOccurrencePerUrl(entries: readonly PlaylistEntry[]): PlaylistEntry[] {
+export function firstOccurrencePerSource(entries: readonly PlaylistEntry[]): PlaylistEntry[] {
 	const seen = new Set<string>()
 	return entries.filter(entry => {
-		if (seen.has(entry.url)) return false
-		seen.add(entry.url)
+		const key = sourceKey(entry)
+		if (seen.has(key)) return false
+		seen.add(key)
 		return true
 	})
 }
 
 /**
- * Admission refuses a video whose URL is already live in the queue, and fails
+ * Admission refuses a video that is already live in the queue, and fails
  * the whole batch for it. A playlist that overlaps what is queued must not be
  * lost for that reason, so those entries are left out here and counted, and the
  * caller tells the user. Admission itself stays the last-line guard for a
@@ -79,8 +81,8 @@ export function firstOccurrencePerUrl(entries: readonly PlaylistEntry[]): Playli
  * cancelled video can be queued again.
  */
 export function withoutAlreadyQueued(entries: readonly PlaylistEntry[], queue: readonly QueueItem[]): {entries: PlaylistEntry[]; skippedAlreadyQueued: number} {
-	const liveUrls = new Set(queue.filter(isLiveQueueItem).map(item => item.url))
-	const admitted = entries.filter(entry => !liveUrls.has(entry.url))
+	const liveKeys = new Set(queue.filter(isLiveQueueItem).map(sourceKey))
+	const admitted = entries.filter(entry => !liveKeys.has(sourceKey(entry)))
 	return {entries: admitted, skippedAlreadyQueued: entries.length - admitted.length}
 }
 
@@ -123,9 +125,18 @@ function profileJob(resolved: ResolvedDownloadProfile, extractor: string, extrac
 	})
 }
 
+/**
+ * Which video of its link a row is, and the probe's info-json it may load. An
+ * item of a post never loads one: the probe described the whole post.
+ */
+export function sourceItemFields(sourceItem: PlaylistEntry['sourceItem'], probeInfoJsonRef: PlaylistEntry['probeInfoJsonRef']): Pick<QueueItem, 'sourceItem' | 'probeInfoJsonRef'> {
+	if (sourceItem) return {sourceItem}
+	return probeInfoJsonRef ? {probeInfoJsonRef} : {}
+}
+
 export function buildProfileEntryQueueItem(params: {
 	id: string
-	entry: Pick<PlaylistEntry, 'url' | 'title' | 'thumbnail' | 'titleIsPlaceholder'>
+	entry: Pick<PlaylistEntry, 'url' | 'sourceItem' | 'title' | 'thumbnail' | 'titleIsPlaceholder'>
 	probeInfoJsonRef?: PlaylistEntry['probeInfoJsonRef']
 	auth: JobAuth | undefined
 	outputDir: string
@@ -144,6 +155,7 @@ export function buildProfileEntryQueueItem(params: {
 	return {
 		id: params.id,
 		url: params.entry.url,
+		...sourceItemFields(params.entry.sourceItem, params.probeInfoJsonRef),
 		title: params.entry.title || params.entry.url,
 		...placeholderTitleFlag(params.entry.titleIsPlaceholder),
 		thumbnail: params.entry.thumbnail,
@@ -159,7 +171,6 @@ export function buildProfileEntryQueueItem(params: {
 		finishedAt: null,
 		artifacts: [],
 		...(params.playlistGroupId ? {playlistGroupId: params.playlistGroupId} : {}),
-		...(params.probeInfoJsonRef ? {probeInfoJsonRef: params.probeInfoJsonRef} : {}),
 		...(params.auth ? {auth: params.auth} : {}),
 		writeM3u: params.writeM3u,
 		retryCount: 0,
@@ -220,7 +231,7 @@ export function preparePinnedProfileQueueSubmission(probe: ProbeResult, inputs: 
 	// order is kept verbatim: with no picker the user never chose a sort for
 	// this list, and playlistSortMode here is leftover from an earlier one.
 	// Numbering is contiguous over the queued entries.
-	const listed = firstOccurrencePerUrl(probe.entries.filter(isQueueableEntry))
+	const listed = firstOccurrencePerSource(probe.entries.filter(isQueueableEntry))
 	if (listed.length === 0) return null
 	const {entries, skippedAlreadyQueued} = withoutAlreadyQueued(listed, inputs.queue)
 	if (entries.length === 0) return {items: [], skippedAlreadyQueued}
@@ -238,7 +249,7 @@ export function preparePinnedProfileQueueSubmission(probe: ProbeResult, inputs: 
 			resolved,
 			profile,
 			formatLabel,
-			filenameTemplate: bindJobFilename(profileTemplate, entryMeta, ownsDirs ? templateOutputDir(playlistRoot, profileTemplate, entryMeta) : playlistRoot, profileInFlight(resolved, entry.probedFormats ?? []), env.filenames),
+			filenameTemplate: bindJobFilename(profileTemplate, entryMeta, ownsDirs ? templateOutputDir(playlistRoot, profileTemplate, entryMeta) : playlistRoot, profileInFlight(resolved, entry.probedFormats ?? []), env.filenames, sourceItemSuffix(profileTemplate, entry.sourceItem)),
 			nativeAudioPreference,
 			hdrPreference,
 			playlistGroupId,

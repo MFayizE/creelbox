@@ -61,6 +61,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "This video has no subtitles in {{languages}}.",
+		"sourceItemMissing": "This item is no longer where it was in the post. Paste the link again to choose from what the post has now.",
 		"ytdlp": {
 			"ageRestricted": "This video is age-restricted and cannot be downloaded without a signed-in account.",
 			"botBlock": "The site's bot protection stopped this download. Wait a while and try again, or download fewer videos at once. If it keeps failing, this may be a temporary site-side change — Creelbox updates its download engine on launch, so the fix lands automatically once it ships.",

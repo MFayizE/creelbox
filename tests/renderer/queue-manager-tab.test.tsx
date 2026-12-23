@@ -559,6 +559,15 @@ describe('QueueManagerTab', () => {
 		expect(screen.getByTestId('queue-manager-row-none')).toHaveTextContent('This video has no subtitles in German or French.')
 	})
 
+	it('says a post no longer has the item a row stood for, not the raw engine text', () => {
+		useAppStore.setState({queue: [makeItem({id: 'item', title: 'Post item', status: 'error', url: 'https://www.instagram.com/p/post/', sourceItem: {index: 2, id: 'media-2'}, error: {kind: 'unknown', raw: 'engine text', sourceItemMissing: true}})]})
+
+		render(<QueueManagerTab />)
+
+		expect(screen.getByTestId('queue-manager-row-item')).toHaveTextContent('This item is no longer where it was in the post.')
+		expect(screen.getByTestId('queue-manager-row-item')).not.toHaveTextContent('engine text')
+	})
+
 	it('warns on a finished row whose audio could not be removed, alone or with failed subtitles', async () => {
 		useAppStore.setState({queue: [makeItem({id: 'kept', title: 'Kept video', status: 'done', progressPercent: 100, lastStatus: {key: 'audioKept'}}), makeItem({id: 'kept-subs', title: 'Kept subs video', status: 'done', progressPercent: 100, lastStatus: {key: 'audioKeptSubtitlesFailed'}})]})
 

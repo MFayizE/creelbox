@@ -1,6 +1,7 @@
 import type {AudioConvert as BridgeAudioConvert, CallerMediaWorkflowInput} from 'yt-dlp-bridge'
 import {isAudioConvertTargetLossy} from '@shared/audioTargets.js'
 import {siteForJob} from '@shared/sites/index.js'
+import type {SourceItem} from '@shared/sourceItem.js'
 import {downloadSection} from '@shared/videoPart.js'
 import type {AudioConvert, ResolvedStartDownloadInput} from '@shared/types.js'
 import {YOUTUBE_SINGLE_VIDEO_PLAYER_CLIENTS} from '@shared/youtubePlayerClients.js'
@@ -10,6 +11,7 @@ export type MediaJob = Exclude<ResolvedStartDownloadInput['job'], {kind: 'subtit
 
 export interface MediaRequestParams {
 	url: string
+	sourceItem?: SourceItem
 	job: MediaJob
 	outputDir: string
 	tempDir?: string
@@ -26,7 +28,7 @@ function bridgeAudioConvert(input: AudioConvert): BridgeAudioConvert {
 // The single source of the media request, shared by VideoPhase and the download
 // smoke so a smoke run exercises exactly what a queued download sends.
 export function buildMediaRequest(params: MediaRequestParams): CallerMediaWorkflowInput {
-	const {url, job, outputDir, tempDir, infoJsonPath} = params
+	const {url, sourceItem, job, outputDir, tempDir, infoJsonPath} = params
 	// SponsorBlock applicability is owned by the Site adapter — currently
 	// YouTube-only. Passing the flag for non-YouTube extractors is harmless
 	// but wasted; the wizard hides the SponsorBlock step on non-supporting
@@ -57,6 +59,7 @@ export function buildMediaRequest(params: MediaRequestParams): CallerMediaWorkfl
 	return {
 		kind: 'media',
 		url,
+		...(sourceItem ? {sourceItem} : {}),
 		output: {directory: outputDir, ...(tempDir ? {tempDirectory: tempDir} : {}), ...(outputTemplate ? {template: outputTemplate} : {})},
 		selection: {formatId, formatSelector, formatSort, mergeOutputFormat, remuxVideo},
 		...(bridgeConvert ? {audio: {convert: bridgeConvert}} : {}),
