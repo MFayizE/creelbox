@@ -1,6 +1,6 @@
 import {requestedSubtitles, requestFetchesAuto} from '@shared/subtitleTracks.js'
 import type {AppSettings, QueueItem} from '@shared/types.js'
-import {CreelboxEngine, type NativeDownloadRequest} from './androidEnginePlugin.js'
+import {CreelboxEngine, isNativeAndroidEngineAvailable, type NativeDownloadRequest} from './androidEnginePlugin.js'
 import type {AndroidQueueRow} from './queueHolds.js'
 
 function maxHeightOf(job: QueueItem['job']): number | undefined {
@@ -18,6 +18,17 @@ export async function cookieFileIsGone({cookiesMode, cookiesPath}: AppSettings['
 	if (cookiesMode !== 'file' || !cookiesPath) return false
 	try {
 		return !(await CreelboxEngine.hasCookieFile({path: cookiesPath})).exists
+	} catch {
+		return false
+	}
+}
+
+/** Deletes an imported cookies file from the phone. False when it may still be there. */
+export async function deleteCookieFile(path: string): Promise<boolean> {
+	// A browser has no copy of it.
+	if (!isNativeAndroidEngineAvailable()) return true
+	try {
+		return (await CreelboxEngine.deleteCookieFile({path})).ok
 	} catch {
 		return false
 	}

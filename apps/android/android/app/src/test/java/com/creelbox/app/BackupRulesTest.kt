@@ -16,8 +16,12 @@ class BackupRulesTest {
         // Sites the user signed in to in Explore. Newer WebViews have a folder per profile.
         "root" to "app_webview/Cookies",
         "root" to "app_webview/Cookies-journal",
+        "root" to "app_webview/Cookies-wal",
+        "root" to "app_webview/Cookies-shm",
         "root" to "app_webview/Default/Cookies",
-        "root" to "app_webview/Default/Cookies-journal"
+        "root" to "app_webview/Default/Cookies-journal",
+        "root" to "app_webview/Default/Cookies-wal",
+        "root" to "app_webview/Default/Cookies-shm"
     )
 
     private fun read(file: File) = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement

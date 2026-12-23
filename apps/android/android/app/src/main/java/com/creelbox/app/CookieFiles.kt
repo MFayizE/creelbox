@@ -45,5 +45,11 @@ class CookieFiles(private val dir: File) {
             val real = file.canonicalFile
             return real.takeIf { it.parentFile == dir.canonicalFile && it.isFile }
         }
+
+        /** Deletes the file [imported] finds, so never one from elsewhere. False when it is still there. */
+        fun deleteImported(path: String, dir: File): Boolean {
+            val file = imported(path, dir) ?: return true
+            return file.delete() || !file.exists()
+        }
     }
 }
