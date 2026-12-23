@@ -593,6 +593,12 @@ class CreelboxEnginePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun deleteCookieFile(call: PluginCall) {
+        val path = call.getString("path") ?: ""
+        call.resolve(JSObject().apply { put("ok", CookieFiles.deleteImported(path, importedCookies())) })
+    }
+
+    @PluginMethod
     fun chooseFolder(call: PluginCall) {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
             addFlags(

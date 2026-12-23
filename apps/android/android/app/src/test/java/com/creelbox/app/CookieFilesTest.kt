@@ -1,6 +1,7 @@
 package com.creelbox.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -67,5 +68,27 @@ class CookieFilesTest {
             assertNull(path, CookieFiles.imported(path, imported))
         }
         assertTrue(good.exists())
+    }
+
+    @Test
+    fun `an imported file is deleted, and only that one`() {
+        val imported = folder.newFolder("cookies")
+        val cleared = File(imported, "cookies.txt").apply { writeText("x") }
+        val other = File(imported, "other.txt").apply { writeText("x") }
+        assertTrue(CookieFiles.deleteImported(cleared.path, imported))
+        assertFalse(cleared.exists())
+        assertTrue(other.exists())
+        assertTrue("it is gone already", CookieFiles.deleteImported(cleared.path, imported))
+    }
+
+    @Test
+    fun `nothing outside the folder of imported files is deleted`() {
+        val imported = folder.newFolder("cookies")
+        val inside = File(imported, "deeper/cookies.txt").apply { parentFile!!.mkdirs(); writeText("x") }
+        val other = File(folder.root, "other.txt").apply { writeText("x") }
+        for (path in listOf(other.path, "${imported.path}/../other.txt", "../other.txt", inside.path, imported.path, folder.root.path, "")) {
+            CookieFiles.deleteImported(path, imported)
+            assertTrue(path, other.exists() && inside.exists())
+        }
     }
 }

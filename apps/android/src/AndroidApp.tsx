@@ -7,6 +7,7 @@ import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, Qu
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
 import {CreelboxExplore, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
+import {deleteCookieFile} from './bridge/downloadRequest.js'
 import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
 import type {AndroidQueueRow} from './bridge/queueHolds.js'
@@ -1011,9 +1012,13 @@ export function AndroidApp(): ReactNode {
 							showToast('Cookies file imported')
 						}
 					}}
-					onClearCookieFile={() => {
+					onClearCookieFile={async () => {
+						if (cookiesFilePath && !(await deleteCookieFile(cookiesFilePath))) {
+							showToast('Could not delete the cookies file')
+							return
+						}
 						setCookiesFilePath(null)
-						void window.appApi.settings.update({common: {cookiesMode: 'off', cookiesPath: ''}})
+						await window.appApi.settings.update({common: {cookiesMode: 'off', cookiesPath: ''}})
 						showToast('Cookies cleared')
 					}}
 					onRequestSignOutExplore={() => {

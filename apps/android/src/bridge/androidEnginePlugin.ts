@@ -81,6 +81,8 @@ export interface CreelboxEnginePlugin {
 	clearTempCache(): Promise<{ok: boolean; message?: string}>
 	/** Whether an imported cookies file is still there. Backups leave it out. */
 	hasCookieFile(options: {path: string}): Promise<{exists: boolean}>
+	/** Deletes an imported cookies file, and nothing else. `ok` when it is gone, also when it was before. */
+	deleteCookieFile(options: {path: string}): Promise<{ok: boolean}>
 	chooseFolder(): Promise<{cancelled: boolean; treeUri?: string; displayName?: string}>
 	chooseFile(): Promise<{cancelled: boolean; path?: string; displayName?: string}>
 	readClipboard(): Promise<{text: string}>

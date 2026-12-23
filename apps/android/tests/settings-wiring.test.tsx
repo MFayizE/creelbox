@@ -2,7 +2,7 @@ import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/reac
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 
 // The native engine, faked at the plugin boundary, so the bridge's own queue runs.
-const engine = vi.hoisted(() => ({startDownload: vi.fn(), cancelJob: vi.fn(), probe: vi.fn(), hasCookieFile: vi.fn()}))
+const engine = vi.hoisted(() => ({startDownload: vi.fn(), cancelJob: vi.fn(), probe: vi.fn(), hasCookieFile: vi.fn(), deleteCookieFile: vi.fn()}))
 
 vi.mock('@capacitor/core', () => ({
 	Capacitor: {isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: (name: string) => name === 'CreelboxEngine'},
@@ -88,6 +88,7 @@ beforeEach(() => {
 	delete (window as {appApi?: unknown}).appApi
 	engine.startDownload.mockReset().mockResolvedValue({ok: true, savedPath: 'Download/Creelbox/a.mp4', filename: 'a.mp4'})
 	engine.hasCookieFile.mockReset().mockResolvedValue({exists: true})
+	engine.deleteCookieFile.mockReset().mockResolvedValue({ok: true})
 })
 
 afterEach(() => {
@@ -291,6 +292,36 @@ describe('a cookies file', () => {
 		engine.hasCookieFile.mockResolvedValue({exists: false})
 		await shown()
 		await waitFor(() => expect(engine.hasCookieFile).toHaveBeenCalledWith({path: PATH}))
+		expect(await screen.findByText('No cookies file selected')).toBeTruthy()
+	})
+
+	const common = async (): Promise<unknown> => {
+		const res = await window.appApi.settings.get()
+		return res.ok ? res.data.common : null
+	}
+
+	it('is deleted from the phone by "Clear", and used no more', async () => {
+		await shown()
+		await screen.findByText(PATH)
+		click('Clear')
+		expect(await screen.findByText('Cookies cleared')).toBeTruthy()
+		expect(engine.deleteCookieFile.mock.calls).toEqual([[{path: PATH}]])
+		expect(screen.getByText('No cookies file selected')).toBeTruthy()
+		expect(await common()).toMatchObject({cookiesMode: 'off', cookiesPath: ''})
+	})
+
+	it.each([
+		{name: 'is not deleted', answer: async () => ({ok: false})},
+		{name: 'fails to answer', answer: async () => Promise.reject(new Error('plugin gone'))}
+	])('is not called cleared when it $name, so that the user can try again', async ({answer}) => {
+		engine.deleteCookieFile.mockImplementationOnce(answer)
+		await shown()
+		await screen.findByText(PATH)
+		click('Clear')
+		expect(await screen.findByText('Could not delete the cookies file')).toBeTruthy()
+		expect(screen.getByText(PATH)).toBeTruthy()
+		expect(await common()).toMatchObject({cookiesMode: 'file', cookiesPath: PATH})
+		click('Clear')
 		expect(await screen.findByText('No cookies file selected')).toBeTruthy()
 	})
 })

@@ -23,7 +23,7 @@ interface SettingsScreenProps {
 	onChooseSaveFolder: () => Promise<void>
 	cookiesFilePath: string | null
 	onChooseCookieFile: () => Promise<void>
-	onClearCookieFile: () => void
+	onClearCookieFile: () => Promise<void>
 	onRequestSignOutExplore: () => void
 	ytDlpVersion: string
 	onToast: (msg: string) => void
@@ -237,7 +237,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 										Import cookies.txt
 									</button>
 									{cookiesFilePath ? (
-										<button type="button" className="cb-btn-tonal cb-btn-sm danger" onClick={onClearCookieFile}>
+										<button type="button" className="cb-btn-tonal cb-btn-sm danger" onClick={() => void onClearCookieFile()}>
 											Clear
 										</button>
 									) : null}
