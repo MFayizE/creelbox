@@ -136,6 +136,8 @@ class FakeYoutubeDL:
 
     @staticmethod
     def _write(path: str) -> None:
+        if os.path.exists(f"{path}.part"):
+            os.remove(f"{path}.part")
         with open(path, "w", encoding="utf-8") as out:
             out.write(path)
 
@@ -154,7 +156,12 @@ class FakeYoutubeDL:
 
     def prepare_filename(self, info: dict[str, Any]) -> str:
         name = self.params["outtmpl"]
-        return name.replace("%(title).120B", str(info["title"])).replace("%(id)s", str(info["id"])).replace("%(autonumber)s", "00001").replace("%(ext)s", info.get("ext", "mp4"))
+        # Like yt-dlp: a field that is unknown reads "NA", and `|0` gives another word for it.
+        chosen = {"format_id": "NA", "filesize": 0, **(info.get("formats") or [{}])[0]}
+        fields = {"title).120B": info["title"], "id)s": info["id"], "autonumber)s": "00001", "format_id).60B": chosen["format_id"], "filesize|0)s": chosen["filesize"] or 0, "ext)s": info.get("ext", "mp4")}
+        for field, value in fields.items():
+            name = name.replace(f"%({field}", str(value))
+        return name
 
 
 class EngineTest(unittest.TestCase):
@@ -169,13 +176,16 @@ class EngineTest(unittest.TestCase):
         staging = tempfile.TemporaryDirectory()
         self.addCleanup(staging.cleanup)
         self.out_dir = staging.name
+        self.run_id = f"run-{self.id()}"
+        self.addCleanup(engine._cancelled.clear)
 
     def probe(self, url: str = POST, mode: str = "video", **options: Any) -> dict[str, Any]:
         return json.loads(engine.probe(url, playlist_mode=mode, **options))
 
     def download(self, url: str = POST, **options: Any) -> dict[str, Any]:
         self.events: list[dict[str, Any]] = []
-        return json.loads(engine.download("job", url, self.out_dir, progress_cb=lambda raw: self.events.append(json.loads(raw)), **options))
+        run_id = options.pop("run_id", self.run_id)
+        return json.loads(engine.download("job", run_id, url, self.out_dir, progress_cb=lambda raw: self.events.append(json.loads(raw)), **options))
 
     def kinds(self) -> list[str]:
         return [call["kind"] for call in FakeYoutubeDL.calls]
@@ -185,7 +195,8 @@ class EngineTest(unittest.TestCase):
         return [call["params"].get("extractor_args", {}).get("youtube", {}).get("player_client") for call in FakeYoutubeDL.calls]
 
     def saved(self) -> list[str]:
-        return sorted(name for name in os.listdir(self.out_dir) if os.path.isfile(os.path.join(self.out_dir, name)))
+        """The files in the staging folder, without the engine's own note."""
+        return sorted(name for name in os.listdir(self.out_dir) if name != "resume.json" and os.path.isfile(os.path.join(self.out_dir, name)))
 
 
 class ProbePositions(EngineTest):
@@ -347,7 +358,7 @@ class DownloadErrors(EngineTest):
 
     def test_a_download_cancelled_while_it_reads_the_link_is_no_error(self) -> None:
         def page() -> Any:
-            engine.cancel_job("job")
+            engine.cancel_job(self.run_id)
             raise RuntimeError(BOT_CHECK)
 
         FakeYoutubeDL.pages[WATCH] = page
@@ -576,6 +587,170 @@ class MuxableTracks(EngineTest):
                 with self.subTest(name, sdk=sdk):
                     self.assertEqual(len(self.picked([*formats, COMBINED], sdk_int=sdk)), 1)
                     self.assertFalse(self.result["needsMux"])
+
+
+class Runs(EngineTest):
+    """A row runs again after a pause or a retry. A stop belongs to one run, never to the row."""
+
+    def test_a_stop_reaches_only_its_own_run(self) -> None:
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH)
+        engine.cancel_job("r1")
+        self.assertTrue(self.download(WATCH, run_id="r2")["ok"])
+        # It came before the run did, and the run after it did not wash it away.
+        self.assertEqual(self.download(WATCH, run_id="r1")["code"], "cancelled")
+
+    def test_a_late_stop_of_the_run_before_leaves_the_new_run_alone(self) -> None:
+        def page() -> Any:
+            engine.cancel_job("r1")
+            return video("one", webpage_url=WATCH)
+
+        FakeYoutubeDL.pages[WATCH] = page
+        self.assertTrue(self.download(WATCH, run_id="r2")["ok"])
+
+    def test_a_stop_holds_for_the_retry_after_a_failed_merge(self) -> None:
+        # Both requests are one run. The end of the first must not forget the stop.
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH)
+        self.assertTrue(self.download(WATCH, run_id="r1")["ok"])
+        engine.cancel_job("r1")
+        self.assertEqual([self.download(WATCH, run_id="r1", mux_fallback=mode)["code"] for mode in ("compatible", "progressive")], ["cancelled"] * 2)
+
+    def test_the_memory_of_stops_is_bounded(self) -> None:
+        for n in range(2000):
+            engine.cancel_job(f"old-{n}")
+        engine.cancel_job("r1")
+        self.assertLessEqual(len(engine._cancelled), 256)
+        self.assertEqual(self.download(run_id="r1", url=self.page())["code"], "cancelled")
+
+    def test_progress_names_the_run(self) -> None:
+        self.download(self.page(), run_id="r7")
+        self.assertEqual({(event["jobId"], event["runId"]) for event in self.events}, {("job", "r7")})
+
+    def page(self) -> str:
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH)
+        return WATCH
+
+
+class Resume(EngineTest):
+    """What a stopped run leaves behind, and when the next run may go on from it."""
+
+    def stop_midway(self, formats: list[dict[str, Any]], track: int = 1, **options: Any) -> dict[str, Any]:
+        """A run that is stopped while it writes its `track`-th file, which stays behind as a `.part`."""
+        self.run_id += "+"
+        written = 0
+
+        def write(path: str) -> None:
+            nonlocal written
+            written += 1
+            stopped = written == track
+            with open(f"{path}.part" if stopped else path, "w", encoding="utf-8") as out:
+                out.write("bytes")
+            if stopped:
+                engine.cancel_job(self.run_id)
+
+        FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=formats)
+        with mock.patch.object(FakeYoutubeDL, "_write", staticmethod(write)):
+            result = self.download(WATCH, **options)
+        self.assertEqual(result["code"], "cancelled")
+        return result
+
+    def found_by_next_run(self, formats: list[dict[str, Any]], url: str = WATCH, **options: Any) -> list[str]:
+        """The media files that yt-dlp finds when the next run hands over to it."""
+        self.run_id += "+"
+        found: list[list[str]] = []
+        save = FakeYoutubeDL._save
+
+        def look(ydl: FakeYoutubeDL, info: Any) -> None:
+            found.append([name for name in self.saved() if name.startswith(("track_", "media-"))])
+            save(ydl, info)
+
+        FakeYoutubeDL.pages[url] = video("one", webpage_url=url, formats=formats)
+        with mock.patch.object(FakeYoutubeDL, "_save", look):
+            self.result = self.download(url, **options)
+        self.assertTrue(self.result["ok"], self.result)
+        return found[0]
+
+    def test_a_stopped_track_stays_and_the_next_run_goes_on_from_it(self) -> None:
+        self.stop_midway(adaptive("one"))
+        self.assertEqual(self.found_by_next_run(adaptive("one")), ["track_video.mp4.part"])
+
+    def test_a_finished_track_stays_when_the_second_one_is_stopped(self) -> None:
+        self.stop_midway(adaptive("one"), track=2)
+        self.assertEqual(self.found_by_next_run(adaptive("one")), ["track_audio.m4a.part", "track_video.mp4"])
+
+    def test_a_stop_at_the_last_byte_lets_the_file_be_finished(self) -> None:
+        # A complete `.part` cannot be continued: the server answers 416, and yt-dlp gives up.
+        for done, total, left in ((50, 100, "track_video.mp4.part"), (100, 100, "track_video.mp4")):
+            with self.subTest(done=done):
+                self.run_id += "+"
+                save = FakeYoutubeDL._save
+
+                def in_steps(ydl: FakeYoutubeDL, info: Any) -> None:
+                    path = os.path.join(self.out_dir, "track_video.mp4.part")
+                    with open(path, "w", encoding="utf-8") as out:
+                        out.write("bytes")
+                    engine.cancel_job(self.run_id)
+                    for hook in ydl.params["progress_hooks"]:
+                        hook({"status": "downloading", "downloaded_bytes": done, "total_bytes": total})
+                    save(ydl, info)
+
+                FakeYoutubeDL.pages[WATCH] = video("one", webpage_url=WATCH, formats=adaptive("one"))
+                with mock.patch.object(FakeYoutubeDL, "_save", in_steps):
+                    self.assertEqual(self.download(WATCH)["code"], "cancelled")
+                self.assertEqual(self.saved(), [left])
+
+    def test_a_single_file_goes_on_too(self) -> None:
+        for options in ({}, {"audio_only": True}):
+            with self.subTest(options):
+                self.stop_midway([PROGRESSIVE], **options)
+                self.assertEqual(self.found_by_next_run([PROGRESSIVE], **options), ["media-00001-prog-0.mp4.part"])
+
+    def test_bytes_of_anything_else_are_dropped(self) -> None:
+        other = "https://www.youtube.com/watch?v=other"
+        bigger = [{**adaptive("one")[0], "filesize": 999}, adaptive("one")[1]]
+        cases: dict[str, tuple[Any, dict[str, Any]]] = {
+            "another format": (adaptive("two"), {}),
+            "the same format id with another size": (bigger, {}),
+            "another link": (adaptive("one"), {"url": other}),
+            "a single file": ([PROGRESSIVE], {}),
+            "audio only": (adaptive("one"), {"audio_only": True}),
+            "after a failed merge": (adaptive("one"), {"mux_fallback": "progressive"}),
+        }
+        for name, (formats, options) in cases.items():
+            with self.subTest(name):
+                self.stop_midway(adaptive("one"))
+                self.assertEqual(self.found_by_next_run(formats, **options), [])
+
+    def test_bytes_of_another_item_of_the_post_are_dropped(self) -> None:
+        # Instagram gives every item the same format ids.
+        FakeYoutubeDL.pages[POST] = playlist([item(1, adaptive("same")), item(2, adaptive("same"))])
+        self.assertTrue(self.download(item_index=1, item_id="media-1")["ok"])
+        seen: list[list[str]] = []
+        save = FakeYoutubeDL._save
+        with mock.patch.object(FakeYoutubeDL, "_save", lambda ydl, info: (seen.append(self.saved()), save(ydl, info))[1]):
+            self.assertTrue(self.download(item_index=2, item_id="media-2")["ok"])
+        self.assertFalse([name for name in seen[0] if name.startswith("track_")])
+
+    def test_bytes_nobody_can_account_for_are_dropped(self) -> None:
+        for note in (None, "", "[]", "{not json"):
+            with self.subTest(note=note):
+                self.stop_midway(adaptive("one"))
+                path = os.path.join(self.out_dir, "resume.json")
+                if note is None:
+                    os.remove(path)
+                else:
+                    with open(path, "w", encoding="utf-8") as out:
+                        out.write(note)
+                self.assertEqual(self.found_by_next_run(adaptive("one")), [])
+
+    def test_only_media_and_the_cookies_of_this_run_are_kept(self) -> None:
+        self.stop_midway(adaptive("one"))
+        os.makedirs(os.path.join(self.out_dir, "_subs"))
+        for name in ("explore-cookies-1.txt", "explore-cookies-2.txt", "merged.mp4", os.path.join("_subs", "subtitles.en.vtt")):
+            with open(os.path.join(self.out_dir, name), "w", encoding="utf-8") as out:
+                out.write("x")
+        self.found_by_next_run(adaptive("one"), cookiefile=os.path.join(self.out_dir, "explore-cookies-2.txt"))
+        self.assertEqual(self.saved(), ["explore-cookies-2.txt", "track_audio.m4a", "track_video.mp4"])
+        self.assertFalse(os.path.exists(os.path.join(self.out_dir, "_subs")))
 
 
 class MuxFallback(EngineTest):

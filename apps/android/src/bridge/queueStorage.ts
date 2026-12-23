@@ -1,24 +1,25 @@
 import {sourceItemSchema} from '@shared/sourceItem.js'
 import type {QueueItem} from '@shared/types.js'
+import {withStoredHold, type AndroidQueueRow} from './queueHolds.js'
 
 const QUEUE_STORAGE_KEY = 'creelbox:android:queue:v1'
 
 // A stored row whose item cannot be read is still a row for its link.
-function withValidSourceItem(row: QueueItem): QueueItem {
+function withValidSourceItem(row: AndroidQueueRow): AndroidQueueRow {
 	if (!('sourceItem' in row)) return row
 	const {sourceItem, ...rest} = row
 	const parsed = sourceItemSchema.safeParse(sourceItem)
 	return parsed.success ? {...rest, sourceItem: parsed.data} : rest
 }
 
-export function readPersistedQueue(): QueueItem[] {
+export function readPersistedQueue(): AndroidQueueRow[] {
 	try {
 		const raw = window.localStorage.getItem(QUEUE_STORAGE_KEY)
 		if (!raw) return []
 		const parsed: unknown = JSON.parse(raw)
 		if (!Array.isArray(parsed)) return []
 		// A `running` row stays so until the bridge has asked the native side what became of it.
-		return (parsed as QueueItem[]).map(withValidSourceItem)
+		return (parsed as AndroidQueueRow[]).map(row => withStoredHold(withValidSourceItem(row)))
 	} catch {
 		return []
 	}

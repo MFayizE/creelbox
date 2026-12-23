@@ -23,7 +23,9 @@ import zipfile
 from typing import Any, Callable
 
 _cancelled_lock = threading.Lock()
-_cancelled_jobs: set[str] = set()
+# What was told to stop: runs of downloads, which have a name each, and link checks. Oldest first.
+_cancelled: dict[str, None] = {}
+_MAX_CANCELLED = 256
 _overlay_applied = False
 
 
@@ -41,19 +43,24 @@ def _ensure_overlay(overlay_dir: str | None) -> bool:
     return _overlay_applied
 
 
-def _is_cancelled(job_id: str) -> bool:
+def _is_cancelled(run_id: str) -> bool:
     with _cancelled_lock:
-        return job_id in _cancelled_jobs
+        return run_id in _cancelled
 
 
-def cancel_job(job_id: str) -> None:
+def cancel_job(run_id: str) -> None:
+    """Stops one run of a download, also one that has not come here yet, or a link check by its job id."""
     with _cancelled_lock:
-        _cancelled_jobs.add(job_id)
+        _cancelled.pop(run_id, None)
+        _cancelled[run_id] = None
+        while len(_cancelled) > _MAX_CANCELLED:
+            del _cancelled[next(iter(_cancelled))]
 
 
 def clear_cancelled(job_id: str) -> None:
+    """For link checks, whose ids come back. A run of a download is never forgiven: no later run has its name."""
     with _cancelled_lock:
-        _cancelled_jobs.discard(job_id)
+        _cancelled.pop(job_id, None)
 
 
 def engine_info(overlay_dir: str | None = None) -> str:
@@ -674,8 +681,35 @@ def _name_files(info: dict[str, Any], media_ext: str, subtitles: list[dict[str, 
     return stem + media_ext, [{"filePath": sub["filePath"], "filename": stem + sub["suffix"], "mimeType": sub["mimeType"]} for sub in subtitles]
 
 
+_RESUME_NOTE = "resume.json"
+
+
+def _keep_only_partials_of(source: dict[str, Any], out_dir: str, cookiefile: str | None) -> None:
+    """Clears the staging folder, except for what an earlier run left of exactly this `source`.
+
+    yt-dlp goes on from any file of the right name (`continuedl`), so bytes of another format, link or item
+    would end up in the middle of this one.
+    """
+    note = os.path.join(out_dir, _RESUME_NOTE)
+    try:
+        with open(note, encoding="utf-8") as stored:
+            same = json.load(stored) == source
+    except (OSError, ValueError):
+        same = False
+    for entry in list(os.scandir(out_dir)):
+        if cookiefile and os.path.abspath(entry.path) == os.path.abspath(cookiefile):
+            continue
+        if entry.is_dir():
+            shutil.rmtree(entry.path, ignore_errors=True)
+        elif not (same and entry.name.startswith(("track_", "media-"))):
+            os.remove(entry.path)
+    with open(note, "w", encoding="utf-8") as out:
+        json.dump(source, out)
+
+
 def download(
     job_id: str,
+    run_id: str,
     url: str,
     out_dir: str,
     format_selector: str = "",
@@ -695,13 +729,15 @@ def download(
 ) -> str:
     """Download one video. `item_index` (from 1) and `item_id` name one item of a post that holds several.
 
+    `run_id` names this attempt at the queue row `job_id`: a stop is for one run. A stopped run leaves its files
+    in `out_dir`, and the next one goes on from them if it wants the same tracks.
+
     `goal` is the profile's: "smart-tv" prefers H.264 in MP4. `mux_fallback` is for the one retry after the
     phone could not join the tracks: "compatible" asks for H.264 with AAC, "progressive" for one combined file.
     """
     if item_index is not None and not _is_position(item_index):
         return json.dumps({"ok": False, "code": "invalid_item", "message": f"Invalid item position: {item_index!r}"})
     _ensure_overlay(overlay_dir)
-    clear_cancelled(job_id)
     os.makedirs(out_dir, exist_ok=True)
 
     import yt_dlp
@@ -711,6 +747,9 @@ def download(
     saw_first_byte = False
     final_path: dict[str, Any] = {"path": "", "info": None}
 
+    def stopped() -> bool:
+        return _is_cancelled(run_id)
+
     def emit(payload: dict[str, Any], force: bool = False) -> None:
         nonlocal last_emit
         if progress_cb is None:
@@ -719,20 +758,23 @@ def download(
         if not force and (now - last_emit) < 0.08:
             return
         last_emit = now
+        message = {"jobId": job_id, "runId": run_id, **payload}
         try:
             if hasattr(progress_cb, "onProgress"):
-                progress_cb.onProgress(json.dumps(payload))
+                progress_cb.onProgress(json.dumps(message))
             else:
-                progress_cb(json.dumps(payload))
+                progress_cb(json.dumps(message))
         except Exception:
             pass
 
     def make_hook(pct_offset: float, pct_scale: float, fallback_total: float = 0.0) -> Callable[[dict[str, Any]], None]:
         def progress_hook(d: dict[str, Any]) -> None:
             nonlocal saw_first_byte
-            if _is_cancelled(job_id):
-                raise _JobCancelled()
             status = d.get("status")
+            # At the last byte yt-dlp may still give the file its final name: no server continues a complete `.part`.
+            complete = status == "downloading" and d.get("total_bytes") and d.get("downloaded_bytes") == d["total_bytes"]
+            if stopped() and not complete:
+                raise _JobCancelled()
             if status == "downloading":
                 downloaded = float(d.get("downloaded_bytes") or 0)
                 total = float(d.get("total_bytes") or d.get("total_bytes_estimate") or fallback_total or 0)
@@ -751,7 +793,6 @@ def download(
                 saw_first_byte = True
                 emit(
                     {
-                        "jobId": job_id,
                         "status": "downloading",
                         "percent": round(scaled, 1),
                         "speedBps": int(speed),
@@ -790,7 +831,7 @@ def download(
     parsed_sub_langs = [lang.strip() for lang in (subtitle_langs or "").split(",") if lang.strip()]
 
     try:
-        emit({"jobId": job_id, "status": "preparing", "percent": 0.0, "speedBps": 0}, force=True)
+        emit({"status": "preparing", "percent": 0.0, "speedBps": 0}, force=True)
         # 1. Inspect available formats to decide between HD adaptive muxing vs single-file stream
         adaptive_pair: tuple[dict[str, Any], dict[str, Any], bool] | None = None
         info_meta: dict[str, Any] = {}
@@ -800,8 +841,8 @@ def download(
                 return probe_ydl.extract_info(url, download=False)
 
         # Audio-only pulls are inspected too: only this shows that a link is a post with several items.
-        extracted, active_opts = _with_client_fallback(base_opts, inspect, lambda: _is_cancelled(job_id))
-        if _is_cancelled(job_id):
+        extracted, active_opts = _with_client_fallback(base_opts, inspect, stopped)
+        if stopped():
             return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
         if item_index is not None:
             extracted = _find_item(extracted, item_index, item_id)
@@ -830,7 +871,6 @@ def download(
             info_meta = extracted
             emit(
                 {
-                    "jobId": job_id,
                     "status": "downloading",
                     "percent": 1.0,
                     "title": str(extracted.get("title") or ""),
@@ -848,6 +888,8 @@ def download(
                         # Nothing compatible at all: another codec is better than no video.
                         adaptive_pair = _pick_adaptive_pair(fmts, max_height, sdk_int, h264_only=False)
 
+        source: dict[str, Any] = {"url": url, "item": [item_index, item_id], "id": info_meta.get("id")}
+
         # 2. Adaptive HD video + audio download -> hand off both tracks to AndroidMediaMuxer
         if adaptive_pair is not None:
             v_fmt, a_fmt, is_webm = adaptive_pair
@@ -857,22 +899,24 @@ def download(
             a_target = os.path.join(out_dir, f"track_audio.{a_ext}")
             v_expected = float(v_fmt.get("filesize") or v_fmt.get("filesize_approx") or 0)
             a_expected = float(a_fmt.get("filesize") or a_fmt.get("filesize_approx") or 0)
+            source["tracks"] = [[str(f["format_id"]), f.get("ext"), f.get("vcodec"), f.get("acodec"), f.get("filesize")] for f in (v_fmt, a_fmt)]
+            _keep_only_partials_of(source, out_dir, cookiefile)
 
             with yt_dlp.YoutubeDL(
                 {**active_opts, "format": str(v_fmt["format_id"]), "outtmpl": v_target, "progress_hooks": [make_hook(2.0, 0.76, v_expected)]}
             ) as ydl_v:
                 ydl_v.download([url])
-            if _is_cancelled(job_id):
+            if stopped():
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
 
             with yt_dlp.YoutubeDL(
                 {**active_opts, "format": str(a_fmt["format_id"]), "outtmpl": a_target, "progress_hooks": [make_hook(78.0, 0.18, a_expected)]}
             ) as ydl_a:
                 ydl_a.download([url])
-            if _is_cancelled(job_id):
+            if stopped():
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
 
-            emit({"jobId": job_id, "status": "saving", "percent": 98.0, "speedBps": 0}, force=True)
+            emit({"status": "saving", "percent": 98.0, "speedBps": 0}, force=True)
 
             subs, subs_failed = _download_sidecar_subtitles(yt_dlp, url, out_dir, active_opts, parsed_sub_langs, include_auto_subs)
             out_name, sub_files = _name_files(info_meta, ".webm" if is_webm else ".mp4", subs)
@@ -905,10 +949,13 @@ def download(
             if compatible:
                 effective_format = f"best[ext=mp4][vcodec^=avc][acodec^=mp4a]/{effective_format}"
 
+        source["format"] = effective_format
+        _keep_only_partials_of(source, out_dir, cookiefile)
         ydl_opts = {
             **active_opts,
             "format": effective_format,
-            "outtmpl": os.path.join(out_dir, "media-%(autonumber)s.%(ext)s"),
+            # yt-dlp chooses the format only now. With its id and size in the name, another choice starts a new file.
+            "outtmpl": os.path.join(out_dir, "media-%(autonumber)s-%(format_id).60B-%(filesize|0)s.%(ext)s"),
             "progress_hooks": [make_hook(0.0, 0.98)],
         }
 
@@ -917,9 +964,9 @@ def download(
                 fetched = ydl.extract_info(url, download=True)
                 return fetched, ydl.prepare_filename(fetched) if isinstance(fetched, dict) else ""
 
-        (info, prepared_name), _ = _with_client_fallback(ydl_opts, fetch, lambda: _is_cancelled(job_id))
+        (info, prepared_name), _ = _with_client_fallback(ydl_opts, fetch, stopped)
         if True:
-            if _is_cancelled(job_id):
+            if stopped():
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
 
             if item_index is not None:
@@ -929,7 +976,7 @@ def download(
                     return _item_changed()
                 prepared_name = ""
 
-            emit({"jobId": job_id, "status": "saving", "percent": 99.0, "speedBps": 0}, force=True)
+            emit({"status": "saving", "percent": 99.0, "speedBps": 0}, force=True)
 
             resolved = final_path["path"]
             if not resolved or not os.path.isfile(resolved):
@@ -973,8 +1020,6 @@ def download(
     except _JobCancelled:
         return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
     except Exception as exc:
-        if _is_cancelled(job_id):
+        if stopped():
             return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
         return json.dumps({"ok": False, "code": "ytdlp", "message": _error_text(exc)})
-    finally:
-        clear_cancelled(job_id)

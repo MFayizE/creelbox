@@ -23,6 +23,7 @@ export function rowsForPost(row: QueueItem, answer: NativeDownloadResult): Queue
 		lastStatus: null,
 		error: null,
 		finishedAt: null,
+		lastJobId: undefined,
 		artifacts: [],
 		playlistGroupId: row.playlistGroupId ?? answer.playlistTitle,
 		...(entry.sourceItem ? {sourceItem: entry.sourceItem} : {})

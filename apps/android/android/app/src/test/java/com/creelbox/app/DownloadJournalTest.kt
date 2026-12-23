@@ -34,14 +34,17 @@ class DownloadJournalTest {
     }
 
     @Test
-    fun `a second result of a job replaces the first`() {
-        journal().record("one", "old")
-        journal().record("one", "new")
-        assertEquals(listOf("new"), journal().pending())
+    fun `runs of one job do not touch each other's result`() {
+        journal().record("r2", "newer")
+        now += 10
+        journal().record("r1", "older, but written late")
+        assertEquals(listOf("newer", "older, but written late"), journal().pending())
+        journal().ack("r1")
+        assertEquals(listOf("newer"), journal().pending())
     }
 
     @Test
-    fun `job ids cannot leave the folder or collide`() {
+    fun `ids cannot leave the folder or collide`() {
         val ids = listOf("../../evil", "a/b", "a_b", "a:b", "..", "Ü ñ")
         ids.forEach { now += 10; assertTrue(journal().record(it, it)) }
         assertEquals(ids, journal().pending())

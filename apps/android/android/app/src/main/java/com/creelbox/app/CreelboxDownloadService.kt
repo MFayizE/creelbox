@@ -95,7 +95,7 @@ class CreelboxDownloadService : Service() {
         @Volatile
         private var refusalReported = false
 
-        /** Gets the downloads to cancel. */
+        /** Gets the runs to stop. */
         @Volatile
         var onTimeoutHandler: ((List<String>) -> Unit)? = null
 
@@ -189,7 +189,7 @@ class CreelboxDownloadService : Service() {
         fun stopIfIdle() {
             val stop = session.takeStop()
             // A refusal of a later download is news again.
-            if (stop != null || session.activeJobs().isEmpty()) refusalReported = false
+            if (stop != null || session.activeRuns().isEmpty()) refusalReported = false
             (stop?.owner as? Service)?.stopSelf(stop.startId)
         }
 

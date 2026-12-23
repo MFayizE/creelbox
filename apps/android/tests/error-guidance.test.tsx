@@ -13,7 +13,7 @@ vi.mock('@capacitor/core', () => ({
 		getNetworkInfo: vi.fn().mockResolvedValue({connected: true, metered: false}),
 		requestNotificationPermission: vi.fn().mockResolvedValue({granted: true}),
 		warmUp: vi.fn().mockResolvedValue({ok: true, ytDlpVersion: '2026.12.12', pythonVersion: '3.11', overlayActive: false, downloadsDir: ''}),
-		getPendingResults: vi.fn().mockResolvedValue({activeJobIds: [], results: []}),
+		getPendingResults: vi.fn().mockResolvedValue({activeRuns: [], results: []}),
 		ackResult: vi.fn().mockResolvedValue(undefined),
 		stopDownloadService: vi.fn().mockResolvedValue(undefined),
 		getTempCacheStats: vi.fn().mockResolvedValue({bytes: 0, mb: 0}),

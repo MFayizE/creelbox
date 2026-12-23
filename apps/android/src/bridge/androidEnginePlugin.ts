@@ -13,6 +13,7 @@ export interface NativeWarmUpResult {
 
 export interface NativeDownloadProgressEvent {
 	jobId: string
+	runId?: string
 	status: 'preparing' | 'downloading' | 'saving'
 	percent: number
 	speedBps?: number
@@ -42,6 +43,25 @@ export interface NativeDownloadResult {
 	playlistTitle?: string
 }
 
+export interface NativeDownloadRequest {
+	jobId: string
+	/** Names this attempt. No two attempts share a name, also not of the same row. */
+	runId: string
+	url: string
+	formatSelector?: string
+	audioOnly?: boolean
+	subfolder?: string
+	treeUri?: string
+	title?: string
+	maxHeight?: number
+	goal?: VideoGoal
+	cookieFile?: string
+	subtitleLangs?: string
+	includeAutoSubs?: boolean
+	itemIndex?: number
+	itemId?: string
+}
+
 export interface CreelboxEnginePlugin {
 	warmUp(): Promise<NativeWarmUpResult>
 	updateYtDlp(): Promise<{ok: boolean; updated?: boolean; version?: string; message?: string}>
@@ -56,27 +76,13 @@ export interface CreelboxEnginePlugin {
 	chooseFile(): Promise<{cancelled: boolean; path?: string; displayName?: string}>
 	readClipboard(): Promise<{text: string}>
 	probe(options: {url: string; playlistMode?: string; jobId?: string; cookieFile?: string}): Promise<{json: string}>
-	startDownload(options: {
-		jobId: string
-		url: string
-		formatSelector?: string
-		audioOnly?: boolean
-		subfolder?: string
-		treeUri?: string
-		title?: string
-		maxHeight?: number
-		goal?: VideoGoal
-		cookieFile?: string
-		subtitleLangs?: string
-		includeAutoSubs?: boolean
-		itemIndex?: number
-		itemId?: string
-	}): Promise<NativeDownloadResult>
-	cancelJob(options: {jobId: string}): Promise<void>
+	startDownload(options: NativeDownloadRequest): Promise<NativeDownloadResult>
+	/** Stops one run of a download, or without `runId` a link check. `keepPartial` leaves what was downloaded for the next run. */
+	cancelJob(options: {jobId: string; runId?: string; keepPartial?: boolean}): Promise<void>
 	/** Downloads that still run, and stored results not yet acknowledged. Read with `readNativeDownloads`. */
-	getPendingResults(): Promise<{activeJobIds: unknown; results: unknown}>
-	/** Drops the stored result of a job. */
-	ackResult(options: {jobId: string}): Promise<void>
+	getPendingResults(): Promise<{activeRuns: unknown; results: unknown}>
+	/** Drops the stored result of a run. */
+	ackResult(options: {jobId: string; runId?: string}): Promise<void>
 	/** Ends the download service once no download runs. It stays up between downloads until then. */
 	stopDownloadService(): Promise<void>
 	openDownloadsFolder(options?: {treeUri?: string}): Promise<{opened: boolean}>

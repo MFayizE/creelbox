@@ -34,6 +34,18 @@ export function savePersistedSafFolder(folder: PersistedSafFolder | null): void 
 	}
 }
 
+const wifiOnlyListeners = new Set<() => void>()
+
+export function onWifiOnlyChange(listener: () => void): void {
+	wifiOnlyListeners.add(listener)
+}
+
+export function setWifiOnly(enabled: boolean): void {
+	if (enabled === isWifiOnlyEnabled()) return
+	window.localStorage.setItem(WIFI_ONLY_STORAGE_KEY, String(enabled))
+	for (const listener of wifiOnlyListeners) listener()
+}
+
 export function isWifiOnlyEnabled(): boolean {
 	try {
 		return window.localStorage.getItem(WIFI_ONLY_STORAGE_KEY) === 'true'

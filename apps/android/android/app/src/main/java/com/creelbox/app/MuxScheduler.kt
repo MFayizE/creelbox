@@ -21,6 +21,9 @@ internal fun interface SampleSink {
     fun write(track: Int, data: ByteBuffer, size: Int, timeUs: Long, flags: Int)
 }
 
+/** The user stopped the download while its tracks were joined. */
+internal class MergeStopped : Exception("Download cancelled")
+
 /** A buffer that grows to the largest sample met, up to [ceiling]. */
 internal class SampleBuffer(declaredSize: Int, private val ceiling: Int = CEILING) {
     var data: ByteBuffer = ByteBuffer.allocate(declaredSize.coerceIn(minOf(FLOOR, ceiling), ceiling))
@@ -55,10 +58,13 @@ internal object MuxScheduler {
      *
      * [forwardOnly] is for WebM, whose times may not go back. MP4 must keep them as they are: stored in
      * decode order, B-frames are shown earlier than the frame before them.
+     *
+     * Throws [MergeStopped] as soon as [isCancelled] says so.
      */
-    fun copy(tracks: List<SampleTrack>, buffer: SampleBuffer, forwardOnly: Boolean, sink: SampleSink) {
+    fun copy(tracks: List<SampleTrack>, buffer: SampleBuffer, forwardOnly: Boolean, isCancelled: () -> Boolean, sink: SampleSink) {
         val written = LongArray(tracks.size)
         while (true) {
+            if (isCancelled()) throw MergeStopped()
             val next = tracks.indices.filter { tracks[it].hasSample }.minByOrNull { tracks[it].timeUs } ?: return
             val track = tracks[next]
             val size = buffer.fill(track)

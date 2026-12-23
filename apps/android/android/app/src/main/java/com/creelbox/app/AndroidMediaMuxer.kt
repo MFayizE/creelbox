@@ -15,7 +15,8 @@ import java.nio.ByteBuffer
  */
 object AndroidMediaMuxer {
 
-    fun mux(videoFile: File, audioFile: File, outputFile: File, isWebm: Boolean): File {
+    /** Deletes [outputFile] again if this fails, or if [isCancelled] ends it with [MergeStopped]. */
+    fun mux(videoFile: File, audioFile: File, outputFile: File, isWebm: Boolean, isCancelled: () -> Boolean): File {
         if (outputFile.exists()) outputFile.delete()
         val videoExtractor = MediaExtractor()
         val audioExtractor = MediaExtractor()
@@ -36,7 +37,8 @@ object AndroidMediaMuxer {
             MuxScheduler.copy(
                 listOf(ExtractorTrack(videoExtractor), ExtractorTrack(audioExtractor)),
                 SampleBuffer(maxOf(declaredSampleSize(videoFormat), declaredSampleSize(audioFormat))),
-                forwardOnly = isWebm
+                forwardOnly = isWebm,
+                isCancelled = isCancelled
             ) { track, data, size, timeUs, flags ->
                 info.set(0, size, timeUs, flags)
                 output.writeSampleData(outTracks[track], data, info)
@@ -47,12 +49,10 @@ object AndroidMediaMuxer {
             outputFile.delete()
             throw e
         } finally {
-            try {
-                muxer?.release()
-            } catch (_: Exception) {
-            }
-            videoExtractor.release()
-            audioExtractor.release()
+            // None of these may hide why the merge failed.
+            runCatching { muxer?.release() }
+            runCatching { videoExtractor.release() }
+            runCatching { audioExtractor.release() }
         }
     }
 

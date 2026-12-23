@@ -6,7 +6,7 @@ import java.security.MessageDigest
 
 /**
  * How downloads ended, kept until the queue has taken note. The queue lives in the page, which
- * Android may destroy while a download goes on. One file per job, each written whole or not at all.
+ * Android may destroy while a download goes on. One file per run, each written whole or not at all.
  */
 internal class DownloadJournal(
     private val dir: File,
@@ -14,16 +14,16 @@ internal class DownloadJournal(
     private val maxAgeMs: Long = 30L * 24 * 60 * 60 * 1000,
     private val clock: () -> Long = System::currentTimeMillis
 ) {
-    // Any job id is a safe and unique file name this way.
-    private fun fileOf(jobId: String): File {
-        val hash = MessageDigest.getInstance("SHA-256").digest(jobId.toByteArray())
+    // Any id is a safe and unique file name this way.
+    private fun fileOf(runId: String): File {
+        val hash = MessageDigest.getInstance("SHA-256").digest(runId.toByteArray())
         return File(dir, hash.joinToString("") { "%02x".format(it) } + ".json")
     }
 
     /** False when it could not be stored. */
-    fun record(jobId: String, json: String): Boolean {
+    fun record(runId: String, json: String): Boolean {
         synchronized(LOCK) {
-            val target = fileOf(jobId)
+            val target = fileOf(runId)
             val draft = File(dir, "${target.name}.tmp")
             try {
                 dir.mkdirs()
@@ -32,7 +32,7 @@ internal class DownloadJournal(
                     it.fd.sync()
                 }
                 draft.setLastModified(clock())
-                // Replaces an older result of the job. Windows, where the unit tests may run, needs it gone first.
+                // Windows, where the unit tests may run, needs it gone first.
                 val stored = draft.renameTo(target) || (target.delete() && draft.renameTo(target))
                 if (!stored) draft.delete()
                 prune()
@@ -55,8 +55,8 @@ internal class DownloadJournal(
         }
     }
 
-    fun ack(jobId: String): Unit = synchronized(LOCK) {
-        fileOf(jobId).delete()
+    fun ack(runId: String): Unit = synchronized(LOCK) {
+        fileOf(runId).delete()
     }
 
     private fun prune(): List<File> {

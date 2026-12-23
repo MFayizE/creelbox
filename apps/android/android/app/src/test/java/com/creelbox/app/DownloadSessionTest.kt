@@ -14,9 +14,11 @@ class DownloadSessionTest {
     private val session = DownloadSession()
     private val service = Any()
 
+    private fun begin(jobId: String, runId: String = "$jobId-1") = session.begin(jobId, runId)
+
     /** A job is running and its service is up. */
     private fun running(jobId: String, startId: Int = 1) {
-        assertTrue(session.begin(jobId))
+        assertTrue(begin(jobId))
         assertTrue(session.requestStart())
         assertTrue(session.started(service, startId))
     }
@@ -26,7 +28,7 @@ class DownloadSessionTest {
         running("one")
         session.end("one")
         assertNull(session.takeStop())
-        session.begin("two")
+        begin("two")
         assertFalse("already up: no second start, which Android refuses in the background", session.requestStart())
         assertTrue(session.whileOn { })
     }
@@ -59,7 +61,7 @@ class DownloadSessionTest {
         session.attach()
         session.end("one")
         assertNull(session.takeStop())
-        session.begin("two")
+        begin("two")
         assertFalse(session.requestStart())
         session.end("two")
         session.release()
@@ -81,7 +83,7 @@ class DownloadSessionTest {
         session.end("one")
         session.release()
         assertEquals("the stop names the start it is for, so Android ignores it after a newer one", 1, session.takeStop()?.startId)
-        session.begin("two")
+        begin("two")
         assertTrue(session.requestStart())
         assertTrue(session.started(service, 2))
         session.release()
@@ -91,7 +93,7 @@ class DownloadSessionTest {
 
     @Test
     fun `work that ends before Android delivers the start is stopped on delivery, not before`() {
-        session.begin("one")
+        begin("one")
         assertTrue(session.requestStart())
         session.end("one")
         session.release()
@@ -107,7 +109,7 @@ class DownloadSessionTest {
         session.release()
         session.takeStop()
         val next = Any()
-        session.begin("two")
+        begin("two")
         assertTrue(session.requestStart())
         session.destroyed(service)
         assertFalse("the new start is still on its way", session.requestStart())
@@ -126,7 +128,7 @@ class DownloadSessionTest {
 
     @Test
     fun `a refused start can be tried again`() {
-        session.begin("one")
+        begin("one")
         assertTrue(session.requestStart())
         assertFalse(session.requestStart())
         session.startRefused()
@@ -136,22 +138,21 @@ class DownloadSessionTest {
     @Test
     fun `after the time limit nothing restarts the service until a new download begins`() {
         running("one")
-        assertEquals(listOf("one"), session.timedOut())
-        assertTrue(session.endedByTimeout("one"))
+        assertEquals(listOf("one-1"), session.timedOut())
+        assertEquals(Halt.TIMEOUT, session.haltOf("one-1"))
         assertFalse(session.whileOn { })
         assertFalse("the last progress of the stopped download", session.requestStart())
         session.end("one")
-        assertFalse(session.endedByTimeout("one"))
-        session.begin("two")
+        begin("two")
+        assertNull(session.haltOf("two-1"))
         assertTrue(session.requestStart())
     }
 
     @Test
     fun `the time limit also stops a download that still waits for a thread`() {
-        session.begin("one")
+        begin("one")
         session.timedOut()
-        assertTrue(session.isCancelled("one"))
-        assertTrue(session.endedByTimeout("one"))
+        assertEquals(Halt.TIMEOUT, session.haltOf("one-1"))
     }
 
     @Test
@@ -165,24 +166,88 @@ class DownloadSessionTest {
 
     @Test
     fun `one job cannot run twice at the same time`() {
-        assertTrue(session.begin("one"))
-        assertFalse(session.begin("one"))
-        assertEquals(listOf("one"), session.activeJobs())
+        assertTrue(begin("one"))
+        assertFalse(begin("one"))
+        assertEquals(mapOf("one" to "one-1"), session.activeRuns())
         session.end("one")
-        assertTrue(session.begin("one"))
+        assertTrue(begin("one"))
     }
 
     @Test
-    fun `a cancel reaches a download that still waits for a thread, and not the next run`() {
-        session.begin("one")
-        session.cancel("one")
-        assertTrue(session.isCancelled("one"))
+    fun `a stop reaches a run that still waits for a thread, and not the next run of the job`() {
+        begin("one", "r1")
+        session.halt("r1", Halt.CANCEL)
+        assertEquals(Halt.CANCEL, session.haltOf("r1"))
         session.end("one")
-        session.begin("one")
-        assertFalse(session.isCancelled("one"))
-        session.cancel("probe-1")
-        session.begin("probe-1")
-        assertFalse(session.isCancelled("probe-1"))
+        begin("one", "r2")
+        assertNull(session.haltOf("r2"))
+        session.halt("r1", Halt.CANCEL)
+        assertNull("nor when it arrives late", session.haltOf("r2"))
+    }
+
+    @Test
+    fun `a stop that comes before its run still counts, and only for that run`() {
+        session.halt("r1", Halt.PAUSE)
+        begin("one", "r1")
+        begin("two", "r2")
+        assertEquals(Halt.PAUSE, session.haltOf("r1"))
+        assertNull(session.haltOf("r2"))
+    }
+
+    @Test
+    fun `a job whose last run still stops does not start another`() {
+        begin("one", "r1")
+        session.halt("r1", Halt.PAUSE)
+        assertFalse(begin("one", "r2"))
+        assertEquals(mapOf("one" to "r1"), session.activeRuns())
+        session.end("one")
+        assertTrue(begin("one", "r2"))
+    }
+
+    @Test
+    fun `a pause, a cancel and the time limit are told apart, and a cancel wins`() {
+        for ((given, expected) in listOf(
+            listOf(Halt.PAUSE) to Halt.PAUSE,
+            listOf(Halt.PAUSE, Halt.CANCEL) to Halt.CANCEL,
+            listOf(Halt.CANCEL, Halt.PAUSE) to Halt.CANCEL,
+            listOf(Halt.TIMEOUT, Halt.CANCEL) to Halt.CANCEL,
+            listOf(Halt.TIMEOUT, Halt.PAUSE) to Halt.PAUSE
+        )) {
+            val runId = given.joinToString()
+            given.forEach { session.halt(runId, it) }
+            assertEquals(runId, expected, session.haltOf(runId))
+        }
+        assertEquals(listOf("timeout", "paused", "cancelled"), Halt.values().map { it.code })
+        assertEquals(listOf(true, true, false), Halt.values().map { it.keepsPartial })
+    }
+
+    @Test
+    fun `the end of a run sees a cancel that came at the last moment`() {
+        begin("one", "r1")
+        session.halt("r1", Halt.PAUSE)
+        session.halt("r1", Halt.CANCEL)
+        var seen: Halt? = null
+        session.end("one") { seen = it }
+        assertEquals(Halt.CANCEL, seen)
+        assertEquals(emptyMap<String, String>(), session.activeRuns())
+    }
+
+    @Test
+    fun `what a job left behind is only touched while it does not run`() {
+        begin("one", "r1")
+        val touched = mutableListOf<String>()
+        session.whenIdle("one") { touched += "one" }
+        session.whenIdle("two") { touched += "two" }
+        session.end("one")
+        session.whenIdle("one") { touched += "one, later" }
+        assertEquals(listOf("two", "one, later"), touched)
+    }
+
+    @Test
+    fun `the memory of stops is bounded, and keeps the newest`() {
+        (1..1000).forEach { session.halt("r$it", Halt.CANCEL) }
+        assertNull(session.haltOf("r1"))
+        assertEquals(Halt.CANCEL, session.haltOf("r1000"))
     }
 
     @Test
@@ -196,7 +261,7 @@ class DownloadSessionTest {
         repeat(200) { round ->
             starts.set(0)
             stops.set(0)
-            together { n -> session.begin("$round-$n"); if (session.requestStart()) starts.incrementAndGet() }
+            together { n -> begin("$round-$n"); if (session.requestStart()) starts.incrementAndGet() }
             assertEquals(1, starts.get())
             assertTrue(session.started(service, round))
             session.release()
