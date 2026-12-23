@@ -112,6 +112,11 @@ export function projectProbeFailure(error: AppState['wizardError']): Partial<App
 	return {wizardStep: 'error', formatsLoading: false, playlistProbeLoading: false, playlistProbeProgress: null, wizardError: error, wizardErrorOrigin: 'formats', wizardFormatsDegraded: null}
 }
 
+// A share link gives way to its page, which is what can be downloaded.
+function resolvedLinkPatch({resolvedLink}: ProbeResult): Pick<Partial<AppState>, 'wizardUrl'> {
+	return resolvedLink === undefined ? {} : {wizardUrl: resolvedLink}
+}
+
 // A single-video probe lands on the Format screen pre-selected from the active
 // download profile. A retry of the same run (`firstProbe` false: bot wall,
 // cookies) keeps the user's edits; only a pick the new probe no longer offers
@@ -126,6 +131,7 @@ export function projectVideoProbeResult(probe: Extract<ProbeResult, {kind: 'vide
 	return {
 		wizardStep: 'formats',
 		wizardMode: 'single',
+		...resolvedLinkPatch(probe),
 		...probeFields,
 		...selection,
 		wizardFormatsDegraded: degraded ?? null,
@@ -138,7 +144,7 @@ export function projectVideoProbeResult(probe: Extract<ProbeResult, {kind: 'vide
 		wizardThumbnail: thumbnail,
 		wizardDuration: duration,
 		wizardChapters: probe.chapters ?? [],
-		wizardUrlStartSeconds: urlStartSeconds(state.wizardUrl),
+		wizardUrlStartSeconds: urlStartSeconds(probe.resolvedLink ?? state.wizardUrl),
 		wizardPart: keepEdits ? state.wizardPart : null,
 		wizardVideoId: probe.videoId ?? '',
 		wizardUploader: probe.uploader ?? '',
@@ -204,6 +210,7 @@ export function projectPlaylistProbeResult(probe: Extract<ProbeResult, {kind: 'p
 	return {
 		wizardStep: 'playlistItems',
 		wizardMode: 'playlist',
+		...resolvedLinkPatch(probe),
 		wizardExtractor: probe.extractor,
 		wizardExtractorKey: probe.extractorKey,
 		wizardWebpageUrl: probe.webpageUrl,

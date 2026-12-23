@@ -1,4 +1,4 @@
-import {singleWebLink} from '@shared/clipboardLinks.js'
+import {singleWebLink} from './clipboardLinks.js'
 
 // An `creelbox://` link is an untrusted caller: any web page or app can open one.
 // The one form it may take is `creelbox://open?url=<percent-encoded http(s) link>`,
@@ -21,6 +21,19 @@ export function buildCreelboxLink(url: string): string {
 	return `${CREELBOX_LINK_SCHEME}://${OPEN_ACTION}?url=${encodeURIComponent(url)}`
 }
 
+/**
+ * A web link from outside Creelbox: one http(s) URL without a login or hidden
+ * characters, both of which can make a link look like another. Null for anything else.
+ * @public apps/android uses it, which knip does not scan.
+ */
+export function handedOverLink(text: string): string | null {
+	if (text.length > MAX_LINK_LENGTH || /\p{Cc}/u.test(text)) return null
+	const url = singleWebLink(text)
+	if (url === null) return null
+	const {username, password} = new URL(url)
+	return username || password ? null : url
+}
+
 export function parseCreelboxLink(raw: string): CreelboxLinkParse {
 	if (raw.length > MAX_LINK_LENGTH) return reject('tooLong')
 	let link: URL
@@ -36,7 +49,7 @@ export function parseCreelboxLink(raw: string): CreelboxLinkParse {
 	if (link.username || link.password || link.port || link.hash) return reject('extraParts')
 	const params = [...link.searchParams]
 	if (params.length !== 1 || params[0]?.[0] !== 'url') return reject('wrongParams')
-	const url = singleWebLink(params[0][1])
+	const url = handedOverLink(params[0][1])
 	return url === null ? reject('notAWebLink') : {ok: true, url}
 }
 

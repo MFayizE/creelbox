@@ -88,22 +88,12 @@ class CreelboxInsetsPlugin : Plugin() {
     companion object {
         private val instanceRef = AtomicReference<CreelboxInsetsPlugin?>(null)
         private val pendingSharedRef = AtomicReference<Pair<String, String>?>(null)
-        private val urlRegex = Regex("""https?://\S+""", RegexOption.IGNORE_CASE)
 
         fun handleIntent(intent: Intent?) {
             if (intent == null) return
             when (intent.action) {
-                Intent.ACTION_SEND -> {
-                    val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim() ?: return
-                    val extracted = urlRegex.find(sharedText)?.value ?: sharedText
-                    deliver(extracted, "share")
-                }
-                Intent.ACTION_VIEW -> {
-                    val dataString = intent.dataString?.trim() ?: return
-                    if (dataString.startsWith("creelbox://", ignoreCase = true)) {
-                        deliver(dataString, "deeplink")
-                    }
-                }
+                Intent.ACTION_SEND -> IncomingLinks.shared(intent.getStringExtra(Intent.EXTRA_TEXT))?.let { deliver(it, "share") }
+                Intent.ACTION_VIEW -> IncomingLinks.opened(intent.dataString)?.let { deliver(it, "deeplink") }
             }
         }
 

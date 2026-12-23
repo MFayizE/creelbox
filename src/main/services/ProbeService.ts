@@ -30,6 +30,8 @@ import {buildMockProbeResult} from './probeMockResult.js'
 import {summarizeProbeResult} from './probeResultSummary.js'
 import {mediaTagsField, resolveTimestamp, resolveUploadDate, resolveUploader, upgradeThumbnailScheme} from './probeInfoFields.js'
 import {mapPlaylistEntries} from './probePlaylistEntries.js'
+import {isPrivateHostname} from './privateHostname.js'
+import type {ResolveShareLink} from './shareLink.js'
 import {parseProbeJsonOutput, parseProbeProgressLine} from './probeOutput.js'
 import type {ProbeInfoJsonCache} from './ProbeInfoJsonCache.js'
 import {degradationIsTransient, deriveDegraded, detectProbeDegradationSignals, isRateLimited, type ProbeSignal} from './probeDegradation.js'
@@ -90,6 +92,8 @@ export interface ProbeServiceOptions {
 	exploreSession?: ExploreSignInCheck
 	// Fills the sizes a site leaves out (formatSizeLookup). Absent: none are looked up.
 	formatSizes?: (formats: readonly YtDlpFormat[], signal: AbortSignal) => Promise<LookedUpSizes>
+	// The page behind a link yt-dlp has no extractor for (shareLink). Absent: such a link fails.
+	resolveShareLink?: ResolveShareLink
 	// How many probes run at once (ProbeSlots). Absent: no limit.
 	slots?: ProbeSlots
 	// Where a listing enumerated signed in is charged against its site's
@@ -222,10 +226,17 @@ function mapProbeAttempt(attempt: ProbeAttemptResult, url: string, logContext: R
 	return {kind: 'video', result, video: info, final}
 }
 
-function safeHttpUrl(value: string): string | null {
+function isUnsupportedUrl(result: Result<ProbeResult, ProbeError>): boolean {
+	return !result.ok && result.error.kind === 'ytdlp' && result.error.error.kind === 'unsupportedUrl'
+}
+
+// Where a page may redirect to: a web page without a login, and into a private
+// network only from there (the user's own server).
+function safeRedirect(value: string, from: string): string | null {
 	try {
 		const parsed = new URL(value)
-		return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null
+		if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.username || parsed.password) return null
+		return isPrivateHostname(parsed.hostname) && !isPrivateHostname(new URL(from).hostname) ? null : parsed.toString()
 	} catch {
 		return null
 	}
@@ -256,6 +267,7 @@ export class ProbeService extends EventEmitter {
 	private readonly exploreGate: ExploreGate | undefined
 	private readonly exploreSession: ExploreSignInCheck | undefined
 	private readonly formatSizes: ProbeServiceOptions['formatSizes']
+	private readonly resolveShareLink: ResolveShareLink | undefined
 	private readonly slots: ProbeSlots | undefined
 	private readonly listingCharges: Pick<LaunchGate, 'chargeListing'> | undefined
 	private readonly startIdentity: ((url: string) => StartDecision) | undefined
@@ -272,6 +284,7 @@ export class ProbeService extends EventEmitter {
 		this.exploreGate = options?.exploreGate
 		this.exploreSession = options?.exploreSession
 		this.formatSizes = options?.formatSizes
+		this.resolveShareLink = options?.resolveShareLink
 		this.slots = options?.slots
 		this.listingCharges = options?.listingCharges
 		this.startIdentity = options?.startIdentity
@@ -324,13 +337,13 @@ export class ProbeService extends EventEmitter {
 		}
 		try {
 			if (this.mockMode) return ok(buildMockProbeResult(url))
-			if (!this.slots) return opts.admit && !opts.admit() ? fail<ProbeResult, ProbeError>(PROBE_DEFERRED) : await this.probeNow(url, opts, controller.signal)
+			if (!this.slots) return opts.admit && !opts.admit() ? fail<ProbeResult, ProbeError>(PROBE_DEFERRED) : await this.probeLink(url, opts, controller.signal)
 			// The site whose cooldown held the last run, which a redirect may have made another than the link's.
 			let heldBy: string | null = null
 			let pacedUntil: number | null = null
 			const attempt = (): Promise<Result<ProbeResult, ProbeError>> => {
 				pacedUntil = null
-				return this.probeNow(
+				return this.probeLink(
 					url,
 					opts,
 					controller.signal,
@@ -346,6 +359,19 @@ export class ProbeService extends EventEmitter {
 			this.inFlight.delete(controller)
 			if (ownerKey && this.inFlightByKey.get(ownerKey) === controller) this.inFlightByKey.delete(ownerKey)
 		}
+	}
+
+	// A link yt-dlp does not support may be a share link: then the page it leads to is probed, once.
+	private async probeLink(url: string, opts: ProbeOptions, signal: AbortSignal, onHeld?: (site: string) => void, onPaced?: (until: number) => void): Promise<Result<ProbeResult, ProbeError>> {
+		const first = await this.probeNow(url, opts, signal, onHeld, onPaced)
+		if (!this.resolveShareLink || !isUnsupportedUrl(first)) return first
+		const page = await this.resolveShareLink(url, signal)
+		if (signal.aborted) return fail(PROBE_CANCELLED.error)
+		if (page === null || page === url) return first
+		logger.info('Probe goes on with the page behind the link', {from: safeUrlForLog(url), to: safeUrlForLog(page)})
+		const second = await this.probeNow(page, opts, signal, onHeld, onPaced)
+		if (second.ok) return ok({...second.data, resolvedLink: page})
+		return isUnsupportedUrl(second) ? first : second
 	}
 
 	private async probeNow(url: string, opts: ProbeOptions, signal: AbortSignal, onHeld: (site: string) => void = () => undefined, onPaced: (until: number) => void = () => undefined): Promise<Result<ProbeResult, ProbeError>> {
@@ -581,9 +607,9 @@ export class ProbeService extends EventEmitter {
 			if (!isUrlRedirect(info)) return attempt
 			const next = info.url
 			if (!next || next === currentUrl) return attempt
-			const safeNext = safeHttpUrl(next)
+			const safeNext = safeRedirect(next, currentUrl)
 			if (!safeNext) {
-				logger.warn('Probe redirect blocked — non-http(s) target', {from: safeUrlForLog(currentUrl), depth})
+				logger.warn('Probe redirect blocked — not a public web page', {from: safeUrlForLog(currentUrl), depth})
 				return attempt
 			}
 			logger.info('Probe redirect', {from: safeUrlForLog(currentUrl), to: safeUrlForLog(safeNext), depth, playlistMode, playlistScope: playlistScopeRequestForLog(playlistScope)})

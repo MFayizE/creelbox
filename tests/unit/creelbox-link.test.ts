@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vite-plus/test'
-import {creelboxLinkArgs, buildCreelboxLink, parseCreelboxLink} from '@main/linkScheme/creelboxLink.js'
+import {creelboxLinkArgs, buildCreelboxLink, parseCreelboxLink} from '@shared/creelboxLink.js'
 
 const VIDEO = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 
@@ -42,6 +42,12 @@ describe('parseCreelboxLink', () => {
 		['a fragment', `creelbox://open?url=${encodeURIComponent(VIDEO)}#x`, 'extraParts'],
 		['a file url', `creelbox://open?url=${encodeURIComponent('file:///etc/passwd')}`, 'notAWebLink'],
 		['a javascript url', `creelbox://open?url=${encodeURIComponent('javascript:alert(1)')}`, 'notAWebLink'],
+		['a content url', `creelbox://open?url=${encodeURIComponent('content://media/1')}`, 'notAWebLink'],
+		['a login inside the link', `creelbox://open?url=${encodeURIComponent('https://me:secret@example.com/v')}`, 'notAWebLink'],
+		['a user name inside the link', `creelbox://open?url=${encodeURIComponent('https://example.com@evil.com/')}`, 'notAWebLink'],
+		['a line break inside the link', `creelbox://open?url=${encodeURIComponent(`${VIDEO}\r\nX: y`)}`, 'notAWebLink'],
+		['a hidden character inside the link', `creelbox://open?url=${encodeURIComponent(`${VIDEO}\u0000`)}`, 'notAWebLink'],
+		['broken percent encoding', 'creelbox://open?url=%E0%A4%A', 'notAWebLink'],
 		['a nested creelbox link', `creelbox://open?url=${encodeURIComponent(buildCreelboxLink(VIDEO))}`, 'notAWebLink'],
 		['text around the link', `creelbox://open?url=${encodeURIComponent(`watch ${VIDEO}`)}`, 'notAWebLink'],
 		['two links in one value', `creelbox://open?url=${encodeURIComponent(`${VIDEO} ${VIDEO}`)}`, 'notAWebLink'],

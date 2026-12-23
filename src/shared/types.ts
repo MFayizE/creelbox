@@ -503,6 +503,7 @@ interface ProbeCommon {
 	// Renderer uses this to default the wizard to audio-only mode without
 	// making the user override the format picker every time.
 	isAudioOnlySource: boolean
+	resolvedLink?: string // the page behind the probed share link, which yt-dlp itself cannot open
 	// Set when the probe only succeeded with the Explore session; the jobs it
 	// produces must run signed in too.
 	auth?: JobAuth

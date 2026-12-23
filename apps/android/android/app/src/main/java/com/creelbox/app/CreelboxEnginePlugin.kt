@@ -61,6 +61,7 @@ class CreelboxEnginePlugin : Plugin() {
     override fun load() {
         super.load()
         current = this
+        executor.execute { cookieFiles(context) }
         CreelboxDownloadService.onTimeoutHandler = { runIds ->
             runIds.forEach { cancelInEngine(it) }
             emit("fgsTimeout", JSObject().apply { put("timedOut", true) })
@@ -217,24 +218,17 @@ class CreelboxEnginePlugin : Plugin() {
         val cookieFile = call.getString("cookieFile")?.trim()?.takeIf { it.isNotEmpty() }
 
         executor.execute {
-            var tempExploreCookie: File? = null
             try {
-                val effectiveCookie = cookieFile ?: writeScopedExploreCookieFile(url)?.also { tempExploreCookie = it }?.absolutePath
-                val raw = engineModule().callAttr(
-                    "probe",
-                    url,
-                    overlayDir(),
-                    playlistMode,
-                    jobId,
-                    qjsPath(),
-                    effectiveCookie
-                ).toString()
+                val page = resolveLink(url)
+                val raw = withCookies(page, cookieFile) { cookies ->
+                    engineModule().callAttr("probe", page, overlayDir(), playlistMode, jobId, qjsPath(), cookies).toString()
+                }
                 call.resolve(JSObject().apply { put("json", raw) })
+            } catch (e: NotDownloaded) {
+                call.resolve(JSObject().apply { put("json", e.result.toString()) })
             } catch (e: Exception) {
                 Log.e(TAG, "probe failed for $url", e)
                 call.reject("Probe failed: ${e.message}", e)
-            } finally {
-                tempExploreCookie?.delete()
             }
         }
     }
@@ -288,7 +282,6 @@ class CreelboxEnginePlugin : Plugin() {
 
         executor.execute {
             val stagingDir = stagingDirOf(jobId)
-            var exploreCookie: File? = null
             val stopped = { session.haltOf(runId) != null }
             var result = failure("download", "Download failed")
             CreelboxDownloadService.startOrUpdate(
@@ -328,13 +321,14 @@ class CreelboxEnginePlugin : Plugin() {
                     }
                 }
 
-                val effectiveCookie = cookieFile ?: writeScopedExploreCookieFile(url, stagingDir)?.also { exploreCookie = it }?.absolutePath
-                fun fetch(muxFallback: String): JSONObject {
+                val page = resolveLink(url)
+                if (stopped()) throw MergeStopped()
+                fun fetch(muxFallback: String): JSONObject = withCookies(page, cookieFile) { cookies ->
                     val raw = engineModule().callAttr(
                         "download",
                         jobId,
                         runId,
-                        url,
+                        page,
                         stagingDir.absolutePath,
                         formatSelector,
                         audioOnly,
@@ -342,7 +336,7 @@ class CreelboxEnginePlugin : Plugin() {
                         progressCallback,
                         qjsPath(),
                         maxHeight,
-                        effectiveCookie,
+                        cookies,
                         subtitleLangs,
                         includeAutoSubs,
                         itemIndex,
@@ -352,7 +346,7 @@ class CreelboxEnginePlugin : Plugin() {
                         muxFallback
                     ).toString()
                     val answer = JSONObject(raw)
-                    if (answer.optBoolean("ok", false)) return answer
+                    if (answer.optBoolean("ok", false)) return@withCookies answer
                     // A post is not a failure: the queue swaps this row for one per item.
                     throw NotDownloaded(
                         if (answer.optString("code") == "multi_item") JSObject(raw)
@@ -416,7 +410,6 @@ class CreelboxEnginePlugin : Plugin() {
                 if (result.optString("code") != "multi_item" && !journal.record(runId, result.toString())) {
                     Log.w(TAG, "Could not store the result of $jobId")
                 }
-                exploreCookie?.delete()
                 session.end(jobId) { halt ->
                     if (!failed || halt?.keepsPartial != true) stagingDir.deleteRecursively()
                 }
@@ -430,7 +423,7 @@ class CreelboxEnginePlugin : Plugin() {
 
     private fun stagingDirOf(jobId: String) = File(File(context.filesDir, "staging"), DownloadSession.folderOf(jobId))
 
-    /** The engine's answer when it saved nothing. */
+    /** The engine's answer when there is no result. */
     private class NotDownloaded(val result: JSObject) : Exception()
 
     /** The finished file, after joining its two tracks if it came as such. */
@@ -930,38 +923,21 @@ class CreelboxEnginePlugin : Plugin() {
         return savedCount
     }
 
-    private fun writeScopedExploreCookieFile(urlString: String, targetDir: File? = null): File? {
-        return try {
-            val uri = Uri.parse(urlString)
-            val host = uri.host?.lowercase() ?: return null
-            // Never extract Google/YouTube cookies from WebView (blocked by Google OAuth policy)
-            if (host.endsWith("google.com") || host.endsWith("youtube.com") || host.endsWith("youtu.be")) {
-                return null
-            }
-            val rawCookie = CookieManager.getInstance().getCookie(urlString) ?: return null
-            if (rawCookie.isBlank()) return null
-            val pairs = rawCookie.split(";").mapNotNull { part ->
-                val idx = part.indexOf('=')
-                if (idx <= 0) null
-                else part.substring(0, idx).trim() to part.substring(idx + 1).trim()
-            }.filter { it.first.isNotEmpty() }
-            if (pairs.isEmpty()) return null
+    /** The page behind a share or short link. Everything after this is about that page. */
+    private fun resolveLink(url: String): String {
+        val raw = engineModule().callAttr("resolve_link", url, overlayDir()).toString()
+        val answer = JSONObject(raw)
+        if (answer.optBoolean("ok", false)) return answer.getString("url")
+        throw NotDownloaded(JSObject(raw))
+    }
 
-            val dir = targetDir ?: context.cacheDir
-            val out = File(dir, "explore-cookies-${System.nanoTime()}.txt")
-            val secure = if (uri.scheme.equals("https", ignoreCase = true)) "TRUE" else "FALSE"
-            val domain = if (host.startsWith(".")) host else ".$host"
-            val lines = buildString {
-                appendLine("# Netscape HTTP Cookie File")
-                for ((name, value) in pairs) {
-                    appendLine("$domain\tTRUE\t/\t$secure\t0\t$name\t$value")
-                }
-            }
-            out.writeText(lines)
-            out
-        } catch (_: Exception) {
-            null
-        }
+    /** Runs [block] with a file of the cookies that belong to the site of [url], or null. */
+    private fun <T> withCookies(url: String, cookieFile: String?, block: (String?) -> T): T {
+        val imported = cookieFile?.let { CookieFiles.imported(it, File(context.filesDir, "cookies")) }?.readText()
+        // yt-dlp says what is wrong with a file that is no cookie file.
+        val text = if (imported != null && !SiteCookies.isReadable(imported)) imported
+        else SiteCookies.forUrl(url, imported) { CookieManager.getInstance().getCookie(it) }
+        return cookieFiles(context).use(text, block)
     }
 
     private fun copyToSafFolder(
@@ -1046,6 +1022,18 @@ class CreelboxEnginePlugin : Plugin() {
         private val pyLock = Any()
         private val executor = Executors.newFixedThreadPool(4, engineThreads("creelbox-engine"))
         private val cancelExecutor = Executors.newSingleThreadExecutor(engineThreads("creelbox-cancel"))
+
+        private var cookieFiles: CookieFiles? = null
+
+        /** Clears what a killed app left behind the first time it is asked, when no run can have a file yet. */
+        private fun cookieFiles(context: Context): CookieFiles = synchronized(session) {
+            cookieFiles ?: CookieFiles(File(context.noBackupFilesDir, "run-cookies")).also { files ->
+                files.sweep()
+                // Where earlier versions put them.
+                context.cacheDir.listFiles { file -> file.name.startsWith("explore-cookies-") }?.forEach { it.delete() }
+                cookieFiles = files
+            }
+        }
 
         @Volatile
         private var current: CreelboxEnginePlugin? = null
