@@ -237,8 +237,10 @@ describe('what the user is told', () => {
 		localStorage.setItem('creelbox:android:settings:v1', JSON.stringify({common: {cookiesMode: 'file', cookiesPath: '/data/cookies.txt'}}))
 		refuse(INSTAGRAM_LOGIN)
 		const notice = await inspect(POST)
-		expect(notice.textContent).toMatch(/import a fresh one/i)
-		expect(buttons(notice)).toEqual(['Cookie settings', 'Try again'])
+		await waitFor(() => {
+			expect(notice.textContent).toMatch(/import a fresh one/i)
+			expect(buttons(notice)).toEqual(['Cookie settings', 'Try again'])
+		})
 	})
 
 	it('offers no Explore where the user has hidden it', async () => {
