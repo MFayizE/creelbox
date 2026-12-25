@@ -2,7 +2,8 @@ import {vi} from 'vite-plus/test'
 import type {AppApi} from '@shared/api.js'
 import type {AppSettings, DependencyDiagnostic, DependencyId, QueueItem, WarmUpOutput} from '@shared/types.js'
 import {defaultAppSettings} from '@shared/constants.js'
-import {ok} from '@shared/result.js'
+import {updateSettingsSchema} from '@shared/schemas.js'
+import {ok, type Result} from '@shared/result.js'
 
 function runnableDeps(): Record<DependencyId, DependencyDiagnostic> {
 	const make = (id: DependencyId): DependencyDiagnostic => ({id, state: 'runnable', source: {kind: 'managed', channel: 'default', provider: 'github', url: 'mock'}, resolvedPath: `/mock/${id}`, attempts: []})
@@ -20,7 +21,7 @@ interface BuildMockOptions {
 }
 
 export function buildMockAppApi(options: BuildMockOptions = {}): AppApi {
-	const settings = buildMockSettings(options.settings)
+	let currentSettings = buildMockSettings(options.settings)
 	return {
 		app: {
 			warmUp: vi.fn().mockResolvedValue(ok(defaultWarmUp)),
@@ -60,7 +61,18 @@ export function buildMockAppApi(options: BuildMockOptions = {}): AppApi {
 			pause: vi.fn().mockResolvedValue(ok({paused: true})),
 			resume: vi.fn().mockResolvedValue(ok({resumed: false}))
 		},
-		settings: {get: vi.fn().mockResolvedValue(ok(settings)), update: vi.fn().mockResolvedValue(ok(settings)), onChanged: vi.fn(() => () => undefined)},
+		settings: {
+			get: vi.fn(() => Promise.resolve(ok(currentSettings))),
+			update: vi.fn((patch: Parameters<AppApi['settings']['update']>[0]): Promise<Result<AppSettings>> => {
+				const parsed = updateSettingsSchema.safeParse(patch)
+				if (!parsed.success) {
+					return Promise.resolve({ok: false, error: {code: 'validation', message: parsed.error.issues[0]?.message ?? 'invalid settings patch'}})
+				}
+				currentSettings = {...currentSettings, common: {...currentSettings.common, ...(parsed.data.common ?? {})}, playlist: {...currentSettings.playlist, ...(parsed.data.playlist ?? {})}, profiles: {...currentSettings.profiles, ...(parsed.data.profiles ?? {})}}
+				return Promise.resolve(ok(currentSettings))
+			}),
+			onChanged: vi.fn(() => () => undefined)
+		},
 		hotkey: {getState: vi.fn().mockResolvedValue({ok: true, data: {accelerator: 'CommandOrControl+Shift+D', registered: true}}), testPress: vi.fn().mockResolvedValue(ok(undefined)), rendererReady: vi.fn().mockResolvedValue(ok(undefined))},
 		links: {rendererReady: vi.fn().mockResolvedValue(ok(undefined))},
 		shell: {openFolder: vi.fn().mockResolvedValue(ok({opened: true})), openExternal: vi.fn().mockResolvedValue(ok({opened: true})), openBinariesDir: vi.fn().mockResolvedValue(ok({opened: true}))},

@@ -1,6 +1,7 @@
 import type {AppApi} from '@shared/api.js'
 import type {AppSettings, DependencyDiagnostic, DependencyId, ProbeProgressEvent, ProgressEvent, QueueActionSkippedItem, QueueItem, QueueOutputTargetChangeItemResult, QueueSchedulerEventPayload, QueueSnapshotPayload, StatusEvent, UpdateAvailablePayload, WarmUpOutput, WarmupProgressEvent} from '@shared/types.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
+import {selectClearCompletedIds, selectClearFailedAndCancelledIds, selectPauseTarget, selectResumeTarget} from '@shared/queueCommandTargets.js'
 import {looksLikeUrl, mockPlaylistItemCount, mockProbeErrorKind, shouldMockPlaylistProbe} from './dev/browserMockUrls.js'
 import {admitAgainstLive, canApplyQueueActionToItem} from '@shared/queueActions.js'
 import {illegalTransition, transition, type QueueEvent} from '@shared/queueTransition.js'
@@ -553,14 +554,15 @@ export function installBrowserMock(): void {
 				},
 				pause: ({itemId}) => {
 					const item = queueItemById.get(itemId)
-					if (item?.status === QUEUE_STATUS.running) setQueueItem({...item, status: QUEUE_STATUS.pausedActive})
-					else if (item?.status === QUEUE_STATUS.pending) setQueueItem({...item, status: QUEUE_STATUS.pausedHeld})
+					const nextStatus = selectPauseTarget(item)
+					if (item && nextStatus) setQueueItem({...item, status: nextStatus})
 					return Promise.resolve({ok: true, data: undefined} as const)
 				},
 				resume: ({itemId}) => {
 					const item = queueItemById.get(itemId)
-					if (item?.status === QUEUE_STATUS.pausedActive || item?.status === QUEUE_STATUS.pausedHeld) {
-						setQueueItem({...item, status: QUEUE_STATUS.pending})
+					const nextStatus = selectResumeTarget(item)
+					if (item && nextStatus) {
+						setQueueItem({...item, status: nextStatus})
 						maybeStartNextQueueItem()
 					}
 					return Promise.resolve({ok: true, data: undefined} as const)
@@ -580,15 +582,11 @@ export function installBrowserMock(): void {
 				},
 				retry: () => Promise.resolve({ok: true, data: undefined} as const),
 				clearCompleted: () => {
-					for (const item of [...queueItems]) {
-						if (item.status === QUEUE_STATUS.done) removeQueueItem(item.id)
-					}
+					for (const id of selectClearCompletedIds(queueItems)) removeQueueItem(id)
 					return Promise.resolve({ok: true, data: undefined} as const)
 				},
 				clearFailedAndCancelled: () => {
-					for (const item of [...queueItems]) {
-						if (item.status === QUEUE_STATUS.error || item.status === QUEUE_STATUS.cancelled) removeQueueItem(item.id)
-					}
+					for (const id of selectClearFailedAndCancelledIds(queueItems)) removeQueueItem(id)
 					return Promise.resolve({ok: true, data: undefined} as const)
 				},
 				undoRemove: () => Promise.resolve({ok: true, data: {restored: 0}} as const),

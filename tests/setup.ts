@@ -36,3 +36,18 @@ if (typeof window !== 'undefined' && !window.localStorage) {
 		Object.defineProperty(window, 'localStorage', {configurable: true, get: () => jsdomWindow.localStorage})
 	}
 }
+
+// Block unmocked external network calls in tests while allowing localhost
+// fixture servers (M-310). Tests that need external responses should stub
+// globalThis.fetch explicitly.
+const originalFetch = globalThis.fetch
+if (typeof originalFetch === 'function') {
+	globalThis.fetch = (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+		const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+		const isLocal = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i.test(rawUrl)
+		if (!isLocal) {
+			return Promise.reject(new Error(`External network call blocked in tests: ${rawUrl}`))
+		}
+		return originalFetch(input, init)
+	}
+}
