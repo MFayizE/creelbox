@@ -22,7 +22,15 @@ function handleAndroidBackButton(): boolean {
 }
 
 async function bootstrapAndroid(): Promise<void> {
-	await ensureAppBridge({mode: 'android', userAgent: navigator.userAgent, hasAppApi: () => 'appApi' in window && window.appApi !== undefined, installBrowserMock: () => undefined, installCapacitorBridge: installAndroidBridge})
+	await ensureAppBridge({
+		mode: 'android',
+		userAgent: navigator.userAgent,
+		hasAppApi: () => 'appApi' in window && window.appApi !== undefined,
+		installBrowserMock: () => undefined,
+		installCapacitorBridge: () => {
+			installAndroidBridge()
+		}
+	})
 
 	await startCapacitorRuntime({
 		onBackAction: handleAndroidBackButton,

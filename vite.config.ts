@@ -55,10 +55,11 @@ const STAGED_CHECK = `bash -lc 'set -e; fmt_args=(); lint_args=(); for f in "$@"
 
 export default defineConfig({
 	test: {
+		coverage: {provider: 'v8', reporter: ['text-summary', 'lcov'], include: ['src/main/services/**', 'src/shared/**']},
 		projects: [
-			{resolve: {alias: testAlias}, test: {name: 'node', globals: true, include: ['tests/**/*.test.ts'], exclude: [...configDefaults.exclude, I18N_COMPLETE_TESTS], environment: 'node', setupFiles: ['tests/setup.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}},
+			{resolve: {alias: testAlias}, test: {name: 'node', globals: true, include: ['tests/**/*.test.ts'], exclude: [...configDefaults.exclude, I18N_COMPLETE_TESTS], environment: 'node', setupFiles: ['tests/setup.node.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}},
 			{resolve: {alias: testAlias}, test: {name: 'jsdom', globals: true, include: ['tests/**/*.test.tsx'], exclude: [...configDefaults.exclude, I18N_COMPLETE_TESTS], environment: 'jsdom', setupFiles: ['tests/setup.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}},
-			{resolve: {alias: testAlias}, test: {name: 'i18n-complete', globals: true, include: [`${I18N_COMPLETE_TESTS}/*.test.{ts,tsx}`], environment: 'node', setupFiles: ['tests/setup.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}}
+			{resolve: {alias: testAlias}, test: {name: 'i18n-complete', globals: true, include: [`${I18N_COMPLETE_TESTS}/*.test.{ts,tsx}`], environment: 'node', setupFiles: ['tests/setup.node.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}}
 		]
 	},
 	run: {tasks: {'quality-gate': {command: 'bun run packages:check', dependsOn: CHECK_GATES, cache: false}}},

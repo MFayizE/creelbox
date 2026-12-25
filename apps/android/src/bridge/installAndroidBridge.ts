@@ -653,10 +653,16 @@ function createNativeAndroidApi(): AndroidAppApi {
 	}
 }
 
-export function installAndroidBridge(): void {
+export function installAndroidBridge(): () => void {
 	if (!isNativeAndroidEngineAvailable()) {
 		throw new Error('Creelbox native engine plugin (CreelboxEngine) is unavailable on this device.')
 	}
+
+	const prevPlatformAttr = document.documentElement.dataset.platform
+	const prevPlatform = window.platform
+	const prevAppVersion = window.appVersion
+	const prevRuntimeInfo = window.runtimeInfo
+	const prevAppApi = window.appApi
 
 	document.documentElement.dataset.platform = 'android'
 	window.platform = 'android'
@@ -664,4 +670,13 @@ export function installAndroidBridge(): void {
 	window.runtimeInfo = {arch: 'arm64', osVersion: navigator.userAgent, installChannel: null, systemLanguage: navigator.language || 'en'}
 
 	window.appApi = createNativeAndroidApi() as unknown as AppApi
+
+	return () => {
+		if (prevPlatformAttr === undefined) delete document.documentElement.dataset.platform
+		else document.documentElement.dataset.platform = prevPlatformAttr
+		window.platform = prevPlatform
+		window.appVersion = prevAppVersion
+		window.runtimeInfo = prevRuntimeInfo
+		window.appApi = prevAppApi
+	}
 }
