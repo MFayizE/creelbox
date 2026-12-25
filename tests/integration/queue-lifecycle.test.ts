@@ -20,19 +20,12 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {describe, expect, it, vi, beforeEach, afterEach} from 'vite-plus/test'
-import {EventEmitter} from 'node:events'
 import {QueueService} from '@main/services/QueueService.js'
 import {QueueStore} from '@main/stores/QueueStore.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
 import {ok} from '@shared/result.js'
 import {makeItem} from '../shared/fixtures.js'
-
-class FakeDownloadService extends EventEmitter {
-	start = vi.fn()
-	cancel = vi.fn()
-	pause = vi.fn()
-	resume = vi.fn()
-}
+import {createFakeDownloadService} from '../helpers/fakeDownloadService.js'
 
 function jobResult(jobId = `job-${Math.random().toString(36).slice(2)}`) {
 	return ok({job: {id: jobId, url: '', outputDir: '/tmp', status: 'running', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()}})
@@ -50,7 +43,7 @@ async function tempUserData(): Promise<string> {
 // fresh QueueStore pointed at the persisted dir, and a fresh QueueService
 // that calls init() to hydrate from disk.
 async function boot(dir: string, normalCap = 1, ceiling = 4) {
-	const ds = new FakeDownloadService()
+	const ds = createFakeDownloadService()
 	// Default behavior: every start succeeds with a stable jobId derived from
 	// the call count so the test can attribute downstream events. Tests can
 	// override per scenario.

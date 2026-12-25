@@ -1,13 +1,13 @@
 // @vitest-environment node
 
 import {describe, expect, it, vi} from 'vite-plus/test'
-import {EventEmitter} from 'node:events'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {QueueService} from '@main/services/QueueService.js'
 import {QueueStore} from '@main/stores/QueueStore.js'
 import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
+import {createFakeDownloadService} from '../helpers/fakeDownloadService.js'
 import {queueItemSchema} from '@shared/queueItemSchema.js'
 import {ok} from '@shared/result.js'
 import {makeItem} from '../shared/fixtures.js'
@@ -16,13 +16,6 @@ import type {QueueItem} from '@shared/types.js'
 import type {YtDlpResult} from '@main/services/YtDlp.js'
 
 vi.mock('@main/utils/diskSpace', () => ({checkDiskSpace: vi.fn().mockResolvedValue({ok: true, freeBytes: 1e12, requiredBytes: 0})}))
-
-class FakeDownloadService extends EventEmitter {
-	start = vi.fn()
-	cancel = vi.fn()
-	pause = vi.fn()
-	resume = vi.fn()
-}
 
 function fakeStore() {
 	return createFakeQueueStore()
@@ -33,7 +26,7 @@ function jobResult(jobId = 'job-1') {
 }
 
 function startedService() {
-	const ds = new FakeDownloadService()
+	const ds = createFakeDownloadService()
 	ds.start.mockResolvedValue(jobResult())
 	const qs = new QueueService(fakeStore(), ds as unknown as DownloadService)
 	return {qs, ds}
@@ -52,7 +45,7 @@ describe('QueueService — job auth', () => {
 	})
 
 	it('starts a row on a site that starts signed in by the site’s default, and says so', async () => {
-		const ds = new FakeDownloadService()
+		const ds = createFakeDownloadService()
 		ds.start.mockResolvedValue(jobResult())
 		const qs = new QueueService(fakeStore(), ds as unknown as DownloadService, undefined, undefined, undefined, undefined, undefined, {decide: () => ({site: 'instagram', auth: 'exploreSession', basis: 'siteDefault'})})
 
@@ -63,7 +56,7 @@ describe('QueueService — job auth', () => {
 	})
 
 	it('restarts a row its safety launch pinned anonymous as anonymous, whatever its site says', async () => {
-		const ds = new FakeDownloadService()
+		const ds = createFakeDownloadService()
 		ds.start.mockResolvedValue(jobResult())
 		const qs = new QueueService(fakeStore(), ds as unknown as DownloadService, undefined, undefined, undefined, undefined, undefined, {decide: () => ({site: 'instagram', auth: 'exploreSession', basis: 'siteDefault'})})
 
@@ -116,7 +109,7 @@ describe('QueueService — job auth', () => {
 
 describe('QueueService — identity of a started job (R17)', () => {
 	function serviceWithCache() {
-		const ds = new FakeDownloadService()
+		const ds = createFakeDownloadService()
 		ds.start.mockResolvedValue(jobResult())
 		const cache = {resolve: vi.fn().mockResolvedValue('/cache/probe.info.json'), delete: vi.fn().mockResolvedValue(undefined)}
 		const qs = new QueueService(fakeStore(), ds as unknown as DownloadService, undefined, undefined, undefined, cache as never)
@@ -158,7 +151,7 @@ describe('QueueService — download-time escalation', () => {
 			snapshots.push(structuredClone(items))
 			return Promise.resolve(ok(undefined))
 		})
-		const ds = new FakeDownloadService()
+		const ds = createFakeDownloadService()
 		ds.start.mockResolvedValue(jobResult('job-1'))
 		const qs = new QueueService(store, ds as unknown as DownloadService)
 		qs.add([makeItem({id: 'a', status: 'pending'})])
@@ -178,7 +171,7 @@ describe('QueueService — download-time escalation', () => {
 			snapshots.push(structuredClone(items))
 			return Promise.resolve(ok(undefined))
 		})
-		const ds = new FakeDownloadService()
+		const ds = createFakeDownloadService()
 		ds.start.mockResolvedValue(jobResult('job-1'))
 		const qs = new QueueService(store, ds as unknown as DownloadService)
 		qs.add([makeItem({id: 'a', status: 'pending'})])

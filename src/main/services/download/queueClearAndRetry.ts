@@ -1,12 +1,13 @@
 import {admitAgainstLive} from '@shared/queueActions.js'
+import {selectClearCompletedIds, selectClearFailedAndCancelledIds} from '@shared/queueCommandTargets.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
 
 export type ClearScope = 'done' | 'failed-and-cancelled'
 
 export function isClearableForScope(item: QueueItem, scope: ClearScope): boolean {
-	if (scope === 'done') return item.status === QUEUE_STATUS.done
-	return item.status === QUEUE_STATUS.cancelled || item.status === QUEUE_STATUS.error
+	if (scope === 'done') return selectClearCompletedIds([item]).length === 1
+	return selectClearFailedAndCancelledIds([item]).length === 1
 }
 
 /** Removes the scope's rows one by one; returns each with the index it had, for Undo. */
