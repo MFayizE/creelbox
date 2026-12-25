@@ -22,6 +22,7 @@ jobs:
   # `Android gate` check must report on every PR and every push to main so
   # non-Android PRs never deadlock waiting for a check that never started.
   changes:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -188,6 +189,7 @@ jobs:
           retention-days: 7
 
   android-gate:
+    timeout-minutes: 5
     name: Android gate
     if: ${{ always() }}
     needs: [changes, android-web-smoke, android-apk-smoke]

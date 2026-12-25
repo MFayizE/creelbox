@@ -19,6 +19,7 @@ permissions: {}
 
 jobs:
   nightly:
+    timeout-minutes: 45
     name: Nightly
     # The called workflow's `changes` job reads earlier runs and the pull
     # request's files; a called workflow gets no more than its caller grants.
@@ -30,6 +31,7 @@ jobs:
     with:
       run: nightly
   notify:
+    timeout-minutes: 5
     name: Report nightly result
     needs: nightly
     # always() runs this job on failure too; the steps gate on the suite's

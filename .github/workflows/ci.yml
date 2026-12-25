@@ -29,6 +29,7 @@ jobs:
 
   # Every gate of `bun run check` except the unit tests, which run below.
   gates:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     env:
       CHECK_TESTS_SEPARATELY: '1'
@@ -53,6 +54,7 @@ jobs:
         run: bun run check
 
   test:
+    timeout-minutes: 20
     name: test (linux ${{ matrix.shard }})
     runs-on: ubuntu-latest
     strategy:
@@ -88,6 +90,7 @@ jobs:
   # (formatting, tooling parity, i18n catalogs, package packing) is
   # platform-independent and already covered above.
   test-windows:
+    timeout-minutes: 30
     name: test (windows ${{ matrix.shard }})
     runs-on: windows-latest
     strategy:
@@ -122,6 +125,7 @@ jobs:
   # The required context: passes only when every part above passed, so a
   # skipped or cancelled part fails it too.
   check:
+    timeout-minutes: 15
     name: check
     if: always()
     needs: [gates, test, test-windows]

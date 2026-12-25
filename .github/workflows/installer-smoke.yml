@@ -43,6 +43,7 @@ jobs:
   # Skips this suite on a change that cannot affect it; see
   # .github/actions/app-changes for what counts.
   changes:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -51,7 +52,7 @@ jobs:
     outputs:
       run: ${{ steps.changes.outputs.run }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/actions
@@ -61,15 +62,16 @@ jobs:
           scope: installer
 
   build:
+    timeout-minutes: 45
     name: Build Windows installer
     needs: changes
     if: ${{ needs.changes.outputs.run == 'true' }}
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -120,7 +122,7 @@ jobs:
         shell: bash
         run: |
           echo "::warning::Windows Defender flagged the packed output or the pinned FFmpeg package for ${GITHUB_REF_NAME}. The release was NOT blocked. Verify the binaries; if FFmpeg is flagged, approve a clean package (dev-docs/ffmpeg-packages.md)."
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer
           path: |
@@ -132,11 +134,12 @@ jobs:
           retention-days: 7
 
   cold-smoke:
+    timeout-minutes: 30
     name: Cold-state install
     needs: build
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: installer
           path: ./installer
@@ -264,7 +267,7 @@ jobs:
 
       - name: Upload crash dumps + analysis
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: crash-dump-cold
           path: ${{ runner.temp }}/CrashDumps/
@@ -272,7 +275,7 @@ jobs:
 
       - name: Upload runtime smoke logs
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtime-smoke-logs
           path: |
@@ -283,11 +286,12 @@ jobs:
           retention-days: 7
 
   cycle-smoke:
+    timeout-minutes: 30
     name: 1x install/uninstall cycle
     needs: build
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: installer
           path: ./installer
@@ -315,7 +319,7 @@ jobs:
 
       - name: Upload crash dumps on failure
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: crash-dump-cycle
           path: ${{ runner.temp }}/CrashDumps/
@@ -324,12 +328,13 @@ jobs:
   # The required check: passes only when the filter ran and, if the suite had
   # to run, every job above passed (see .github/actions/suite-gate).
   gate:
+    timeout-minutes: 5
     name: Windows installer gate
     needs: [changes, build, cold-smoke, cycle-smoke]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/actions
@@ -340,13 +345,14 @@ jobs:
           run: ${{ needs.changes.outputs.run }}
 
   registry-latest-gate:
+    timeout-minutes: 10
     name: electron-builder dist-tag advisory
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - name: Compare installed electron-builder vs registry latest
@@ -362,6 +368,7 @@ jobs:
           fi
 
   publish-windows:
+    timeout-minutes: 15
     # Uploads Windows artifacts (Setup + Portable + blockmap + latest.yml) to
     # the GitHub Release. Only runs on tag pushes, only after smoke is green.
     # Creates a draft release if one doesn't exist yet (idempotent — a parallel
@@ -374,7 +381,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: installer
           path: ./dist

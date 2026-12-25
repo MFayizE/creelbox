@@ -13,11 +13,12 @@ permissions:
 
 jobs:
   verify-version:
+    timeout-minutes: 10
     # Root of every desktop job: skipping it on dispatch skips them all.
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Ensure tag matches package version and release branch
@@ -47,16 +48,17 @@ jobs:
           echo "Releasing version $PACKAGE_VERSION"
 
   quality-gate:
+    timeout-minutes: 20
     needs: verify-version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
@@ -99,11 +101,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -140,7 +142,7 @@ jobs:
           fi
       - name: Upload startup verdicts
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: startup-verdicts-${{ matrix.os }}
           path: ${{ runner.temp }}/creelbox-startup-logs
@@ -148,6 +150,7 @@ jobs:
           retention-days: 14
 
   prepare-release:
+    timeout-minutes: 10
     # Pre-create a single draft release for this tag before any publisher runs.
     # Without this, the parallel mac/linux `build` matrix jobs each call
     # electron-publisher-github's getOrCreateRelease(), which lists releases
@@ -164,7 +167,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Ensure single draft release exists for this tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -200,7 +203,7 @@ jobs:
     env:
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -231,11 +234,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
@@ -332,6 +335,7 @@ jobs:
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber SHA256SUMS
 
   build:
+    timeout-minutes: 45
     # Windows is built separately by the Windows Installer workflow
     # (.github/workflows/installer-smoke.yml) so it can be smoke-tested
     # before publish. mac/linux still build + publish here via dist:release.
@@ -351,8 +355,8 @@ jobs:
             dist-cmd: dist:release:mac
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -434,7 +438,7 @@ jobs:
           exit "$status"
       - name: Upload runtime smoke logs
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtime-smoke-logs-${{ matrix.os }}
           path: |
@@ -445,12 +449,13 @@ jobs:
           retention-days: 7
 
   publish-release:
+    timeout-minutes: 15
     needs: [build, build-android, upload-flatpak, startup-gate]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set release title and notes
         # Hand-written user-facing notes live in CHANGELOG.md, keyed by version
         # (e.g. `## 0.3.5`). Extract that section from main, then append the
@@ -665,6 +670,7 @@ jobs:
           gh release edit "$REF_NAME" --draft=false $EXTRA
 
   fetch-flatpak-source:
+    timeout-minutes: 15
     # The Flatpak is built from the Linux tarball on the release, which is still
     # a draft here, and drafts are invisible to a read-only token. This job only
     # downloads the tarball, so the write token never reaches build-flatpak's
@@ -682,13 +688,14 @@ jobs:
             --repo "${GITHUB_REPOSITORY}" \
             --pattern Creelbox-linux-x64.tar.gz \
             --dir flatpak-source
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flatpak-source
           path: flatpak-source/Creelbox-linux-x64.tar.gz
           if-no-files-found: error
 
   build-flatpak:
+    timeout-minutes: 45
     # Builds the Flatpak, signs it into Creelbox's own Flatpak repo (deployed to
     # GitHub Pages by `publish-flatpak-repo` for stable tags) and builds the
     # release bundle, which carries that repo so `flatpak update` works after a
@@ -709,13 +716,13 @@ jobs:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
       options: --privileged
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Need full tag history so render-flatpak-manifest.py can read tagger
           # dates of prior v* tags to render the metainfo <releases> block.
           fetch-depth: 0
           fetch-tags: true
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: flatpak-source
           path: flatpak
@@ -783,27 +790,28 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then extra+=(--no-bundle-remote); fi
           bash scripts/flatpak/publish-repo.sh --repo repo --site flatpak-site/flatpak --url "$FLATPAK_REPO_URL" \
             --gpg-key "$FLATPAK_GPG_KEY" --gpg-homedir "$FLATPAK_GNUPGHOME" --bundle creelbox.flatpak "${extra[@]}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: creelbox-x86_64.flatpak
           path: creelbox.flatpak
           if-no-files-found: error
       - name: Upload Flatpak repo artifact
         if: ${{ !contains(github.ref_name, '-') }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flatpak-site
           path: flatpak-site/flatpak
           if-no-files-found: error
 
   upload-flatpak:
+    timeout-minutes: 15
     needs: build-flatpak
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: creelbox-x86_64.flatpak
           path: flatpak-artifact
@@ -825,6 +833,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publish-flatpak-repo:
+    timeout-minutes: 15
     # Creelbox's Flatpak repo on GitHub Pages — the Flatpak counterpart of the
     # Scoop bucket and Homebrew tap. Installed copies pick the release up with
     # `flatpak update` or GNOME Software. Stable releases only, and only after
@@ -837,7 +846,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: flatpak-site
           path: new-flatpak
@@ -865,6 +874,7 @@ jobs:
           git push origin gh-pages
 
   publish-scoop:
+    timeout-minutes: 10
     needs: publish-release
     # Skip for pre-release tags (e.g. v0.4.0-beta.1) — only stable releases
     # bump the public Scoop bucket.
@@ -872,7 +882,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout bucket
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: MFayizE/scoop-bucket
           token: ${{ secrets.WINGET_TOKEN }}
@@ -925,13 +935,14 @@ jobs:
           git push
 
   publish-homebrew:
+    timeout-minutes: 10
     needs: publish-release
     # Skip for pre-release tags — only stable releases bump the Homebrew tap.
     if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout tap
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: MFayizE/homebrew-creelbox
           token: ${{ secrets.WINGET_TOKEN }}

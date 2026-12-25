@@ -24,6 +24,7 @@ jobs:
   # Skips this suite on a change that cannot affect it; see
   # .github/actions/app-changes for what counts.
   changes:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -32,7 +33,7 @@ jobs:
     outputs:
       run: ${{ steps.changes.outputs.run }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/actions
@@ -56,11 +57,11 @@ jobs:
             build_cmd: bun run dist:linux:dir
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
@@ -159,7 +160,7 @@ jobs:
 
       - name: Upload startup verdicts
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cold-start-logs-${{ matrix.label }}
           path: ${{ runner.temp }}/creelbox-cold-logs
@@ -169,12 +170,13 @@ jobs:
   # The required check: passes only when the filter ran and, if the suite had
   # to run, every job above passed (see .github/actions/suite-gate).
   gate:
+    timeout-minutes: 5
     name: Cold start gate
     needs: [changes, cold-start]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/actions

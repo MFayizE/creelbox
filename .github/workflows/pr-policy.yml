@@ -27,6 +27,7 @@ permissions:
 
 jobs:
   pr-policy:
+    timeout-minutes: 5
     name: pr-policy
     runs-on: ubuntu-latest
     steps:
