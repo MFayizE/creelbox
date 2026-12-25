@@ -3,23 +3,7 @@ name: Android CI
 on:
   push:
     branches: [main]
-    paths:
-      - 'apps/android/**'
-      - 'src/shared/**'
-      - 'src/renderer/**'
-      - 'package.json'
-      - 'bun.lock'
-      - 'scripts/check-android-release-config.ts'
-      - '.github/workflows/android-ci.yml'
   pull_request:
-    paths:
-      - 'apps/android/**'
-      - 'src/shared/**'
-      - 'src/renderer/**'
-      - 'package.json'
-      - 'bun.lock'
-      - 'scripts/check-android-release-config.ts'
-      - '.github/workflows/android-ci.yml'
   workflow_dispatch:
 
 concurrency:
@@ -34,8 +18,40 @@ permissions:
   contents: read
 
 jobs:
+  # Job-level path filtering (never workflow-level `paths:`): the required
+  # `Android gate` check must report on every PR and every push to main so
+  # non-Android PRs never deadlock waiting for a check that never started.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.android == 'true' }}
+    steps:
+      - if: ${{ github.event_name == 'push' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: filter
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            android:
+              - 'apps/android/**'
+              - 'src/shared/**'
+              - 'src/renderer/**'
+              - 'package.json'
+              - 'bun.lock'
+              - 'scripts/check-android-release-config.ts'
+              - '.github/workflows/android-ci.yml'
+
   android-web-smoke:
     name: Android web & smoke tests
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -86,6 +102,8 @@ jobs:
 
   android-apk-smoke:
     name: Android APK build & smoke
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -171,14 +189,16 @@ jobs:
 
   android-gate:
     name: Android gate
-    if: always()
-    needs: [android-web-smoke, android-apk-smoke]
+    if: ${{ always() }}
+    needs: [changes, android-web-smoke, android-apk-smoke]
     runs-on: ubuntu-latest
     steps:
-      - name: Require both Android smoke jobs to succeed
-        env:
-          WEB_RESULT: ${{ needs.android-web-smoke.result }}
-          APK_RESULT: ${{ needs.android-apk-smoke.result }}
-        run: |
-          echo "android-web-smoke=$WEB_RESULT android-apk-smoke=$APK_RESULT"
-          test "$WEB_RESULT" = "success" -a "$APK_RESULT" = "success"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/actions/suite-gate
+          persist-credentials: false
+      - uses: ./.github/actions/suite-gate
+        with:
+          suite: Android CI
+          needs: ${{ toJSON(needs) }}
+          run: ${{ needs.changes.outputs.run }}
