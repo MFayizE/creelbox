@@ -298,6 +298,7 @@ class CreelboxEnginePlugin : Plugin() {
             val stagingDir = stagingDirOf(jobId)
             val stopped = { session.haltOf(runId) != null }
             var result = failure("download", "Download failed")
+            var saveFailed = false
             CreelboxDownloadService.startOrUpdate(
                 context,
                 displayTitle,
@@ -397,7 +398,12 @@ class CreelboxEnginePlugin : Plugin() {
                 if (!saveCheck.ok) {
                     throw NotDownloaded(failure(FreeSpace.LOW_STORAGE_CODE, FreeSpace.LOW_STORAGE_MESSAGE))
                 }
-                val saved = saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
+                val saved = try {
+                    saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
+                } catch (e: Exception) {
+                    saveFailed = true
+                    throw e
+                }
 
                 // Copy any soft phase-2 sidecar subtitle files alongside the media
                 val savedSubCount = copySubtitleSidecars(json.optJSONArray("subtitleFiles"), subfolder, treeUri)
@@ -434,7 +440,7 @@ class CreelboxEnginePlugin : Plugin() {
                     Log.w(TAG, "Could not store the result of $jobId")
                 }
                 session.end(jobId) { halt ->
-                    val keep = failed && (halt?.keepsPartial == true || (halt == null && FreeSpace.keepsPartialOnFailure(result.optString("code"), result.optString("message"))))
+                    val keep = saveFailed || (failed && (halt?.keepsPartial == true || (halt == null && FreeSpace.keepsPartialOnFailure(result.optString("code"), result.optString("message")))))
                     if (!keep) FreeSpace.deleteStagingDir(stagingRoot(), jobId)
                 }
                 CreelboxDownloadService.stopIfIdle()
@@ -984,19 +990,30 @@ class CreelboxEnginePlugin : Plugin() {
         treeUri: Uri,
         subfolder: String
     ): Pair<String, String> {
+        val resolvedMime = SaveTarget.mimeTypeFor(filename, mimeType)
         val rootDoc = DocumentFile.fromTreeUri(context, treeUri)
             ?: throw IllegalStateException("Selected SAF folder is no longer accessible")
         val folder = if (subfolder.isEmpty()) rootDoc
-        else rootDoc.findFile(subfolder)?.takeIf { it.isDirectory } ?: rootDoc.createDirectory(subfolder)
-            ?: throw IllegalStateException("Could not create the folder $subfolder in the selected folder")
-        val targetDoc = folder.createFile(mimeType, filename)
+        else {
+            val existingDirs = rootDoc.listFiles().filter { it.isDirectory }
+            val matchedName = SaveTarget.matchFolderName(existingDirs.mapNotNull { it.name }, subfolder)
+            matchedName?.let { name -> existingDirs.firstOrNull { it.name == name } }
+                ?: rootDoc.createDirectory(subfolder)
+                ?: throw IllegalStateException("Could not create the folder $subfolder in the selected folder")
+        }
+        val targetDoc = folder.createFile(resolvedMime, filename)
             ?: throw IllegalStateException("Could not create $filename in selected folder")
-        val out = context.contentResolver.openOutputStream(targetDoc.uri)
-            ?: throw IllegalStateException("Could not open SAF output stream")
-        out.use { stream ->
-            FileInputStream(source).use { input ->
-                input.copyTo(stream, bufferSize = 64 * 1024)
+        try {
+            val out = context.contentResolver.openOutputStream(targetDoc.uri)
+                ?: throw IllegalStateException("Could not open SAF output stream")
+            out.use { stream ->
+                FileInputStream(source).use { input ->
+                    input.copyTo(stream, bufferSize = 64 * 1024)
+                }
             }
+        } catch (e: Exception) {
+            targetDoc.delete()
+            throw e
         }
         val shown = listOf(rootDoc.name?.takeIf { it.isNotBlank() } ?: "Selected Folder", subfolder, filename)
         return targetDoc.uri.toString() to shown.filter { it.isNotEmpty() }.joinToString("/")
@@ -1008,13 +1025,14 @@ class CreelboxEnginePlugin : Plugin() {
         mimeType: String,
         subfolder: String
     ): Pair<String, String> {
+        val resolvedMime = SaveTarget.mimeTypeFor(filename, mimeType)
         val creelboxFolder = if (subfolder.isEmpty()) "Creelbox" else "Creelbox/$subfolder"
         val relPath = "${Environment.DIRECTORY_DOWNLOADS}/$creelboxFolder"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, filename)
-                put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                put(MediaStore.Downloads.MIME_TYPE, resolvedMime)
                 put(MediaStore.Downloads.RELATIVE_PATH, relPath)
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
@@ -1042,14 +1060,10 @@ class CreelboxEnginePlugin : Plugin() {
             if (!canSaveToDownloads()) throw IllegalStateException(STORAGE_REFUSED)
             val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), creelboxFolder)
             dir.mkdirs()
-            val target = File(dir, filename)
-            FileInputStream(source).use { input ->
-                FileOutputStream(target).use { output ->
-                    input.copyTo(output, bufferSize = 64 * 1024)
-                }
-            }
+            val target = SaveTarget.uniqueFile(dir, filename)
+            SaveTarget.copyFileSafely(source, target)
             // Nothing else tells the gallery and file apps about a file written directly.
-            MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mimeType), null)
+            MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(resolvedMime), null)
             return shareableUri(target).toString() to target.absolutePath
         }
     }
