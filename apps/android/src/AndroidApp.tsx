@@ -22,7 +22,7 @@ import {ErrorNotice} from './ui/ErrorNotice.js'
 import {ExploreScreen} from './ui/ExploreScreen.js'
 import {codecName} from './ui/formatName.js'
 import {InteractiveSheet, type InteractiveQueueSelection} from './ui/InteractiveSheet.js'
-import {isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, remainingUrlText, stripPlaylistParam} from './ui/playlistUtils.js'
+import {formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, remainingUrlText, stripPlaylistParam} from './ui/playlistUtils.js'
 import {ProfilesScreen} from './ui/ProfilesScreen.js'
 import {ProfileIcon, PullScreen, type AndroidProfileSummary} from './ui/PullScreen.js'
 import {SettingsScreen, type AndroidPrefsState, type SettingsSection} from './ui/SettingsScreen.js'
@@ -1156,6 +1156,12 @@ export function AndroidApp(): ReactNode {
 				) : null}
 
 				{sharedProbeError && sharedScope === 'playlist' ? renderError(sharedProbeError, sharedUrlSheet, () => setSharedUrlSheet(null), {title: 'Could not read this playlist', onRetry: () => setSharedProbeTick(t => t + 1)}) : null}
+
+				{sharedProbe?.kind === 'playlist' && 'truncated' in sharedProbe && sharedProbe.truncated === true ? (
+					<div role="status" style={{fontSize: '12px', color: 'var(--acc-fg)', fontWeight: 600}}>
+						{formatPlaylistTruncationNotice(sharedProbe.entries.length, 'totalCount' in sharedProbe && typeof sharedProbe.totalCount === 'number' ? sharedProbe.totalCount : undefined)}
+					</div>
+				) : null}
 
 				<div className="cb-card" style={{background: 'var(--surf-2)', gap: '6px'}}>
 					{sharedProbeLoading ? (

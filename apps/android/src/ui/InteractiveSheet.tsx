@@ -6,7 +6,7 @@ import {classifyEngineError, messageOf} from '../bridge/errorClassification.js'
 import {BottomSheet} from './BottomSheet.js'
 import {probeFailure} from './errorGuidance.js'
 import {formatName} from './formatName.js'
-import {formatDuration, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
+import {formatDuration, formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
 
 export interface InteractiveQueueSelection {
 	urls: string[]
@@ -259,6 +259,11 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 										<div style={{fontSize: '12px', color: 'var(--fg-2)'}}>
 											{selectedEntries.length} of {playlistEntries.length} selected · {probeResult.extractorKey}
 										</div>
+										{'truncated' in probeResult && probeResult.truncated === true ? (
+											<div role="status" style={{fontSize: '12px', color: 'var(--acc-fg)', fontWeight: 600, marginTop: '2px'}}>
+												{formatPlaylistTruncationNotice(playlistEntries.length, 'totalCount' in probeResult && typeof probeResult.totalCount === 'number' ? probeResult.totalCount : undefined)}
+											</div>
+										) : null}
 									</div>
 									<div style={{display: 'flex', gap: '6px', flexShrink: 0}}>
 										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => setSelectedIds(new Set(playlistEntries.map(e => e.id)))}>

@@ -489,8 +489,10 @@ class DownloadWholeLink(EngineTest):
                 yield item(taken)
 
         FakeYoutubeDL.pages[POST] = playlist(long_post())
-        self.assertEqual(len(self.download()["entries"]), 200)
-        self.assertEqual(taken, 200)
+        res = self.download()
+        self.assertEqual(len(res["entries"]), 200)
+        self.assertIs(res.get("truncated"), True)
+        self.assertEqual(taken, 201)
 
     def test_an_ordinary_playlist_still_downloads_its_first_video(self) -> None:
         url = "https://site.test/list"

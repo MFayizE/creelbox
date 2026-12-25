@@ -1,7 +1,7 @@
 import {Capacitor, registerPlugin, type PluginListenerHandle} from '@capacitor/core'
 import type {VideoGoal} from '@shared/schemas.js'
 import {withSourceItems} from '@shared/sourceItem.js'
-import type {FormatOption, PlaylistEntry, PlaylistProbeResult, ProbeResult, SubtitleMap, VideoChapter, VideoProbeResult} from '@shared/types.js'
+import type {FormatOption, PlaylistEntry, PlaylistProbeResult, SubtitleMap, VideoChapter, VideoProbeResult} from '@shared/types.js'
 
 export interface NativeWarmUpResult {
 	ok: boolean
@@ -236,7 +236,12 @@ export function parseNativeEntries(raw: unknown, fallbackUrl: string): PlaylistE
 	return withSourceItems(entries)
 }
 
-export type ParsedNativeProbe = {ok: true; data: ProbeResult} | {ok: false; code: string; message: string}
+export interface AndroidPlaylistProbeResult extends PlaylistProbeResult {
+	truncated?: boolean
+	totalCount?: number
+}
+
+export type ParsedNativeProbe = {ok: true; data: VideoProbeResult | AndroidPlaylistProbeResult} | {ok: false; code: string; message: string}
 
 export function parseNativeProbeJson(rawJson: string, fallbackUrl: string): ParsedNativeProbe {
 	let parsed: unknown
@@ -261,7 +266,20 @@ export function parseNativeProbeJson(rawJson: string, fallbackUrl: string): Pars
 
 	if (obj.kind === 'playlist') {
 		const entries = parseNativeEntries(obj.entries, webpageUrl)
-		const playlist: PlaylistProbeResult = {kind: 'playlist', extractor, extractorKey, webpageUrl, isAudioOnlySource: false, isMultiVideo: obj.isMultiVideo === true, playlistId: asString(obj.playlistId, 'playlist'), playlistTitle: asString(obj.playlistTitle, 'Playlist'), entries}
+		const totalCount = asOptionalNumber(obj.totalCount)
+		const playlist: AndroidPlaylistProbeResult = {
+			kind: 'playlist',
+			extractor,
+			extractorKey,
+			webpageUrl,
+			isAudioOnlySource: false,
+			isMultiVideo: obj.isMultiVideo === true,
+			playlistId: asString(obj.playlistId, 'playlist'),
+			playlistTitle: asString(obj.playlistTitle, 'Playlist'),
+			entries,
+			...(obj.truncated === true ? {truncated: true} : {}),
+			...(totalCount !== undefined ? {totalCount} : {})
+		}
 		return {ok: true, data: playlist}
 	}
 

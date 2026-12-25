@@ -66,3 +66,10 @@ export function formatDuration(seconds?: number | null): string {
 	if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 	return `${m}:${String(s).padStart(2, '0')}`
 }
+
+export function formatPlaylistTruncationNotice(count: number, totalCount?: number): string {
+	if (typeof totalCount === 'number' && Number.isFinite(totalCount) && totalCount > count) {
+		return `Showing first ${count} of ${totalCount} videos`
+	}
+	return `Showing first ${count} videos (playlist was cut at ${count})`
+}
