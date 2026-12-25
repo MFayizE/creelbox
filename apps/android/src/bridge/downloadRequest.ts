@@ -2,6 +2,7 @@ import {requestedSubtitles, requestFetchesAuto} from '@shared/subtitleTracks.js'
 import type {AppSettings, QueueItem} from '@shared/types.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, type NativeDownloadRequest} from './androidEnginePlugin.js'
 import type {AndroidQueueRow} from './queueHolds.js'
+import {isWifiOnlyEnabled} from './savePreferences.js'
 
 function maxHeightOf(job: QueueItem['job']): number | undefined {
 	if (job.kind !== 'ranged-format' || job.intent.kind === 'audio-only' || job.intent.tier === 'best') return undefined
@@ -53,6 +54,7 @@ export function downloadRequest(row: AndroidQueueRow, {runId, treeUri, cookieFil
 		cookieFile,
 		subtitleLangs: languages.length > 0 ? languages.join(',') : undefined,
 		includeAutoSubs: subtitles ? requestFetchesAuto(subtitles.request) : false,
+		wifiOnly: isWifiOnlyEnabled(),
 		...(row.sourceItem ? {itemIndex: row.sourceItem.index, itemId: row.sourceItem.id} : {})
 	}
 }

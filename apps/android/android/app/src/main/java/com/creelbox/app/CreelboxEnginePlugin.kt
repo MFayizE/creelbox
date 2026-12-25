@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
@@ -293,11 +294,36 @@ class CreelboxEnginePlugin : Plugin() {
             return
         }
 
+        val wifiOnly = call.getBoolean("wifiOnly", false) ?: false
         downloadExecutor.execute {
             val stagingDir = stagingDirOf(jobId)
             val stopped = { session.haltOf(runId) != null }
             var result = failure("download", "Download failed")
             var saveFailed = false
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val networkCallback = if (wifiOnly && cm != null) {
+                object : ConnectivityManager.NetworkCallback() {
+                    private fun checkActive() {
+                        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+                        val connected = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                        val metered = cm.isActiveNetworkMetered
+                        if (NetworkPolicy.shouldStopForNetwork(wifiOnly, connected, metered)) {
+                            session.halt(runId, Halt.PAUSE)
+                            cancelInEngine(runId)
+                        }
+                    }
+
+                    override fun onLost(network: Network) = checkActive()
+                    override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) = checkActive()
+                }.also { cb ->
+                    try {
+                        cm.registerDefaultNetworkCallback(cb)
+                    } catch (_: Exception) {
+                    }
+                }
+            } else {
+                null
+            }
             val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)
                 ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Creelbox:Download:$jobId")
                 ?.apply {
@@ -451,6 +477,12 @@ class CreelboxEnginePlugin : Plugin() {
                 session.end(jobId) { halt ->
                     val keep = saveFailed || (failed && (halt?.keepsPartial == true || (halt == null && FreeSpace.keepsPartialOnFailure(result.optString("code"), result.optString("message")))))
                     if (!keep) FreeSpace.deleteStagingDir(stagingRoot(), jobId)
+                }
+                if (networkCallback != null && cm != null) {
+                    try {
+                        cm.unregisterNetworkCallback(networkCallback)
+                    } catch (_: Exception) {
+                    }
                 }
                 try {
                     if (wakeLock?.isHeld == true) wakeLock.release()

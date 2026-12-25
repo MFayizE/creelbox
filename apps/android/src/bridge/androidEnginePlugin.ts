@@ -63,6 +63,7 @@ export interface NativeDownloadRequest {
 	cookieFile?: string
 	subtitleLangs?: string
 	includeAutoSubs?: boolean
+	wifiOnly?: boolean
 	itemIndex?: number
 	itemId?: string
 }

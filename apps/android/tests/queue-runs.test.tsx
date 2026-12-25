@@ -264,6 +264,7 @@ describe('why a row is paused', () => {
 		await run(0)
 		let answer: (state: object) => void = () => undefined
 		engine.getNetworkInfo.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)))
+		engine.getNetworkInfo.mockResolvedValueOnce({connected: false, metered: false})
 		emit('networkStatusChange', {connected: true})
 		emit('networkStatusChange', {connected: false})
 		answer(WIFI)
