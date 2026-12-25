@@ -18,9 +18,12 @@
 // Failure is always non-fatal: any miss keeps the sentinel and the download
 // proceeds exactly as before.
 
+import {lookup, type LookupAddress} from 'node:dns'
+import {request as httpRequest} from 'node:http'
+import {request as httpsRequest} from 'node:https'
 import {decodeHTMLAttribute} from 'entities'
-import fetch from 'make-fetch-happen'
 import {isPrivateHostname} from './privateHostname.js'
+import {checkedLookup} from './shareLink.js'
 
 const VHX_UNTITLED_SENTINEL = 'Untitled'
 
@@ -180,43 +183,86 @@ export function patchInfoJsonTitle(raw: unknown, title: string): unknown {
 	return {...record, title}
 }
 
-// Redirects are followed manually so every hop's host can be checked against
-// isPrivateHostname before requesting it (make-fetch-happen's 'follow' would
-// chase cross-origin redirects into loopback/private addresses unchecked).
-// Name-level check only, by design: a public hostname resolving to a private
-// IP (DNS rebinding) is NOT caught. Accepted residual risk — this is a blind
-// GET whose body is parsed locally for og:title, and yt-dlp itself applies no
-// such restriction when fetching the same user-supplied URL during the probe.
-async function fetchFollowingSafeRedirects(url: string, signal: AbortSignal): Promise<string | null> {
-	let current = url
-	for (let hop = 0; hop <= FETCH_MAX_REDIRECTS; hop++) {
-		const res = await fetch(current, {headers: {'user-agent': BROWSER_UA, accept: 'text/html'}, timeout: FETCH_TIMEOUT_MS, redirect: 'manual', retry: 0, signal} as fetch.FetchOptions)
-		if (res.status >= 300 && res.status < 400) {
-			const location = res.headers.get('location')
-			if (!location) return null
-			try {
-				current = new URL(location, current).toString()
-			} catch {
-				return null
-			}
-			if (!/^https?:\/\//i.test(current) || isPrivateHostname(new URL(current).hostname)) return null
-			continue
-		}
-		if (!res.ok) return null
-		const contentLength = Number(res.headers.get('content-length') ?? '')
-		if (Number.isFinite(contentLength) && contentLength > FETCH_MAX_HTML_BYTES) return null
-		const text = await res.text()
-		return text.length > FETCH_MAX_HTML_BYTES ? text.slice(0, FETCH_MAX_HTML_BYTES) : text
-	}
-	return null
-}
+type HostResolver = (host: string, options: {all: true}, back: (error: Error | null, answers: LookupAddress[]) => void) => void
 
-/** Production fetcher: browser-ish UA (VHX serves og:* meta to logged-out crawlers), short timeout, no retry fan-out. */
-export const defaultVhxTitleFetcher: VhxTitleFetcher = async (url, signal) => {
+function parseAskableUrl(raw: string): URL | null {
 	try {
-		if (!/^https?:\/\//i.test(url) || isPrivateHostname(new URL(url).hostname)) return null
-		return await fetchFollowingSafeRedirects(url, signal)
+		const parsed = new URL(raw)
+		if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null
+		if (parsed.username || parsed.password) return null
+		return isPrivateHostname(parsed.hostname) ? null : parsed
 	} catch {
 		return null
 	}
 }
+
+// Redirects are followed manually with checkedLookup so every hop and resolved
+// IP is verified before connecting (blocks DNS rebinding into private/local IPs).
+// Response bodies are streamed and stopped at FETCH_MAX_HTML_BYTES (512 KB).
+export function createVhxTitleFetcher(resolve: HostResolver = lookup): VhxTitleFetcher {
+	const secureLookup = checkedLookup(resolve)
+	return async (url, signal) => {
+		const budget = AbortSignal.any([signal, AbortSignal.timeout(FETCH_TIMEOUT_MS)])
+		let current = url
+		for (let hop = 0; hop <= FETCH_MAX_REDIRECTS; hop++) {
+			const parsed = parseAskableUrl(current)
+			if (!parsed) return null
+			const result = await new Promise<{statusCode: number; location: string | undefined; body: string | null} | null>(done => {
+				const send = parsed.protocol === 'https:' ? httpsRequest : httpRequest
+				const req = send(parsed, {method: 'GET', agent: false, lookup: secureLookup, headers: {'user-agent': BROWSER_UA, accept: 'text/html'}, signal: budget}, res => {
+					const statusCode = res.statusCode ?? 0
+					if (statusCode >= 300 && statusCode < 400) {
+						const location = typeof res.headers.location === 'string' ? res.headers.location : undefined
+						res.destroy()
+						done({statusCode, location, body: null})
+						return
+					}
+					if (statusCode < 200 || statusCode >= 300) {
+						res.destroy()
+						done(null)
+						return
+					}
+					const contentLength = Number(res.headers['content-length'] ?? '')
+					if (Number.isFinite(contentLength) && contentLength > FETCH_MAX_HTML_BYTES) {
+						res.destroy()
+						done(null)
+						return
+					}
+					const chunks: Buffer[] = []
+					let received = 0
+					res.on('data', (chunk: Buffer) => {
+						const remaining = FETCH_MAX_HTML_BYTES - received
+						if (remaining <= 0) {
+							res.destroy()
+							return
+						}
+						const slice = chunk.byteLength > remaining ? chunk.subarray(0, remaining) : chunk
+						chunks.push(slice)
+						received += slice.byteLength
+						if (received >= FETCH_MAX_HTML_BYTES) res.destroy()
+					})
+					res.on('end', () => done({statusCode, location: undefined, body: Buffer.concat(chunks).toString('utf8')}))
+					res.on('close', () => done({statusCode, location: undefined, body: Buffer.concat(chunks).toString('utf8')}))
+					res.on('error', () => done(null))
+				})
+				req.on('error', () => done(null))
+				req.end()
+			})
+			if (!result) return null
+			if (result.statusCode >= 300 && result.statusCode < 400) {
+				if (!result.location) return null
+				try {
+					current = new URL(result.location, parsed).toString()
+				} catch {
+					return null
+				}
+				continue
+			}
+			return result.body
+		}
+		return null
+	}
+}
+
+/** Production fetcher: browser-ish UA (VHX serves og:* meta to logged-out crawlers), short timeout, checked DNS lookup, 512 KB cap. */
+export const defaultVhxTitleFetcher: VhxTitleFetcher = createVhxTitleFetcher(lookup)

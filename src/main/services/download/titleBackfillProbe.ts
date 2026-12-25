@@ -16,6 +16,7 @@ export function titleBackfillProbe(probeService: Pick<ProbeService, 'probe'>): Q
 		if (!result.ok) return result.error.kind === 'other' && (result.error.code === 'cancelled' || result.error.code === 'deferred') ? {kind: result.error.code} : {kind: 'none'}
 		if (result.data.kind !== 'video') return {kind: 'none'}
 		const title = result.data.title.trim()
-		return title === '' ? {kind: 'none'} : {kind: 'found', title}
+		const probeInfoJsonRef = result.data.probeInfoJsonRef
+		return title === '' ? {kind: 'none'} : {kind: 'found', title, ...(probeInfoJsonRef ? {probeInfoJsonRef} : {})}
 	}
 }

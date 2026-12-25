@@ -1,4 +1,4 @@
-import {app, nativeTheme, type BrowserWindow} from 'electron'
+import {app, nativeTheme, session, type BrowserWindow} from 'electron'
 import type {SupportedLang} from '@shared/i18n/types.js'
 import {currentRuntimeFacts, describeSessionContext} from '@main/utils/sessionContext.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
@@ -36,6 +36,10 @@ import {registerSiteRequestHandlers} from './siteRequestHandlers.js'
 import {registerSignInHandlers} from './signInHandlers.js'
 import type {SuspectSignIns} from '@main/services/SuspectSignIns.js'
 import {registerIntakeHandlers} from './intakeHandlers.js'
+import {clearTrustedIpcSender, setTrustedIpcSender} from './utils.js'
+import {ensureCleanUrlReady} from '@shared/cleanUrl.js'
+import {IPC_CHANNELS} from '@shared/ipc.js'
+import {applyMainWindowProxy} from '@main/services/sessionProxy.js'
 
 export interface IpcDependencies {
 	mainWindow: BrowserWindow
@@ -71,8 +75,14 @@ let activeProbeBridge: ProbeEventBridge | null = null
 export function registerIpcHandlers(deps: IpcDependencies): void {
 	const {mainWindow, downloadService, probeService, settingsStore, queueService, binaryManager, tokenService, languageRef, clipboardWatcher, hotkeyService, playlistManifestStore, exploreView, launchGate, probeSlots, suspectSignIns, intakeService, refreshAppMenu, warmupObserver} = deps
 
+	setTrustedIpcSender(mainWindow.webContents)
+	mainWindow.once?.('closed', () => clearTrustedIpcSender(mainWindow.webContents))
+	const mainSessionProxy = applyMainWindowProxy(session.defaultSession, mainWindow.webContents, () => settingsStore.getSync().common.proxyUrl)
+	// Load the full ClearURLs catalog lazily in main (matching App.tsx) so main/renderer clean identically.
+	setTimeout(() => void ensureCleanUrlReady(), 1200).unref()
+
 	const warmupService = new WarmupService({binaryManager, tokenService, window: mainWindow, observer: warmupObserver})
-	registerAppHandlers({warmupService, binaryManager, languageRef, onLanguageChanged: refreshAppMenu})
+	registerAppHandlers({warmupService, binaryManager, settingsStore, languageRef, onLanguageChanged: refreshAppMenu})
 	registerWindowHandlers(mainWindow)
 	registerDownloadHandlers({downloadService, probeService, settingsStore})
 	registerSettingsHandlers({
@@ -81,12 +91,23 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
 		queueService,
 		hotkeyService,
 		exploreView,
-		onProxyChanged: () => launchGate.routeChanged(),
+		onProxyChanged: () => {
+			launchGate.routeChanged()
+			mainSessionProxy.syncNow()
+		},
 		onMenuStateChanged: refreshAppMenu,
 		onThemeChanged: theme => applyNativeThemeSource(nativeTheme, theme),
-		onConcurrentProbesChanged: limit => probeSlots.setBackgroundLimit(limit)
+		onConcurrentProbesChanged: limit => probeSlots.setBackgroundLimit(limit),
+		onSettingsChanged: settings => {
+			if (!mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_CHANNELS.settingsChanged, settings)
+		}
 	})
-	registerFileHandlers(mainWindow, binaryManager, () => describeSessionContext(currentRuntimeFacts(app.getVersion()), settingsStore.getSync(), tokenService.lastWarmUp()))
+	registerFileHandlers(
+		mainWindow,
+		binaryManager,
+		() => describeSessionContext(currentRuntimeFacts(app.getVersion()), settingsStore.getSync(), tokenService.lastWarmUp()),
+		() => [settingsStore.getSync().common.defaultOutputDir, ...queueService.snapshot().map(item => item.outputDir)]
+	)
 	registerHotkeyHandlers({hotkeyService})
 	registerQueueHandlers(queueService, probeService, jobLog)
 	registerDiagnosticsHandlers()

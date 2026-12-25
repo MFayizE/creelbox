@@ -31,6 +31,7 @@ import {summarizeProbeResult} from './probeResultSummary.js'
 import {mediaTagsField, resolveTimestamp, resolveUploadDate, resolveUploader, upgradeThumbnailScheme} from './probeInfoFields.js'
 import {mapPlaylistEntries} from './probePlaylistEntries.js'
 import {isPrivateHostname} from './privateHostname.js'
+import {stripYouTubeVideosTab} from '@shared/intake/urlIntake.js'
 import type {ResolveShareLink} from './shareLink.js'
 import {parseProbeJsonOutput, parseProbeProgressLine} from './probeOutput.js'
 import type {ProbeInfoJsonCache} from './ProbeInfoJsonCache.js'
@@ -362,8 +363,16 @@ export class ProbeService extends EventEmitter {
 	}
 
 	// A link yt-dlp does not support may be a share link: then the page it leads to is probed, once.
+	// A YouTube channel rewritten to /videos may have no Videos tab (e.g. Shorts-only): try the bare channel URL once (M-055).
 	private async probeLink(url: string, opts: ProbeOptions, signal: AbortSignal, onHeld?: (site: string) => void, onPaced?: (until: number) => void): Promise<Result<ProbeResult, ProbeError>> {
 		const first = await this.probeNow(url, opts, signal, onHeld, onPaced)
+		if (!first.ok && first.error.kind === 'ytdlp' && /does not have a videos tab/i.test(first.error.error.raw)) {
+			const fallback = stripYouTubeVideosTab(url)
+			if (fallback && fallback !== url && !signal.aborted) {
+				logger.info('Channel has no Videos tab; retrying bare channel URL', {from: safeUrlForLog(url), to: safeUrlForLog(fallback)})
+				return this.probeNow(fallback, opts, signal, onHeld, onPaced)
+			}
+		}
 		if (!this.resolveShareLink || !isUnsupportedUrl(first)) return first
 		const page = await this.resolveShareLink(url, signal)
 		if (signal.aborted) return fail(PROBE_CANCELLED.error)
@@ -694,7 +703,7 @@ export class ProbeService extends EventEmitter {
 					}
 				}
 			},
-			{identity: as.identity, ...(as.explicit ? {explicit: true} : {})}
+			{identity: as.identity, ...(as.explicit ? {explicit: true} : {failFastOnLimit: true})}
 		)
 		if (result.accountCookiesRejected === true) as.cookiesRejected = true
 		if (result.kind !== 'spawn-error' && result.cookiesRejectedBy !== undefined) as.cookiesRejectedBy = result.cookiesRejectedBy

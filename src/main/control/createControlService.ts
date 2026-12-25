@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {ok} from '@shared/result.js'
 import type {ControlOutcomes} from '@main/intake/ControlOutcomes.js'
 import type {IntakeService} from '@main/intake/IntakeService.js'
 import {mainT} from '@main/i18n.js'
@@ -64,7 +65,7 @@ export function createControlService(wiring: ControlWiring): {service: ControlSe
 		resume: itemId => queueService.resume(itemId),
 		cancel: itemId => queueService.cancel(itemId),
 		retry: itemId => queueService.retry(itemId),
-		remove: itemId => queueService.remove(itemId),
+		remove: itemId => queueService.remove(itemId).then(r => (r.ok ? ok(undefined) : r)),
 		pauseAll: () => queueService.pauseAll(),
 		resumeAll: () => queueService.resumeAll(),
 		onChange: listener => {

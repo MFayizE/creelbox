@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import type {Dirent} from 'node:fs'
-import {mkdir, readdir, rm, stat, writeFile} from 'node:fs/promises'
+import {chmod, mkdir, readdir, rm, stat, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import type {AuthBasis, JobAuth, ProbeInfoJsonRef} from '@shared/types.js'
 
@@ -20,10 +20,11 @@ export class ProbeInfoJsonCache {
 	}
 
 	async write(info: unknown, opts: {videoId?: string | null; formatsWithheld?: boolean; auth?: JobAuth; authBasis?: AuthBasis} = {}): Promise<ProbeInfoJsonRef> {
-		await mkdir(this.dir, {recursive: true})
+		await mkdir(this.dir, {recursive: true, mode: 0o700})
+		if (process.platform !== 'win32') await chmod(this.dir, 0o700).catch(() => undefined)
 		const id = randomUUID()
 		const createdAt = new Date().toISOString()
-		await writeFile(this.pathFor(id), `${JSON.stringify(info)}\n`, 'utf8')
+		await writeFile(this.pathFor(id), `${JSON.stringify(info)}\n`, {encoding: 'utf8', mode: 0o600})
 		return {id, createdAt, ...(opts.videoId ? {videoId: opts.videoId} : {}), ...(opts.formatsWithheld ? {formatsWithheld: true} : {}), ...(opts.auth ? {auth: opts.auth} : {}), ...(opts.auth && opts.authBasis ? {authBasis: opts.authBasis} : {})}
 	}
 

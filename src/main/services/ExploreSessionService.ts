@@ -1,4 +1,5 @@
 import {app, BrowserWindow, session, type Cookie, type Session} from 'electron'
+import {exploreSessionWindowWebPreferences} from '@main/windowWebPreferences.js'
 import {chmod, mkdir, readdir, rm, writeFile} from 'node:fs/promises'
 import {basename, join} from 'node:path'
 import {randomUUID} from 'node:crypto'
@@ -229,7 +230,7 @@ export class ExploreSessionService implements SessionCookieJarPort {
 				return 'unknown'
 			}
 			if (settled.signal.aborted) return 'unknown'
-			win = new BrowserWindow({show: false, webPreferences: {session: this.getSession(), sandbox: true, contextIsolation: true, nodeIntegration: false}})
+			win = new BrowserWindow({show: false, webPreferences: exploreSessionWindowWebPreferences(this.getSession())})
 			return this.readSignInState(win, explore, settled.signal)
 		}
 		try {

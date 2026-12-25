@@ -69,13 +69,14 @@ export function registerPreloadDiagnostics(window: BrowserWindow, preloadPath: s
 		logger.error('Renderer failed to load', {errorCode, errorDescription, validatedURL, isMainFrame, frameProcessId, frameRoutingId})
 	})
 
-	const onConsoleMessage = (_event: unknown, level: number, message: string, line: number, sourceId: string): void => {
+	const onConsoleMessage = (details: Electron.Event<Electron.WebContentsConsoleMessageEventParams>): void => {
+		const {level, message, lineNumber, sourceId} = details
 		if (isSandboxBootstrapRetry(message, sourceId)) {
-			logger.info('Renderer sandbox bootstrap retry', {level, message, line, sourceId})
-		} else if (level === 2) {
-			logger.warn('Renderer startup console warning', {level, message, line, sourceId})
-		} else if (level >= 3) {
-			logger.error('Renderer startup console error', {level, message, line, sourceId})
+			logger.info('Renderer sandbox bootstrap retry', {level, message, lineNumber, sourceId})
+		} else if (level === 'warning') {
+			logger.warn('Renderer startup console warning', {level, message, lineNumber, sourceId})
+		} else if (level === 'error') {
+			logger.error('Renderer startup console error', {level, message, lineNumber, sourceId})
 		}
 	}
 	window.webContents.on('console-message', onConsoleMessage)

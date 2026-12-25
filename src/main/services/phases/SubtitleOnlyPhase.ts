@@ -4,6 +4,7 @@ import type {LocalizedError} from '@shared/types.js'
 import {postProcessSubtitleFiles, logger} from '../subtitlePostProcess.js'
 import {classifyYtDlpFailure, SOURCE_ITEM_MISSING} from '../download/errorClassification.js'
 import {cleanupTempDirByPath} from '../download/cleanup.js'
+import {runWithStallWatchdog} from '../download/transferStallWatchdog.js'
 import {setupTempDir} from '../download/jobTempDir.js'
 import type {Phase, PhaseContext, PhaseOutcome} from './types.js'
 import {buildYtDlpSignal, canSpawnSignedIn, compiledOutputTemplate, exploreSignedOut, guardSignedInSpawn, interruptedOutcome, probeInfoJsonInTemp, withoutListing} from './phaseHelpers.js'
@@ -65,8 +66,7 @@ export const SubtitleOnlyPhase: Phase = {
 		// identity is read per run, so a retry goes out as the Explore session.
 		const settledRun = async (req: YtDlpRequest): Promise<SettledRun> => {
 			const spawn = async (): Promise<{result: YtDlpResult}> => ({
-				result: await ytDlp.run(
-					anonymousReplay(req) ? withoutListing(req) : req,
+				result: await runWithStallWatchdog(
 					buildYtDlpSignal(ctx, active, {
 						// A listing's stdout is the info-json, read from the result: no progress to parse, nothing to log.
 						...(req.kind === 'subtitle-listing' ? {onStdout: () => undefined} : {}),
@@ -77,7 +77,7 @@ export const SubtitleOnlyPhase: Phase = {
 							ctx.emitStatus('download', STATUS_KEY.fetchingSubtitles)
 						}
 					}),
-					{identity: identityFor(active.input.auth), jobKey: job.id, ...(active.input.explicit ? {explicit: true} : {}), ...(active.input.signedInReservation === undefined ? {} : {signedInReservation: active.input.signedInReservation})}
+					signal => ytDlp.run(anonymousReplay(req) ? withoutListing(req) : req, signal, {identity: identityFor(active.input.auth), jobKey: job.id, ...(active.input.explicit ? {explicit: true} : {}), ...(active.input.signedInReservation === undefined ? {} : {signedInReservation: active.input.signedInReservation})})
 				)
 			})
 			const first = await spawn()

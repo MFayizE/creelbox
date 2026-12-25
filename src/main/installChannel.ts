@@ -18,12 +18,13 @@ export function detectInstallChannel(appName: string): InstallChannel {
 	}
 
 	if (process.platform === 'win32') {
-		if (exec.includes('\\scoop\\apps\\') || exec.includes('\\ProgramData\\scoop\\apps\\')) {
+		const portableFile = process.env.PORTABLE_EXECUTABLE_FILE
+		if ((portableFile && isScoopExecutablePath(portableFile)) || isScoopExecutablePath(exec)) {
 			return 'scoop'
 		}
 		// electron-builder's portable target sets PORTABLE_EXECUTABLE_FILE in the
 		// child process env; portable installs cannot self-update via NSIS.
-		if (process.env.PORTABLE_EXECUTABLE_FILE) {
+		if (portableFile) {
 			return 'portable'
 		}
 		if (fs.existsSync(path.win32.join(path.win32.dirname(exec), WINGET_MARKER_FILE))) {
@@ -33,13 +34,61 @@ export function detectInstallChannel(appName: string): InstallChannel {
 	}
 
 	if (process.platform === 'darwin') {
-		if (fs.existsSync(`/opt/homebrew/Caskroom/${appName}`) || fs.existsSync(`/usr/local/Caskroom/${appName}`)) {
+		if (exec.startsWith('/Applications/') && hasHomebrewCask(appName)) {
 			return 'homebrew'
 		}
 		return 'direct'
 	}
 
-	// Linux, past the Flatpak check. The AppImage runtime sets APPIMAGE (the same
-	// signal electron-updater gates on); a Linux install without it is the tar.gz.
-	return process.env.APPIMAGE ? 'appimage' : 'tarball'
+	// Linux, past the Flatpak check: an AppImage or the tar.gz.
+	return runsFromOwnAppImage(exec) ? 'appimage' : 'tarball'
+}
+
+function isScoopExecutablePath(candidate: string): boolean {
+	const lower = candidate.toLowerCase()
+	if (lower.includes('\\scoop\\apps\\') || lower.includes('\\programdata\\scoop\\apps\\')) {
+		return true
+	}
+	const dir = path.win32.dirname(candidate)
+	if (!dir || dir === candidate) return false
+	return fs.existsSync(path.win32.join(dir, 'manifest.json')) && fs.existsSync(path.win32.join(dir, 'install.json'))
+}
+
+function hasHomebrewCask(appName: string): boolean {
+	const prefixes = new Set<string>(['/opt/homebrew', '/usr/local'])
+	const envPrefix = process.env.HOMEBREW_PREFIX
+	if (envPrefix && path.posix.isAbsolute(envPrefix)) {
+		prefixes.add(envPrefix.replace(/\/+$/, ''))
+	}
+	for (const entry of (process.env.PATH ?? '').split(':')) {
+		if (!entry || !path.posix.isAbsolute(entry)) continue
+		if (path.posix.basename(entry) === 'bin' && fs.existsSync(path.posix.join(entry, 'brew'))) {
+			prefixes.add(path.posix.dirname(entry))
+		}
+	}
+	for (const prefix of prefixes) {
+		if (fs.existsSync(path.posix.join(prefix, 'Caskroom', appName))) return true
+	}
+	return false
+}
+
+// The AppImage runtime sets APPIMAGE (its file) and APPDIR (where that file is
+// mounted or extracted), and every program started from it inherits both. They
+// describe this process only when it runs from inside that folder; otherwise
+// APPIMAGE names another program's file, which an update would overwrite.
+function runsFromOwnAppImage(exec: string): boolean {
+	const {APPIMAGE: appImage, APPDIR: appDir} = process.env
+	if (!appImage || !appDir || !path.posix.isAbsolute(appDir)) return false
+	const inside = path.posix.relative(realPathOrSame(appDir), realPathOrSame(exec))
+	return inside !== '' && inside !== '..' && !inside.startsWith('../')
+}
+
+// The runtime builds APPDIR from TMPDIR without resolving links, while the
+// kernel reports the executable's path with them resolved.
+function realPathOrSame(file: string): string {
+	try {
+		return fs.realpathSync(file)
+	} catch {
+		return file
+	}
 }

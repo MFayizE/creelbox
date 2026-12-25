@@ -7,14 +7,11 @@
 // other code path ever looks at it again, and it sits in the user's download
 // folder as visible clutter.
 //
-// Deleting on behalf of a crashed job is only safe because a crashed job leaves
-// no claim on its directory. `QueueItem.tempDir` is written by exactly one
-// transition — `paused-active` — and cleared by every other one, so a job that
-// was running when the process died persists with no `tempDir` and no
-// `resumeContext`: on restart it starts over into a fresh directory under a new
-// job id. There is nothing to continue, and therefore nothing this sweep can
-// take away. The two states that DO hold a claim are the ones this sweep is
-// given as its keep set.
+// Deleting on behalf of a crashed job is only safe because we keep every
+// directory the persisted queue still names. `QueueItem.tempDir` is recorded
+// while a job is running and on `paused-active`, and preserved when a crashed
+// `running` row is demoted to `pending` on save, so the sweep keeps active,
+// paused, and resumable directories in its keep set.
 
 import {readdir, rm, rmdir, stat} from 'node:fs/promises'
 import {join, resolve} from 'node:path'

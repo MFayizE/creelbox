@@ -1,4 +1,5 @@
 import {WebContentsView, type BrowserWindow, type Cookie, type Session, type WebContents} from 'electron'
+import {exploreViewWebPreferences} from '@main/windowWebPreferences.js'
 import log from 'electron-log/main.js'
 import {isExploreAdBlockOn} from '@shared/exploreAdBlock.js'
 import {isExploreIdleUnloadOn} from '@shared/exploreIdleUnload.js'
@@ -211,6 +212,7 @@ export class ExploreViewHost {
 		target.setVisible(this.visible)
 	}
 
+	readonly isVisible = (): boolean => this.visible
 	async setVisible(visible: boolean): Promise<void> {
 		this.pointerInView = false
 		if (!visible) {
@@ -480,8 +482,7 @@ export class ExploreViewHost {
 		this.verifiedSignedOut = false
 		this.setSignedIn(false)
 		this.emitTabs()
-		const active = this.activeTab()
-		if (active.view && !active.atHome) await this.loadInTab(active, this.homeUrl)
+		await Promise.all(this.tabs.filter(tab => tab.view && !tab.atHome).map(tab => this.loadInTab(tab, this.homeUrl)))
 	}
 
 	markSignedOutAfterVerify(): void {
@@ -621,7 +622,7 @@ export class ExploreViewHost {
 
 	private createViewForTab(tab: ExploreHostTab): WebContentsView {
 		const ses = this.deps.session.getSession()
-		const view = new WebContentsView({webPreferences: {session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, devTools: !this.deps.isPackaged, backgroundThrottling: true}})
+		const view = new WebContentsView({webPreferences: exploreViewWebPreferences({session: ses, isPackaged: this.deps.isPackaged})})
 		tab.view = view
 		this.pointerInView = false
 		this.applyViewBackground(view)

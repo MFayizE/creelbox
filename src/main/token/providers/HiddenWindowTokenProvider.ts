@@ -4,6 +4,7 @@ import log from 'electron-log/main.js'
 import type {TokenProvider} from '@main/token/TokenProvider.js'
 import {blandUserAgent} from '@main/utils/blandUserAgent.js'
 import {electronDefaultUserAgent} from '@main/utils/rendererUserAgent.js'
+import {hiddenTokenWindowWebPreferences} from '@main/windowWebPreferences.js'
 import {parseProxySetting, proxyForLog, type ProxySetting} from '@main/utils/proxyUrl.js'
 
 const logger = log.scope('token')
@@ -64,7 +65,7 @@ export class HiddenWindowTokenProvider implements TokenProvider {
 			this.permissionsLocked = true
 		}
 
-		this.hiddenWindow = new BrowserWindow({show: false, width: 1280, height: 720, webPreferences: {sandbox: true, nodeIntegration: false, contextIsolation: true, session: partition}})
+		this.hiddenWindow = new BrowserWindow({show: false, width: 1280, height: 720, webPreferences: hiddenTokenWindowWebPreferences(partition)})
 		// Set on the webContents, not per load, so the document, its
 		// subresource requests and navigator.userAgent all agree.
 		this.hiddenWindow.webContents.setUserAgent(blandUserAgent(electronDefaultUserAgent(), app.getName()))
@@ -134,14 +135,43 @@ export class HiddenWindowTokenProvider implements TokenProvider {
 		await this.applyProxy()
 
 		await new Promise<void>((resolve, reject) => {
-			win.webContents.once('did-finish-load', () => resolve())
-			win.webContents.once('did-fail-load', (_, code, description) => {
+			let settled = false
+			const cleanup = (): void => {
+				win.webContents.removeListener('did-finish-load', finish)
+				win.webContents.removeListener('did-fail-load', onFail)
+				win.webContents.removeListener?.('render-process-gone', onGone)
+			}
+			const finish = (): void => {
+				if (settled) return
+				settled = true
+				cleanup()
+				resolve()
+			}
+			const onFail = (_event: Electron.Event, code: number, description: string): void => {
+				if (settled) return
+				settled = true
+				cleanup()
 				// Logged here, not only by the caller: the failure is swallowed into a
 				// no-token fallback further up, and this is where the cause is known.
 				logger.warn('PoT scrape: YouTube failed to load', {code, description, proxy: proxyForLog(this.proxy)})
 				reject(new Error(`YouTube failed to load: ${description} (${code})`))
+			}
+			const onGone = (_event: Electron.Event, details: Electron.RenderProcessGoneDetails): void => {
+				if (settled) return
+				settled = true
+				cleanup()
+				logger.warn('PoT scrape: YouTube page crashed', {reason: details.reason})
+				reject(new Error(`YouTube page crashed: ${details.reason}`))
+			}
+			win.webContents.once('did-finish-load', finish)
+			win.webContents.once('did-fail-load', onFail)
+			win.webContents.once?.('render-process-gone', onGone)
+			Promise.resolve(win.loadURL(YOUTUBE_URL)).catch((err: unknown) => {
+				if (settled) return
+				settled = true
+				cleanup()
+				reject(err instanceof Error ? err : new Error(String(err)))
 			})
-			void win.loadURL(YOUTUBE_URL)
 		})
 
 		const found = await this.pollForWebPoClient(win, 20_000)

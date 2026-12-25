@@ -28,7 +28,9 @@ const NOT_SIGN_IN_FIRST: QueueStartIdentitySource = {decide: url => ({site: requ
 
 // Until when the item's start waits, `full` until a signed-in slot frees, or
 // null when it may start now.
-export type QueueStartHold = number | 'full' | null
+export type QueueStartHold = {until: number | 'full'; reason: 'cooldown' | 'signedInLimit' | 'signedInSpacing' | 'signedInBudget'} | null
+
+const VISIBLE_SIGNED_IN_WAIT_MS = 15_000
 
 export class QueueSiteHold {
 	private timer: NodeJS.Timeout | null = null
@@ -47,21 +49,30 @@ export class QueueSiteHold {
 		if (!this.gate) return null
 		const site = requestSiteFor(item.url)
 		const cooldown = this.gate.rateLimitedUntil(site)
-		if (cooldown !== null) return cooldown
+		if (cooldown !== null) return {until: cooldown, reason: 'cooldown'}
 		if (this.startIdentity(item).auth !== 'exploreSession') return null
 		const signedIn = this.gate.signedInStartsAt(site, {explicit: item.lane === 'priority'})
-		return signedIn === 'full' || (signedIn !== null && signedIn > now) ? signedIn : null
+		if (signedIn === 'full') return {until: 'full', reason: 'signedInLimit'}
+		if (signedIn !== null && signedIn > now) return {until: signedIn, reason: 'signedInSpacing'}
+		return null
 	}
 
 	// Called as the item would take its lane: how long it waits, or `go`. A go
 	// for an item that starts signed in reserves its start, so the rows behind
 	// it on the same site wait for it in this same scheduler pass.
-	admit(item: QueueItem, now: number): {kind: 'go'; reservation?: string} | {kind: 'hold'; until: number | 'full'} {
+	admit(item: QueueItem, now: number): {kind: 'go'; reservation?: string} | {kind: 'hold'; until: number | 'full'; site: string; reason: 'cooldown' | 'signedInLimit' | 'signedInSpacing' | 'signedInBudget'} {
+		const site = requestSiteFor(item.url)
 		const hold = this.startHold(item, now)
-		if (hold !== null) return {kind: 'hold', until: hold}
+		if (hold !== null) return {kind: 'hold', site, ...hold}
 		if (!this.gate || this.startIdentity(item).auth !== 'exploreSession') return {kind: 'go'}
-		const start = this.gate.reserveSignedInStart(requestSiteFor(item.url), {explicit: item.lane === 'priority'})
-		return start.kind === 'reserved' ? {kind: 'go', reservation: start.id} : start
+		const start = this.gate.reserveSignedInStart(site, {explicit: item.lane === 'priority'})
+		return start.kind === 'reserved' ? {kind: 'go', reservation: start.id} : {kind: 'hold', site, until: start.until, reason: start.until === 'full' ? 'signedInLimit' : 'signedInSpacing'}
+	}
+
+	// Wait label for rows held by signed-in pacing longer than 15 seconds (M-031).
+	visibleSignedInWait(hold: {until: number | 'full'; site: string; reason: 'cooldown' | 'signedInLimit' | 'signedInSpacing' | 'signedInBudget'}, now: number): QueueItem['signedInWait'] {
+		if (hold.reason === 'cooldown' || hold.until === 'full' || hold.until - now <= VISIBLE_SIGNED_IN_WAIT_MS) return undefined
+		return {site: hold.site, reason: hold.reason, until: hold.until}
 	}
 
 	// The rate-limit cooldown left for the item's site; automatic retries wait it out.

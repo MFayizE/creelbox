@@ -1,27 +1,6 @@
-// QueueService — authoritative queue-of-record on main. Renderer is a
-// read-only projection: it sends commands and receives snapshot + diff
-// events. All mutations route through the pure transition() function from
-// @shared/queueTransition.
-//
-// Concurrency policy (lane-aware):
-//   - lane='normal' items respect the normal-lane cap and the inter-job sleep
-//     window, so back-to-back normal jobs give YouTube's rate-limit window a
-//     chance to roll over. The cap defaults to NORMAL_LANE_CAP (1) and is
-//     user-configurable via setConcurrentDownloads().
-//   - lane='priority' items bypass the cap and the sleep window — user
-//     intent is "skip the queue, pull now alongside the active job".
-//     Priority spawns are still gated by the ceiling, which keeps
-//     PRIORITY_LANE_HEADROOM slots above the normal cap so "pull now" works
-//     even with the normal lane saturated.
-//
-// Adjacent concerns live in ./download: InterJobSleep (the pacing window),
-// QueueAutoRetry (automatic retry budget + timers), QueuePlaylistM3u
-// (serialized .m3u writes).
-//
-// Mutation pipeline: every state change flows through commit() — one
-// internal seam that runs apply → persist → emit → recomputeSchedule. Inside a
-// bulk command (inBulk) persist and scheduling are deferred to the outermost
-// exit. No caller decides when to schedule; it always happens.
+// QueueService — authoritative queue-of-record on main.
+// Mutations flow through commit() -> apply -> persist -> emit -> schedule.
+// Adjacent concerns live in ./download/.
 
 import {EventEmitter} from 'node:events'
 import log from 'electron-log/main.js'
@@ -32,11 +11,15 @@ import type {IntakeOrigin} from '@shared/intake/intakeSchemas.js'
 import {QUEUE_STATUS, type JobAuth, type QueueChoice, type QueueLane} from '@shared/schemas.js'
 import {transition, illegalTransition, type QueueEvent} from '@shared/queueTransition.js'
 import {MAX_CONCURRENT_DOWNLOADS, NORMAL_LANE_CAP, PRIORITY_LANE_HEADROOM} from '@shared/constants.js'
+import {QueueCircuitBreaker} from './download/QueueCircuitBreaker.js'
 import {InterJobSleep} from './download/InterJobSleep.js'
 import {QueueAutoRemove} from './download/QueueAutoRemove.js'
 import {QueueAutoRetry} from './download/QueueAutoRetry.js'
 import {QueuePlaylistM3u} from './download/QueuePlaylistM3u.js'
 import {admitAgainstLiveQueue, findInadmissibleQueueItem} from './download/queueAdmission.js'
+import {findDuplicateLiveRowForRetry, removeClearable, type ClearScope} from './download/queueClearAndRetry.js'
+import {QueueUndoStore, restoreUndoEntries, type UndoRemovalResult} from './download/QueueUndoStore.js'
+import {QueuePersistScheduler} from './download/QueuePersistScheduler.js'
 import {QueueProbeLifecycle, type ProbeAnswer} from './download/QueueProbeLifecycle.js'
 import {pauseEach} from './download/queuePauseEach.js'
 import {queueForNextLaunch, suspendQueueForExit} from './download/queueSuspendForExit.js'
@@ -61,38 +44,37 @@ import {QueueProgressCoalescer} from './download/QueueProgressCoalescer.js'
 import {QueueJobProgress} from './download/QueueJobProgress.js'
 import {QueueSiteHold, type QueueSiteGate, type QueueStartIdentitySource} from './download/QueueSiteHold.js'
 import {QueueItemIndex} from './download/QueueItemIndex.js'
+import {QueueSaveWarning} from './download/QueueSaveWarning.js'
+import {QueueScheduleLog} from './download/QueueScheduleLog.js'
+import {countQueueSlots} from './download/queueSlots.js'
 import {spawnQueueJob} from './download/queueJobSpawn.js'
 import {applyQueueSelectionAction} from './queueSelectionActionApply.js'
 
 const logger = log.scope('queue')
 
+// `paused-active` and `paused-held` are distinct states; see QueueService.pause.
 export class QueueService extends EventEmitter {
 	private items: QueueItem[] = []
 	private readonly itemIndex = new QueueItemIndex()
-	// Items currently mid-spawn (downloadService.start awaiting). recomputeSchedule
-	// counts these toward activeCount so a re-fire during the await window
-	// doesn't double-spawn the same item.
+	// Rows whose start is still awaited; see queueSlots for what each counts.
 	private readonly spawning = new Set<string>()
-	// Earliest time the next normal-lane spawn is allowed. Cleared on cancel-all
-	// or when no normal job remains. Priority spawns ignore this.
+	// Earliest time the next normal-lane spawn is allowed.
 	private readonly sleep = new InterJobSleep()
-	// Emits `scheduler` on a change the user made; restored in init().
+	// Holds waiting rows while starting them can only fail.
+	private readonly breaker = new QueueCircuitBreaker({wake: () => this.recomputeSchedule(), notify: reason => this.emit('starts-held', {reason}), isLive: itemId => this.spawning.has(itemId) || this.findItem(itemId)?.status === QUEUE_STATUS.running})
+	setOnlineCheck(isOnline: () => boolean): void {
+		this.breaker.isOnline = isOnline
+	}
 	private readonly scheduler = new QueueSchedulerPause(paused => this.emit('scheduler', {paused}))
-	// Rows quitting stopped; see queueForNextLaunch.
 	private readonly exitRequeued = new Set<string>()
 	private readonly jobProgress = new QueueJobProgress()
-	// Progress is lossy (latest wins per item, flushed every 100 ms); transitions
-	// bypass it via emitImmediate. See QueueProgressCoalescer.
+	private readonly scheduleLog = new QueueScheduleLog()
+	private readonly saveWarning = new QueueSaveWarning(() => this.emit('save-failed'))
 	private readonly progress = new QueueProgressCoalescer(item => this.emit('updated', {item}), 100)
-	// Bulk-command depth. While > 0, per-commit persist() and scheduler recompute
-	// are deferred to the outermost inBulk() exit, so a multi-item command writes
-	// queue.json once and cannot spawn a download it is about to cancel. A counter,
-	// not a boolean: bulk commands await between commits and IPC runs them
-	// concurrently, so the first one to finish must not re-enable scheduling
-	// under another that is still mid-loop.
+	// Nesting counter: persist/recompute wait until the outermost bulk command exits.
 	private bulkDepth = 0
 	private readonly finalArtifactTargets = new FinalArtifactTargets()
-	// Owns the automatic-retry budget and timers. Writes only through commit().
+	// Owns the automatic-retry budget and timers.
 	private readonly autoRetry = new QueueAutoRetry({
 		findItem: itemId => this.findItem(itemId),
 		patch: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher}),
@@ -101,6 +83,16 @@ export class QueueService extends EventEmitter {
 	})
 	// Takes a finished download out of the list after a short delay, when on.
 	private readonly autoRemove = new QueueAutoRemove({findItem: itemId => this.findItem(itemId), remove: itemId => this.remove(itemId, 'autoRemoved')})
+	private readonly undoStore = new QueueUndoStore()
+	private readonly persistScheduler = new QueuePersistScheduler(() =>
+		this.saveQueue().then(
+			() => true,
+			err => {
+				this.saveWarning.raise(err)
+				return false
+			}
+		)
+	)
 	private probeAbortHook: (itemId: string) => void = () => undefined
 	private readonly probeLifecycle = new QueueProbeLifecycle({
 		items: () => this.items,
@@ -119,24 +111,20 @@ export class QueueService extends EventEmitter {
 		this.intakeAdmission = limit
 	}
 
-	// Deferred title-backfill probe, wired at the composition root
-	// (registerQueueHandlers). Unset it resolves nothing — rows keep their
-	// flag for the artifact backstop. Same setter pattern as onProbeAbort.
+	// Deferred title-backfill probe, wired at the composition root.
 	private titleProbe: QueueTitleBackfillDeps['probeTitle'] = () => Promise.resolve({kind: 'none'})
 	private readonly titleBackfill = new QueueTitleBackfill({items: () => this.items, patch: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher}), probeTitle: (url, admit) => this.titleProbe(url, admit)})
 	setTitleBackfillProbe(probe: QueueTitleBackfillDeps['probeTitle']): void {
 		this.titleProbe = probe
 	}
 
-	// Assigned in the constructor, not here: a field initializer cannot safely
-	// read `this.playlist`, whose assignment order relative to field
-	// initializers depends on the parameter-property emit.
+	// Assigned in the constructor: a field initializer cannot safely read `this.playlist`.
 	private readonly playlistM3u: QueuePlaylistM3u
 	// Holds starts while an item's site is rate-limiting this connection.
 	private readonly siteHold: QueueSiteHold
 
 	constructor(
-		private readonly queueStore: QueueStore,
+		private readonly queueStore: Pick<QueueStore, 'load' | 'save'>,
 		private readonly downloadService: DownloadService,
 		private normalCap = NORMAL_LANE_CAP,
 		private maxConcurrent = MAX_CONCURRENT_DOWNLOADS,
@@ -151,8 +139,13 @@ export class QueueService extends EventEmitter {
 		this.artifactCleanup = new QueueArtifactCleanup(probeInfoJsonCache)
 		this.playlistM3u = new QueuePlaylistM3u(this.playlist)
 		this.downloadService.on('status', (event: StatusEvent) => this.consumeStatusEvent(event))
+		this.downloadService.setPersistBarrier?.(() => this.persistScheduler.flush())
 		this.downloadService.on('progress', (event: ProgressEvent) => this.consumeProgressEvent(event))
 		this.downloadService.on('artifact', (event: QueueArtifactEvent) => this.consumeArtifactEvent(event))
+		this.downloadService.on('tempDir', (event: {jobId: string; tempDir: string}) => {
+			const item = this.findByJobId(event.jobId)
+			if (item && item.tempDir !== event.tempDir) this.commit({kind: 'patch', itemId: item.id, reason: 'tempDir', patcher: prev => ({...prev, tempDir: event.tempDir})})
+		})
 	}
 
 	async init(): Promise<void> {
@@ -173,9 +166,7 @@ export class QueueService extends EventEmitter {
 		void checkQueueArtifactsOnDisk(this.items)
 			.then(patches => this.inBulk(() => patches.forEach(({itemId, patcher}) => this.commit({kind: 'patch', itemId, reason: 'artifact:disk-check', patcher}))))
 			.catch(err => logger.warn('artifact disk check failed', {error: err instanceof Error ? err.message : String(err)}))
-		// Boot-time spawn pass: respects maxConcurrent so persisted priority
-		// items never trigger a storm. Anything beyond the ceiling stays pending.
-		// Skipped if the user quit with the queue paused (flag persisted).
+		// Boot-time spawn pass; skipped if the user quit with the queue paused.
 		this.recomputeSchedule()
 	}
 
@@ -183,8 +174,7 @@ export class QueueService extends EventEmitter {
 		return [...this.items]
 	}
 
-	// Single construction point for both snapshot hydration surfaces — the
-	// getSnapshot IPC handler and the bridge's attach-time snapshot event.
+	// For both the getSnapshot IPC handler and the bridge's attach-time event.
 	snapshotPayload(): QueueSnapshotPayload {
 		return {items: this.snapshot(), schedulerPaused: this.scheduler.paused}
 	}
@@ -225,10 +215,7 @@ export class QueueService extends EventEmitter {
 		return this.inBulk(() => this.probeLifecycle.replaceProbing(itemId, items))
 	}
 
-	// Explicit-start IPC entry point. The scheduler auto-spawns pending items
-	// on add/resume/retry, so this is rarely needed from the renderer; kept
-	// for parity with the existing IPC contract and tests that drive a single
-	// item through start() directly.
+	// Explicit-start IPC entry point; the scheduler starts pending items by itself.
 	async start(itemId: string): Promise<Result<void>> {
 		const item = this.findItem(itemId)
 		if (!item) return fail(createAppError('validation', `queue item ${itemId} not found`))
@@ -278,13 +265,11 @@ export class QueueService extends EventEmitter {
 		return this.schedulerCommandResult(done, failed)
 	}
 
-	// Global "resume queue" — counterpart to pauseAll. Clears the scheduler
-	// pause flag, transitions every paused-* item back to pending (preserving
-	// resume context like tempDir/lastJobId on paused-active rows), then lets
-	// recomputeSchedule do the spawning. Critical: must NOT call `resume(id)`
-	// per item — that path bypasses the cap (it's the explicit-user path) and
-	// would spawn every paused-active in parallel.
+	// Counterpart to pauseAll: every paused row goes back to pending, with its
+	// resume context, and recomputeSchedule starts them. Never `resume(id)` per
+	// item: that path bypasses the normal lane's cap.
 	async resumeAll(): Promise<QueueSchedulerCommandResult> {
+		this.breaker.reset()
 		this.scheduler.set(false)
 		const held = this.items.filter(i => i.status === QUEUE_STATUS.pausedHeld)
 		const pausedActive = this.items.filter(i => i.status === QUEUE_STATUS.pausedActive)
@@ -292,14 +277,6 @@ export class QueueService extends EventEmitter {
 		await this.inBulk(() => {
 			for (const item of held) this.resumeHeld(item)
 			for (const item of pausedActive) {
-				// Patch (not transition) — keep lastJobId so the upcoming spawn resumes
-				// the parked job, and tempDir for a start after a restart, when no job is
-				// parked any more. retry-reset would wipe both. Going
-				// through `pending` instead of `running` is critical: it routes the
-				// spawn through recomputeSchedule, which enforces the cap. Calling
-				// `resume(id)` per item instead bypasses the cap and spawns all
-				// paused-active items in parallel — that was the "resume → 10 in
-				// parallel" bug.
 				this.commit({kind: 'patch', itemId: item.id, reason: 'resumeAll:queueResume', patcher: prev => ({...prev, status: QUEUE_STATUS.pending, progressDetail: null})})
 			}
 		})
@@ -309,8 +286,14 @@ export class QueueService extends EventEmitter {
 		return this.schedulerCommandResult(done, [])
 	}
 
-	suspendForExit(): Promise<void> {
-		return suspendQueueForExit({items: () => this.items, activeIds: () => this.activeItemIds(), holdScheduler: () => this.scheduler.set(true, {silent: true}), pause: id => this.pause(id), requeued: this.exitRequeued, save: () => this.saveQueue(), summary: () => this.statusSummary()})
+	async suspendForExit(): Promise<void> {
+		await suspendQueueForExit({items: () => this.items, activeIds: () => this.activeItemIds(), holdScheduler: () => this.scheduler.set(true, {silent: true}), pause: id => this.pause(id), requeued: this.exitRequeued, save: () => this.saveQueue(), summary: () => this.statusSummary()})
+		await this.flushPendingCleanups()
+		await this.persistScheduler.flush()
+	}
+
+	flushPendingCleanups(): Promise<void> {
+		return this.undoStore.flushAll()
 	}
 
 	private activeItemIds(): string[] {
@@ -323,12 +306,7 @@ export class QueueService extends EventEmitter {
 		return {scheduler: this.scheduler.paused ? 'paused' : 'running', done, failed}
 	}
 
-	// Live-applied from the settings IPC handler, so a change takes effect on
-	// the running queue without a restart. Raising it spawns waiting items
-	// immediately; lowering it only stops future spawns — running downloads are
-	// never killed, because the user asked for a smaller lane, not for work to
-	// be thrown away. The download service's own ceiling moves in lockstep or
-	// it would reject the very spawns this scheduler just authorized.
+	// Live-applied concurrency cap; lowering never kills running downloads.
 	setConcurrentDownloads(value: number): void {
 		const cap = Math.max(1, Math.trunc(value))
 		this.normalCap = cap
@@ -353,6 +331,7 @@ export class QueueService extends EventEmitter {
 		const item = this.findItem(itemId)
 		if (!item) return fail(createAppError('validation', `queue item ${itemId} not found`))
 
+		this.breaker.reset()
 		if (item.status === QUEUE_STATUS.pausedHeld) {
 			this.resumeHeld(item)
 			return ok(undefined)
@@ -362,8 +341,11 @@ export class QueueService extends EventEmitter {
 			return fail(createAppError('validation', `cannot resume item in status ${item.status}`))
 		}
 
-		// Try in-session resume first; if main has no record (cross-restart),
-		// fall back to a fresh start with --continue picking up the .part.
+		// Try in-session resume first; with every slot taken or its site in a cooldown, wait as pending so the partial folder stays safe.
+		if (countQueueSlots(this.items, this.spawning).active >= this.maxConcurrent || this.siteHold.admit(item, Date.now()).kind === 'hold') {
+			this.commit({kind: 'patch', itemId, reason: 'resume:wait', patcher: prev => ({...prev, status: QUEUE_STATUS.pending, progressDetail: null})})
+			return ok(undefined)
+		}
 		if (item.lastJobId) {
 			const resumeResult = await this.downloadService.resume(item.lastJobId, {explicit: item.lane === 'priority'})
 			if (resumeResult.ok && resumeResult.data.resumed) {
@@ -394,15 +376,13 @@ export class QueueService extends EventEmitter {
 			await this.downloadService.cancel()
 			const ids = this.items.flatMap(i => (i.status === QUEUE_STATUS.probing || i.status === QUEUE_STATUS.needsChoice || i.status === QUEUE_STATUS.running || i.status === QUEUE_STATUS.pausedActive || i.status === QUEUE_STATUS.pausedHeld || i.status === QUEUE_STATUS.pending ? [i.id] : []))
 			logger.info('cancelAll', {ids: ids.length, snapshot: this.statusSummary()})
-			// Suppress scheduler during the sweep. Without this guard the FIRST per-item commit fires
-			// recomputeSchedule and spawns a fresh download, which the loop then cancels while its
-			// yt-dlp child keeps downloading to disk. Silent: the guard is local to the sweep, not a
-			// user-facing pause — no renderer flicker.
+			// Suppress the scheduler during the sweep, or the first commit starts a fresh download that
+			// the loop then cancels while its yt-dlp keeps downloading. Silent: not a user-facing pause.
 			this.sleep.clear()
-			this.autoRetry.clearAll()
 			this.scheduler.set(true, {silent: true})
 			await this.inBulk(async () => {
 				try {
+					this.autoRetry.clearAll(this.items)
 					for (const id of ids) {
 						const item = this.findItem(id)
 						if (item && this.probeLifecycle.discard(item, 'cancelled')) continue
@@ -412,9 +392,8 @@ export class QueueService extends EventEmitter {
 						this.commit({kind: 'event', itemId: id, evt: {kind: 'cancelled'}})
 					}
 				} finally {
-					// Restore "fresh slate" before the bulk exit persists and reschedules — even if a
-					// cleanup throws, the queue must not stay silently paused. Emit the unpause only
-					// when it undoes a renderer-visible pause.
+					// Before the bulk exit persists and reschedules, and even if a cleanup throws. Emit the
+					// unpause only when it undoes a renderer-visible pause.
 					this.scheduler.set(false, {silent: !this.scheduler.userPaused})
 				}
 			})
@@ -448,17 +427,11 @@ export class QueueService extends EventEmitter {
 		if (item.status !== QUEUE_STATUS.error && item.status !== QUEUE_STATUS.cancelled) {
 			return fail(createAppError('validation', `cannot retry item in status ${item.status}`))
 		}
-		// An unresolved probe-error row has no job to run — resetting it to
-		// pending would make the scheduler hand an unresolved job to
-		// DownloadService.start, which rejects. It stays terminal; the user can
-		// remove it and hotkey-press the link again.
-		if (item.job.kind === 'unresolved') {
-			return fail(createAppError('validation', 'cannot retry a probe-stage item — the link must be submitted again'))
-		}
-		// A manual retry supersedes any scheduled automatic one and resets the
-		// budget: the user intervened, so the item gets a fresh set of attempts
-		// rather than inheriting an exhausted count.
+		if (item.job.kind === 'unresolved') return fail(createAppError('validation', 'cannot retry a probe-stage item — the link must be submitted again'))
+		const duplicate = findDuplicateLiveRowForRetry(item, this.items)
+		if (duplicate) return fail(createAppError('conflict', `Already queued: ${duplicate.url}`))
 		this.autoRetry.reset(itemId)
+		this.breaker.reset()
 		const resumeContext = item.status === QUEUE_STATUS.error ? await QueueResumeLifecycle.validResumeContext(item) : undefined
 		if (item.resumeContext && !resumeContext) {
 			this.commit({kind: 'patch', itemId, reason: 'retry:clearMissingResumeContext', patcher: prev => ({...prev, resumeContext: undefined})})
@@ -471,8 +444,7 @@ export class QueueService extends EventEmitter {
 	async setLane(itemId: string, lane: QueueLane): Promise<Result<void>> {
 		const item = this.findItem(itemId)
 		if (!item) return fail(createAppError('validation', `queue item ${itemId} not found`))
-		// Lane is intent. Allow change for pre-terminal items only; flipping a
-		// done/cancelled/error item has no effect on scheduling.
+		// Lane is intent, so only rows that can still start have one to change.
 		if (item.status === QUEUE_STATUS.done || item.status === QUEUE_STATUS.cancelled || item.status === QUEUE_STATUS.error) {
 			return fail(createAppError('validation', `cannot change lane of item in status ${item.status}`))
 		}
@@ -481,22 +453,51 @@ export class QueueService extends EventEmitter {
 		return ok(undefined)
 	}
 
-	async clearCompleted(): Promise<Result<void>> {
-		const idsToRemove = this.items.flatMap(i => (i.status === QUEUE_STATUS.done || i.status === QUEUE_STATUS.cancelled || i.status === QUEUE_STATUS.error ? [i.id] : []))
-		for (const id of idsToRemove) {
-			const item = this.findItem(id)
-			if (item) await this.artifactCleanup.cleanup(item)
-		}
-		await this.inBulk(() => {
-			for (const id of idsToRemove) this.commit({kind: 'remove', itemId: id, reason: 'removed'})
-		})
-		return ok(undefined)
+	clearCompleted(): Promise<Result<UndoRemovalResult>> {
+		return this.clearByScope('done')
+	}
+
+	clearFailedAndCancelled(): Promise<Result<UndoRemovalResult>> {
+		return this.clearByScope('failed-and-cancelled')
+	}
+
+	private async clearByScope(scope: ClearScope): Promise<Result<UndoRemovalResult>> {
+		const removed = await this.inBulk(() =>
+			removeClearable(
+				() => this.items,
+				itemId => this.commit({kind: 'remove', itemId, reason: 'removed'}),
+				scope
+			)
+		)
+		const undoId = this.undoStore.record(removed, item => this.artifactCleanup.cleanup(item))
+		return ok(undoId ? {undoId, count: removed.length} : {count: 0})
+	}
+
+	undoRemove(undoId: string): Result<{restored: number}> {
+		const entries = this.undoStore.take(undoId)
+		if (!entries) return ok({restored: 0})
+		const {items, restored} = restoreUndoEntries(this.items, entries)
+		if (restored === 0) return ok({restored: 0})
+		this.items = items
+		this.itemIndex.rebuild(this.items)
+		this.persist()
+		this.emit('snapshot', this.snapshotPayload())
+		this.recomputeSchedule()
+		return ok({restored})
 	}
 
 	applySelectionAction(action: QueueSelectionAction, itemIds: string[]): Promise<Result<QueueSelectionCommandResult>> {
 		return this.inBulk(() =>
 			applyQueueSelectionAction(
-				{cancel: itemId => this.cancel(itemId), findItem: itemId => this.findItem(itemId), pause: itemId => this.pause(itemId), remove: itemId => this.remove(itemId), resume: itemId => this.resume(itemId), retry: itemId => this.retry(itemId), setLane: (itemId, lane) => this.setLane(itemId, lane)},
+				{
+					cancel: itemId => this.cancel(itemId),
+					findItem: itemId => this.findItem(itemId),
+					pause: itemId => this.pause(itemId),
+					remove: itemId => this.remove(itemId).then(r => (r.ok ? ok(undefined) : r)),
+					resume: itemId => this.resume(itemId),
+					retry: itemId => this.retry(itemId),
+					setLane: (itemId, lane) => this.setLane(itemId, lane)
+				},
 				action,
 				itemIds
 			)
@@ -507,12 +508,11 @@ export class QueueService extends EventEmitter {
 		return this.inBulk(() => changeQueueOutputTarget({findItem: itemId => this.findItem(itemId), patchItem: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher})}, itemIds, outputDir))
 	}
 
-	async remove(itemId: string, reason: 'removed' | 'autoRemoved' = 'removed'): Promise<Result<void>> {
-		const item = this.findItem(itemId)
-		if (!item || this.probeLifecycle.discard(item, 'removed')) return ok(undefined)
-		if (item.status === QUEUE_STATUS.running) {
-			return fail(createAppError('validation', 'cannot remove a running item — cancel it first'))
-		}
+	async remove(itemId: string, reason: 'removed' | 'autoRemoved' = 'removed'): Promise<Result<UndoRemovalResult>> {
+		const index = this.items.findIndex(entry => entry.id === itemId)
+		const item = index >= 0 ? this.items[index] : undefined
+		if (!item || this.probeLifecycle.discard(item, 'removed')) return ok({count: 0})
+		if (item.status === QUEUE_STATUS.running) return fail(createAppError('validation', 'cannot remove a running item — cancel it first'))
 		if ((item.status === QUEUE_STATUS.pausedActive || item.status === QUEUE_STATUS.pending || item.status === QUEUE_STATUS.pausedHeld) && item.lastJobId) {
 			const cancelResult = await this.downloadService.cancel(item.lastJobId)
 			if (!cancelResult.ok) return fail(cancelResult.error)
@@ -520,9 +520,13 @@ export class QueueService extends EventEmitter {
 		}
 		this.autoRetry.clear(itemId)
 		this.autoRemove.clear(itemId)
-		await this.artifactCleanup.cleanup(item)
 		this.commit({kind: 'remove', itemId, reason})
-		return ok(undefined)
+		if (reason === 'autoRemoved') {
+			await this.artifactCleanup.cleanup(item)
+			return ok({count: 1})
+		}
+		const undoId = this.undoStore.record([{item, index}], target => this.artifactCleanup.cleanup(target))
+		return ok(undoId ? {undoId, count: 1} : {count: 1})
 	}
 
 	// event ingestion --------------------------------------------------------
@@ -534,10 +538,9 @@ export class QueueService extends EventEmitter {
 			this.finalArtifactTargets.remember(event.jobId, item.id)
 			this.forgetProgressState(event.jobId)
 			void this.artifactCleanup.cleanupProbeInfoJson(item)
-			// Inter-job cooldown applies only when a normal-lane job finishes —
-			// priority jobs are user-driven bursts, no need to throttle the queue
-			// after they wrap.
+			// The pause between jobs is the normal lane's only.
 			if (item.lane === 'normal') this.sleep.arm()
+			this.breaker.settled(item, null)
 			this.commit({kind: 'event', itemId: item.id, evt: {kind: 'completed', finishedAt: nowIso(), lastStatusKey: event.statusKey, params: event.params}})
 			this.autoRemove.schedule(item.id)
 			return
@@ -549,9 +552,9 @@ export class QueueService extends EventEmitter {
 			if (event.statusKey === 'cancelled') return
 			if (item.lane === 'normal') this.sleep.arm()
 			const error = event.error ?? {kind: 'unknown' as const, raw: ''}
+			this.breaker.settled(item, error)
 			this.commit({kind: 'event', itemId: item.id, evt: {kind: 'failed', error, resumeContext: event.resumeContext, lastStatusKey: event.statusKey, params: event.params}})
-			// Read the post-commit slot: `item` predates the transition, so its
-			// retryCount is the pre-failure snapshot.
+			// Read again after the commit: `item` still has the old retryCount.
 			const failedItem = this.findItem(item.id)
 			if (failedItem) this.autoRetry.schedule(failedItem, error)
 			return
@@ -569,6 +572,7 @@ export class QueueService extends EventEmitter {
 	consumeProgressEvent(event: ProgressEvent): void {
 		const item = this.findByJobId(event.jobId)
 		if (!item) return
+		if (this.breaker.progressed(item, event)) this.recomputeSchedule()
 		const update = this.jobProgress.read(item, event)
 		// A post-download phase drops the line, and with it any coalesced progress
 		// a racing event re-enqueued before the phase patch landed.
@@ -585,19 +589,18 @@ export class QueueService extends EventEmitter {
 
 	// commit pipeline --------------------------------------------------------
 
-	// Transitions, phase patches, and any non-progress update bypass the
-	// coalescer. A pending progress emit for the same item is dropped because
-	// the transition encodes a newer state; emitting the stale progress after
-	// the transition would briefly revert UI from e.g. "merging" to "downloading
-	// 47%". Dropping is safe because progress fields ride along on every
-	// QueueItem and the transition's `next` already carries the latest values.
+	// Transitions and phase patches bypass the coalescer so stale progress never
+	// reverts a newer state (progress fields ride along on every QueueItem).
 	private emitImmediate(item: QueueItem): void {
 		this.progress.drop(item.id)
 		this.emit('updated', {item})
 	}
 
-	// Test seam — synchronously drain pending progress. Production code never
-	// calls this; the timer flushes naturally.
+	// Test/quit seam: wait for any pending or in-flight queue save to settle.
+	flushSaves(): Promise<void> {
+		return this.persistScheduler.flush()
+	}
+
 	flushPendingProgressForTests(): void {
 		this.progress.flushNow()
 	}
@@ -625,17 +628,9 @@ export class QueueService extends EventEmitter {
 				}
 				const next = transition(prev, mutation.evt)
 				this.itemIndex.replaceAt(this.items, idx, prev, next)
-				// A progress update never needs a disk write: persistence demotes a running
-				// item to pending with progress reset (prepareItemForPersistence), so the
-				// file would be identical — and electron-store rewrites the whole queue
-				// synchronously on the main process, once per yt-dlp progress redraw.
+				// Progress updates never need a disk write (demoted on persist).
 				if (!isProgressOnlyMutation(mutation)) this.persist()
-				// Write the playlist M3U incrementally after each successful item, not
-				// only when the whole group finishes: a crash, a parked (paused) item,
-				// or items spread across lanes would otherwise leave no M3U despite
-				// completed downloads. buildM3u is idempotent (scans disk, includes
-				// only files that exist), so each write grows the playlist; a fully
-				// cancelled group never triggers one, so no header-only file.
+				// Write the playlist M3U incrementally after each completed item.
 				if (next.status === QUEUE_STATUS.done && next.playlistGroupId && next.writeM3u !== false) {
 					const groupId = next.playlistGroupId
 					void this.playlistM3u.write(groupId).catch(err => {
@@ -652,7 +647,7 @@ export class QueueService extends EventEmitter {
 				const prev = this.items[idx]
 				const next = mutation.patcher(prev)
 				this.itemIndex.replaceAt(this.items, idx, prev, next)
-				this.persist()
+				this.persist(mutation.reason !== 'titleBackfill' && mutation.reason !== 'tempDir' && mutation.reason !== 'artifact:disk-check')
 				this.emitImmediate(next)
 				break
 			}
@@ -666,26 +661,25 @@ export class QueueService extends EventEmitter {
 				break
 			}
 		}
-		if (this.bulkDepth === 0) this.recomputeSchedule()
+		if (this.bulkDepth === 0 && !isProgressOnlyMutation(mutation)) this.recomputeSchedule()
 	}
 
 	// scheduler --------------------------------------------------------------
 
+	// Wakes rows held by signed-in pacing after settings change (M-188).
+	wakeScheduler(): void {
+		this.recomputeSchedule()
+	}
+
 	private recomputeSchedule(): void {
-		// Global pause: scheduler is dormant. Per-item explicit start/resume
-		// still spawn directly via spawnViaStart — they don't go through here.
+		// Global pause; an explicit start or resume of one row does not go through here.
 		if (this.scheduler.paused) {
 			logger.debug('recomputeSchedule skipped (queue paused)', {snapshot: this.statusSummary()})
 			return
 		}
 		const now = Date.now()
-		let activeCount = this.spawning.size + this.items.filter(i => i.status === QUEUE_STATUS.running || i.status === QUEUE_STATUS.pausedActive).length
-		let normalRunning = this.items.filter(i => i.status === QUEUE_STATUS.running && i.lane === 'normal').length
-		for (const s of this.spawning) {
-			const item = this.findItem(s)
-			if (item?.lane === 'normal') normalRunning++
-		}
-
+		let {active: activeCount, normal: normalRunning} = countQueueSlots(this.items, this.spawning)
+		this.breaker.beginPass()
 		let armSleep = false
 		let earliestHold: number | null = null
 		const spawned: string[] = []
@@ -701,21 +695,24 @@ export class QueueService extends EventEmitter {
 				armSleep = true
 				continue
 			}
+			if (this.breaker.holds(item, now)) continue
 			const start = this.siteHold.admit(item, now)
 			if (start.kind === 'hold') {
 				if (start.until !== 'full') earliestHold = Math.min(earliestHold ?? start.until, start.until)
+				const wait = this.siteHold.visibleSignedInWait(start, now)
+				if (wait?.until !== item.signedInWait?.until || wait?.reason !== item.signedInWait?.reason) this.emitImmediate(Object.assign(item, {signedInWait: wait}))
 				held.push(item.id)
 				continue
 			}
+			this.breaker.started(item)
 			this.beginSpawn(item.id, start.reservation)
 			spawned.push(item.id)
 			activeCount++
 			if (!priority) normalRunning++
 		}
-		if (spawned.length > 0 || armSleep || held.length > 0) {
-			logger.info('recomputeSchedule', {spawned, activeCount, normalRunning, normalCap: this.normalCap, ceiling: this.maxConcurrent, sleepUntil: this.sleep.deadline, armSleep, siteHeld: held, siteHoldUntil: earliestHold === null ? null : new Date(earliestHold).toISOString(), snapshot: this.statusSummary()})
-		}
+		this.scheduleLog.record({spawned, held, heldUntil: earliestHold, armSleep, sleepUntil: this.sleep.deadline, activeCount, normalRunning, normalCap: this.normalCap, ceiling: this.maxConcurrent}, () => this.statusSummary())
 
+		this.breaker.endPass(now)
 		this.sleep.sync(armSleep, now, () => this.recomputeSchedule())
 		this.siteHold.sync(earliestHold, now, () => this.recomputeSchedule())
 	}
@@ -741,13 +738,24 @@ export class QueueService extends EventEmitter {
 				findItem: (id: string) => this.findItem(id),
 				commitEvent: (id: string, evt: QueueEvent) => this.commit({kind: 'event', itemId: id, evt}),
 				patch: (id: string, reason: string, patcher: (prev: QueueItem) => QueueItem) => this.commit({kind: 'patch', itemId: id, reason, patcher}),
-				settled: () => this.spawning.delete(itemId),
+				settled: () => this.endSpawn(itemId),
+				startFailed: (row: QueueItem) => this.breaker.failed(row, 'tool'),
 				startIdentity: (row: QueueItem) => this.siteHold.startIdentity(row)
 			}
 			return await spawnQueueJob(deps, item, tempDir, signedInReservation)
-		} finally {
+		} catch (err) {
+			// Its row is as it was: planning again now would start it again, forever.
 			this.spawning.delete(itemId)
+			throw err
+		} finally {
+			this.endSpawn(itemId)
 		}
+	}
+
+	// Plan once more after this tick if the settled row left its slot.
+	private endSpawn(itemId: string): void {
+		if (!this.spawning.delete(itemId) || this.findItem(itemId)?.status === QUEUE_STATUS.running) return
+		queueMicrotask(() => this.bulkDepth === 0 && this.recomputeSchedule())
 	}
 
 	// helpers ----------------------------------------------------------------
@@ -773,24 +781,19 @@ export class QueueService extends EventEmitter {
 		}
 	}
 
-	// Persist gate: deferred while any bulk command is in flight — the outermost
-	// inBulk() exit writes once. Each commit() call site invokes persist()
-	// unconditionally for clarity; the guard here is the single chokepoint.
-	private persist(force = false): void {
-		if (this.bulkDepth > 0 && !force) return
-		void this.saveQueue().catch(err => {
-			logger.error('Queue persist failed', {error: err instanceof Error ? err.message : String(err)})
-		})
+	private persist(immediate = true): void {
+		if (this.bulkDepth > 0) return
+		if (immediate) this.persistScheduler.flushNow()
+		else this.persistScheduler.schedule()
 	}
 
 	// The file keeps the user's pause flag, and the rows quitting stopped as pending.
-	private saveQueue(): Promise<void> {
-		return this.queueStore.save(queueForNextLaunch(this.items, this.exitRequeued), this.scheduler.userPaused)
+	private async saveQueue(): Promise<void> {
+		const saved = await this.queueStore.save(queueForNextLaunch(this.items, this.exitRequeued), this.scheduler.userPaused)
+		if (!saved.ok) throw new Error(saved.error.message)
 	}
 
-	// Diagnostic helpers — used for logging. Kept inline (not stripped under
-	// NODE_ENV) so post-mortem of a user log file is possible without a
-	// dedicated dev build.
+	// Diagnostic helpers kept inline so log post-mortems work without dev builds.
 	private statusSummary(): Record<string, number> {
 		return statusSummary(this.items, this.spawning.size, this.scheduler.paused)
 	}

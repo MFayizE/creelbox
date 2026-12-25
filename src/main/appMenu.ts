@@ -85,3 +85,13 @@ export function buildAppMenuTemplate({appName, t, language, theme, limitRate, se
 		}
 	]
 }
+
+// Minimal Windows/Linux application menu (M-241): keeps standard Edit and Zoom
+// accelerators while removing Electron's default Ctrl+R reload and replacing
+// Ctrl+W window-close with an Explore-tab-only handler.
+export function buildWinLinuxMenuTemplate({onCloseTab}: {onCloseTab: () => void}): MenuItemConstructorOptions[] {
+	return [
+		{label: 'Edit', submenu: [{role: 'undo'}, {role: 'redo'}, {type: 'separator'}, {role: 'cut'}, {role: 'copy'}, {role: 'paste'}, {role: 'selectAll'}]},
+		{label: 'View', submenu: [{label: 'Close Explore Tab', accelerator: 'CommandOrControl+W', click: onCloseTab}, {type: 'separator'}, {role: 'resetZoom'}, {role: 'zoomIn'}, {role: 'zoomOut'}, {type: 'separator'}, {role: 'togglefullscreen'}]}
+	]
+}

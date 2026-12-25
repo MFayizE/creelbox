@@ -76,10 +76,37 @@ function shortSegmentOpen(line: string): string | null {
 	return `${source} Opening ${segment === undefined ? '' : `segment ${segment} on `}${host}`
 }
 
+// ffmpeg names its input elsewhere too: `Input #0, …, from '<url>'`, and errors
+// that quote the URL or start with it. Those keep the host only. yt-dlp's own
+// lines (a `[tag]` without ffmpeg's ` @ 0x…`, a warning, an error) keep a page
+// link, which a bug report needs, but not a signed media URL.
+const YT_DLP_LINE = /^(?:\[[^\s\]]+\]|WARNING:|ERROR:)/
+const URL_TO_NEXT_SPACE = /https?:\/\/\S+/gi
+const SIGNED_URL_PART = /[?&/](?:ip|sig|signature|lsig|pot)[=/]/i
+// What the line itself puts after the URL: `':`. The lookbehind keeps it linear.
+const TRAILING_PUNCTUATION = /(?<!['":,;)])['":,;)]+$/
+
+export function shortenUrls(line: string): string {
+	const keepsPageLinks = YT_DLP_LINE.test(line)
+	return line.replace(URL_TO_NEXT_SPACE, match => {
+		if (keepsPageLinks && !SIGNED_URL_PART.test(match)) return match
+		const trailing = TRAILING_PUNCTUATION.exec(match)?.[0] ?? ''
+		try {
+			return new URL(match.slice(0, match.length - trailing.length)).origin + trailing
+		} catch {
+			return `an unparsable URL${trailing}`
+		}
+	})
+}
+
+export function sanitizeLogLine(line: string): string {
+	return shortSegmentOpen(line) ?? shortenUrls(line)
+}
+
 function logOutputLine(active: ActiveDownload, line: string, event: YtDlpOutputEvent | null, percent: number | undefined): void {
 	const meta = {jobId: active.job.id, source: 'yt-dlp-progress'}
 	if (line.startsWith('WARNING:') || line.startsWith('ERROR:')) {
-		logger.warn(line, meta)
+		logger.warn(shortenUrls(line), meta)
 	} else if (event?.kind === 'download-progress') {
 		if (takeProgressLogStep(active, percent)) logger.debug(line, meta)
 	} else if (FFMPEG_STATUS_LINE.test(line)) {
@@ -87,7 +114,7 @@ function logOutputLine(active: ActiveDownload, line: string, event: YtDlpOutputE
 	} else {
 		const segmentOpen = shortSegmentOpen(line)
 		if (segmentOpen !== null) logger.debug(segmentOpen, meta)
-		else logger.info(line, meta)
+		else logger.info(shortenUrls(line), meta)
 	}
 }
 

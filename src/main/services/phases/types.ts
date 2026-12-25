@@ -79,11 +79,17 @@ export interface ActiveJobInput {
 	// A profile's video without audio got a file with sound, and taking the
 	// sound off failed; completion reports it instead of a plain done.
 	audioKept?: boolean
+	// yt-dlp found the final media file already on disk and skipped downloading
+	// it (distinct from resuming a `.part` file into a new final file).
+	alreadyDownloaded?: boolean
 	// yt-dlp reported withheld formats during this job's extraction. A resumed
 	// run loads the saved info-json and never extracts again, so this is how it
 	// still knows.
 	formatsWithheld?: boolean
 	tempDir?: string
+	// Existing partial-download temp directory supplied when starting a retry or resume.
+	// Used to distinguish an existing partial folder from a brand-new attempt's tempDir.
+	suppliedTempDir?: string
 	// The sign-in check started after a finished run whose cookies yt-dlp
 	// rejected. Not awaited by that run; the job's next signed-in spawn waits
 	// for it and stays off a session the site confirmed signed out.
@@ -106,6 +112,9 @@ export interface PausedDownload {
 	job: DownloadJob
 	input: ResolvedStartDownloadInput
 	tempDir?: string
+	// Existing partial-download temp directory supplied when starting a retry or resume.
+	// Used to distinguish an existing partial folder from a brand-new attempt's tempDir.
+	suppliedTempDir?: string
 	qualityLimit?: QualityLimit
 	formatsWithheld?: boolean
 }
@@ -142,6 +151,9 @@ export interface PhaseContext {
 	// site's sign-in (SuspectSignIns). Absent: nothing is recorded.
 	signInEvidence?: (site: string, evidence: SignInEvidence, source?: SignInEvidenceSource) => void
 	emitStatus(stage: StatusEvent['stage'], statusKey: StatusKey, params?: Record<string, string | number>, error?: LocalizedError, resumeContext?: QueueResumeContext): void
+	emitTempDir?(tempDir: string): void
+	// Awaits any pending/in-flight queue persistence before an escalated/safety spawn.
+	flushPersist?(): Promise<void>
 	register(disposable: Disposable): void
 	safeConsume(text: string): void
 }

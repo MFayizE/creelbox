@@ -1,5 +1,9 @@
+import {lookup, type LookupAddress} from 'node:dns'
+import {request as httpRequest} from 'node:http'
+import {request as httpsRequest} from 'node:https'
 import type {YtDlpFormat} from 'yt-dlp-bridge/info'
 import {isPrivateHostname} from './privateHostname.js'
+import {checkedLookup} from './shareLink.js'
 
 // yt-dlp reports no size for some plain files (Instagram's and Facebook's
 // combined MP4s, DASH streams of a site that gives no duration), though their
@@ -39,33 +43,68 @@ export async function lookUpMissingSizes(formats: readonly YtDlpFormat[], headLe
 
 const MAX_REDIRECTS = 5
 
+type HostResolver = (host: string, options: {all: true}, back: (error: Error | null, answers: LookupAddress[]) => void) => void
+
 // A format URL comes from the site, not the user: one that points into the
-// user's machine or network is never asked. Name-level check only (a public
-// name resolving to a private address is not caught), as for the VHX title fetch.
-function isAskable(url: string): boolean {
+// user's machine or network is never asked, neither by name nor after DNS resolution.
+function parseAskableUrl(raw: string): URL | null {
 	try {
-		const parsed = new URL(url)
-		return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && !isPrivateHostname(parsed.hostname)
+		const parsed = new URL(raw)
+		if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null
+		if (parsed.username || parsed.password) return null
+		return isPrivateHostname(parsed.hostname) ? null : parsed
 	} catch {
-		return false
+		return null
 	}
 }
 
-// One HEAD request, redirects followed as a download would, each hop checked before it is asked.
-export const fetchHeadLength: HeadLength = async (url, headers, signal) => {
-	let current = url
-	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-		if (!isAskable(current)) return null
-		const response = await fetch(current, {method: 'HEAD', headers: {...headers}, signal, redirect: 'manual'})
-		if (response.status >= 300 && response.status < 400) {
-			const location = response.headers.get('location')
-			if (!location) return null
-			current = new URL(location, current).toString()
-			continue
-		}
-		if (!response.ok) return null
-		const length = Number(response.headers.get('content-length'))
-		return Number.isSafeInteger(length) && length > 0 ? length : null
-	}
-	return null
+export interface HeadResponse {
+	statusCode: number
+	location: string | undefined
+	contentLength: string | undefined
 }
+
+type HeadSender = (url: URL, headers: Readonly<Record<string, string>>, signal: AbortSignal) => Promise<HeadResponse | null>
+
+export function createHeadLengthFetcher(resolve: HostResolver = lookup, sendOverride?: HeadSender): HeadLength {
+	const secureLookup = checkedLookup(resolve)
+	const sendHead: HeadSender =
+		sendOverride ??
+		((parsed, headers, signal) =>
+			new Promise<HeadResponse | null>(done => {
+				const send = parsed.protocol === 'https:' ? httpsRequest : httpRequest
+				const req = send(parsed, {method: 'HEAD', agent: false, lookup: secureLookup, headers: {...headers}, signal}, res => {
+					const location = typeof res.headers.location === 'string' ? res.headers.location : undefined
+					const contentLength = typeof res.headers['content-length'] === 'string' ? res.headers['content-length'] : undefined
+					res.destroy()
+					done({statusCode: res.statusCode ?? 0, location, contentLength})
+				})
+				req.on('error', () => done(null))
+				req.end()
+			}))
+	return async (url, headers, signal) => {
+		let current = url
+		for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+			const parsed = parseAskableUrl(current)
+			if (!parsed) return null
+			const response = await sendHead(parsed, headers, signal)
+			if (!response) return null
+			if (response.statusCode >= 300 && response.statusCode < 400) {
+				if (!response.location) return null
+				try {
+					current = new URL(response.location, parsed).toString()
+				} catch {
+					return null
+				}
+				continue
+			}
+			if (response.statusCode < 200 || response.statusCode >= 300) return null
+			const length = Number(response.contentLength)
+			return Number.isSafeInteger(length) && length > 0 ? length : null
+		}
+		return null
+	}
+}
+
+// One HEAD request, redirects followed as a download would, each hop and DNS answer checked before connecting.
+export const fetchHeadLength: HeadLength = createHeadLengthFetcher(lookup)

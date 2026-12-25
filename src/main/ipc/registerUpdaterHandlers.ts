@@ -1,4 +1,5 @@
-import {app, ipcMain, type BrowserWindow} from 'electron'
+import {app, type BrowserWindow} from 'electron'
+import {handleRaw} from './utils.js'
 import electronUpdater from 'electron-updater'
 
 const {autoUpdater} = electronUpdater
@@ -7,6 +8,7 @@ import {IPC_CHANNELS} from '@shared/ipc.js'
 import {detectInstallChannel} from '@main/installChannel.js'
 import {resolveUpdateFeed} from '@main/updateFeed.js'
 import {canMoveUnderHomebrew, installCreelboxWithHomebrew, upgradeCreelboxWithHomebrew} from '@main/services/binary/HomebrewRepair.js'
+import {canSelfUpdateAppImage} from '@main/services/updater/appImageWritable.js'
 import {canSelfUpdateMacBundle, installMacZipUpdate} from '@main/services/updater/MacSelfUpdater.js'
 import type {InstallChannel, UpdateAvailablePayload, UpdateInstallResult} from '@shared/types.js'
 import type {UpdateCheckStatus, UpdateProgressPayload} from '@shared/updaterTypes.js'
@@ -45,6 +47,10 @@ function resolveUpdateChannel(version: string): {channel: string; allowPrereleas
 
 export function registerUpdaterHandlers(mainWindow: BrowserWindow, quitGate: Pick<QuitGate, 'prepareForExit'>): void {
 	const installChannel = detectInstallChannel(app.getName())
+
+	// electron-updater deletes and replaces whatever file $APPIMAGE names. Outside
+	// our own AppImage it is inherited from another program, so it must not see it.
+	if (installChannel !== 'appimage') delete process.env.APPIMAGE
 
 	// On Linux electron-updater only checks inside an AppImage ($APPIMAGE set);
 	// forceDevUpdateConfig is its one switch past that gate. Flatpak (updated from
@@ -88,11 +94,14 @@ export function registerUpdaterHandlers(mainWindow: BrowserWindow, quitGate: Pic
 	// while any writable `.app` direct macOS install can self-replace in-app.
 	let homebrewOnMac = false
 	let macSelfUpdateAvailable = false
+	let appImageSelfUpdateAvailable = true
 	let announcedVersion = ''
 	let announcedUpdateInfo: unknown = null
 	let notifiedVersion = ''
 	let checkStatus: UpdateCheckStatus = {kind: 'idle'}
 	let lastProgressSentAt = 0
+	let sawUpdateAvailable = false
+	let pendingAnnouncement: Promise<void> | null = null
 
 	function sendStatusChanged(next: UpdateCheckStatus): void {
 		checkStatus = next
@@ -117,20 +126,26 @@ export function registerUpdaterHandlers(mainWindow: BrowserWindow, quitGate: Pic
 		if (installChannel === 'direct') {
 			macSelfUpdateAvailable = await canSelfUpdateMacBundle().catch(() => false)
 			if (!allowPrerelease) homebrewOnMac = await canMoveUnderHomebrew().catch(() => false)
+		} else if (installChannel === 'appimage') {
+			appImageSelfUpdateAvailable = await canSelfUpdateAppImage().catch(() => false)
 		}
 		if (mainWindow.isDestroyed()) return
-		const payload: UpdateAvailablePayload = {version, currentVersion: app.getVersion(), installChannel, homebrewAvailable: homebrewOnMac, macSelfUpdateAvailable}
+		const payload: UpdateAvailablePayload = {version, currentVersion: app.getVersion(), installChannel, homebrewAvailable: homebrewOnMac, macSelfUpdateAvailable, ...(installChannel === 'appimage' ? {appImageSelfUpdateAvailable} : {})}
 		checkStatus = {kind: 'available', info: payload}
 		mainWindow.webContents.send(IPC_CHANNELS.updaterAvailable, payload)
 		notifiedVersion = version
 	}
 
 	autoUpdater.on('update-available', info => {
-		void announceUpdate(info)
+		sawUpdateAvailable = true
+		const promise = announceUpdate(info).finally(() => {
+			if (pendingAnnouncement === promise) pendingAnnouncement = null
+		})
+		pendingAnnouncement = promise
 	})
 
 	autoUpdater.on('update-not-available', () => {
-		if (checkStatus.kind !== 'available') {
+		if (!sawUpdateAvailable && checkStatus.kind !== 'available') {
 			sendStatusChanged({kind: 'upToDate', checkedAt: Date.now()})
 		}
 	})
@@ -151,7 +166,13 @@ export function registerUpdaterHandlers(mainWindow: BrowserWindow, quitGate: Pic
 	let exitPrepared = false
 	function restartWithoutUpdate(message: string): void {
 		log.error('[updater] install failed after the queue was saved; restarting on this version', message)
-		app.relaunch()
+		// On Linux AppImage, bare app.relaunch() targets the mounted /tmp/.mount_*
+		// executable, which vanishes once this process exits.
+		if (installChannel === 'appimage' && process.env.APPIMAGE) {
+			app.relaunch({execPath: process.env.APPIMAGE})
+		} else {
+			app.relaunch()
+		}
 		app.quit()
 	}
 
@@ -214,17 +235,17 @@ export function registerUpdaterHandlers(mainWindow: BrowserWindow, quitGate: Pic
 		return {ok: true}
 	}
 
-	ipcMain.removeHandler(IPC_CHANNELS.updaterGetState)
-	ipcMain.handle(IPC_CHANNELS.updaterGetState, (): UpdateCheckStatus => checkStatus)
+	handleRaw(IPC_CHANNELS.updaterGetState, (): UpdateCheckStatus => checkStatus)
 
-	ipcMain.removeHandler(IPC_CHANNELS.updaterCheck)
-	ipcMain.handle(IPC_CHANNELS.updaterCheck, async (): Promise<UpdateCheckStatus> => {
+	handleRaw(IPC_CHANNELS.updaterCheck, async (): Promise<UpdateCheckStatus> => {
 		if (pendingInstall || customInstallRunning || exitPrepared) return checkStatus
 		notifiedVersion = ''
+		sawUpdateAvailable = false
 		sendStatusChanged({kind: 'checking'})
 		try {
 			await autoUpdater.checkForUpdates()
-			if (checkStatus.kind === 'checking') {
+			if (pendingAnnouncement) await pendingAnnouncement
+			if (!sawUpdateAvailable && checkStatus.kind === 'checking') {
 				sendStatusChanged({kind: 'upToDate', checkedAt: Date.now()})
 			}
 		} catch (err) {
@@ -237,8 +258,7 @@ export function registerUpdaterHandlers(mainWindow: BrowserWindow, quitGate: Pic
 		return checkStatus
 	})
 
-	ipcMain.removeHandler(IPC_CHANNELS.updaterInstall)
-	ipcMain.handle(IPC_CHANNELS.updaterInstall, async (): Promise<UpdateInstallResult> => {
+	handleRaw(IPC_CHANNELS.updaterInstall, async (): Promise<UpdateInstallResult> => {
 		// Defense-in-depth: the renderer never exposes the install button on these
 		// channels, but a stray invoke must not clobber the external install.
 		if (NON_INSTALLABLE.has(installChannel)) {
@@ -248,6 +268,9 @@ export function registerUpdaterHandlers(mainWindow: BrowserWindow, quitGate: Pic
 			return {ok: false, error: 'An update is already installing.'}
 		}
 
+		if (installChannel === 'appimage' && !appImageSelfUpdateAvailable) {
+			return {ok: false, error: 'The AppImage folder is read-only. Download the new release manually.'}
+		}
 		if (installChannel === 'homebrew') return finishBundleUpdate(() => upgradeCreelboxWithHomebrew(announcedVersion))
 		if (installChannel === 'direct' && process.platform === 'darwin') {
 			if (macSelfUpdateAvailable) {

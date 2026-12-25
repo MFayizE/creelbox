@@ -1,9 +1,13 @@
+import {mkdir, readFile, rename, unlink, writeFile} from 'node:fs/promises'
+import {dirname} from 'node:path'
+import {setTimeout as delay} from 'node:timers/promises'
 import Store from 'electron-store'
 import log from 'electron-log/main.js'
+import type {z} from 'zod'
 import type {QueueItem} from '@shared/types.js'
 import {QUEUE_STATUS, type DownloadProfileSubtitleSource} from '@shared/schemas.js'
 import type {SubtitleRequest} from '@shared/subtitleTracks.js'
-import {queueArraySchema, queueItemSchema} from '@shared/queueItemSchema.js'
+import {queueItemSchema} from '@shared/queueItemSchema.js'
 import {fail, ok, type Result} from '@shared/result.js'
 import {DEFAULT_FILENAME_TEMPLATE} from '@shared/filenameTemplate.js'
 import {DEFAULT_PLAYLIST_PROBE_LIMIT} from '@shared/constants.js'
@@ -150,6 +154,24 @@ function migrateRow(raw: unknown, loadLimit: number): unknown {
 	return out
 }
 
+interface RowIssue {
+	field: string
+	code: string
+}
+
+// Field and code only: a message or a value could carry the row's link or folder.
+function rowIssues(error: z.ZodError): RowIssue[] {
+	return error.issues.map(issue => ({field: issue.path.join('.'), code: issue.code}))
+}
+
+function errorCode(error: unknown): string {
+	if (!(error instanceof Error)) return 'unknown'
+	return 'code' in error && typeof error.code === 'string' ? error.code : error.name
+}
+
+const TRANSIENT_LOCK_CODES = new Set(['EBUSY', 'EPERM', 'EACCES'])
+const LOCK_RETRY_DELAYS_MS: readonly number[] = [25, 50, 100, 200, 400]
+
 export interface QueueStoreOptions {
 	// The playlist load limit the settings hold now, for rows saved before
 	// they stored whether their load hit it.
@@ -158,30 +180,103 @@ export interface QueueStoreOptions {
 
 export class QueueStore {
 	private readonly store: Store<QueueData>
+	private readonly filePath: string
 	private readonly playlistLoadLimit: () => number
+	// The fault each refused row was logged with: every later save meets it again.
+	private refusedRows = new Map<string, string>()
+	// Last successfully loaded/written items so fallback checks never block on sync disk reads.
+	private savedItems: QueueItem[] | null = null
+	// Strict promise serialization: concurrent save() calls never interleave or overtake.
+	private writeQueue: Promise<void> = Promise.resolve()
+	private tmpSeq = 0
 
 	constructor(userDataPath: string, options: QueueStoreOptions = {}) {
 		this.store = new Store<QueueData>({name: 'queue', cwd: userDataPath, defaults: {items: []}, clearInvalidConfig: true})
+		this.filePath = this.store.path
 		this.playlistLoadLimit = options.playlistLoadLimit ?? (() => DEFAULT_PLAYLIST_PROBE_LIMIT)
 	}
 
 	// QueueService is the queue-of-record; QueueStore is pure persistence
-	// behind it. save() takes the in-memory snapshot and writes it to disk.
-	// Cancelled items are stripped (not worth restoring); running items are
-	// demoted to pending on save (the process didn't survive — restart it).
-	async save(items: QueueItem[], schedulerPaused = false): Promise<void> {
-		const toStore = items.flatMap((item): QueueItem[] => {
-			const persisted = QueueResumeLifecycle.prepareItemForPersistence(item)
-			return persisted ? [persisted] : []
-		})
+	// behind it. save() takes the in-memory snapshot and writes it atomically
+	// and asynchronously to disk. Cancelled items are stripped; running items
+	// are demoted to pending (keeping tempDir for crash recovery).
+	//
+	// Each row is validated on its own, like load(): a refused row keeps the form
+	// the file already holds, or is left out if it has none, and the rest is
+	// saved. The result is a failure whenever the file is not the whole queue.
+	save(items: QueueItem[], schedulerPaused = false): Promise<Result<void>> {
+		const snapshot = [...items]
+		const next = this.writeQueue.then(() => this.writeAsync(snapshot, schedulerPaused))
+		this.writeQueue = next.then(
+			() => undefined,
+			() => undefined
+		)
+		return next
+	}
 
-		const result = queueArraySchema.safeParse(toStore)
-		if (!result.success) {
-			throw new Error(`QueueStore.save: invalid queue payload — ${result.error.issues[0]?.message ?? 'schema mismatch'}`)
+	private async writeAsync(items: QueueItem[], schedulerPaused: boolean): Promise<Result<void>> {
+		let tmpPath: string | null = null
+		try {
+			const previousSaved = this.savedItems ?? this.readSavedItemsSyncFallback()
+			const refused = new Map<string, string>()
+			const toStore = items.flatMap((item): QueueItem[] => {
+				const persisted = QueueResumeLifecycle.prepareItemForPersistence(item)
+				if (!persisted) return []
+				const validated = queueItemSchema.safeParse(persisted)
+				if (validated.success) return [validated.data]
+				const previous = this.savedForm(item.id, previousSaved)
+				const issues = rowIssues(validated.error)
+				const fault = JSON.stringify(issues)
+				if (this.refusedRows.get(item.id) !== fault) logger.error('Queue row refused by its schema', {itemId: item.id, issues, savedForm: previous ? 'previous' : 'none'})
+				refused.set(item.id, fault)
+				return previous ? [previous] : []
+			})
+			this.refusedRows = refused
+			const payload = JSON.stringify({items: toStore, schedulerPaused}, null, '\t')
+			await mkdir(dirname(this.filePath), {recursive: true})
+			tmpPath = `${this.filePath}.${process.pid}.${++this.tmpSeq}.tmp`
+			await writeFile(tmpPath, payload, {encoding: 'utf8', mode: 0o600})
+			await this.renameWithRetry(tmpPath, this.filePath)
+			tmpPath = null
+			this.savedItems = toStore
+			return refused.size === 0 ? ok(undefined) : fail({code: 'validation', message: `${refused.size} queue row(s) could not be saved`})
+		} catch (error) {
+			if (tmpPath) await unlink(tmpPath).catch(() => undefined)
+			// The code alone: the message names the file, and so the user's folder.
+			return fail({code: 'unknown', message: `The queue file could not be written (${errorCode(error)})`})
 		}
+	}
 
-		this.store.set({items: result.data, schedulerPaused})
-		await Promise.resolve()
+	private async renameWithRetry(from: string, to: string): Promise<void> {
+		let lastError: unknown
+		for (let attempt = 0; attempt <= LOCK_RETRY_DELAYS_MS.length; attempt++) {
+			try {
+				await rename(from, to)
+				return
+			} catch (error) {
+				lastError = error
+				const code = errorCode(error)
+				const waitMs = LOCK_RETRY_DELAYS_MS[attempt]
+				if (!TRANSIENT_LOCK_CODES.has(code) || waitMs === undefined) throw error
+				await delay(waitMs)
+			}
+		}
+		throw lastError
+	}
+
+	private readSavedItemsSyncFallback(): unknown[] {
+		try {
+			const raw: unknown = this.store.get('items')
+			return Array.isArray(raw) ? raw : []
+		} catch {
+			return []
+		}
+	}
+
+	private savedForm(itemId: string, saved: readonly unknown[]): QueueItem | undefined {
+		const row: unknown = saved.find((candidate: unknown) => typeof candidate === 'object' && candidate !== null && 'id' in candidate && candidate.id === itemId)
+		const validated = queueItemSchema.safeParse(migrateRow(row, this.playlistLoadLimit()))
+		return validated.success ? validated.data : undefined
 	}
 
 	// Each row is migrated and validated on its own: a row this version cannot
@@ -189,7 +284,21 @@ export class QueueStore {
 	// kept their probe mode, damage on disk) is dropped and counted, and the
 	// rest of the queue loads. Only a payload that is not a list fails.
 	async load(): Promise<Result<{items: QueueItem[]; schedulerPaused: boolean}>> {
-		const raw: unknown = this.store.get('items')
+		let parsed: unknown
+		try {
+			const text = await readFile(this.filePath, 'utf8')
+			parsed = JSON.parse(text)
+		} catch (error) {
+			if (errorCode(error) === 'ENOENT') {
+				this.savedItems = []
+				return ok({items: [], schedulerPaused: false})
+			}
+			// Fall back to electron-store's clearInvalidConfig semantics for corrupted JSON.
+			this.savedItems = []
+			return fail({code: 'validation', message: 'Queue file is corrupted: the queue is not a list'})
+		}
+		const record = typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : null
+		const raw: unknown = record?.items
 		if (!Array.isArray(raw)) return fail({code: 'validation', message: 'Queue file is corrupted: the queue is not a list'})
 		const items: QueueItem[] = []
 		const issues: string[] = []
@@ -200,8 +309,8 @@ export class QueueStore {
 			else issues.push(validated.error.issues[0]?.message ?? 'schema mismatch')
 		}
 		if (issues.length > 0) logger.warn('Dropped queue rows that failed validation', {rejected: issues.length, kept: items.length, firstIssue: issues[0]})
-		const schedulerPaused = this.store.get('schedulerPaused') === true
-		await Promise.resolve()
+		const schedulerPaused = record?.schedulerPaused === true
+		this.savedItems = items
 		return ok({items, schedulerPaused})
 	}
 }

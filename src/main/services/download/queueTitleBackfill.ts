@@ -22,14 +22,14 @@
 import log from 'electron-log/main.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import {withBackfilledTitle} from '@shared/queueTitle.js'
-import type {QueueItem} from '@shared/types.js'
+import type {QueueItem, ProbeInfoJsonRef} from '@shared/types.js'
 
 const logger = log.scope('queue')
 
 // What a title lookup came back with. `deferred`: a download started while
 // the lookup waited for its probe slot, so nothing ran; `cancelled`: its probe
 // was aborted.
-export type TitleLookup = {kind: 'found'; title: string} | {kind: 'none'} | {kind: 'cancelled'} | {kind: 'deferred'}
+export type TitleLookup = {kind: 'found'; title: string; probeInfoJsonRef?: ProbeInfoJsonRef} | {kind: 'none'} | {kind: 'cancelled'} | {kind: 'deferred'}
 
 export interface QueueTitleBackfillDeps {
 	items: () => readonly QueueItem[]
@@ -117,10 +117,11 @@ export class QueueTitleBackfill {
 				if (lookup.kind === 'cancelled') logger.info('Title backfill lookup cancelled — leaving row for the artifact backstop', {itemId: target.itemId})
 				if (lookup.kind !== 'found') continue
 				const realTitle = lookup.title
+				const ref = lookup.probeInfoJsonRef
 				// Re-check: the artifact backstop may have resolved the row
 				// while the probe was in flight — never overwrite a real title.
 				if (!this.stillUntitled(target.itemId)) continue
-				this.deps.patch(target.itemId, 'title-backfill', prev => (prev.titleIsPlaceholder === true ? withBackfilledTitle(prev, realTitle) : prev))
+				this.deps.patch(target.itemId, 'title-backfill', prev => (prev.titleIsPlaceholder === true ? {...withBackfilledTitle(prev, realTitle), ...(ref && !prev.probeInfoJsonRef ? {probeInfoJsonRef: ref} : {})} : prev))
 				logger.info('Title backfilled', {itemId: target.itemId, title: realTitle})
 			}
 		} finally {

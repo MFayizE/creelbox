@@ -20,7 +20,14 @@ export interface HotkeyBalloonHost {
 function electronNotifier(win: BrowserWindow): HotkeyOsNotifier {
 	return {
 		show: body => {
+			if (typeof Notification.isSupported === 'function' && !Notification.isSupported()) {
+				log.warn('[hotkey] OS notifications are not supported in this session')
+				return
+			}
 			const notification = new Notification({title: 'Creelbox', body, silent: false})
+			notification.on('failed', (_event, error) => {
+				log.warn('[hotkey] OS notification failed', {error})
+			})
 			notification.on('click', () => {
 				if (!win.isDestroyed()) {
 					win.show()
@@ -86,8 +93,8 @@ export function createHotkeyOsNotifier(win: BrowserWindow, deps: {balloonHost: H
 		log.info('[hotkey] E2E build — OS notifications routed to sink file', {sinkPath})
 		return createSinkNotifier(sinkPath)
 	}
-	if (process.platform === 'win32' && deps.installChannel === 'portable') {
-		log.info('[hotkey] portable Windows build — OS notifications routed through the tray balloon')
+	if (process.platform === 'win32' && (deps.installChannel === 'portable' || deps.installChannel === 'scoop')) {
+		log.info('[hotkey] portable/Scoop Windows build — OS notifications routed through the tray balloon')
 		return balloonNotifier(deps.balloonHost, electronNotifier(win))
 	}
 	// darwin-only: terminal-notifier is a macOS helper and `-execute 'open -a

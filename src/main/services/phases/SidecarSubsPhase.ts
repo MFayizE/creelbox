@@ -8,6 +8,7 @@ import {buildYtDlpSignal, canSpawnSignedIn, compiledOutputTemplate, INFO_JSON_NA
 import {automaticCaptionPaths, clearSubtitleReport, eagerSubtitleLists, endWithoutFetching, missingSubtitles, planSubtitleRun, readSubtitleReport, saveSubtitleListing, subtitleEmbedTracks, subtitleFetchRequest, subtitleReportFile, type ReportedSubtitle, type SubtitleLists} from './subtitleTracks.js'
 import {identityFor} from '../exploreGate.js'
 import {siteForJob} from '@shared/sites/index.js'
+import {runWithStallWatchdog} from '../download/transferStallWatchdog.js'
 import type {YtDlpRequest, YtDlpResult} from '../YtDlp.js'
 import {settleWithExploreSession} from './signedInFlow.js'
 
@@ -96,13 +97,17 @@ export function SidecarSubsPhase(embedAfter: boolean): Phase {
 			// and a job its site started signed in gets its one anonymous launch.
 			const settledRun = async (req: YtDlpRequest): Promise<Extract<YtDlpResult, {kind: 'success'}> | PhaseOutcome> => {
 				const spawn = async (): Promise<{result: YtDlpResult}> => ({
-					result: await ytDlp.run(
-						anonymousReplay(req) ? withoutListing(req) : req,
-						// A listing's stdout is the info-json, read from the result: no progress to parse, nothing to log.
-						buildYtDlpSignal(ctx, active, req.kind === 'subtitle-listing' ? {onStdout: () => undefined} : {}),
+					// A listing's stdout is the info-json, read from the result: no progress to parse, nothing to log.
+					result: await runWithStallWatchdog(buildYtDlpSignal(ctx, active, req.kind === 'subtitle-listing' ? {onStdout: () => undefined} : {}), signal =>
 						// The media is saved: the rest of this job goes ahead through a
 						// rate-limit cooldown its own media run may have started.
-						{identity: identityFor(active.input.auth), jobKey: job.id, honorCooldown: false, ...(active.input.explicit ? {explicit: true} : {}), ...(active.input.signedInReservation === undefined ? {} : {signedInReservation: active.input.signedInReservation})}
+						ytDlp.run(anonymousReplay(req) ? withoutListing(req) : req, signal, {
+							identity: identityFor(active.input.auth),
+							jobKey: job.id,
+							honorCooldown: false,
+							...(active.input.explicit ? {explicit: true} : {}),
+							...(active.input.signedInReservation === undefined ? {} : {signedInReservation: active.input.signedInReservation})
+						})
 					)
 				})
 				const first = await spawn()

@@ -14,9 +14,9 @@ import {randomUUID} from 'node:crypto'
 import {setTimeout as sleep} from 'node:timers/promises'
 import type {SignedInPacing} from '@shared/sites/siteKeys.js'
 
-// `paced`: the spacing or the budget holds the launch past `maxWaitMs`, until
-// `until`; nothing waited.
-export type SignedInRefusal = {kind: 'cap-exceeded'} | {kind: 'cancelled'} | {kind: 'paced'; until: number; reason: 'signedInSpacing' | 'signedInBudget'}
+// `paced`: the spacing, budget or full site holds the launch past `maxWaitMs`,
+// until `until`; nothing waited.
+export type SignedInRefusal = {kind: 'cap-exceeded'} | {kind: 'cancelled'} | {kind: 'paced'; until: number; reason: 'signedInSpacing' | 'signedInBudget' | 'signedInLimit'}
 
 // Why a launch waits: the site's slots are taken, the previous start was too
 // recent, or the window's allowance is spent.
@@ -31,6 +31,9 @@ export interface SignedInRunOptions {
 	// The longest the spacing or the budget may hold the launch; past it, run()
 	// answers `paced` instead of waiting.
 	maxWaitMs?: number
+	// When true, return `paced` (`signedInLimit`) immediately if all site slots
+	// are occupied instead of waiting (used so background probes don't hold a slot).
+	failFastOnLimit?: boolean
 }
 
 export interface SignedInPacerOptions {
@@ -83,7 +86,7 @@ export class SignedInPacer {
 		this.reservationTtlMs = options.reservationTtlMs ?? 2 * 60_000
 	}
 
-	async run<T>(site: string, jobKey: string, fn: () => Promise<T>, {signal, explicit = false, onWait, reservation, maxWaitMs}: SignedInRunOptions = {}): Promise<{ran: T} | SignedInRefusal> {
+	async run<T>(site: string, jobKey: string, fn: () => Promise<T>, {signal, explicit = false, onWait, reservation, maxWaitMs, failFastOnLimit = false}: SignedInRunOptions = {}): Promise<{ran: T} | SignedInRefusal> {
 		if (signal?.aborted) return {kind: 'cancelled'}
 		const used = this.launchesByJob.get(jobKey) ?? 0
 		if (used >= this.perJobCap) return {kind: 'cap-exceeded'}
@@ -124,6 +127,10 @@ export class SignedInPacer {
 				await this.sleepOrWake(wait, signal)
 				if (signal?.aborted) return this.refund(jobKey)
 				continue
+			}
+			if (!explicit && failFastOnLimit && state.active + state.pending.size >= this.pacing(site).atOnce) {
+				this.refund(jobKey)
+				return {kind: 'paced', until: this.now() + 1_000, reason: 'signedInLimit'}
 			}
 			if (!(await this.acquire(site, state, signal, onWait))) return this.refund(jobKey)
 			if (!explicit && this.freeAt(state, this.pacing(site), this.now())) {

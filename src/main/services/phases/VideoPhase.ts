@@ -12,6 +12,7 @@ import {assessQualityLimit, availableMaxHeight, isInfoJsonWriteLine, parseSelect
 import {QueueResumeLifecycle} from '../download/QueueResumeLifecycle.js'
 import {readInfoJsonTitle} from '../download/infoJsonTitle.js'
 import {setupTempDir} from '../download/jobTempDir.js'
+import {runWithStallWatchdog} from '../download/transferStallWatchdog.js'
 import type {ActiveDownload, Phase, PhaseContext, PhaseOutcome} from './types.js'
 import {buildYtDlpSignal, canSpawnSignedIn, exploreSignedOut, INFO_JSON_NAME, probeInfoJsonInTemp} from './phaseHelpers.js'
 import {buildMediaRequest} from './mediaRequest.js'
@@ -182,6 +183,7 @@ export const VideoPhase: Phase = {
 		const tempDir = await setupTempDir(job.outputDir, job.id, isResume, preserved)
 		if (tempDir) {
 			active.tempDir = tempDir
+			ctx.emitTempDir?.(tempDir)
 			// Disposables drain on finalize for completed / soft-failed /
 			// hard-failed / cancelled outcomes; on `paused`, JobLifecycle skips
 			// the drain so resume can pick up the .part files.
@@ -275,7 +277,9 @@ export const VideoPhase: Phase = {
 			printedPathFile = finalPathFile && (await clearFinalPathFile(finalPathFile)) ? finalPathFile : undefined
 			if (finalPathFile && !printedPathFile) logger.warn('could not clear the final-path file; using the path from the log', {jobId: job.id})
 			const identity = movedToAnonymous ? ANONYMOUS.identity : mode.identity
-			const result = await ytDlp.run(req, signal, {identity, jobKey: job.id, ...(input.explicit ? {explicit: true} : {}), ...(input.signedInReservation === undefined ? {} : {signedInReservation: input.signedInReservation}), ...(printedPathFile ? {finalPathFile: printedPathFile} : {})})
+			const result = await runWithStallWatchdog(signal, watched =>
+				ytDlp.run(req, watched, {identity, jobKey: job.id, ...(input.explicit ? {explicit: true} : {}), ...(input.signedInReservation === undefined ? {} : {signedInReservation: input.signedInReservation}), ...(printedPathFile ? {finalPathFile: printedPathFile} : {})})
+			)
 			// yt-dlp can finish a small file before the stop reaches it. The run
 			// then did complete — at the limited quality — and is kept as it is.
 			return {req, result, formatsWithheld, stoppedLimited: stoppedLimited && result.kind !== 'success', alreadyDownloaded}
@@ -374,7 +378,13 @@ export const VideoPhase: Phase = {
 		if (result.kind !== 'success') {
 			if (isSkippableSponsorBlockApiFailure(result, req)) {
 				await adoptFinalMedia(active, printedPathFile, tempDir)
-				return {kind: 'continue'}
+				const hasOutputFile =
+					active.mediaPath !== undefined &&
+					(await stat(active.mediaPath).then(
+						s => s.isFile() && s.size > 0,
+						() => false
+					))
+				if (hasOutputFile) return {kind: 'continue'}
 			}
 			const {payload, statusKey, params} = await classifyYtDlpFailure(result, job.outputDir, job.id)
 			const resumeContext = QueueResumeLifecycle.buildResumeContext(active, payload)
@@ -385,6 +395,7 @@ export const VideoPhase: Phase = {
 		}
 
 		await adoptFinalMedia(active, printedPathFile, tempDir)
+		if (run.alreadyDownloaded && !active.mediaDownloadStarted) active.alreadyDownloaded = true
 		// yt-dlp ends well with nothing saved when the post holds fewer items than
 		// the one asked for. A file it saved, or found already there, is known by now.
 		if (input.sourceItem && active.mediaPath === undefined) {

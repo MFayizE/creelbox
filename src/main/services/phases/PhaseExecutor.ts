@@ -46,12 +46,13 @@ export class PhaseExecutor {
 		if (ctx.active.usedExtractorFallback) {
 			ctx.emitStatus('download', STATUS_KEY.usedExtractorFallback)
 		}
+		const existing = ctx.active.alreadyDownloaded ? {alreadyDownloaded: 1} : undefined
 		// A kept audio track, else a quality limit, replaces the plain completion
 		// notice. The audio goes first: the profile asked for none, so the file
 		// itself is not what the user picked.
-		if (ctx.active.audioKept) ctx.emitStatus('done', STATUS_KEY.audioKept)
-		else if (ctx.active.qualityLimit) ctx.emitStatus('done', STATUS_KEY.qualityLimited, {height: ctx.active.qualityLimit.height})
-		else ctx.emitStatus('done', STATUS_KEY.complete)
+		if (ctx.active.audioKept) emitDone(ctx, STATUS_KEY.audioKept, existing)
+		else if (ctx.active.qualityLimit) emitDone(ctx, STATUS_KEY.qualityLimited, {height: ctx.active.qualityLimit.height, ...existing})
+		else emitDone(ctx, STATUS_KEY.complete, existing)
 	}
 
 	// Both notices matter, since the kept audio and the quality limit concern
@@ -60,9 +61,11 @@ export class PhaseExecutor {
 	// plain key and carries them, for the queue to name beside it.
 	private emitSubtitlesFailed(ctx: PhaseContext, status: StatusKey, params: Record<string, string | number> | undefined): void {
 		const missing = status === STATUS_KEY.subtitleLanguagesMissing
+		const existing = ctx.active.alreadyDownloaded ? {alreadyDownloaded: 1} : undefined
 		const languages = missing ? params : undefined
-		if (ctx.active.audioKept) emitDone(ctx, missing ? STATUS_KEY.audioKept : STATUS_KEY.audioKeptSubtitlesFailed, languages)
-		else if (ctx.active.qualityLimit) ctx.emitStatus('done', missing ? STATUS_KEY.qualityLimited : STATUS_KEY.qualityLimitedSubtitlesFailed, {height: ctx.active.qualityLimit.height, ...languages})
-		else emitDone(ctx, status, params)
+		const extra = existing ? {...languages, ...existing} : languages
+		if (ctx.active.audioKept) emitDone(ctx, missing ? STATUS_KEY.audioKept : STATUS_KEY.audioKeptSubtitlesFailed, extra)
+		else if (ctx.active.qualityLimit) emitDone(ctx, missing ? STATUS_KEY.qualityLimited : STATUS_KEY.qualityLimitedSubtitlesFailed, {height: ctx.active.qualityLimit.height, ...extra})
+		else emitDone(ctx, status, existing ? {...params, ...existing} : params)
 	}
 }

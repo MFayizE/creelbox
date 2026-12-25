@@ -1,5 +1,6 @@
 import {z} from 'zod'
 import {IPC_CHANNELS} from '@shared/ipc.js'
+import {undoRemoveInputSchema} from '@shared/ipcSchemas.js'
 import {queueLaneSchema, queueSelectionActionSchema} from '@shared/schemas.js'
 import {queueArraySchema} from '@shared/queueItemSchema.js'
 import {ok} from '@shared/result.js'
@@ -100,17 +101,31 @@ export function registerQueueHandlers(queueService: QueueService, probeService: 
 
 	handleRaw(IPC_CHANNELS.queueCmdClearCompleted, async () => {
 		try {
-			const result = await queueService.clearCompleted()
-			return result.ok ? ok(undefined) : result
+			return await queueService.clearCompleted()
 		} catch (err) {
 			return toUnknownFailure(err)
 		}
 	})
 
+	handleRaw(IPC_CHANNELS.queueCmdClearFailedAndCancelled, async () => {
+		try {
+			return await queueService.clearFailedAndCancelled()
+		} catch (err) {
+			return toUnknownFailure(err)
+		}
+	})
+
+	handle(IPC_CHANNELS.queueCmdUndoRemove, undoRemoveInputSchema, ({undoId}) => {
+		try {
+			return Promise.resolve(queueService.undoRemove(undoId))
+		} catch (err) {
+			return Promise.resolve(toUnknownFailure(err))
+		}
+	})
+
 	handle(IPC_CHANNELS.queueCmdRemove, itemIdSchema, async ({itemId}) => {
 		try {
-			const result = await queueService.remove(itemId)
-			return result.ok ? ok(undefined) : result
+			return await queueService.remove(itemId)
 		} catch (err) {
 			return toUnknownFailure(err)
 		}

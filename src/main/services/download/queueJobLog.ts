@@ -10,6 +10,9 @@
 // job and so a new log, which is the honest answer -- the lines from the run
 // that failed describe a different attempt.
 
+import {redactDiagnosticLog} from '../diagnosticRedaction.js'
+import {sanitizeLogLine} from './progressParser.js'
+
 // Enough to carry the format choice, the destination and the failure that
 // followed, which is what a log is read for. Older lines fall off the front.
 export const QUEUE_LOG_MAX_LINES = 400
@@ -21,10 +24,11 @@ export class QueueJobLog {
 	// Insertion order is recency of write: re-recording a job moves it to the end.
 	private readonly lines = new Map<string, string[]>()
 
-	/** One line of a job's output, trimmed; blank lines are not kept. */
+	/** One line of a job's output, trimmed and redacted; blank lines are not kept. */
 	record(jobId: string, line: string): void {
-		const text = line.trimEnd()
-		if (text.trim() === '') return
+		const raw = line.trimEnd()
+		if (raw.trim() === '') return
+		const text = redactDiagnosticLog(sanitizeLogLine(raw))
 		const existing = this.lines.get(jobId)
 		if (existing) this.lines.delete(jobId)
 		const next = existing ?? []

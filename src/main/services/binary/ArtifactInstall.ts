@@ -1,3 +1,5 @@
+import {randomUUID} from 'node:crypto'
+import fs from 'node:fs'
 import fsPromises from 'node:fs/promises'
 import path from 'node:path'
 import {setTimeout as sleep} from 'node:timers/promises'
@@ -21,11 +23,18 @@ export class ArtifactMaterializeError extends Error {
 const LOCK_POLL_MS = 200
 const DEFAULT_LOCK_TIMEOUT_MS = 120_000
 const OWNERLESS_LOCK_STALE_MS = 5_000
+const MAX_LOCK_AGE_MS = 30 * 60 * 1000
+const LOCK_HEARTBEAT_MS = 60_000
 
 const logger = log.scope('artifact-install')
+// In-memory record of lock directories genuinely held by this process.
+// In Flatpak (and after restarts), a new process can receive the same PID as
+// a crashed predecessor; checking this set treats an unheld self-PID lock as stale (M-066).
+const heldLocks = new Set<string>()
 
 interface LockOwner {
 	pid: number
+	token?: string
 	createdAt?: string
 }
 
@@ -39,7 +48,7 @@ function parseLockOwner(raw: string): LockOwner | null {
 		const parsed = JSON.parse(raw) as Partial<LockOwner>
 		const pid = parsed.pid
 		if (typeof pid !== 'number' || !Number.isInteger(pid) || pid <= 0) return null
-		return {pid, createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : undefined}
+		return {pid, token: typeof parsed.token === 'string' ? parsed.token : undefined, createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : undefined}
 	} catch {
 		return null
 	}
@@ -69,10 +78,29 @@ async function staleLockReason(lockDir: string): Promise<string | null> {
 	try {
 		const owner = parseLockOwner(await fsPromises.readFile(ownerPath, 'utf8'))
 		if (!owner) return (await ownerlessLockIsOld(lockDir)) ? 'invalid-owner' : null
+		if (owner.pid === process.pid && !heldLocks.has(lockDir)) return 'unheld-self-pid'
+		if (owner.createdAt) {
+			const createdMs = Date.parse(owner.createdAt)
+			if (Number.isFinite(createdMs) && Date.now() - createdMs > MAX_LOCK_AGE_MS) {
+				return `expired-age:${owner.createdAt}`
+			}
+		}
 		return processExists(owner.pid) ? null : `dead-owner:${owner.pid}`
 	} catch (err) {
 		if ((err as NodeJS.ErrnoException).code === 'ENOENT') return (await ownerlessLockIsOld(lockDir)) ? 'missing-owner' : null
 		throw err
+	}
+}
+
+/** Releases any artifact lock directories still tracked as held by this process (called on quit). */
+export function releaseAllHeldArtifactLocksSync(): void {
+	for (const lockDir of heldLocks) {
+		heldLocks.delete(lockDir)
+		try {
+			fs.rmSync(lockDir, {recursive: true, force: true})
+		} catch {
+			// Best-effort during shutdown.
+		}
 	}
 }
 
@@ -109,13 +137,16 @@ export function artifactErrorToDependencyFailureKind(err: unknown): DependencyFa
 
 export async function withArtifactLock<T>(cacheRoot: string, cacheKey: string, signal: AbortSignal | undefined, lockTimeoutMs: number | undefined, run: () => Promise<T>): Promise<T> {
 	const lockDir = path.join(cacheRoot, 'locks', cacheKey)
+	const ownerPath = path.join(lockDir, 'owner.json')
+	const token = randomUUID()
 	const startedAt = Date.now()
 	await fsPromises.mkdir(path.dirname(lockDir), {recursive: true})
 	while (true) {
 		if (signal?.aborted) throw abortError(signal)
 		try {
 			await fsPromises.mkdir(lockDir)
-			await fsPromises.writeFile(path.join(lockDir, 'owner.json'), JSON.stringify({pid: process.pid, createdAt: new Date().toISOString()}))
+			await fsPromises.writeFile(ownerPath, JSON.stringify({pid: process.pid, token, createdAt: new Date().toISOString()}))
+			heldLocks.add(lockDir)
 			break
 		} catch (err) {
 			const code = (err as NodeJS.ErrnoException).code
@@ -135,9 +166,18 @@ export async function withArtifactLock<T>(cacheRoot: string, cacheKey: string, s
 		}
 	}
 
+	// Refresh owner.json periodically so a legitimately slow download never crosses MAX_LOCK_AGE_MS.
+	const heartbeat = setInterval(() => {
+		if (!heldLocks.has(lockDir)) return
+		void fsPromises.writeFile(ownerPath, JSON.stringify({pid: process.pid, token, createdAt: new Date().toISOString()})).catch(() => undefined)
+	}, LOCK_HEARTBEAT_MS)
+	heartbeat.unref()
+
 	try {
 		return await run()
 	} finally {
+		clearInterval(heartbeat)
+		heldLocks.delete(lockDir)
 		await fsPromises.rm(lockDir, {recursive: true, force: true})
 	}
 }

@@ -29,12 +29,24 @@ export function buildCommonPaths(): CommonPaths {
 	return {downloads: safeAppPath('downloads'), videos: safeAppPath('videos'), music: safeAppPath('music'), ...(isFlatpak ? {} : {desktop: safeAppPath('desktop'), documents: safeAppPath('documents'), pictures: safeAppPath('pictures'), home: safeAppPath('home')})}
 }
 
+let trustedMainWebContents: Electron.WebContents | null = null
+
+export function setTrustedIpcSender(webContents: Electron.WebContents | null): void {
+	trustedMainWebContents = webContents
+}
+
+export function clearTrustedIpcSender(webContents: Electron.WebContents): void {
+	if (trustedMainWebContents === webContents) trustedMainWebContents = null
+}
+
 export function isTrustedIpcSender(event: unknown): boolean {
-	if (!event || typeof event !== 'object' || !('sender' in event)) return true
-	const sender = (event as {sender?: {mainFrame?: unknown}}).sender
+	if (!trustedMainWebContents) return false
+	if (!event || typeof event !== 'object' || !('sender' in event) || !('senderFrame' in event)) return false
+	const sender = (event as {sender?: unknown}).sender
 	const senderFrame = (event as {senderFrame?: {url?: string} | null}).senderFrame
 	if (!sender || !senderFrame) return false
-	if (senderFrame !== sender.mainFrame) return false
+	if (sender !== trustedMainWebContents) return false
+	if (senderFrame !== trustedMainWebContents.mainFrame) return false
 	const frameUrl = senderFrame.url ?? ''
 	return frameUrl === '' || frameUrl.startsWith('file://') || frameUrl.startsWith('http://127.0.0.1:') || frameUrl.startsWith('http://localhost:')
 }
@@ -66,5 +78,15 @@ export function handleRaw(channel: string, listener: RawIpcListener): void {
 			return toIpcFailure('Untrusted IPC sender')
 		}
 		return listener(event, ...args)
+	})
+}
+
+export type OnIpcListener = (event: Electron.IpcMainEvent, ...args: unknown[]) => void
+
+export function handleOn(channel: string, listener: OnIpcListener): void {
+	ipcMain.removeAllListeners(channel)
+	ipcMain.on(channel, (event, ...args: unknown[]) => {
+		if (!isTrustedIpcSender(event)) return
+		listener(event, ...args)
 	})
 }

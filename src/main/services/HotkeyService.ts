@@ -60,15 +60,18 @@ export class HotkeyService {
 	private desiredEnabled = false
 	private desiredAccelerator = ''
 	private rendererReady: boolean
+	private readonly isWayland: boolean
+	private confirmedByPress = false
 
 	constructor(
 		private readonly window: HotkeyWindow,
 		private readonly intake: HotkeyTriggerIntake,
 		private readonly registry: ShortcutRegistry = electronShortcutRegistry(),
 		private readonly reader: HotkeyClipboardReader = electronClipboard,
-		options: {rendererReady?: boolean} = {}
+		options: {rendererReady?: boolean; isWayland?: boolean} = {}
 	) {
 		this.rendererReady = options.rendererReady ?? false
+		this.isWayland = options.isWayland ?? (process.platform === 'linux' && (Boolean(process.env.WAYLAND_DISPLAY) || process.env.XDG_SESSION_TYPE === 'wayland'))
 	}
 
 	// Notified after any registration-state change (enable, disable, chord
@@ -110,30 +113,41 @@ export class HotkeyService {
 			if (this.current !== null) {
 				this.registry.unregister(this.current)
 				this.current = null
+				this.confirmedByPress = false
 			}
 		} else {
 			if (this.current !== null && this.current !== accelerator) {
 				this.registry.unregister(this.current)
 				this.current = null
+				this.confirmedByPress = false
 			}
 			if (this.current === null || !this.registry.isRegistered(accelerator)) {
-				this.registry.register(accelerator, () => void this.handleTrigger())
+				this.confirmedByPress = false
+				this.registry.register(accelerator, () => void this.handleTrigger({fromShortcut: true}))
 				this.current = accelerator
 			}
 		}
 		const after = this.getState()
-		if (after.accelerator !== before.accelerator || after.registered !== before.registered) this.notifyStateChange()
+		if (after.accelerator !== before.accelerator || after.registered !== before.registered || after.waitingForPress !== before.waitingForPress) this.notifyStateChange()
 	}
 
 	getState(): HotkeyState {
-		return {accelerator: this.current, registered: this.current !== null && this.registry.isRegistered(this.current)}
+		const registered = this.current !== null && this.registry.isRegistered(this.current)
+		if (registered && this.isWayland) {
+			return {accelerator: this.current, registered: true, waitingForPress: !this.confirmedByPress}
+		}
+		return {accelerator: this.current, registered}
 	}
 
 	// Never rejects: callers fire it from the chord, the tray, and IPC.
-	async handleTrigger(): Promise<void> {
+	async handleTrigger(options: {fromShortcut?: boolean} = {}): Promise<void> {
 		if (!this.isChordLive()) {
 			log.warn('[hotkey] trigger ignored — chord not registered', {current: this.current})
 			return
+		}
+		if (options.fromShortcut && this.isWayland && !this.confirmedByPress) {
+			this.confirmedByPress = true
+			this.notifyStateChange()
 		}
 		let text = ''
 		try {
