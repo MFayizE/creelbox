@@ -73,8 +73,15 @@ const WITH_UPDATER_META_404: LogPolicy = {allowedWarnings: [], allowedErrors: [U
 const FORK_HAS_NO_RELEASES_YET = /No published versions on GitHub/i
 const FORK_RUNTIME_INDEX_NOT_PUBLISHED_YET = /Remote runtime binary index unavailable/i
 
-function withForkWaivers(policy: LogPolicy): LogPolicy {
-	return {allowedWarnings: [...policy.allowedWarnings, FORK_RUNTIME_INDEX_NOT_PUBLISHED_YET], allowedErrors: [...policy.allowedErrors, FORK_HAS_NO_RELEASES_YET]}
+export interface ForkWaiverOptions {
+	hasPublishedRelease?: boolean
+	hasSignedIndex?: boolean
+}
+
+function withForkWaivers(policy: LogPolicy, options: ForkWaiverOptions = {}): LogPolicy {
+	const allowedWarnings = options.hasSignedIndex ? [...policy.allowedWarnings] : [...policy.allowedWarnings, FORK_RUNTIME_INDEX_NOT_PUBLISHED_YET]
+	const allowedErrors = options.hasPublishedRelease ? [...policy.allowedErrors] : [...policy.allowedErrors, FORK_HAS_NO_RELEASES_YET]
+	return {allowedWarnings, allowedErrors}
 }
 
 export const JOURNEYS: readonly StartupJourney[] = [
@@ -87,10 +94,10 @@ export const JOURNEYS: readonly StartupJourney[] = [
 	{id: 'corrupt-profile', description: 'Malformed settings.json and queue.json must not prevent reaching the main screen.', profile: {kind: 'corrupt'}, env: {}, expect: 'main-screen', logPolicy: {allowedWarnings: [/settings/i, /queue/i, /parse/i], allowedErrors: []}, tiers: ['nightly']}
 ]
 
-export function journeysForTier(tier: StartupTier): StartupJourney[] {
+export function journeysForTier(tier: StartupTier, options: ForkWaiverOptions = {}): StartupJourney[] {
 	return JOURNEYS.filter(journey => journey.tiers.includes(tier)).map(journey => {
 		const override = journey.tierLogPolicies?.[tier]
-		return {...journey, logPolicy: withForkWaivers(override ?? journey.logPolicy)}
+		return {...journey, logPolicy: withForkWaivers(override ?? journey.logPolicy, options)}
 	})
 }
 

@@ -167,3 +167,7 @@ A version number is never reused (`OD-004` default `(a)`): never delete or move 
 - A required check that is missing until the time limit usually means the release commit predates that check, or its workflow never started; `gh run list --commit <sha>` shows what ran. A release commit pushed under later commits is caught before the wait.
 - A rejected tag push leaves no local tag behind: fix the cause and run the release again. When origin cannot confirm the tag is absent, the script keeps it and says how to check.
 - Tags must be annotated (`git tag -a …`). The `release.sh` wrapper enforces this; manual `git tag NAME` lightweight tags are silently skipped by `git push --follow-tags` and the release pipeline never fires. Push the tag by name (`git push origin refs/tags/vX.Y.Z`), never `--follow-tags` or `--tags`: those also push stale local tags, and GitHub creates no tag events for a push carrying more than three tags.
+
+## Sample profile files (per release)
+
+- After cutting a release, capture fresh anonymized sample profile files (`settings.json` and `queue.json` from a clean profile with no cookies or private paths) so upgrade migration tests cover every published version (`M-143`).

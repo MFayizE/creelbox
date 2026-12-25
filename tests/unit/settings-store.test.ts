@@ -821,3 +821,18 @@ describe('settings and recent stores', () => {
 		expect(list[0].error).toEqual({kind: 'botBlock', raw: 'Sign in to confirm'})
 	})
 })
+
+describe('SettingsStore full round-trip (M-143)', () => {
+	it('preserves updated values across every top-level settings bucket on reload', async () => {
+		const defaults = defaultAppSettings('/tmp')
+		const userData = await fs.mkdtemp(path.join(os.tmpdir(), 'settings-roundtrip-'))
+		const store = new SettingsStore(userData, defaults)
+		await store.update({common: {defaultOutputDir: '/roundtrip/downloads', clipboardWatchEnabled: true, filenameTemplate: '{title} [{id}]', rememberLastOutputDir: false}, profiles: {active: {kind: 'builtin', id: 'audio-only'}}})
+		const reloaded = await new SettingsStore(userData, defaults).get()
+		expect(reloaded.common.defaultOutputDir).toBe('/roundtrip/downloads')
+		expect(reloaded.common.clipboardWatchEnabled).toBe(true)
+		expect(reloaded.common.filenameTemplate).toBe('{title} [{id}]')
+		expect(reloaded.common.rememberLastOutputDir).toBe(false)
+		expect(reloaded.profiles.active).toEqual({kind: 'builtin', id: 'audio-only'})
+	})
+})

@@ -658,3 +658,17 @@ describe('QueueStore.save — a row the schema refuses costs only itself', () =>
 		expect((await savedRows()).map(row => row.id)).toEqual(['a'])
 	})
 })
+
+describe('QueueStore populated round-trip (M-143)', () => {
+	it('preserves populated queue items with optional metadata fields on reload', async () => {
+		const [store, dir] = await tempStore()
+		const item = {...makeItem({id: 'roundtrip-1', status: 'error', error: {kind: 'unknown', raw: 'network reset'}, finishedAt: '2026-12-25T00:00:00.000Z'}), tempDir: path.join(dir, '.creelbox-temp', 'roundtrip-1')}
+		const saved = await store.save([item])
+		expect(saved.ok).toBe(true)
+		const reloaded = await loadOk(store)
+		expect(reloaded[0]?.id).toBe('roundtrip-1')
+		expect(reloaded[0]?.tempDir).toBe(item.tempDir)
+		expect(reloaded[0]?.error).toEqual({kind: 'unknown', raw: 'network reset'})
+		expect(reloaded[0]?.finishedAt).toBe('2026-12-25T00:00:00.000Z')
+	})
+})

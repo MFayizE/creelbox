@@ -41,6 +41,13 @@ export function buildJourneyEnv(journey: StartupJourney, ctx: RunContext, profil
 	return env
 }
 
+// Closes the app before reading main.log so buffered startup and updater
+// log writes are flushed before the oracle inspects them (M-146).
+export async function readStartupLogAfterClose(closeApp: () => Promise<void>, readLog: () => string): Promise<string> {
+	await closeApp()
+	return readLog()
+}
+
 export async function runJourney(journey: StartupJourney, ctx: RunContext): Promise<JourneyVerdict> {
 	const startedAt = Date.now()
 	const base: JourneyVerdict = {id: journey.id, outcome: 'fail', observed: 'none', violations: [], elapsedMs: 0}
@@ -67,7 +74,16 @@ export async function runJourney(journey: StartupJourney, ctx: RunContext): Prom
 		}
 
 		const logPath = path.join(profileDir, 'logs', 'main.log')
-		const logText = fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : ''
+		const logText = await readStartupLogAfterClose(
+			async () => {
+				if (app) {
+					const closing = app
+					app = null
+					await closing.close()
+				}
+			},
+			() => (fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '')
+		)
 		const violations = observed === 'main-screen' ? inspectStartupLog(logText, journey.logPolicy) : []
 
 		const matched = observed === journey.expect

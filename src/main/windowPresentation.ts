@@ -9,6 +9,19 @@ export function resolveMainWindowBackgroundColor(uiTheme: UiTheme | undefined, s
 	return systemPrefersDark ? BOOT_SPLASH_DARK_BACKGROUND_COLOR : BOOT_SPLASH_LIGHT_BACKGROUND_COLOR
 }
 
+export interface MainWindowPresentationOptions {
+	backgroundColor: string
+	show: true
+	paintWhenInitiallyHidden: false
+}
+
+// Centralizes main window creation presentation options so unit tests verify
+// immediate-show and theme-aware background behavior directly instead of
+// grepping src/main/index.ts source text (M-144).
+export function buildMainWindowOptions(uiTheme: UiTheme | undefined, systemPrefersDark: boolean): MainWindowPresentationOptions {
+	return {backgroundColor: resolveMainWindowBackgroundColor(uiTheme, systemPrefersDark), show: true, paintWhenInitiallyHidden: false}
+}
+
 /** A fresh install persists no uiTheme key, so `undefined` means "follow the system". */
 export function followsSystemTheme(uiTheme: UiTheme | undefined): boolean {
 	return uiTheme === undefined || uiTheme === 'system'
