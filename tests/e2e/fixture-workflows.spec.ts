@@ -40,7 +40,7 @@ async function expectOrderedM3u(dir: string, playlistTitle: string, expectedIds:
 // look-alikes) or sent the file elsewhere. yt-dlp now runs inside the folder
 // and the name's literal text is escaped losslessly: both must be on disk
 // exactly as named.
-test('Electron download keeps a title and folder full of expansion characters as they are', async () => {
+test('Electron download keeps a title and folder full of expansion characters as they are @core', async () => {
 	test.setTimeout(120_000)
 	const folderName = 'Down $HOME %PATH% ~u '
 

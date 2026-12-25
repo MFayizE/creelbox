@@ -221,9 +221,11 @@ export async function withFixtureProductApp(options: FixtureProductOptions, run:
 	const launchInput = {userDataDir, fixtureServer, denyProxy, exploreCookiesPath, exploreHomeUrl: options.exploreHomeUrl, exploreAdBlockFiltersPath, exploreIdleUnloadMs: options.exploreIdleUnloadMs, manualClientApproval: options.manualClientApproval, signInFirst: options.signInFirst}
 
 	let app: ElectronApplication | null = null
+	let activePage: Page | null = null
 	try {
 		const launched = await launchFixtureApp(ytDlpPath, launchInput, options.launchArgs)
 		app = launched.app
+		activePage = launched.page
 		await run({
 			app,
 			page: launched.page,
@@ -251,6 +253,7 @@ export async function withFixtureProductApp(options: FixtureProductOptions, run:
 				}
 				const next = await launchFixtureApp(ytDlpPath, launchInput)
 				app = next.app
+				activePage = next.page
 				return {app: next.app, page: next.page, queue: queue(next.page)}
 			},
 			launchSecondInstance: args => {
@@ -260,6 +263,18 @@ export async function withFixtureProductApp(options: FixtureProductOptions, run:
 			}
 		})
 		assertNoExternalRequests(denyProxy)
+	} catch (error) {
+		await attemptCleanup(async () => {
+			const diagDir = path.join(process.cwd(), 'test-results', `fixture-diagnostics-${Date.now()}-${process.pid}`)
+			fs.mkdirSync(diagDir, {recursive: true})
+			const queueFile = path.join(userDataDir, 'queue.json')
+			if (fs.existsSync(queueFile)) fs.copyFileSync(queueFile, path.join(diagDir, 'queue.json'))
+			const logsDir = path.join(userDataDir, 'logs')
+			if (fs.existsSync(logsDir)) fs.cpSync(logsDir, path.join(diagDir, 'logs'), {recursive: true})
+			fs.writeFileSync(path.join(diagDir, 'requests.json'), JSON.stringify({requests: fixtureServer.telemetry().requests}, null, 2), 'utf8')
+			if (activePage && !activePage.isClosed()) await activePage.screenshot({path: path.join(diagDir, 'failure.png')})
+		})
+		throw error
 	} finally {
 		const appToClose = app
 		await Promise.all([appToClose ? attemptCleanup(() => quitApp(appToClose)) : Promise.resolve(), attemptCleanup(() => denyProxy.close()), attemptCleanup(() => fixtureServer.close())])

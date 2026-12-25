@@ -8,7 +8,8 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import {defaultAppSettings} from '../../src/shared/constants.js'
-import {downloadFile, downloadText, parseShaLine, sha256ForFile} from '../../src/main/services/binary/BinaryDownloader.js'
+import {downloadFile, sha256ForFile} from '../../src/main/services/binary/BinaryDownloader.js'
+import {YT_DLP_PIN} from '../../src/main/services/binary/YtDlpPin.js'
 import type {ExploreCookie} from '../../src/shared/sites/types.js'
 import type {AppSettings} from '../../src/shared/types.js'
 import {FIXTURE_MEDIA_CATALOG_PATH, FIXTURE_MEDIA_FORMAT_IDS, FIXTURE_OVERLAP_PLAYLIST_ID, FIXTURE_PLAYLIST_ID, FIXTURE_REPEATED_PLAYLIST_ID, fixtureMediaContentType, fixtureMediaKind} from './fixtureMediaCatalog.js'
@@ -74,6 +75,10 @@ export interface FixtureServerBehavior {
 	// list runs out, extractions behave normally. Lets a scenario reproduce
 	// YouTube's warnings and refusals with yt-dlp's own wording.
 	extractionScript?: Record<string, readonly FixtureExtractionStep[]>
+	// Videos served as multi-segment streams for realistic retry/resume checks (M-148).
+	segmentedIds?: readonly string[]
+	// Videos whose metadata includes SponsorBlock segment markers (M-148).
+	sponsorblockIds?: readonly string[]
 }
 
 export interface FixtureExtractionStep {
@@ -689,21 +694,27 @@ function ytDlpAssetName(): string {
 	return 'yt-dlp_linux'
 }
 
+function pinnedYtDlpAsset(): {file: string; sha256: string} {
+	if (process.platform === 'win32') return YT_DLP_PIN.assets.win32
+	if (process.platform === 'darwin') return YT_DLP_PIN.assets.darwin
+	return process.arch === 'arm64' ? YT_DLP_PIN.assets.linuxArm64 : YT_DLP_PIN.assets.linuxX64
+}
+
 async function downloadYtDlp(destination: string): Promise<void> {
-	const asset = ytDlpAssetName()
-	const baseUrl = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download'
-	const sums = await downloadText(`${baseUrl}/SHA2-256SUMS`)
-	const expectedSha = parseShaLine(sums, asset)
-	if (!expectedSha) throw new Error(`Could not find ${asset} in yt-dlp SHA2-256SUMS`)
+	const pinned = pinnedYtDlpAsset()
+	const asset = pinned.file || ytDlpAssetName()
+	const baseUrl = YT_DLP_PIN.releaseUrl
+	const expectedSha = pinned.sha256
 	await downloadFile(`${baseUrl}/${asset}`, destination)
 	const actualSha = await sha256ForFile(destination)
 	if (actualSha !== expectedSha) {
 		await fsPromises.rm(destination, {force: true})
-		throw new Error(`yt-dlp checksum mismatch. Expected ${expectedSha}, got ${actualSha}`)
+		throw new Error(`yt-dlp ${YT_DLP_PIN.version} checksum mismatch. Expected ${expectedSha}, got ${actualSha}`)
 	}
 	if (process.platform !== 'win32') {
 		await fsPromises.chmod(destination, 0o755)
 	}
+	console.log(`[fixtureHarness] downloaded pinned yt-dlp ${YT_DLP_PIN.version} (${asset})`)
 }
 
 /**
