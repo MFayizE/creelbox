@@ -1,8 +1,28 @@
+import {QUEUE_STATUS} from '@shared/schemas.js'
 import {sourceItemSchema} from '@shared/sourceItem.js'
 import type {QueueItem} from '@shared/types.js'
 import {withStoredHold, type AndroidQueueRow} from './queueHolds.js'
 
 const QUEUE_STORAGE_KEY = 'creelbox:android:queue:v1'
+const MAX_STORED_ROWS = 150
+
+const isFinished = (row: QueueItem): boolean => row.status === QUEUE_STATUS.done || row.status === QUEUE_STATUS.cancelled
+
+/**
+ * The rows to store, in their order: every row that still needs something, and
+ * in the room they leave, the rows that finished last. The room is limited, not
+ * the waiting rows: losing one of those loses a download.
+ */
+export function selectRowsToPersist(rows: readonly QueueItem[], limit = MAX_STORED_ROWS): QueueItem[] {
+	const finished = rows.filter(isFinished)
+	const room = Math.max(0, limit - (rows.length - finished.length))
+	if (finished.length <= room) return [...rows]
+	const endedAt = (row: QueueItem): string => row.finishedAt ?? ''
+	// Sorting keeps rows that ended together in their order, so the later of them stay.
+	const oldestFirst = finished.sort((a, b) => (endedAt(a) < endedAt(b) ? -1 : endedAt(a) > endedAt(b) ? 1 : 0))
+	const dropped = new Set(oldestFirst.slice(0, finished.length - room))
+	return rows.filter(row => !dropped.has(row))
+}
 
 // A stored row whose item cannot be read is still a row for its link.
 function withValidSourceItem(row: AndroidQueueRow): AndroidQueueRow {
@@ -12,48 +32,75 @@ function withValidSourceItem(row: AndroidQueueRow): AndroidQueueRow {
 	return parsed.success ? {...rest, sourceItem: parsed.data} : rest
 }
 
-export function readPersistedQueue(): AndroidQueueRow[] {
+/** The stored rows, or null when there are some that cannot be read. */
+export function readPersistedQueue(): AndroidQueueRow[] | null {
 	try {
 		const raw = window.localStorage.getItem(QUEUE_STORAGE_KEY)
 		if (!raw) return []
 		const parsed: unknown = JSON.parse(raw)
-		if (!Array.isArray(parsed)) return []
+		if (!Array.isArray(parsed)) return null
 		// A `running` row stays so until the bridge has asked the native side what became of it.
 		return (parsed as AndroidQueueRow[]).map(row => withStoredHold(withValidSourceItem(row)))
 	} catch {
-		return []
+		return null
 	}
 }
 
 let persistQueueTimer: number | null = null
+// What the storage does not have yet. A failed write leaves it here for the next one.
 let pendingPersistItems: readonly QueueItem[] | null = null
 
-function flushPersistedQueue(): void {
+const WARNING_QUIET_MS = 5 * 60_000
+const saveFailedListeners = new Set<() => void>()
+// Why the last write failed, or null when it did not.
+let failure: string | null = null
+let warnedAt: number | null = null
+
+// Every change writes, so a full storage fails again and again: said once, then every five minutes.
+function warnOfFailedWrite(): void {
+	const now = Date.now()
+	if (failure === null || saveFailedListeners.size === 0 || (warnedAt !== null && now - warnedAt < WARNING_QUIET_MS)) return
+	warnedAt = now
+	console.error('[queue] could not be saved', failure)
+	for (const listener of saveFailedListeners) listener()
+}
+
+/** Hears that the queue could not be stored, also when that was before it listened. */
+export function onQueueSaveFailed(listener: () => void): () => void {
+	saveFailedListeners.add(listener)
+	warnOfFailedWrite()
+	return () => saveFailedListeners.delete(listener)
+}
+
+/** Stores what is not stored yet. True when the storage has the whole queue. */
+export function flushPersistedQueue(): boolean {
 	if (persistQueueTimer !== null) {
 		window.clearTimeout(persistQueueTimer)
 		persistQueueTimer = null
 	}
-	if (!pendingPersistItems) return
-	const snapshot = pendingPersistItems
-	pendingPersistItems = null
+	if (!pendingPersistItems) return true
 	try {
-		window.localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(snapshot.slice(0, 150)))
-	} catch {
-		// Ignore quota errors
+		window.localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(selectRowsToPersist(pendingPersistItems)))
+		pendingPersistItems = null
+		failure = null
+		return true
+	} catch (error) {
+		// The name alone: a message is not ours, and could quote what was to be stored.
+		failure = error instanceof DOMException || error instanceof Error ? error.name : 'unknown'
+		warnOfFailedWrite()
+		return false
 	}
 }
 
-export function savePersistedQueue(items: readonly QueueItem[], immediate = true): void {
+export function savePersistedQueue(items: readonly QueueItem[]): boolean {
 	pendingPersistItems = items
-	if (immediate) {
-		flushPersistedQueue()
-		return
-	}
-	if (persistQueueTimer !== null) return
-	persistQueueTimer = window.setTimeout(() => {
-		persistQueueTimer = null
-		flushPersistedQueue()
-	}, 600)
+	return flushPersistedQueue()
+}
+
+/** For changes that come many times a second and may be lost, such as progress. */
+export function schedulePersistedQueue(items: readonly QueueItem[]): void {
+	pendingPersistItems = items
+	persistQueueTimer ??= window.setTimeout(flushPersistedQueue, 600)
 }
 
 if (typeof window !== 'undefined') {

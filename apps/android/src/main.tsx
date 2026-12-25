@@ -10,6 +10,7 @@ import '@fontsource/jetbrains-mono/500.css'
 import {ensureAppBridge, renderBridgeFailure} from '@renderer/bootstrapBridge.js'
 import './ui/androidPrototype.css'
 import {AndroidApp} from './AndroidApp.js'
+import {ErrorBoundary} from '@renderer/components/shared/ErrorBoundary.js'
 import {dispatchIncomingAndroidUrl, installAndroidBridge} from './bridge/installAndroidBridge.js'
 import {startCapacitorRuntime, triggerLightHaptic} from './bridge/capacitorRuntime.js'
 
@@ -45,7 +46,9 @@ async function bootstrapAndroid(): Promise<void> {
 
 	createRoot(rootElement).render(
 		<React.StrictMode>
-			<AndroidApp />
+			<ErrorBoundary scope="app">
+				<AndroidApp />
+			</ErrorBoundary>
 		</React.StrictMode>
 	)
 }

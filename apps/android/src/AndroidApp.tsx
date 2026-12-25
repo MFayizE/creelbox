@@ -296,11 +296,20 @@ export function AndroidApp(): ReactNode {
 	const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null)
 	const [toastState, setToastState] = useState<{msg: string; undo?: () => void} | null>(null)
 	const toastTimerRef = useRef<number | null>(null)
+	const warningUntilRef = useRef(0)
 
 	const showToast = useCallback((msg: string, undo?: () => void) => {
+		// A warning keeps its place: only an Undo, which has no second chance, takes it.
+		if (!undo && Date.now() < warningUntilRef.current) return
 		setToastState({msg, undo})
 		if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
 		toastTimerRef.current = window.setTimeout(() => setToastState(null), undo ? 5000 : 2600)
+	}, [])
+	const showWarning = useCallback((msg: string) => {
+		warningUntilRef.current = Date.now() + 8000
+		setToastState({msg})
+		if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
+		toastTimerRef.current = window.setTimeout(() => setToastState(null), 8000)
 	}, [])
 
 	const persistProfiles = useCallback((next: AndroidProfileSummary[]) => {
@@ -618,6 +627,7 @@ export function AndroidApp(): ReactNode {
 		const unsubRemoved = window.appApi.queue.events.onRemoved(({itemId}) => {
 			setQueueItems(prev => prev.filter(row => row.id !== itemId))
 		})
+		const unsubSaveFailed = window.appApi.queue.events.onSaveFailed?.(() => showWarning("Couldn't save your download list. New downloads may be missing after a restart. Clear finished ones to make room."))
 		const unsubExploreState = window.appApi.explore.onStateChanged(next => setExploreState(next))
 		const unsubExploreTabs = window.appApi.explore.onTabsChanged(next => setExploreTabs(next))
 		const unsubExploreLink = window.appApi.explore.onLinkAction(action => {
@@ -646,6 +656,7 @@ export function AndroidApp(): ReactNode {
 			unsubAdded()
 			unsubUpdated()
 			unsubRemoved()
+			unsubSaveFailed?.()
 			unsubExploreState()
 			unsubExploreTabs()
 			unsubExploreLink()
@@ -655,7 +666,7 @@ export function AndroidApp(): ReactNode {
 			window.clearTimeout(splashEngineTimer)
 			window.clearTimeout(splashSafetyTimer)
 		}
-	}, [enqueueUrls])
+	}, [enqueueUrls, showWarning])
 
 	// Auto-fill copied URLs from Android native ClipboardManager on launch & app resume
 	useEffect(() => {
@@ -845,6 +856,13 @@ export function AndroidApp(): ReactNode {
 							onPause={id => void window.appApi.queue.cmd.pause({itemId: id})}
 							onResume={id => void window.appApi.queue.cmd.resume({itemId: id})}
 							onRetry={id => void window.appApi.queue.cmd.retry({itemId: id})}
+							onClearFinished={() => {
+								const removed = queueItems.filter(item => item.status === QUEUE_STATUS.done)
+								void window.appApi.queue.cmd.clearCompleted()
+								showToast(`Removed ${removed.length} finished download${removed.length === 1 ? '' : 's'} from the list`, () => {
+									void window.appApi.queue.cmd.add(removed)
+								})
+							}}
 							onGoToPull={() => setTab('pull')}
 						/>
 					) : null}

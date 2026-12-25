@@ -325,3 +325,24 @@ describe('the queue saved on the phone', () => {
 		expect(rows[1]).toEqual(row('bad-0', {status: 'done'}))
 	})
 })
+
+describe('IMP-029 / M-015 — shared link rules and collection refusal on Android', () => {
+	it('treats YouTube channels, playlists, searches, and browse containers identically to desktop', async () => {
+		const {isPurePlaylistUrl, isMixedVideoAndPlaylistUrl, isLikelyPlaylistUrl} = await import('../src/ui/playlistUtils.js')
+		for (const url of ['https://www.youtube.com/@creator', 'https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv', 'https://www.youtube.com/playlist?list=PLabc', 'https://www.youtube.com/results?search_query=music', 'https://music.youtube.com/browse/MPREb_123']) {
+			expect(isPurePlaylistUrl(url), url).toBe(true)
+			expect(isLikelyPlaylistUrl(url), url).toBe(true)
+			expect(isMixedVideoAndPlaylistUrl(url), url).toBe(false)
+		}
+		expect(isMixedVideoAndPlaylistUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc')).toBe(true)
+		expect(isPurePlaylistUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe(false)
+	})
+
+	it('refuses a bare YouTube channel link in queue.cmd.add', async () => {
+		installAndroidBridge()
+		const res = await window.appApi.queue.cmd.add([row('chan', {url: 'https://www.youtube.com/@creator'})])
+		expect(res.ok).toBe(false)
+		if (!res.ok) expect(res.error.code).toBe('validation')
+		expect(await queued()).toEqual([])
+	})
+})

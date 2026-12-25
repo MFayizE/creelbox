@@ -1,4 +1,4 @@
-import {memo, useState, type ReactNode} from 'react'
+import {memo, useEffect, useRef, useState, type ReactNode} from 'react'
 import {ChevronRight, Download, Inbox, RotateCcw, Search, X} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
@@ -13,6 +13,7 @@ interface DownloadsScreenProps {
 	onPause: (itemId: string) => void
 	onResume: (itemId: string) => void
 	onRetry: (itemId: string) => void
+	onClearFinished: () => void
 	onGoToPull: () => void
 }
 
@@ -58,9 +59,18 @@ function hostShort(url: string): string {
 	}
 }
 
-export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen, isOffline, onSelectItem, onPause, onResume, onRetry, onGoToPull}: DownloadsScreenProps): ReactNode {
+export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen, isOffline, onSelectItem, onPause, onResume, onRetry, onClearFinished, onGoToPull}: DownloadsScreenProps): ReactNode {
 	const [filter, setFilter] = useState<QueueFilter>('all')
 	const [query, setQuery] = useState('')
+	const searchInputRef = useRef<HTMLInputElement>(null)
+
+	useEffect(() => {
+		if (searchOpen) {
+			searchInputRef.current?.focus()
+		} else {
+			setQuery('')
+		}
+	}, [searchOpen])
 
 	const trimmed = query.trim().toLowerCase()
 	const filtered = items.filter(it => {
@@ -80,7 +90,7 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 					<span className="cb-search-ic" aria-hidden>
 						<Search size={18} />
 					</span>
-					<input className="cb-search-inp" type="search" enterKeyHint="search" aria-label="Search downloads" placeholder="Search downloads, sites, formats…" value={query} onChange={e => setQuery(e.target.value)} />
+					<input ref={searchInputRef} className="cb-search-inp" type="search" enterKeyHint="search" aria-label="Search downloads" placeholder="Search downloads, sites, formats…" value={query} onChange={e => setQuery(e.target.value)} />
 					{query ? (
 						<button type="button" className="cb-ic-btn" style={{position: 'absolute', right: '2px'}} aria-label="Clear search" onClick={() => setQuery('')}>
 							<X size={18} aria-hidden />
@@ -103,6 +113,12 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 					</button>
 				))}
 			</div>
+
+			{items.some(it => it.status === QUEUE_STATUS.done) ? (
+				<button type="button" className="cb-sec-link" style={{alignSelf: 'flex-end'}} onClick={onClearFinished}>
+					Clear finished
+				</button>
+			) : null}
 
 			{filtered.length === 0 ? (
 				<div className="cb-empty">

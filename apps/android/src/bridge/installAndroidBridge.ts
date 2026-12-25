@@ -1,6 +1,7 @@
 import {fail, ok, type Result} from '@shared/result.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
 import {admitAgainstLive, canApplyQueueActionToItem} from '@shared/queueActions.js'
+import {isCollectionUrl} from '@shared/urlIntent.js'
 import {illegalTransition, transition, type QueueEvent} from '@shared/queueTransition.js'
 import type {AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
 import type {AppApi, SettingsPatch} from '@shared/api.js'
@@ -16,7 +17,7 @@ import {IncomingLinks} from './incomingLinks.js'
 import {currentNetworkBlock, watchNetwork} from './networkWatch.js'
 import {rowsForPost} from './postRows.js'
 import {heldByTimeLimit, heldForNetwork, heldForStorage, isHeldFor, nextPending, pausedByUser, released, withValidHold, type AndroidQueueRow} from './queueHolds.js'
-import {readPersistedQueue, savePersistedQueue} from './queueStorage.js'
+import {flushPersistedQueue, onQueueSaveFailed, readPersistedQueue, savePersistedQueue, schedulePersistedQueue} from './queueStorage.js'
 import {folderLabel, readPersistedSafFolder, savePersistedSafFolder, type PersistedSafFolder} from './savePreferences.js'
 import {storageRefusal} from './storageAccess.js'
 import {createNativeExploreApi, isNativeAndroidExploreAvailable} from './androidExplorePlugin.js'
@@ -49,7 +50,8 @@ function savePersistedSettings(settings: AppSettings): void {
 }
 
 function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
-	const queueItems: AndroidQueueRow[] = readPersistedQueue()
+	const storedRows = readPersistedQueue()
+	const queueItems: AndroidQueueRow[] = storedRows ?? []
 	const queueItemById = new Map<string, AndroidQueueRow>(queueItems.map(item => [item.id, item]))
 	const jobLogsById = new Map<string, string[]>()
 	const appendJobLog = (jobId: string, line: string): void => {
@@ -89,7 +91,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		const nextItem = withValidHold(row)
 		queueItems[idx] = nextItem
 		queueItemById.set(nextItem.id, nextItem)
-		savePersistedQueue(queueItems, immediatePersist)
+		if (immediatePersist) savePersistedQueue(queueItems)
+		else schedulePersistedQueue(queueItems)
 		emitUpdated(nextItem)
 	}
 	const removeQueueItem = (itemId: string): void => {
@@ -200,7 +203,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 	const outputLabel = (): string => safFolder?.displayName ?? 'Downloads/Creelbox'
 
 	// Stores how a run ended. Of an older run only the stored result is dropped: the row has moved on.
-	const takeResult = (result: FinishedDownload): void => {
+	const takeResult = async (result: FinishedDownload): Promise<void> => {
 		const row = queueItemById.get(result.jobId)
 		if (!row || !isOtherRun(row, result.runId)) {
 			// While there is a page, `fgsTimeout` has said so before, and the user may have moved on since.
@@ -211,10 +214,21 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			} else {
 				const next = rowAfterResult(row, result, folderLabel(outputLabel(), row?.subfolder))
 				if (next && result.ok) appendJobLog(next.id, `Saved ${next.artifacts[0]?.fileName} (${formatSizeMb(result.fileSize) || 'complete'}) -> ${next.outputDir}`)
-				if (next) setQueueItem(next)
+				if (next?.status === QUEUE_STATUS.error && next.error?.kind === 'network' && row) {
+					const block = await currentNetworkBlock()
+					const latest = queueItemById.get(result.jobId)
+					if (block !== null && latest && !isOtherRun(latest, result.runId) && latest.status === QUEUE_STATUS.running) {
+						setQueueItem(heldForNetwork({...latest, error: null, finishedAt: null}, block))
+					} else if (latest && !isOtherRun(latest, result.runId) && latest.status === QUEUE_STATUS.running) {
+						setQueueItem(next)
+					}
+				} else if (next) {
+					setQueueItem(next)
+				}
 			}
 		}
-		void acknowledgeResult(result)
+		// The native copy is the only one until the queue is stored. Without a row the user removed it, unless the stored rows could not be read.
+		if ((row || storedRows) && flushPersistedQueue()) void acknowledgeResult(result)
 	}
 
 	let reconciled = false
@@ -222,7 +236,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 	const catchUp = async (): Promise<void> => {
 		const {activeRuns, results} = await readNativeDownloads()
 		if (queueItems.some(row => isHeldFor(row, 'time-limit'))) pauseForTimeLimit()
-		for (const result of results) takeResult(result)
+		for (const result of results) await takeResult(result)
 		for (const {jobId, runId} of activeRuns) if (!results.some(result => result.jobId === jobId && result.runId === runId)) adoptedRuns.set(jobId, runId)
 		activeItemId = [...adoptedRuns.keys()][0] ?? null
 		for (const row of queueItems.filter(i => i.status === QUEUE_STATUS.running && !adoptedRuns.has(i.id))) setQueueItem(rowAfterAppStop(row))
@@ -242,9 +256,10 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			adoptedRuns.delete(result.jobId)
 			delete activeTransfer[result.jobId]
 			emitTransfer()
-			takeResult(result)
 			activeItemId = [...adoptedRuns.keys()][0] ?? null
-			maybeStartNext()
+			void takeResult(result).then(() => {
+				maybeStartNext()
+			})
 		})
 	})
 	const caughtUp = catchUp()
@@ -299,7 +314,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			}
 			holdsDownloadService = true
 			const res = await CreelboxEngine.startDownload(downloadRequest(current, {runId, treeUri: safFolder?.treeUri, cookieFile: cookieFileOf(cachedSettings)}))
-			takeResult({...res, jobId: item.id, runId, finishedAt: Date.now()})
+			await takeResult({...res, jobId: item.id, runId, finishedAt: Date.now()})
 		} catch (error) {
 			const latest = queueItemById.get(item.id)
 			if (latest?.status === QUEUE_STATUS.running && latest.lastJobId === runId) {
@@ -368,6 +383,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 
 	const queueCmd: AppApi['queue']['cmd'] = {
 		add: toAdd => {
+			const collection = toAdd.find(item => item.job.kind !== 'unresolved' && isCollectionUrl(item.url))
+			if (collection) return Promise.resolve(fail({code: 'validation', message: `Collection links must be checked as a list first: ${collection.url}`}))
 			const admission = admitAgainstLive(toAdd, queueItems)
 			if (!admission.ok) return Promise.resolve(fail({code: 'conflict', message: `Already queued: ${admission.duplicate.url}`}))
 			const items = admission.admitted
@@ -578,7 +595,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 				onTransfer: listener => {
 					transferListeners.add(listener)
 					return () => transferListeners.delete(listener)
-				}
+				},
+				onSaveFailed: onQueueSaveFailed
 			}
 		},
 		dialog: {

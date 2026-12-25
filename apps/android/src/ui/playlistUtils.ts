@@ -1,13 +1,10 @@
-export function isPurePlaylistUrl(rawUrl: string): boolean {
+import {classifyUrlIntent, isMixedUrlIntent} from '@shared/urlIntent.js'
+
+function isOtherSiteCollectionUrl(rawUrl: string): boolean {
 	try {
 		const u = new URL(rawUrl.trim())
 		const host = u.hostname.toLowerCase()
 		const path = u.pathname.toLowerCase()
-		if (host.includes('youtube.com') || host === 'youtu.be') {
-			if (path === '/playlist' && u.searchParams.has('list')) return true
-			if (path.startsWith('/channel/') || path.startsWith('/@')) return path.endsWith('/playlists')
-			return false
-		}
 		if (host.includes('soundcloud.com') && path.includes('/sets/')) return true
 		if (host.includes('vimeo.com') && (path.startsWith('/album/') || path.startsWith('/showcase/'))) return true
 		if (host.includes('bandcamp.com') && path.startsWith('/album/')) return true
@@ -19,23 +16,15 @@ export function isPurePlaylistUrl(rawUrl: string): boolean {
 	}
 }
 
+export function isPurePlaylistUrl(rawUrl: string): boolean {
+	const intent = classifyUrlIntent(rawUrl.trim())
+	if (intent.kind === 'obvious-collection') return true
+	if (intent.kind !== 'unknown') return false
+	return isOtherSiteCollectionUrl(rawUrl)
+}
+
 export function isMixedVideoAndPlaylistUrl(rawUrl: string): boolean {
-	try {
-		const u = new URL(rawUrl.trim())
-		const host = u.hostname.toLowerCase()
-		if (!u.searchParams.has('list')) return false
-		const listId = u.searchParams.get('list')?.trim() ?? ''
-		if (!listId) return false
-		if (host === 'youtu.be') {
-			return u.pathname.replace(/^\/+/, '').length >= 6
-		}
-		if (host.includes('youtube.com')) {
-			return u.pathname.toLowerCase() === '/watch' && u.searchParams.has('v')
-		}
-		return false
-	} catch {
-		return false
-	}
+	return isMixedUrlIntent(classifyUrlIntent(rawUrl.trim()))
 }
 
 export function isLikelyPlaylistUrl(rawUrl: string): boolean {

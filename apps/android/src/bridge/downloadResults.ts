@@ -124,6 +124,7 @@ function rowWithResult(row: QueueItem, result: FinishedDownload, folder: string)
 		if (result.code === 'paused') return {...row, status: QUEUE_STATUS.pausedActive, progressDetail: null}
 		if (result.code === 'cancelled') return {...ended, status: QUEUE_STATUS.cancelled}
 		if (result.code === 'item_changed') return {...ended, status: QUEUE_STATUS.error, error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}}
+		if (result.code === 'outOfDiskSpace' || result.code === 'low_storage') return {...ended, status: QUEUE_STATUS.error, error: {kind: 'outOfDiskSpace', raw: result.message ?? 'Not enough free space on this phone.'}}
 		return {...ended, status: QUEUE_STATUS.error, error: classifyEngineError(result.message ?? 'Download failed')}
 	}
 	return {

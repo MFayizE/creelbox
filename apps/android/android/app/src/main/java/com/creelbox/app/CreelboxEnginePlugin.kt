@@ -14,6 +14,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.StatFs
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -309,6 +310,11 @@ class CreelboxEnginePlugin : Plugin() {
                 if (stopped()) throw MergeStopped()
                 stagingDir.mkdirs()
 
+                val preCheck = FreeSpace.checkPreDownloadSpace(stagingDir, availableBytes(context.filesDir), expectedBytes = null)
+                if (!preCheck.ok) {
+                    throw NotDownloaded(failure(FreeSpace.LOW_STORAGE_CODE, FreeSpace.LOW_STORAGE_MESSAGE))
+                }
+
                 val progressCallback = object : ProgressBridge {
                     override fun onProgress(payloadJson: String) {
                         try {
@@ -387,6 +393,10 @@ class CreelboxEnginePlugin : Plugin() {
 
                 if (stopped()) throw MergeStopped()
                 val fileSize = finalStagedFile.length()
+                val saveCheck = FreeSpace.checkPreSaveSpace(targetAvailableBytes(treeUri), fileSize)
+                if (!saveCheck.ok) {
+                    throw NotDownloaded(failure(FreeSpace.LOW_STORAGE_CODE, FreeSpace.LOW_STORAGE_MESSAGE))
+                }
                 val saved = saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
 
                 // Copy any soft phase-2 sidecar subtitle files alongside the media
@@ -424,7 +434,8 @@ class CreelboxEnginePlugin : Plugin() {
                     Log.w(TAG, "Could not store the result of $jobId")
                 }
                 session.end(jobId) { halt ->
-                    if (!failed || halt?.keepsPartial != true) stagingDir.deleteRecursively()
+                    val keep = failed && (halt?.keepsPartial == true || (halt == null && FreeSpace.keepsPartialOnFailure(result.optString("code"), result.optString("message"))))
+                    if (!keep) FreeSpace.deleteStagingDir(stagingRoot(), jobId)
                 }
                 CreelboxDownloadService.stopIfIdle()
                 // Last: the same job may start again at once.
@@ -434,7 +445,20 @@ class CreelboxEnginePlugin : Plugin() {
         }
     }
 
-    private fun stagingDirOf(jobId: String) = File(File(context.filesDir, "staging"), DownloadSession.folderOf(jobId))
+    private fun stagingRoot() = File(context.filesDir, "staging")
+
+    private fun stagingDirOf(jobId: String) = File(stagingRoot(), DownloadSession.folderOf(jobId))
+
+    private fun availableBytes(dir: File): Long? = try {
+        StatFs(dir.absolutePath).availableBytes
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun targetAvailableBytes(treeUri: String?): Long? {
+        if (treeUri != null) return null
+        return availableBytes(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS))
+    }
 
     /** The engine's answer when there is no result. */
     private class NotDownloaded(val result: JSObject) : Exception()
@@ -444,10 +468,13 @@ class CreelboxEnginePlugin : Plugin() {
         if (!answer.optBoolean("needsMux", false)) return File(answer.getString("filePath"))
         val isWebm = answer.optBoolean("isWebm", false)
         val merged = File(stagingDir, if (isWebm) "merged.webm" else "merged.mp4")
+        val videoFile = File(answer.getString("videoPath"))
+        val audioFile = File(answer.getString("audioPath"))
         val t0 = System.currentTimeMillis()
         CreelboxDownloadService.startOrUpdate(context, displayTitle, "Merging HD video & audio…", 99, indeterminate = true)
-        AndroidMediaMuxer.mux(File(answer.getString("videoPath")), File(answer.getString("audioPath")), merged, isWebm, isCancelled)
+        AndroidMediaMuxer.mux(videoFile, audioFile, merged, isWebm, isCancelled)
         Log.i(TAG, "Muxed ${answer.optInt("height")}p (${answer.optString("filename")}) in ${System.currentTimeMillis() - t0}ms")
+        FreeSpace.deleteMuxInputsAfterSuccess(stagingDir, videoFile, audioFile, merged)
         return merged
     }
 
@@ -508,7 +535,7 @@ class CreelboxEnginePlugin : Plugin() {
         session.halt(runId, if (keepPartial) Halt.PAUSE else Halt.CANCEL)
         cancelInEngine(runId) {
             // A paused run has ended and left its files. One that still goes on clears them itself.
-            if (!keepPartial) stagingDirOf(jobId).let { dir -> session.whenIdle(dir.name) { dir.deleteRecursively() } }
+            if (!keepPartial) stagingDirOf(jobId).let { dir -> session.whenIdle(dir.name) { FreeSpace.deleteStagingDir(stagingRoot(), jobId) } }
             call.resolve()
         }
     }

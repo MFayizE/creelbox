@@ -362,4 +362,27 @@ describe('one run after another of the same row', () => {
 			{jobId: 'two', runId: 'r2', keepPartial: false}
 		])
 	})
+
+	it('a network failure while offline holds the row instead of failing, and resumes when back online', async () => {
+		await openPage([row('drop')])
+		const first = await run(0)
+		// Connection drops just before yt-dlp returns a network error.
+		engine.getNetworkInfo.mockResolvedValue(OFFLINE)
+		first.finish({ok: false, code: 'ytdlp', message: "Failed to resolve 'site.test' ([Errno 7] No address associated with hostname)"})
+		await waitFor(async () => expect(await queued()).toMatchObject([{id: 'drop', status: 'paused-active', hold: 'network', error: null}]))
+		await network(WIFI)
+		await run(1)
+		expect(started()).toEqual(['drop', 'drop'])
+	})
+
+	it('a failed row that is cancelled or removed cleans up its preserved work directory', async () => {
+		const failed = {lastJobId: 'r-fail', finishedAt: '2026-12-01T00:00:00.000Z', error: {kind: 'network' as const, raw: 'Connection reset'}}
+		await openPage([row('fail-cancel', 'error', failed), row('fail-remove', 'error', {...failed, lastJobId: 'r-fail-2'})])
+		await cmd().cancel({itemId: 'fail-cancel'})
+		await cmd().remove({itemId: 'fail-remove'})
+		expect(stops()).toEqual([
+			{jobId: 'fail-cancel', runId: 'r-fail', keepPartial: false},
+			{jobId: 'fail-remove', runId: 'r-fail-2', keepPartial: false}
+		])
+	})
 })

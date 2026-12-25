@@ -711,6 +711,39 @@ def _track_id(fmt: dict[str, Any]) -> list[Any]:
 _ADDRESS_IS_NEW_SECONDS = 60
 
 _RESUME_NOTE = "resume.json"
+_SAFETY_MARGIN_BYTES = 32 * 1024 * 1024
+
+
+def _retry_sleep(attempt: int) -> float:
+    """Exponential retry backoff capped at 15s for transient mobile drops."""
+    return min(15.0, float(2 ** max(0, int(attempt) - 1)))
+
+
+def _dir_bytes(path: str) -> int:
+    total = 0
+    try:
+        for entry in os.scandir(path):
+            if entry.is_file(follow_symlinks=False):
+                total += entry.stat(follow_symlinks=False).st_size
+    except OSError:
+        return 0
+    return total
+
+
+def _has_staging_space(out_dir: str, expected_bytes: int) -> bool:
+    """Checks 2x peak staging headroom minus bytes already on disk, plus safety margin."""
+    if expected_bytes <= 0:
+        return True
+    try:
+        free = shutil.disk_usage(out_dir).free
+    except OSError:
+        return True
+    required = max(0, 2 * expected_bytes - _dir_bytes(out_dir)) + _SAFETY_MARGIN_BYTES
+    return free >= required
+
+
+def _low_storage() -> str:
+    return json.dumps({"ok": False, "code": "outOfDiskSpace", "message": "Not enough free space on this phone."})
 
 
 def _keep_only_partials_of(source: dict[str, Any], out_dir: str, cookiefile: str | None) -> None:
@@ -846,11 +879,17 @@ def download(
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
+        "playlistend": 200,
         "writesubtitles": False,
         "writeautomaticsub": False,
         "socket_timeout": 30,
-        "retries": 3,
-        "fragment_retries": 5,
+        "retries": 10,
+        "fragment_retries": 10,
+        "retry_sleep_functions": {
+            "http": _retry_sleep,
+            "fragment": _retry_sleep,
+            "file_access": _retry_sleep,
+        },
         "continuedl": True,
         **_js_runtime_opts(qjs_path),
     }
@@ -1010,6 +1049,8 @@ def download(
             a_expected = float(a_fmt.get("filesize") or a_fmt.get("filesize_approx") or 0)
             source["tracks"] = [_track_id(v_fmt), _track_id(a_fmt)]
             _keep_only_partials_of(source, out_dir, cookiefile)
+            if not _has_staging_space(out_dir, int(v_expected + a_expected)):
+                return _low_storage()
 
             fetch({"format": str(v_fmt["format_id"]), "outtmpl": v_target, "progress_hooks": [make_hook(2.0, 0.76, v_expected)]}, v_fmt)
             if stopped():
@@ -1060,6 +1101,10 @@ def download(
 
         source["format"] = effective_format
         _keep_only_partials_of(source, out_dir, cookiefile)
+        if not audio_only:
+            single_expected = int((combined or {}).get("filesize") or (combined or {}).get("filesize_approx") or 0) if "combined" in locals() else 0
+            if single_expected > 0 and not _has_staging_space(out_dir, single_expected):
+                return _low_storage()
         ydl_opts = {
             "format": effective_format,
             # yt-dlp chooses the format only now. With its id and size in the name, another choice starts a new file.

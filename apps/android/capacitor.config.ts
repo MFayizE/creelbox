@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
 	appName: 'Creelbox',
 	webDir: 'dist',
 	backgroundColor: '#071b18',
-	android: {backgroundColor: '#071b18', allowMixedContent: false, captureInput: true, webContentsDebuggingEnabled: true},
+	android: {backgroundColor: '#071b18', allowMixedContent: false},
 	plugins: {StatusBar: {overlaysWebView: true, style: 'DARK', backgroundColor: '#071b18'}, Keyboard: {resize: KeyboardResize.Native, style: KeyboardStyle.Dark, resizeOnFullScreen: true}}
 }
 

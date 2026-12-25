@@ -1,0 +1,7 @@
+# The yt-dlp that test_real_ytdlp_contract.py checks the engine against: the version in
+# apps/android/android/app/build.gradle. How to update it: dev-docs/android-plan.md, section 5.1.
+#
+#   pip install --require-hashes --no-deps -r apps/android/tests/engine/requirements-contract.txt
+#
+# The hash is that of the wheel. Without one for the source archive, pip cannot fall back to it and run its build code.
+yt-dlp==2026.12.12 --hash=sha256:76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974
