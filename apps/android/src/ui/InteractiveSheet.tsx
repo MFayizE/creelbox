@@ -212,11 +212,11 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 		>
 			{isMixed ? (
 				<div className="cb-chips">
-					<button type="button" className={`cb-chip${scopeMode === 'playlist' ? ' active' : ''}`} onClick={() => setScopeMode('playlist')}>
+					<button type="button" aria-pressed={scopeMode === 'playlist'} className={`cb-chip${scopeMode === 'playlist' ? ' active' : ''}`} onClick={() => setScopeMode('playlist')}>
 						<ListVideo size={14} aria-hidden />
 						<span>Entire playlist</span>
 					</button>
-					<button type="button" className={`cb-chip${scopeMode === 'video' ? ' active' : ''}`} onClick={() => setScopeMode('video')}>
+					<button type="button" aria-pressed={scopeMode === 'video'} className={`cb-chip${scopeMode === 'video' ? ' active' : ''}`} onClick={() => setScopeMode('video')}>
 						<span>This video only</span>
 					</button>
 				</div>
@@ -237,14 +237,14 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 					{/* Step navigation pills */}
 					<div className="cb-chips">
 						{isPlaylist ? (
-							<button type="button" className={`cb-chip${step === 'videos' ? ' active' : ''}`} onClick={() => setStep('videos')}>
+							<button type="button" aria-pressed={step === 'videos'} className={`cb-chip${step === 'videos' ? ' active' : ''}`} onClick={() => setStep('videos')}>
 								1. Videos ({selectedEntries.length}/{playlistEntries.length})
 							</button>
 						) : null}
-						<button type="button" className={`cb-chip${step === 'format' ? ' active' : ''}`} onClick={() => setStep('format')}>
+						<button type="button" aria-pressed={step === 'format'} className={`cb-chip${step === 'format' ? ' active' : ''}`} onClick={() => setStep('format')}>
 							{isPlaylist ? '2. Format' : '1. Format'}
 						</button>
-						<button type="button" className={`cb-chip${step === 'review' ? ' active' : ''}`} onClick={() => setStep('review')}>
+						<button type="button" aria-pressed={step === 'review'} className={`cb-chip${step === 'review' ? ' active' : ''}`} onClick={() => setStep('review')}>
 							{isPlaylist ? '3. Review' : '2. Review'}
 						</button>
 					</div>
@@ -266,7 +266,17 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 										) : null}
 									</div>
 									<div style={{display: 'flex', gap: '6px', flexShrink: 0}}>
-										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => setSelectedIds(new Set(playlistEntries.map(e => e.id)))}>
+										<button
+											type="button"
+											className="cb-btn-tonal cb-btn-sm"
+											onClick={() =>
+												setSelectedIds(prev => {
+													const next = new Set(prev)
+													for (const entry of filteredEntries) next.add(entry.id)
+													return next
+												})
+											}
+										>
 											All
 										</button>
 										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => setSelectedIds(new Set())}>
@@ -285,6 +295,14 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 							</div>
 
 							<div style={{display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '340px', overflowY: 'auto', paddingRight: '2px'}}>
+								{filteredEntries.length === 0 ? (
+									<div className="cb-empty" style={{padding: '16px'}}>
+										<span style={{fontSize: '13px', color: 'var(--fg-2)'}}>No videos match &ldquo;{filterText.trim()}&rdquo;.</span>
+										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => setFilterText('')}>
+											Clear filter
+										</button>
+									</div>
+								) : null}
 								{filteredEntries.map((entry, idx) => {
 									const checked = selectedIds.has(entry.id)
 									const dur = formatDuration(entry.duration)

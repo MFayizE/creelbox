@@ -278,7 +278,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 											['dark', 'Dark']
 										] as const
 									).map(([mode, label]) => (
-										<button key={mode} type="button" className={`cb-seg-btn${themeMode === mode ? ' active' : ''}`} onClick={() => onThemeModeChange(mode)}>
+										<button key={mode} type="button" aria-pressed={themeMode === mode} className={`cb-seg-btn${themeMode === mode ? ' active' : ''}`} onClick={() => onThemeModeChange(mode)}>
 											{label}
 										</button>
 									))}

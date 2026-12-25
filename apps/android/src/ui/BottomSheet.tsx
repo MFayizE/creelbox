@@ -1,4 +1,4 @@
-import {memo, useRef, useState, type PointerEvent, type ReactNode} from 'react'
+import {memo, useEffect, useRef, useState, type PointerEvent, type ReactNode} from 'react'
 import {X} from 'lucide-react'
 
 interface BottomSheetProps {
@@ -12,6 +12,21 @@ interface BottomSheetProps {
 export const BottomSheet = memo(function BottomSheet({open, title, onClose, children, footer}: BottomSheetProps): ReactNode {
 	const [dragY, setDragY] = useState(0)
 	const dragRef = useRef<{active: boolean; startY: number; startT: number}>({active: false, startY: 0, startT: 0})
+	const sheetRef = useRef<HTMLDivElement>(null)
+	const openerRef = useRef<HTMLElement | null>(null)
+
+	useEffect(() => {
+		if (!open) return
+		const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null
+		openerRef.current = prev
+		sheetRef.current?.focus({preventScroll: true})
+		return () => {
+			if (openerRef.current && openerRef.current.isConnected) {
+				openerRef.current.focus({preventScroll: true})
+			}
+			openerRef.current = null
+		}
+	}, [open])
 
 	if (!open) return null
 
@@ -47,7 +62,7 @@ export const BottomSheet = memo(function BottomSheet({open, title, onClose, chil
 				if (e.target === e.currentTarget) onClose()
 			}}
 		>
-			<div className="cb-sheet" role="dialog" aria-modal="true" aria-label={title} style={dragY > 0 ? {transform: `translateY(${dragY}px)`, transition: 'none'} : undefined}>
+			<div ref={sheetRef} tabIndex={-1} className="cb-sheet" role="dialog" aria-modal="true" aria-label={title} style={dragY > 0 ? {transform: `translateY(${dragY}px)`, transition: 'none', outline: 'none'} : {outline: 'none'}}>
 				<div className="cb-sheet-drag" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
 					<div className="cb-sheet-handle" aria-hidden />
 					<div className="cb-sheet-head">

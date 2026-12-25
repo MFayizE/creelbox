@@ -1,5 +1,5 @@
 import {memo, useEffect, useRef, useState, type ReactNode, type SyntheticEvent} from 'react'
-import {ArrowLeft, Compass, Home, Settings, ShieldCheck, ShieldOff} from 'lucide-react'
+import {ArrowLeft, Compass, Home, RotateCw, Settings, ShieldCheck, ShieldOff} from 'lucide-react'
 import type {ExploreTabsState, ExploreViewState} from '@shared/types.js'
 import type {DetectedExploreLink} from '../bridge/androidExplorePlugin.js'
 import {searchAddress, type SearchEngine} from './searchEngines.js'
@@ -30,6 +30,16 @@ const SPEED_DIAL = [
 const BARE_HOST_WITH_PATH = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?::\d+)?[/?#]\S*$/i
 const WWW_HOST = /^www\.[^\s/?#]+\.[^\s/?#]+(?:[/?#]\S*)?$/i
 
+export function displayExploreHost(rawUrl: string): string {
+	const trimmed = rawUrl.trim()
+	if (!trimmed) return ''
+	try {
+		return new URL(trimmed).hostname.replace(/^www\./i, '')
+	} catch {
+		return trimmed
+	}
+}
+
 export function normalizeExploreAddress(raw: string, engine: SearchEngine): string {
 	const trimmed = raw.trim()
 	if (!trimmed) return 'https://m.youtube.com/'
@@ -40,12 +50,13 @@ export function normalizeExploreAddress(raw: string, engine: SearchEngine): stri
 
 export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState, tabsState, detectedLinks, hasCookies, searchEngine, toast, onQuickPullUrl, onOpenSniffSheet, onOpenTabsSheet, onToggleAdBlock, onOpenCookiesSettings, onOpenSettings}: ExploreScreenProps): ReactNode {
 	const viewportRef = useRef<HTMLDivElement>(null)
+	const addressInputRef = useRef<HTMLInputElement>(null)
 	const [addressDraft, setAddressDraft] = useState(viewState.url || '')
 	const [editingAddress, setEditingAddress] = useState(false)
 
 	const activeTab = tabsState.tabs.find(t => t.id === tabsState.activeTabId) ?? tabsState.tabs[0]
 	const atHome = activeTab ? activeTab.atHome : !viewState.url
-	const displayedAddress = editingAddress ? addressDraft : viewState.url || ''
+	const displayedAddress = editingAddress ? addressDraft : displayExploreHost(viewState.url || '')
 
 	useEffect(() => {
 		void window.appApi.explore.setActive(true)
@@ -82,6 +93,7 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 	function handleSubmit(e: SyntheticEvent<HTMLFormElement>): void {
 		e.preventDefault()
 		setEditingAddress(false)
+		addressInputRef.current?.blur()
 		const target = normalizeExploreAddress(addressDraft, searchEngine)
 		void window.appApi.explore.navigate({kind: 'address', url: target})
 	}
@@ -99,6 +111,16 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 					</span>
 					<button type="button" className="cb-sec-link" style={{minHeight: '36px', fontSize: '12.5px'}} onClick={onOpenCookiesSettings}>
 						{hasCookies ? 'Manage' : 'Import cookies'}
+					</button>
+				</div>
+			) : null}
+
+			{viewState.loading ? <div className="cb-prog indeterminate" role="progressbar" aria-label="Loading page" aria-valuemin={0} aria-valuemax={100} /> : null}
+			{viewState.error ? (
+				<div className="cb-banner err" role="alert" style={{margin: '6px 10px 0'}}>
+					<span>{viewState.error === 'proxy' ? 'Could not reach the proxy for this page.' : 'Could not load this page.'}</span>
+					<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => void window.appApi.explore.navigate({kind: 'reload'})}>
+						Reload page
 					</button>
 				</div>
 			) : null}
@@ -146,6 +168,7 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 				{/* The field takes words to search for too, which are no valid address. */}
 				<form className="cb-exp-pill" noValidate onSubmit={handleSubmit}>
 					<input
+						ref={addressInputRef}
 						className="cb-exp-input"
 						type="url"
 						inputMode="url"
@@ -170,6 +193,12 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 						</button>
 					) : null}
 				</form>
+
+				{!atHome ? (
+					<button type="button" className="cb-ic-btn" aria-label="Reload page" onClick={() => void window.appApi.explore.navigate({kind: 'reload'})}>
+						<RotateCw size={18} aria-hidden />
+					</button>
+				) : null}
 
 				<button type="button" className="cb-ic-btn" aria-label={`Switch tabs (${tabsState.tabs.length} open)`} onClick={onOpenTabsSheet} style={{border: '1.5px solid var(--border-med)', fontSize: '13px', fontWeight: 800}}>
 					{tabsState.tabs.length}

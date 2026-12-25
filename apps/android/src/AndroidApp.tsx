@@ -122,22 +122,24 @@ export function AndroidApp(): ReactNode {
 	const [pullFailure, setPullFailure] = useState<{url: string; error: LocalizedError; retry: () => void} | null>(null)
 	const [sharedScope, setSharedScope] = useState<'playlist' | 'video'>('playlist')
 	const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null)
-	const [toastState, setToastState] = useState<{msg: string; undo?: () => void} | null>(null)
+	const [toastState, setToastState] = useState<{msg: string; undo?: () => void; persistent?: boolean} | null>(null)
 	const toastTimerRef = useRef<number | null>(null)
 	const warningUntilRef = useRef(0)
 
 	const showToast = useCallback((msg: string, undo?: () => void) => {
 		// A warning keeps its place: only an Undo, which has no second chance, takes it.
 		if (!undo && Date.now() < warningUntilRef.current) return
-		setToastState({msg, undo})
+		setToastState({msg, undo, persistent: false})
 		if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
 		toastTimerRef.current = window.setTimeout(() => setToastState(null), undo ? 5000 : 2600)
 	}, [])
 	const showWarning = useCallback((msg: string) => {
 		warningUntilRef.current = Date.now() + 8000
-		setToastState({msg})
-		if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
-		toastTimerRef.current = window.setTimeout(() => setToastState(null), 8000)
+		if (toastTimerRef.current !== null) {
+			window.clearTimeout(toastTimerRef.current)
+			toastTimerRef.current = null
+		}
+		setToastState({msg, persistent: true})
 	}, [])
 
 	const persistProfiles = useCallback((next: AndroidProfileSummary[]) => {
@@ -602,6 +604,17 @@ export function AndroidApp(): ReactNode {
 				>
 					Undo
 				</button>
+			) : toastState.persistent ? (
+				<button
+					type="button"
+					className="cb-snack-undo"
+					onClick={() => {
+						warningUntilRef.current = 0
+						setToastState(null)
+					}}
+				>
+					Dismiss
+				</button>
 			) : null}
 		</div>
 	) : null
@@ -631,7 +644,7 @@ export function AndroidApp(): ReactNode {
 
 	return (
 		<div className="cb-shell" data-testid="android-prototype-shell">
-			<div className="cb-main">
+			<div className="cb-main" inert={anyOverlayOpen || undefined}>
 				{tab !== 'explore' ? (
 					<header className="cb-topbar">
 						<div className="cb-tb-left">
@@ -759,7 +772,7 @@ export function AndroidApp(): ReactNode {
 			</div>
 
 			{/* 4-Destination Bottom Navigation Bar */}
-			<nav className="cb-nav" style={{gridTemplateColumns: `repeat(${navTabs.length}, 1fr)`}} aria-label="Primary navigation">
+			<nav className="cb-nav" inert={anyOverlayOpen || undefined} style={{gridTemplateColumns: `repeat(${navTabs.length}, 1fr)`}} aria-label="Primary navigation">
 				{navTabs.map(([id, label, Icon, badge]) => {
 					const active = tab === id && !settingsOpen
 					return (
@@ -918,13 +931,23 @@ export function AndroidApp(): ReactNode {
 						}
 					}}
 					onClearCookieFile={async () => {
-						if (cookiesFilePath && !(await deleteCookieFile(cookiesFilePath))) {
-							showToast('Could not delete the cookies file')
-							return
-						}
-						setCookiesFilePath(null)
-						await window.appApi.settings.update({common: {cookiesMode: 'off', cookiesPath: ''}})
-						showToast('Cookies cleared')
+						setConfirmDialog({
+							title: 'Remove cookies file?',
+							message: 'Creelbox will delete the imported cookies file from this device and turn off cookie sign-in.',
+							cancelLabel: 'Cancel',
+							confirmLabel: 'Remove',
+							onConfirm: () => {
+								void (async () => {
+									if (cookiesFilePath && !(await deleteCookieFile(cookiesFilePath))) {
+										showWarning('Could not delete the cookies file')
+										return
+									}
+									setCookiesFilePath(null)
+									await window.appApi.settings.update({common: {cookiesMode: 'off', cookiesPath: ''}})
+									showToast('Cookies cleared')
+								})()
+							}
+						})
 					}}
 					onRequestSignOutExplore={() => {
 						setConfirmDialog({

@@ -129,7 +129,7 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 
 			<div className="cb-chips">
 				{FILTERS.map(([key, label]) => (
-					<button key={key} type="button" className={`cb-chip${filter === key ? ' active' : ''}`} onClick={() => setFilter(key)}>
+					<button key={key} type="button" aria-pressed={filter === key} className={`cb-chip${filter === key ? ' active' : ''}`} onClick={() => setFilter(key)}>
 						{label}
 					</button>
 				))}
@@ -172,7 +172,7 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 									</div>
 									<div style={{flex: 1, minWidth: 0}}>
 										<div style={{fontSize: '14.5px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{it.title}</div>
-										<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{it.progressDetail ?? it.formatLabel}</div>
+										<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '3px', overflowWrap: 'anywhere'}}>{it.progressDetail ?? it.formatLabel}</div>
 									</div>
 								</button>
 
@@ -206,7 +206,14 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 								{it.status === QUEUE_STATUS.probing ? (
 									<div className="cb-shimmer" aria-hidden />
 								) : it.status === QUEUE_STATUS.running || it.status === QUEUE_STATUS.pausedActive ? (
-									<div className={`cb-prog${it.status === QUEUE_STATUS.pausedActive ? ' warn' : ''}${it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? ' indeterminate' : ''}`}>
+									<div
+										role="progressbar"
+										aria-label={it.title}
+										aria-valuemin={0}
+										aria-valuemax={100}
+										aria-valuenow={it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? undefined : Math.round(Math.max(0, Math.min(100, it.progressPercent)))}
+										className={`cb-prog${it.status === QUEUE_STATUS.pausedActive ? ' warn' : ''}${it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? ' indeterminate' : ''}`}
+									>
 										<span style={it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? undefined : {width: `${Math.max(2, Math.min(100, it.progressPercent))}%`}} />
 									</div>
 								) : null}
