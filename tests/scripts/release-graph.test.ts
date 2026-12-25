@@ -69,3 +69,61 @@ describe('IMP-060 release secrets and least-privilege guards', () => {
 		}
 	})
 })
+
+describe('IMP-061 unified release graph and repeatable channels', () => {
+	const INSTALLER_YML = readFileSync(path.join(ROOT, '.github/workflows/installer-smoke.yml'), 'utf8')
+	const RELEASE_SH = readFileSync(path.join(ROOT, 'scripts/release.sh'), 'utf8')
+	const FLATPAK_YML_PATH = path.join(ROOT, '.github/workflows/flatpak.yml')
+
+	it('M-002 (step b): calls installer-smoke.yml from release.yml and triggers only release.yml on v* tags', () => {
+		expect(INSTALLER_YML).toMatch(/^\s*workflow_call:/m)
+		expect(INSTALLER_YML).not.toMatch(/tags:\s*\['v\*'\]/)
+		const buildWin = jobSection(RELEASE_YML, 'build-windows')
+		expect(buildWin).toContain('uses: ./.github/workflows/installer-smoke.yml')
+		const publish = jobSection(RELEASE_YML, 'publish-release')
+		expect(publish).toMatch(/needs:\s*\[[^\]]*\bbuild-windows\b[^\]]*\]/)
+		expect(publish).not.toContain('Wait for Windows artifacts')
+	})
+
+	it('M-155 (step b): verifies published release is marked immutable after un-drafting', () => {
+		const publish = jobSection(RELEASE_YML, 'publish-release')
+		const undraftIdx = publish.indexOf('--draft=false')
+		expect(undraftIdx).toBeGreaterThan(-1)
+		const afterUndraft = publish.slice(undraftIdx)
+		expect(afterUndraft).toContain('.immutable')
+	})
+
+	it('M-157: wires idempotent publish-channel.ts into Scoop and Homebrew and guards Flatpak re-runs', () => {
+		expect(jobSection(RELEASE_YML, 'publish-scoop')).toContain('scripts/publish-channel.ts')
+		expect(jobSection(RELEASE_YML, 'publish-homebrew')).toContain('scripts/publish-channel.ts')
+		const flatpakRepo = jobSection(RELEASE_YML, 'publish-flatpak-repo')
+		expect(flatpakRepo).toContain('git diff --cached --quiet')
+	})
+
+	it('M-159: adds .github/workflows/flatpak.yml for PR and weekly builds', () => {
+		expect(existsSync(FLATPAK_YML_PATH)).toBe(true)
+		const flatpakYml = readFileSync(FLATPAK_YML_PATH, 'utf8')
+		expect(flatpakYml).toMatch(/^\s*pull_request:/m)
+		expect(flatpakYml).toMatch(/^\s*schedule:/m)
+		expect(flatpakYml).toContain('flatpak-builder')
+	})
+
+	it('M-318 & M-321: release.sh checks required status checks for beta too and pushes only the tag', () => {
+		expect(RELEASE_SH).not.toMatch(/PUSH=\(git push --atomic origin "HEAD:refs\/heads\/\$BRANCH" "refs\/tags\/\$TAG"\)/)
+		const checksIdx = RELEASE_SH.indexOf('release-gate.ts" checks --commit "$TARGET"')
+		expect(checksIdx).toBeGreaterThan(-1)
+		// checks must not be gated strictly inside `if [[ "$MODE" == "stable" ]]; then`
+		const beforeChecks = RELEASE_SH.slice(Math.max(0, checksIdx - 400), checksIdx)
+		expect(beforeChecks).not.toContain('if [[ "$MODE" == "stable" ]]')
+	})
+
+	it('M-324: verifies build-time SHA-256 checksums and generates a CycloneDX SBOM in publish-release', () => {
+		expect(jobSection(RELEASE_YML, 'build')).toContain('sha256sum')
+		expect(jobSection(RELEASE_YML, 'build-android')).toContain('sha256sum')
+		expect(jobSection(RELEASE_YML, 'build-flatpak')).toContain('sha256sum')
+		const publish = jobSection(RELEASE_YML, 'publish-release')
+		expect(publish).toContain('build-checksums')
+		expect(publish).toContain('scripts/generate-sbom.ts')
+		expect(publish).toContain('creelbox.cdx.json')
+	})
+})

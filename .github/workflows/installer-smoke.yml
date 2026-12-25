@@ -15,7 +15,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
+  workflow_call:
   # The pinned FFmpeg package was scanned when it was approved, so a new
   # Defender verdict can only come from Microsoft's classifier changing its mind
   # about binaries that passed before. Nothing in the repo changes to trigger
@@ -370,35 +370,39 @@ jobs:
   publish-windows:
     timeout-minutes: 15
     # Uploads Windows artifacts (Setup + Portable + blockmap + latest.yml) to
-    # the GitHub Release. Only runs on tag pushes, only after smoke is green.
-    # Creates a draft release if one doesn't exist yet (idempotent — a parallel
-    # mac/linux dist:release call may also create the draft, whichever wins is
-    # fine).
+    # the GitHub Release draft when called by release.yml on a v* tag push,
+    # only after smoke is green (M-002 step b).
     name: Publish Windows artifacts to release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_call' && startsWith(github.ref, 'refs/tags/v')
     needs: [cold-smoke, cycle-smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: installer
           path: ./dist
-      - name: Ensure draft release exists, then upload
+      - name: Record Windows build-time checksums
+        run: |
+          set -euo pipefail
+          mkdir -p checksums
+          (cd dist && sha256sum Creelbox-win-x64-Setup.exe Creelbox-win-x64-Portable.exe > ../checksums/windows.sha256)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-checksums-windows
+          path: checksums/windows.sha256
+          if-no-files-found: error
+      - name: Verify draft release and upload Windows artifacts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Create draft if missing (idempotent: ignore "already exists" error)
-          if ! gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release create "${{ github.ref_name }}" \
-              --repo "${{ github.repository }}" \
-              --draft \
-              --title "${{ github.ref_name }}" \
-              --notes ""
-          fi
-          # Upload all Windows artifacts; --clobber overwrites if a stale build
-          # already uploaded them. Include channel manifests (latest.yml / beta.yml).
+          set -euo pipefail
+          bash scripts/assert-draft-release.sh "${{ github.ref_name }}" "${{ github.repository }}"
           shopt -s nullglob
           ymls=(./dist/*.yml)
           if [ ${#ymls[@]} -eq 0 ]; then

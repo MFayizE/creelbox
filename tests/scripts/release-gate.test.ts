@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vite-plus/test'
-import {evaluateRequiredChecks, findReleaseCommit, pushOfCommit, waitForRequiredChecks, type CheckRun, type RepoActivity} from '../../scripts/releaseGate.js'
+import {evaluateRequiredChecks, extractRulesetCheckContexts, findReleaseCommit, mergeRequiredCheckContexts, pushOfCommit, waitForRequiredChecks, type CheckRun, type RepoActivity} from '../../scripts/releaseGate.js'
 
 // GitHub numbers check runs in creation order, so a later attempt has a higher id.
 function run(name: string, status: string, conclusion: string | null = null, id = 1): CheckRun {
@@ -211,5 +211,20 @@ describe('waitForRequiredChecks', () => {
 		})
 
 		expect(result).toMatchObject({verdict: 'timeout', lookupError: null})
+	})
+})
+
+describe('rulesets and classic protection merging (M-321)', () => {
+	it('extracts required check contexts from GitHub branch rulesets', () => {
+		const rules = [
+			{type: 'pull_request', parameters: {}},
+			{type: 'required_status_checks', parameters: {required_status_checks: [{context: 'check'}, {context: 'Windows installer gate'}]}}
+		]
+		expect(extractRulesetCheckContexts(rules)).toEqual(['check', 'Windows installer gate'])
+	})
+
+	it('merges classic branch protection and ruleset contexts uniquely', () => {
+		expect(mergeRequiredCheckContexts(['check', 'Dev smoke gate'], ['check', 'Android gate'])).toEqual(['check', 'Dev smoke gate', 'Android gate'])
+		expect(mergeRequiredCheckContexts([], ['check'])).toEqual(['check'])
 	})
 })

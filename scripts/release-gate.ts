@@ -13,7 +13,7 @@
 import {spawnSync} from 'node:child_process'
 import {parseArgs} from 'node:util'
 import {z} from 'zod'
-import {checkRunsResponseSchema, findReleaseCommit, pushOfCommit, repoActivitiesSchema, waitForRequiredChecks, type CheckRun, type CheckState, type PushVerdict} from './releaseGate.js'
+import {checkRunsResponseSchema, extractRulesetCheckContexts, findReleaseCommit, mergeRequiredCheckContexts, pushOfCommit, repoActivitiesSchema, waitForRequiredChecks, type CheckRun, type CheckState, type PushVerdict} from './releaseGate.js'
 
 const POLL_INTERVAL_MS = 30_000
 
@@ -68,13 +68,27 @@ function describeCheck(check: CheckState): string {
 async function checks(commit: string, timeoutMinutes: number): Promise<number> {
 	exec('gh', ['auth', 'status'])
 	const repo = exec('gh', ['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner']).trim()
-	let contexts: string[]
+	let classicContexts: string[] = []
+	let rulesetContexts: string[] = []
+	let classicError: string | null = null
+	let rulesetError: string | null = null
 	try {
-		contexts = z.object({contexts: z.array(z.string())}).parse(ghJson(`repos/${repo}/branches/main/protection/required_status_checks`)).contexts
+		classicContexts = z.object({contexts: z.array(z.string())}).parse(ghJson(`repos/${repo}/branches/main/protection/required_status_checks`)).contexts
 	} catch (error) {
-		throw new GateError(`could not read the required status checks of main from branch protection (${error instanceof Error ? error.message : String(error)}).`)
+		classicError = error instanceof Error ? error.message : String(error)
 	}
-	if (contexts.length === 0) throw new GateError('main has no required status checks configured; refusing to cut an unguarded stable release.')
+	try {
+		rulesetContexts = extractRulesetCheckContexts(ghJson(`repos/${repo}/rules/branches/main`))
+	} catch (error) {
+		rulesetError = error instanceof Error ? error.message : String(error)
+	}
+	const contexts = mergeRequiredCheckContexts(classicContexts, rulesetContexts)
+	if (contexts.length === 0) {
+		if (classicError && rulesetError) {
+			throw new GateError(`could not read the required status checks of main from branch protection (${classicError}) or rulesets (${rulesetError}).`)
+		}
+		throw new GateError('main has no required status checks configured; refusing to cut an unguarded release.')
+	}
 
 	const push = pushOfReleaseCommit(repo, commit)
 	if (push.kind === 'buried') {

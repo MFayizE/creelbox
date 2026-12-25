@@ -25,7 +25,7 @@ function findMissingTimeouts(file: string, doc: Record<string, unknown>): string
 	const jobs = isRecord(doc.jobs) ? doc.jobs : {}
 	const missing: string[] = []
 	for (const [name, job] of Object.entries(jobs)) {
-		if (!isRecord(job)) continue
+		if (!isRecord(job) || typeof job.uses === 'string') continue
 		const t = job['timeout-minutes']
 		if (typeof t !== 'number' || !Number.isFinite(t) || t <= 0) {
 			missing.push(`${file}:${name}`)

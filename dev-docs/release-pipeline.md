@@ -4,9 +4,10 @@ What happens after `bun run release:stable` (or, on an explicit request for a be
 
 | Lives in | What |
 | --- | --- |
-| `.github/workflows/release.yml` | Tag-triggered build, publish, package-manager bumps |
-| `.github/workflows/release_to_winget.yml` | Winget PR on the `released` event |
-| `scripts/release.sh`, `scripts/release-gate.ts` | Tag guards: branch, clean tree, version, the release commit and its required checks |
+| `.github/workflows/release.yml` | Tag-triggered build (calls `installer-smoke.yml` for Windows), checksum verification, SBOM, publish, package-manager bumps |
+| `.github/workflows/flatpak.yml` | PR and weekly Flatpak build check (no signing key, no publish) |
+| `scripts/release.sh`, `scripts/release-gate.ts` | Tag guards: branch, clean tree, version, required checks (rulesets + classic protection) for stable and beta tags |
+| `scripts/publish-channel.ts`, `scripts/generate-sbom.ts` | Idempotent no-downgrade channel guard and CycloneDX 1.5 SBOM generator |
 
 ## Which commit a stable release tags
 
@@ -16,9 +17,9 @@ That needs a finished run on every `main` commit, so the CI workflows (`ci.yml`,
 
 ## Job graph
 
-`.github/workflows/release.yml`: `verify-version` → `quality-gate` (`bun run check`) → `prepare-release` → `build` matrix (linux + mac on `ubuntu-latest`/`macos-latest`); `fetch-flatpak-source` downloads the Linux tarball from the draft release after `build` (it alone holds the write token; drafts are invisible to a read-only one), then `build-flatpak` (read-only: builds, signs the Flatpak repo with `scripts/flatpak/publish-repo.sh`, builds the bundle), then `upload-flatpak`; `publish-release` waits for `upload-flatpak`, polls for Windows assets, generates `SHA256SUMS`, then un-drafts the release. Stable tags also run `publish-scoop`, `publish-homebrew` and `publish-flatpak-repo` (GitHub Pages deploy) after `publish-release`. Read the YAML for step-level detail.
+`.github/workflows/release.yml`: `verify-version` → `quality-gate` (`bun run check`) → `prepare-release` → `build` matrix (linux + mac on `ubuntu-latest`/`macos-latest`), `build-windows` (reusable call to `.github/workflows/installer-smoke.yml`, which builds, smoke-tests, records checksums, and uploads to the draft), and `build-android`; `fetch-flatpak-source` downloads the Linux tarball from the draft release after `build` (it alone holds the write token; drafts are invisible to a read-only one), then `build-flatpak` (read-only: builds, signs the Flatpak repo with `scripts/flatpak/publish-repo.sh`, builds the bundle, records checksum), then `upload-flatpak`; `publish-release` waits for `build`, `build-windows`, `build-android`, `upload-flatpak`, and `startup-gate`, verifies downloaded assets against build-time SHA-256 artifacts, generates `SHA256SUMS` and `creelbox.cdx.json` (CycloneDX 1.5 SBOM), un-drafts the release, and verifies `.immutable == true`. Stable tags also run `publish-scoop`, `publish-homebrew` (both guarded by `scripts/publish-channel.ts` so re-runs are idempotent and downgrades are refused), and `publish-flatpak-repo` (GitHub Pages deploy, skipping push when unchanged) after `publish-release`. Read the YAML for step-level detail.
 
-Windows is built separately via a dedicated Windows Installer workflow (smoke-testable before publish); `publish-release` polls up to 15min until the Windows Setup + Portable `.exe` artifacts appear before generating `SHA256SUMS` and un-drafting the release.
+Windows is built via `.github/workflows/installer-smoke.yml`, called directly by `release.yml` as the `build-windows` reusable job (`M-002` step b). Only `release.yml` triggers on `v*` tags.
 
 Creelbox uses GitHub immutable releases for release asset integrity and the GitHub release asset verification UI. The workflow finishes all mutable release work while the release is still a draft, then publishes/undrafts as the last step. `actions/attest` is intentionally not used for release assets; immutable releases create release attestations for the published assets, while workflow provenance attestations are a separate SLSA/build-chain concern. Keep `SHA256SUMS` for package-manager hashes and offline verification; keep updater metadata (`latest*.yml`) and blockmaps outside the checksum contract.
 
@@ -64,7 +65,7 @@ Only when the maintainer explicitly asks for a beta; releases normally go stable
 - electron-builder marks the GitHub Release `prerelease: true` automatically (semver `-` suffix triggers it).
 - electron-updater queries `/releases/latest` (excludes pre-releases) → existing user installs do **not** auto-update.
 - `release.yml` `publish-scoop`/`publish-homebrew` jobs guard `if: !contains(github.ref_name, '-')` so beta tags don't bump public package managers.
-- Winget skipped automatically — `release_to_winget.yml` triggers on `released` event which excludes pre-releases by GitHub API design.
+- `scripts/release.sh` checks required status checks (rulesets + classic branch protection) for both stable and beta tags and pushes only the tag (`M-318`, `M-321`).
 - Manually download the artifact from the GitHub Release page to validate.
 - When ready: bump to plain semver (`v0.4.0`), tag annotated, push.
 
