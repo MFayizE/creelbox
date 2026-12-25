@@ -227,7 +227,7 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 				<div className="cb-card" style={{background: 'var(--surf-2)', border: 'none'}}>
 					<strong style={{fontSize: '14px'}}>Share directly from YouTube or Chrome</strong>
 					<div style={{fontSize: '13px', color: 'var(--fg-2)', lineHeight: 1.5}}>
-						Tap <strong>Share</strong>, then <strong>Creelbox</strong> anywhere on Android to queue immediately without switching apps.
+						Tap <strong>Share</strong>, then <strong>Creelbox</strong> anywhere on Android to open the link for confirmation.
 					</div>
 				</div>
 			)}

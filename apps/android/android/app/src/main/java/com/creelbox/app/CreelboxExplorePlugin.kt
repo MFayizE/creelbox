@@ -100,6 +100,9 @@ class CreelboxExplorePlugin : Plugin() {
         )
 
         wv.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                !ExploreUrlPolicy.isAllowedScheme(request.url.toString())
+
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 if (adBlockEnabled && isAdOrTracker(request.url)) {
                     adBlockCount.incrementAndGet()
@@ -435,7 +438,10 @@ class CreelboxExplorePlugin : Plugin() {
         activity.runOnUiThread {
             val tab = ensureActiveTab()
             if (tab.atHome) {
-                notifyListeners("detectedLinks", JSObject().apply { put("items", JSArray()) })
+                notifyListeners("detectedLinks", JSObject().apply {
+                    put("tabId", activeTabId)
+                    put("items", JSArray())
+                })
             } else {
                 runLinkScan(tab.webView)
             }
@@ -538,7 +544,10 @@ class CreelboxExplorePlugin : Plugin() {
                         put("site", obj.optString("site", ""))
                     })
                 }
-                notifyListeners("detectedLinks", JSObject().apply { put("items", outArr) })
+                notifyListeners("detectedLinks", JSObject().apply {
+                    put("tabId", activeTabId)
+                    put("items", outArr)
+                })
             } catch (_: Exception) {
             }
         }
@@ -553,6 +562,22 @@ class CreelboxExplorePlugin : Plugin() {
             applyMuteJs(tab.webView, muted)
             publishState()
             call.resolve()
+        }
+    }
+
+    override fun handleOnPause() {
+        activity.runOnUiThread {
+            for (tab in tabs.values) {
+                tab.webView.onPause()
+            }
+        }
+        super.handleOnPause()
+    }
+
+    override fun handleOnResume() {
+        super.handleOnResume()
+        activity.runOnUiThread {
+            tabs[activeTabId]?.webView?.onResume()
         }
     }
 

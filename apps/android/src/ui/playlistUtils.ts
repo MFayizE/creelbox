@@ -1,15 +1,19 @@
 import {classifyUrlIntent, isMixedUrlIntent} from '@shared/urlIntent.js'
 
+function matchesHost(host: string, domain: string): boolean {
+	return host === domain || host.endsWith(`.${domain}`)
+}
+
 function isOtherSiteCollectionUrl(rawUrl: string): boolean {
 	try {
 		const u = new URL(rawUrl.trim())
 		const host = u.hostname.toLowerCase()
 		const path = u.pathname.toLowerCase()
-		if (host.includes('soundcloud.com') && path.includes('/sets/')) return true
-		if (host.includes('vimeo.com') && (path.startsWith('/album/') || path.startsWith('/showcase/'))) return true
-		if (host.includes('bandcamp.com') && path.startsWith('/album/')) return true
-		if (host.includes('twitch.tv') && path.startsWith('/collections/')) return true
-		if (host.includes('bilibili.com') && path.includes('/lists/')) return true
+		if (matchesHost(host, 'soundcloud.com') && path.includes('/sets/')) return true
+		if (matchesHost(host, 'vimeo.com') && (path.startsWith('/album/') || path.startsWith('/showcase/'))) return true
+		if (matchesHost(host, 'bandcamp.com') && path.startsWith('/album/')) return true
+		if (matchesHost(host, 'twitch.tv') && path.startsWith('/collections/')) return true
+		if (matchesHost(host, 'bilibili.com') && path.includes('/lists/')) return true
 		return false
 	} catch {
 		return false

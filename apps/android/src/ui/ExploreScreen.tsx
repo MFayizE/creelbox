@@ -26,11 +26,14 @@ const SPEED_DIAL = [
 	{id: 'soundcloud', label: 'SoundCloud', sub: 'Tracks, sets and playlists', url: 'https://m.soundcloud.com/', badge: 'SC', color: '#FF5500'}
 ] as const
 
-function normalizeAddress(raw: string, engine: SearchEngine): string {
+const BARE_HOST_WITH_PATH = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?::\d+)?[/?#]\S*$/i
+const WWW_HOST = /^www\.[^\s/?#]+\.[^\s/?#]+(?:[/?#]\S*)?$/i
+
+export function normalizeExploreAddress(raw: string, engine: SearchEngine): string {
 	const trimmed = raw.trim()
 	if (!trimmed) return 'https://m.youtube.com/'
 	if (/^https?:\/\//i.test(trimmed)) return trimmed
-	if (/^[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(trimmed)) return `https://${trimmed}`
+	if (!/\s/.test(trimmed) && (WWW_HOST.test(trimmed) || BARE_HOST_WITH_PATH.test(trimmed))) return `https://${trimmed}`
 	return searchAddress(engine, trimmed)
 }
 
@@ -78,7 +81,7 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 	function handleSubmit(e: SyntheticEvent<HTMLFormElement>): void {
 		e.preventDefault()
 		setEditingAddress(false)
-		const target = normalizeAddress(addressDraft, searchEngine)
+		const target = normalizeExploreAddress(addressDraft, searchEngine)
 		void window.appApi.explore.navigate({kind: 'address', url: target})
 	}
 
