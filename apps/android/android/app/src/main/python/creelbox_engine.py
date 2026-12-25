@@ -882,7 +882,7 @@ def download(
         "playlistend": 200,
         "writesubtitles": False,
         "writeautomaticsub": False,
-        "socket_timeout": 30,
+        "socket_timeout": 10,
         "retries": 10,
         "fragment_retries": 10,
         "retry_sleep_functions": {

@@ -1281,14 +1281,14 @@ export function AndroidApp(): ReactNode {
 									className="cb-btn-cta"
 									style={{flex: 1.35}}
 									onClick={() => {
-										if (selectedQueueItem.status === QUEUE_STATUS.running) {
+										if (selectedQueueItem.status === QUEUE_STATUS.running || selectedQueueItem.status === QUEUE_STATUS.pending) {
 											void window.appApi.queue.cmd.pause({itemId: selectedQueueItem.id})
 										} else {
 											void window.appApi.queue.cmd.resume({itemId: selectedQueueItem.id})
 										}
 									}}
 								>
-									{selectedQueueItem.status === QUEUE_STATUS.running ? 'Pause' : 'Resume'}
+									{selectedQueueItem.status === QUEUE_STATUS.running || selectedQueueItem.status === QUEUE_STATUS.pending ? 'Pause' : 'Resume'}
 								</button>
 							)}
 						</>

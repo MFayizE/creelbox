@@ -14,6 +14,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.PowerManager
 import android.os.StatFs
 import android.provider.MediaStore
 import android.provider.OpenableColumns
@@ -292,11 +293,20 @@ class CreelboxEnginePlugin : Plugin() {
             return
         }
 
-        executor.execute {
+        downloadExecutor.execute {
             val stagingDir = stagingDirOf(jobId)
             val stopped = { session.haltOf(runId) != null }
             var result = failure("download", "Download failed")
             var saveFailed = false
+            val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Creelbox:Download:$jobId")
+                ?.apply {
+                    setReferenceCounted(false)
+                    try {
+                        acquire(WAKE_LOCK_TIMEOUT_MS)
+                    } catch (_: Exception) {
+                    }
+                }
             CreelboxDownloadService.startOrUpdate(
                 context,
                 displayTitle,
@@ -441,6 +451,10 @@ class CreelboxEnginePlugin : Plugin() {
                 session.end(jobId) { halt ->
                     val keep = saveFailed || (failed && (halt?.keepsPartial == true || (halt == null && FreeSpace.keepsPartialOnFailure(result.optString("code"), result.optString("message")))))
                     if (!keep) FreeSpace.deleteStagingDir(stagingRoot(), jobId)
+                }
+                try {
+                    if (wakeLock?.isHeld == true) wakeLock.release()
+                } catch (_: Exception) {
                 }
                 CreelboxDownloadService.stopIfIdle()
                 // Last: the same job may start again at once.
@@ -1100,7 +1114,9 @@ class CreelboxEnginePlugin : Plugin() {
         private val session = CreelboxDownloadService.session
         private val pyLock = Any()
         private val executor = Executors.newFixedThreadPool(4, engineThreads("creelbox-engine"))
+        private val downloadExecutor = Executors.newSingleThreadExecutor(engineThreads("creelbox-download"))
         private val cancelExecutor = Executors.newSingleThreadExecutor(engineThreads("creelbox-cancel"))
+        private const val WAKE_LOCK_TIMEOUT_MS = (6L * 60L + 5L) * 60L * 1000L
 
         private var cookieFiles: CookieFiles? = null
 

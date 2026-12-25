@@ -175,13 +175,35 @@ function createNativeAndroidApi(): AndroidAppApi {
 		if (row.lastJobId) void CreelboxEngine.cancelJob({jobId: row.id, runId: row.lastJobId, keepPartial})
 	}
 	const holdForNetwork = (detail: string): void => {
-		for (const row of queueItems) {
+		const changed: AndroidQueueRow[] = []
+		for (let i = 0; i < queueItems.length; i += 1) {
+			const row = queueItems[i]
+			if (!row) continue
 			if (row.status === QUEUE_STATUS.running) stopRun(row, true)
-			if (row.status === QUEUE_STATUS.running || row.status === QUEUE_STATUS.pending || (isHeldFor(row, 'network') && row.progressDetail !== detail)) setQueueItem(heldForNetwork(row, detail))
+			if (row.status === QUEUE_STATUS.running || row.status === QUEUE_STATUS.pending || (isHeldFor(row, 'network') && row.progressDetail !== detail)) {
+				const next = withValidHold(heldForNetwork(row, detail))
+				queueItems[i] = next
+				queueItemById.set(next.id, next)
+				changed.push(next)
+			}
 		}
+		if (changed.length === 0) return
+		savePersistedQueue(queueItems)
+		for (const next of changed) emitUpdated(next)
 	}
 	const releaseHeld = (reason: 'network' | 'storage'): void => {
-		for (const row of queueItems.filter(i => isHeldFor(i, reason))) setQueueItem(released(row))
+		const changed: AndroidQueueRow[] = []
+		for (let i = 0; i < queueItems.length; i += 1) {
+			const row = queueItems[i]
+			if (!row || !isHeldFor(row, reason)) continue
+			const next = withValidHold(released(row))
+			queueItems[i] = next
+			queueItemById.set(next.id, next)
+			changed.push(next)
+		}
+		if (changed.length === 0) return
+		savePersistedQueue(queueItems)
+		for (const next of changed) emitUpdated(next)
 	}
 	const checkNetwork = watchNetwork(block => {
 		if (block !== null) {
@@ -362,6 +384,7 @@ function createNativeAndroidApi(): AndroidAppApi {
 		return true
 	}
 	const cancelRow = (row: AndroidQueueRow): void => {
+		const wasTimeLimitHeld = isHeldFor(row, 'time-limit')
 		if (isPlaceholder(row)) {
 			void CreelboxEngine.cancelJob({jobId: row.id})
 			removeQueueItem(row.id)
@@ -369,6 +392,10 @@ function createNativeAndroidApi(): AndroidAppApi {
 		}
 		stopRun(row)
 		setQueueItem({...row, status: QUEUE_STATUS.cancelled, progressDetail: null, finishedAt: new Date().toISOString()})
+		if (wasTimeLimitHeld) {
+			liftTimeLimit()
+			maybeStartNext()
+		}
 	}
 
 	const queueCmd: AppApi['queue']['cmd'] = {
