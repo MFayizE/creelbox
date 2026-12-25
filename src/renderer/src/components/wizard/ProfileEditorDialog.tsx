@@ -24,7 +24,7 @@ export function ProfileEditorDialog({editor, view}: ProfileEditorDialogProps): R
 		<Suspense
 			fallback={
 				<output className="fixed inset-0 z-50 grid place-items-center bg-background/35" aria-label={t('wizard.formats.loadingAria')}>
-					<Spinner className="size-5 text-primary" aria-hidden />
+					<Spinner className="size-5 text-selected-foreground" aria-hidden />
 				</output>
 			}
 		>

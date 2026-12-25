@@ -74,7 +74,7 @@ export function StatusStrip({className}: {className?: string}): ReactNode {
 					/>
 				</Popover>
 				{dismissedUpdate ? (
-					<Button type="button" variant="ghost" size="xs" onClick={reopenUpdate} className="h-auto shrink-0 gap-1 px-1.5 py-0.5 text-xs font-medium text-primary" data-testid="console-status-update">
+					<Button type="button" variant="ghost" size="xs" onClick={reopenUpdate} className="h-auto shrink-0 gap-1 px-1.5 py-0.5 text-xs font-medium text-selected-foreground" data-testid="console-status-update">
 						<ArrowDownToLine className="size-3" aria-hidden />
 						{t('update.availablePill', {version: dismissedUpdate.version})}
 					</Button>

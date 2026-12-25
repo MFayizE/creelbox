@@ -84,7 +84,7 @@ function GlobalDestinationCard({globalDestinationRoot, commonPaths, hasDestinati
 		<div className={cn('rounded-lg border bg-background/25 p-3 transition-colors', hasDestinationOverride ? 'border-border' : 'border-primary/55 bg-primary/12')} data-testid="profiles-editor-global-destination">
 			<div className="min-w-0">
 				<div className="flex min-w-0 items-center gap-2">
-					<FolderCog className="size-4 shrink-0 text-primary" aria-hidden />
+					<FolderCog className="size-4 shrink-0 text-selected-foreground" aria-hidden />
 					<span className="text-xs font-semibold">{t('wizard.profileEditor.destination.global')}</span>
 					<Badge variant={hasDestinationOverride ? 'outline' : 'secondary'}>{t(hasDestinationOverride ? 'wizard.profileEditor.destination.globalInherited' : 'wizard.profileEditor.destination.globalActive')}</Badge>
 				</div>
@@ -118,7 +118,7 @@ function ProfileOverrideCard({destination, hasDestinationOverride, controls}: Pr
 		<div className={cn('rounded-lg border bg-background/25 p-3 transition-colors', hasDestinationOverride ? 'border-primary/55 bg-primary/12' : 'border-border')} data-testid="profiles-editor-profile-override">
 			<div className="min-w-0">
 				<div className="flex min-w-0 items-center gap-2">
-					<Folder className="size-4 shrink-0 text-primary" aria-hidden />
+					<Folder className="size-4 shrink-0 text-selected-foreground" aria-hidden />
 					<span className="text-xs font-semibold">{t('wizard.profileEditor.destination.override')}</span>
 					<Badge variant={hasDestinationOverride ? 'secondary' : 'outline'}>{t(hasDestinationOverride ? 'wizard.profileEditor.destination.overrideSet' : showDestinationOverride ? 'wizard.profileEditor.destination.overrideChoosing' : 'wizard.profileEditor.destination.overrideNone')}</Badge>
 				</div>

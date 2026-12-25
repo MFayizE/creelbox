@@ -32,7 +32,7 @@ function EmptyTitle({as: Tag = 'div', className, ...props}: React.ComponentProps
 }
 
 function EmptyDescription({className, ...props}: React.ComponentProps<'p'>): ReactNode {
-	return <p data-slot="empty-description" className={cn('text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary', className)} {...props} />
+	return <p data-slot="empty-description" className={cn('text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-selected-foreground', className)} {...props} />
 }
 
 function EmptyContent({className, ...props}: React.ComponentProps<'div'>): ReactNode {

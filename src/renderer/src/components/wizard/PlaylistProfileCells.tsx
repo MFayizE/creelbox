@@ -58,7 +58,7 @@ export function ProfileCell({entry}: {entry: PlaylistEntry}): ReactNode {
 			onPointerDown={stopRowGesture}
 			render={
 				<Button type="button" variant="ghost" size="xs" className="max-w-full justify-start" aria-label={t('wizard.url.profile.switchAria', {profileName: nameOf(profile)})} data-testid={`profile-cell-${entry.id}`}>
-					<Icon className="text-primary" aria-hidden />
+					<Icon className="text-selected-foreground" aria-hidden />
 					<span className="min-w-0 truncate text-foreground">{nameOf(profile)}</span>
 					<ChevronDown className="text-muted-foreground transition-transform duration-200 group-aria-expanded/button:rotate-180" aria-hidden />
 				</Button>
