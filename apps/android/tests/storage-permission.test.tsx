@@ -182,10 +182,13 @@ describe('no question where none is needed', () => {
 })
 
 describe('opening a saved file', () => {
-	it.each(['content://saved/1', 'file:///storage/emulated/0/Download/Creelbox/a%20b.mp4'])('opens %s itself, not the Downloads list', async uri => {
+	it.each([
+		['content://saved/1', '*/*'],
+		['file:///storage/emulated/0/Download/Creelbox/a%20b.mp4', 'video/mp4']
+	])('opens %s itself with mimeType %s, not the Downloads list', async (uri, mimeType) => {
 		installAndroidBridge()
 		await window.appApi.shell.openFolder(uri)
-		expect(engine.openSavedUri).toHaveBeenCalledWith({uri})
+		expect(engine.openSavedUri).toHaveBeenCalledWith({uri, mimeType})
 		expect(engine.openDownloadsFolder).not.toHaveBeenCalled()
 	})
 })

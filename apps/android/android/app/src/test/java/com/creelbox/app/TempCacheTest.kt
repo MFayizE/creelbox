@@ -37,4 +37,25 @@ class TempCacheTest {
         assertEquals(0L, temp.bytes())
         temp.clear()
     }
+
+    @Test
+    fun `pruneOrphans deletes only unreferenced staging folders (M-254)`() {
+        put(files, "staging/keep/a.part")
+        put(files, "staging/runs/b.part")
+        put(files, "staging/orphan/c.part")
+        session.begin("runs", "runs-1")
+        val temp = TempCache(files, cache, session)
+        val removed = temp.pruneOrphans(setOf("keep"))
+        assertEquals(1, removed)
+        assertEquals(setOf("files/staging/keep/a.part", "files/staging/runs/b.part"), left())
+    }
+
+    @Test
+    fun `clear leaves apk update files in cache untouched (M-255)`() {
+        put(cache, "tmp/thumb.jpg")
+        put(cache, "updates/creelbox.apk")
+        val temp = TempCache(files, cache, session)
+        temp.clear()
+        assertEquals(setOf("cache/updates/creelbox.apk"), left())
+    }
 }

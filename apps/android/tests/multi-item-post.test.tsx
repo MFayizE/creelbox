@@ -209,7 +209,9 @@ describe('pulling a post without choosing', () => {
 		for (const item of items) expect(item).toMatchObject({url: POST, job: post.job, outputDir: 'Movies', formatLabel: 'Data saver', lane: 'priority', error: null})
 		expect(engine.startDownload.mock.calls[1]?.[0]).toMatchObject({jobId: 'post', itemIndex: 1, itemId: 'media-1', maxHeight: 480})
 		expect((added.mock.calls.at(-1)?.[0] as {items: QueueItem[]}).items.map(item => item.title)).toEqual(['Video 1', 'Video 2', 'Video 3'])
-		expect((JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]') as QueueItem[]).map(item => item.sourceItem?.id)).toEqual(['media-1', 'media-2', 'media-3', undefined])
+		const storedRaw: unknown = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
+		const storedItems = (Array.isArray(storedRaw) ? storedRaw : ((storedRaw as {items?: unknown[]}).items ?? [])) as QueueItem[]
+		expect(storedItems.map(item => item.sourceItem?.id)).toEqual(['media-1', 'media-2', 'media-3', undefined])
 	})
 
 	it('leaves out the items that are already live', async () => {

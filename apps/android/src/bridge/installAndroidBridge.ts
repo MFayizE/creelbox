@@ -9,7 +9,7 @@ import {createNativeWarmUpOutput, createUnavailableExploreApi, type AndroidAppAp
 import type {SharedIntentPayload} from './insetsPlugin.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
 import {cookieFileIsGone, cookieFileOf, downloadRequest} from './downloadRequest.js'
-import {acknowledgeResult, formatSizeMb, isOtherRun, newRunId, parseFinishedDownload, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterResult, rowWithProgress, type FinishedDownload} from './downloadResults.js'
+import {acknowledgeResult, formatSizeMb, inferMimeTypeFromPath, isOtherRun, newRunId, parseFinishedDownload, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterResult, rowWithProgress, type FinishedDownload} from './downloadResults.js'
 import {noteEngineStart} from './engineUpdate.js'
 import {classifyEngineError, messageOf, probeErrorFor} from './errorClassification.js'
 import {IncomingLinks} from './incomingLinks.js'
@@ -612,7 +612,7 @@ function createNativeAndroidApi(): AndroidAppApi {
 		shell: {
 			openFolder: async (targetPath?: string) => {
 				if (targetPath && /^(content|file):\/\//.test(targetPath)) {
-					const res = await CreelboxEngine.openSavedUri({uri: targetPath})
+					const res = await CreelboxEngine.openSavedUri({uri: targetPath, mimeType: inferMimeTypeFromPath(targetPath)})
 					return ok({opened: res.opened})
 				}
 				const res = await CreelboxEngine.openDownloadsFolder({treeUri: safFolder?.treeUri})

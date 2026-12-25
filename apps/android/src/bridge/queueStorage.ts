@@ -4,7 +4,14 @@ import type {QueueItem} from '@shared/types.js'
 import {withStoredHold, type AndroidQueueRow} from './queueHolds.js'
 
 const QUEUE_STORAGE_KEY = 'creelbox:android:queue:v1'
+const QUEUE_STORAGE_VERSION = 1
 const MAX_STORED_ROWS = 150
+
+function isValidStoredRow(value: unknown): value is AndroidQueueRow {
+	if (typeof value !== 'object' || value === null) return false
+	const rec = value as Record<string, unknown>
+	return typeof rec.id === 'string' && rec.id.length > 0 && typeof rec.url === 'string' && rec.url.length > 0 && typeof rec.status === 'string' && rec.status.length > 0 && typeof rec.job === 'object' && rec.job !== null
+}
 
 const isFinished = (row: QueueItem): boolean => row.status === QUEUE_STATUS.done || row.status === QUEUE_STATUS.cancelled
 
@@ -38,9 +45,10 @@ export function readPersistedQueue(): AndroidQueueRow[] | null {
 		const raw = window.localStorage.getItem(QUEUE_STORAGE_KEY)
 		if (!raw) return []
 		const parsed: unknown = JSON.parse(raw)
-		if (!Array.isArray(parsed)) return null
+		const list = Array.isArray(parsed) ? parsed : typeof parsed === 'object' && parsed !== null && (parsed as Record<string, unknown>).version === QUEUE_STORAGE_VERSION && Array.isArray((parsed as Record<string, unknown>).items) ? ((parsed as Record<string, unknown>).items as unknown[]) : null
+		if (!list) return null
 		// A `running` row stays so until the bridge has asked the native side what became of it.
-		return (parsed as AndroidQueueRow[]).map(row => withStoredHold(withValidSourceItem(row)))
+		return list.filter(isValidStoredRow).map(row => withStoredHold(withValidSourceItem(row)))
 	} catch {
 		return null
 	}
@@ -80,7 +88,7 @@ export function flushPersistedQueue(): boolean {
 	}
 	if (!pendingPersistItems) return true
 	try {
-		window.localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(selectRowsToPersist(pendingPersistItems)))
+		window.localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify({version: QUEUE_STORAGE_VERSION, items: selectRowsToPersist(pendingPersistItems)}))
 		pendingPersistItems = null
 		failure = null
 		return true

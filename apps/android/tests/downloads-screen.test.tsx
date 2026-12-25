@@ -60,7 +60,11 @@ function row(id: string, status: QueueItem['status']): QueueItem {
 }
 
 const shown = (): string[] => screen.queryAllByRole('button', {name: /^Open details for/}).map(button => button.getAttribute('aria-label')?.replace('Open details for Title ', '') ?? '')
-const stored = (): string[] => (JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]') as QueueItem[]).map(item => item.id)
+const stored = (): string[] => {
+	const raw: unknown = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
+	const items = Array.isArray(raw) ? raw : ((raw as {items?: unknown[]}).items ?? [])
+	return (items as QueueItem[]).map(item => item.id)
+}
 
 async function openDownloads(rows: QueueItem[]): Promise<void> {
 	localStorage.setItem(QUEUE_KEY, JSON.stringify(rows))

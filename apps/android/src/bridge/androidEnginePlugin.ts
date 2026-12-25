@@ -39,6 +39,9 @@ export interface NativeDownloadResult {
 	fileSize?: number
 	muxed?: boolean
 	height?: number
+	fellBack?: boolean
+	subtitlesFailed?: boolean
+	subtitleCount?: number
 	/** With `code: 'multi_item'`: the link is a post, and these are its items. Read with `parseNativeEntries`. */
 	entries?: unknown
 	webpageUrl?: string
@@ -79,6 +82,7 @@ export interface CreelboxEnginePlugin {
 	getDeviceAbi(): Promise<{abi: string}>
 	getTempCacheStats(): Promise<{bytes: number; mb: number}>
 	clearTempCache(): Promise<{ok: boolean; message?: string}>
+	pruneOrphanStaging?(options: {activeJobIds: string[]}): Promise<{removed: number}>
 	/** Whether an imported cookies file is still there. Backups leave it out. */
 	hasCookieFile(options: {path: string}): Promise<{exists: boolean}>
 	/** Deletes an imported cookies file, and nothing else. `ok` when it is gone, also when it was before. */

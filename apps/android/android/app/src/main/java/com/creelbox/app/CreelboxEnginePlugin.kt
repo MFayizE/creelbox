@@ -53,7 +53,10 @@ import java.util.concurrent.ThreadFactory
 
 @CapacitorPlugin(
     name = "CreelboxEngine",
-    permissions = [Permission(alias = "storage", strings = [Manifest.permission.WRITE_EXTERNAL_STORAGE])]
+    permissions = [
+        Permission(alias = "storage", strings = [Manifest.permission.WRITE_EXTERNAL_STORAGE]),
+        Permission(alias = "notifications", strings = [Manifest.permission.POST_NOTIFICATIONS])
+    ]
 )
 class CreelboxEnginePlugin : Plugin() {
 
@@ -110,22 +113,17 @@ class CreelboxEnginePlugin : Plugin() {
             call.resolve(JSObject().apply { put("granted", true) })
             return
         }
-        val granted = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
-        if (granted) {
+        if (getPermissionState("notifications") == PermissionState.GRANTED) {
             call.resolve(JSObject().apply { put("granted", true) })
             return
         }
-        activity.runOnUiThread {
-            ActivityCompat.requestPermissions(
-                activity,
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                REQ_POST_NOTIFICATIONS
-            )
-            call.resolve(JSObject().apply { put("granted", false); put("requested", true) })
-        }
+        requestPermissionForAlias("notifications", call, "notificationsCallback")
+    }
+
+    @PermissionCallback
+    private fun notificationsCallback(call: PluginCall) {
+        val granted = getPermissionState("notifications") == PermissionState.GRANTED
+        call.resolve(JSObject().apply { put("granted", granted) })
     }
 
     // Android 10 and later save to Downloads through MediaStore, which needs no permission.
@@ -407,12 +405,13 @@ class CreelboxEnginePlugin : Plugin() {
 
                 // Copy any soft phase-2 sidecar subtitle files alongside the media
                 val savedSubCount = copySubtitleSidecars(json.optJSONArray("subtitleFiles"), subfolder, treeUri)
-                CreelboxDownloadService.notifyFinished(context, displayTitle, saved.second)
+                CreelboxDownloadService.notifyFinished(context, displayTitle, saved.displayPath)
 
                 result = JSObject().apply {
                     put("ok", true)
-                    put("savedUri", saved.first)
-                    put("savedPath", saved.second)
+                    put("savedUri", saved.uri)
+                    put("savedPath", saved.displayPath)
+                    put("fellBack", saved.fellBack)
                     put("filename", filename)
                     put("title", json.optString("title", displayTitle))
                     put("thumbnail", json.optString("thumbnail", ""))
@@ -746,6 +745,25 @@ class CreelboxEnginePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun pruneOrphanStaging(call: PluginCall) {
+        val idsArray = call.getArray("activeJobIds")
+        if (idsArray == null) {
+            call.resolve(JSObject().apply { put("removed", 0) })
+            return
+        }
+        val keep = buildSet {
+            for (i in 0 until idsArray.length()) {
+                val id = idsArray.optString(i, "")
+                if (id.isNotBlank()) add(id)
+            }
+        }
+        executor.execute {
+            val removed = tempCache().pruneOrphans(keep)
+            call.resolve(JSObject().apply { put("removed", removed) })
+        }
+    }
+
+    @PluginMethod
     fun getDeviceAbi(call: PluginCall) {
         val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a"
         call.resolve(JSObject().apply { put("abi", abi) })
@@ -922,22 +940,27 @@ class CreelboxEnginePlugin : Plugin() {
 
     private fun shareableUri(file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
+    private data class SaveOutcome(val uri: String, val displayPath: String, val fellBack: Boolean)
+
     private fun saveOutputFile(
         source: File,
         filename: String,
         mimeType: String,
         subfolder: String,
         treeUri: String?
-    ): Pair<String, String> {
+    ): SaveOutcome {
         return if (treeUri != null) {
             try {
-                copyToSafFolder(source, filename, mimeType, Uri.parse(treeUri), subfolder)
+                val (uri, displayPath) = copyToSafFolder(source, filename, mimeType, Uri.parse(treeUri), subfolder)
+                SaveOutcome(uri, displayPath, fellBack = false)
             } catch (e: Exception) {
                 Log.w(TAG, "SAF write failed for $treeUri, falling back to Downloads/Creelbox", e)
-                copyToPublicDownloads(source, filename, mimeType, subfolder)
+                val (uri, displayPath) = copyToPublicDownloads(source, filename, mimeType, subfolder)
+                SaveOutcome(uri, displayPath, fellBack = true)
             }
         } else {
-            copyToPublicDownloads(source, filename, mimeType, subfolder)
+            val (uri, displayPath) = copyToPublicDownloads(source, filename, mimeType, subfolder)
+            SaveOutcome(uri, displayPath, fellBack = false)
         }
     }
 

@@ -67,7 +67,11 @@ async function queued(): Promise<QueueItem[]> {
 const statuses = async (): Promise<string[]> => (await queued()).map(item => item.status)
 const started = (): string[] => engine.startDownload.mock.calls.map(([options]) => (options as {jobId: string}).jobId)
 const acked = (): string[] => engine.ackResult.mock.calls.map(([options]) => (options as {jobId: string}).jobId)
-const stored = (): string[] => (JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]') as QueueItem[]).map(item => item.status)
+const stored = (): string[] => {
+	const raw: unknown = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
+	const items = Array.isArray(raw) ? raw : ((raw as {items?: unknown[]}).items ?? [])
+	return (items as QueueItem[]).map(item => item.status)
+}
 const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 30))
 const emit = (name: string, event: unknown): void => native.listeners.get(name)?.forEach(listener => listener(event))
 
