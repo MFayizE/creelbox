@@ -6,7 +6,7 @@ import type {SourceItem} from '@shared/sourceItem.js'
 import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, QueueItem} from '@shared/types.js'
 import {registerAndroidBackHandler, runBackChain} from './bridge/androidBackButton.js'
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
-import {CreelboxExplore, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
+import {CreelboxExplore, shouldAcceptDetectedLinks, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
 import {deleteCookieFile} from './bridge/downloadRequest.js'
 import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
@@ -22,7 +22,7 @@ import {ErrorNotice} from './ui/ErrorNotice.js'
 import {ExploreScreen} from './ui/ExploreScreen.js'
 import {codecName} from './ui/formatName.js'
 import {InteractiveSheet, type InteractiveQueueSelection} from './ui/InteractiveSheet.js'
-import {isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, stripPlaylistParam} from './ui/playlistUtils.js'
+import {isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, remainingUrlText, stripPlaylistParam} from './ui/playlistUtils.js'
 import {ProfilesScreen} from './ui/ProfilesScreen.js'
 import {ProfileIcon, PullScreen, type AndroidProfileSummary} from './ui/PullScreen.js'
 import {SettingsScreen, type AndroidPrefsState, type SettingsSection} from './ui/SettingsScreen.js'
@@ -98,6 +98,8 @@ export function AndroidApp(): ReactNode {
 	// Explore native state + live DOM sniffer
 	const [exploreState, setExploreState] = useState<ExploreViewState>({url: '', title: '', canGoBack: false, canGoForward: false, loading: false, signedIn: false, error: null, adBlock: 'on', adBlockCount: 0})
 	const [exploreTabs, setExploreTabs] = useState<ExploreTabsState>({tabs: [{id: 'tab-1', title: 'New page', url: '', atHome: true, muted: false}], activeTabId: 'tab-1'})
+	const activeTabIdRef = useRef(exploreTabs.activeTabId)
+	activeTabIdRef.current = exploreTabs.activeTabId
 	const [detectedLinks, setDetectedLinks] = useState<DetectedExploreLink[]>([])
 
 	// Bottom sheets & modals
@@ -301,6 +303,8 @@ export function AndroidApp(): ReactNode {
 
 			// Auto-expand pure playlist URLs into individual video queue items
 			const items: QueueItem[] = []
+			const failedUrls: string[] = []
+			let firstFailure: {url: string; error: LocalizedError} | null = null
 			for (const rawUrl of urls) {
 				if (!override?.singleVideoOnly && isPurePlaylistUrl(rawUrl)) {
 					showToast('Loading playlist…')
@@ -327,22 +331,32 @@ export function AndroidApp(): ReactNode {
 						continue
 					}
 					if (!probeRes.ok) {
-						setToastState(null)
 						const error = probeFailure(probeRes.error)
-						if (error) setPullFailure({url: rawUrl, error, retry: () => void enqueueUrls(urls, override)})
-						return
+						if (error) {
+							failedUrls.push(rawUrl)
+							firstFailure ??= {url: rawUrl, error}
+						}
+						continue
 					}
 				}
 				const effectiveUrl = override?.singleVideoOnly && isMixedVideoAndPlaylistUrl(rawUrl) ? stripPlaylistParam(rawUrl) : rawUrl
 				items.push(buildQueueItemForUrl(effectiveUrl, activeProfile, saveFolderLabel, override))
 			}
 
-			if (items.length === 0) return
+			if (items.length === 0) {
+				if (firstFailure) {
+					setToastState(null)
+					setPullFailure({url: firstFailure.url, error: firstFailure.error, retry: () => void enqueueUrls(failedUrls, override)})
+				}
+				return
+			}
 			const res = await window.appApi.queue.cmd.add(items)
 			if (res.ok) {
-				showToast(items.length > 1 ? `Queued ${items.length} downloads` : `Pulling with ${activeProfile.name}`)
-				setUrlText('')
-				if (override?.switchToDownloads !== false) setTab('downloads')
+				const consumed = urls.filter(u => !failedUrls.includes(u))
+				showToast(failedUrls.length > 0 ? `Queued ${items.length}; ${failedUrls.length} failed` : items.length > 1 ? `Queued ${items.length} downloads` : `Pulling with ${activeProfile.name}`)
+				setUrlText(failedUrls.length > 0 ? failedUrls.join('\n') : remainingUrlText(urlTextRef.current, consumed))
+				if (firstFailure) setPullFailure({url: firstFailure.url, error: firstFailure.error, retry: () => void enqueueUrls(failedUrls, override)})
+				else if (override?.switchToDownloads !== false) setTab('downloads')
 				void triggerLightHaptic()
 			} else {
 				showToast(res.error.message)
@@ -465,6 +479,7 @@ export function AndroidApp(): ReactNode {
 			}
 		})
 		const detectedHandlePromise = CreelboxExplore.addListener('detectedLinks', payload => {
+			if (!shouldAcceptDetectedLinks(payload.tabId, activeTabIdRef.current)) return
 			setDetectedLinks(payload.items ?? [])
 		})
 		const unsubOpenedLink = window.appApi.events.onOpenedLink(url => {

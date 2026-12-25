@@ -723,7 +723,9 @@ class CreelboxEnginePlugin : Plugin() {
         activity.runOnUiThread {
             try {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                val clip = cm?.primaryClip
+                val desc = cm?.primaryClipDescription
+                val mayHaveText = desc == null || desc.hasMimeType("text/*")
+                val clip = if (mayHaveText) cm?.primaryClip else null
                 val text = if (clip != null && clip.itemCount > 0) {
                     clip.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
                 } else {

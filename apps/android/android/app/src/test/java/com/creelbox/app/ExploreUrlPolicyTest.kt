@@ -25,4 +25,10 @@ class ExploreUrlPolicyTest {
         assertTrue("expected webView.onPause()", source.contains("onPause()"))
         assertTrue("expected tabId in detectedLinks payload", source.contains("put(\"tabId\""))
     }
+
+    @Test
+    fun `CreelboxEnginePlugin readClipboard guards access via primaryClipDescription (M-273)`() {
+        val source = File("src/main/java/com/creelbox/app/CreelboxEnginePlugin.kt").readText()
+        assertTrue("expected primaryClipDescription check in readClipboard", source.contains("primaryClipDescription"))
+    }
 }

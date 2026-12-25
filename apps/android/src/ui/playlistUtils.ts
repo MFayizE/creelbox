@@ -47,6 +47,16 @@ export function stripPlaylistParam(rawUrl: string): string {
 	}
 }
 
+export function remainingUrlText(currentText: string, consumedUrls: readonly string[]): string {
+	const consumed = new Set(consumedUrls.map(u => u.trim()).filter(Boolean))
+	if (consumed.size === 0) return currentText
+	return currentText
+		.split(/\r?\n/)
+		.map(line => line.trim())
+		.filter(line => line.length > 0 && !consumed.has(line))
+		.join('\n')
+}
+
 export function formatDuration(seconds?: number | null): string {
 	if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return ''
 	const total = Math.round(seconds)
