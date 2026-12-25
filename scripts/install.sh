@@ -48,7 +48,7 @@ uninstall() {
   if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
   fi
-  info "Done. Your downloads and settings in ~/.config/Creelbox were left alone."
+  info "Done. Your downloads and settings in ${XDG_CONFIG_HOME:-$HOME/.config}/creelbox were left alone."
   exit 0
 }
 

@@ -12,6 +12,8 @@
   "electronFuses": {
     "runAsNode": true,
     "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "grantFileProtocolExtraPrivileges": false,
     "onlyLoadAppFromAsar": true,
     "enableEmbeddedAsarIntegrityValidation": true,
     "enableCookieEncryption": true
@@ -48,7 +50,8 @@
     "artifactName": "${productName}-win-${arch}-Setup.${ext}"
   },
   "portable": {
-    "artifactName": "${productName}-win-${arch}-Portable.${ext}"
+    "artifactName": "${productName}-win-${arch}-Portable.${ext}",
+    "unpackDirName": true
   },
   "dmg": {
     "background": "build/dmg-background.png",

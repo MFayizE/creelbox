@@ -46,7 +46,8 @@ const run = promisify(execFile)
 
 // Set in yt-dlp's environment so `$CREELBOX_PARITY` expands on any machine.
 const PARITY_VAR = {CREELBOX_PARITY: 'EXPANDED'}
-// What Windows would have set, so the ntpath pass has real variables to expand.
+// What Windows would have set, so the ntpath pass has real variables to expand
+// on another host.
 const WINDOWS_ENV = {USERNAME: 'parity', USERPROFILE: 'C:\\Users\\parity', TEMP: 'C:\\Users\\parity\\AppData\\Local\\Temp'}
 
 // A prerequisite the check cannot run without: skipped locally, failed in CI.
@@ -101,8 +102,12 @@ const TEMPLATES = ['{title} [{id}]', '{uploader}/{title} [{id}]', '$HOME {title}
 const PROBE = 'youtube-2005'
 // The folder the user picked, with everything yt-dlp would expand or strip in
 // a path: a set variable on both OSes, a field, a leading `~` in a segment and
-// a trailing space. yt-dlp runs inside it, so none of it reaches argv.
-const DOWNLOAD_FOLDER = 'Downloads 100% %(id)s $CREELBOX_PARITY %USERPROFILE% ~u '
+// a trailing space, which no folder on Windows can have. yt-dlp runs inside it,
+// so none of it reaches argv.
+const DOWNLOAD_FOLDER = `Downloads 100% %(id)s $CREELBOX_PARITY %USERPROFILE% ~u${process.platform === 'win32' ? '' : ' '}`
+// For the runs that write files. Short, as is the work folder's name: with a
+// Windows user name of 20 characters, the longest name just fits in 260.
+const WRITTEN_FOLDER = '$HOME %(id)s'
 
 // The fixture's info dict as yt-dlp would load it, renamed: every format needs
 // a URL to be chosen, and the fixtures keep none.
@@ -223,7 +228,7 @@ try {
 	process.exit(0)
 }
 
-const work = realpathSync(mkdtempSync(path.join(tmpdir(), 'creelbox-filename-parity-')))
+const work = realpathSync(mkdtempSync(path.join(tmpdir(), 'creelbox-')))
 const cases: Case[] = []
 try {
 	for (const [index, title] of TITLES.entries()) {
@@ -235,7 +240,10 @@ try {
 		const meta: TemplateMetadata = {title, id, uploader}
 		for (const template of TEMPLATES) {
 			const outputDir = templateOutputDir(path.join(work, DOWNLOAD_FOLDER), template, meta)
-			const bound = bindFilenameTemplate(template, meta, {outputDir, platform: process.platform, inFlight: {formats: null, subtitleLanguages: ['en']}})
+			// Nothing is written, so the name is budgeted for Linux on every host:
+			// Windows' 260 characters would leave no room below this folder. The
+			// downloads below use the host's own limit.
+			const bound = bindFilenameTemplate(template, meta, {outputDir, platform: 'linux', inFlight: {formats: null, subtitleLanguages: ['en']}})
 			if (!bound.ok) throw new Error(`${title} · ${template}: bind failed (${bound.reason})`)
 			const compiled = compileFilenameTemplate(bound.template)
 			if (!compiled.ok) throw new Error(`${title} · ${template}: compile failed (${compiled.code})`)
@@ -251,14 +259,16 @@ try {
 
 		// The bridge's own literal escape, with no app rule in front of it: the
 		// title as text, `$`, `%` and `~` included, must be the name on disk. The
-		// report file sits in a folder whose name needs the same escape.
+		// report file sits in a folder whose name needs the same escape. Without
+		// the app's rules, a character Windows forbids in a name stays one there.
+		const text = process.platform === 'win32' ? title.replace(/[<>:"|?*]/g, '') : title
 		const directory = path.join(work, DOWNLOAD_FOLDER)
-		const name = `${templateLiteral(title)} [%(id)s].%(ext)s`
-		const media = planWorkflow({kind: 'media', url: 'https://parity.invalid', output: {directory, template: name, tempDirectory: path.join(directory, '.creelbox-tmp'), report: {finalPath: path.join(directory, '.creelbox-tmp', `${title.slice(0, 20)}.txt`)}}})
+		const name = `${templateLiteral(text)} [%(id)s].%(ext)s`
+		const media = planWorkflow({kind: 'media', url: 'https://parity.invalid', output: {directory, template: name, tempDirectory: path.join(directory, '.creelbox-tmp'), report: {finalPath: path.join(directory, '.creelbox-tmp', `${text.slice(0, 20)}.txt`)}}})
 		const subtitles = planWorkflow({kind: 'subtitles', url: 'https://parity.invalid', output: {directory, template: name, subtitleMode: 'subfolder'}, subtitles: {languages: ['en'], format: 'srt'}})
 		const label = `literal · ${JSON.stringify(title.slice(0, 40))}`
-		cases.push({label: `${label} · media`, cwd: planCwd(media), expected: path.join(directory, `${title} [${id}]`), infoJson: infoPath, outputArgs: outputArgs(media.args), report: path.join(directory, '.creelbox-tmp', `${title.slice(0, 20)}.txt`)})
-		cases.push({label: `${label} · subtitles in a subfolder`, cwd: planCwd(subtitles), expected: path.join(directory, 'subtitles', `${title} [${id}]`), infoJson: infoPath, outputArgs: outputArgs(subtitles.args)})
+		cases.push({label: `${label} · media`, cwd: planCwd(media), expected: path.join(directory, `${text} [${id}]`), infoJson: infoPath, outputArgs: outputArgs(media.args), report: path.join(directory, '.creelbox-tmp', `${text.slice(0, 20)}.txt`)})
+		cases.push({label: `${label} · subtitles in a subfolder`, cwd: planCwd(subtitles), expected: path.join(directory, 'subtitles', `${text} [${id}]`), infoJson: infoPath, outputArgs: outputArgs(subtitles.args)})
 	}
 	const downloads: Download[] = DOWNLOADS.map(({label, title, streams, probed, late = false, temp}, index) => {
 		const infoPath = path.join(work, `download-${index}.info.json`)
@@ -269,7 +279,7 @@ try {
 		]
 		writeFileSync(infoPath, JSON.stringify(typeof info === 'object' && info !== null ? {...info, formats} : info))
 		const meta: TemplateMetadata = {title: late ? undefined : title, id: 'dQw4w9WgXcQ', uploader: 'Ordinary Channel'}
-		const outputDir = path.join(work, DOWNLOAD_FOLDER, `download ${index}`)
+		const outputDir = path.join(work, WRITTEN_FOLDER, `${index}`)
 		const inFlight = {formats: probed ? formats.map(format => ({formatId: format.format_id, ext: format.ext})) : null, subtitleLanguages: []}
 		// A late title is budgeted for Linux, the strictest limit, so the case
 		// measures the same on any host.
@@ -294,10 +304,13 @@ try {
 		downloads: downloads.map(download => ({cwd: download.cwd, info_json: download.infoJson, format: download.format, output_args: download.outputArgs}))
 	})
 	// A home folder of its own, so a path that expands `~` lands in the work
-	// folder, outside the run's, and is caught.
+	// folder, outside the run's, and is caught. Windows takes it from USERPROFILE,
+	// where the `py` launcher does not start without AppData\Local.
 	const home = path.join(work, 'home')
-	mkdirSync(home)
-	const child = run(python.command, [...python.args, ORACLE, ytDlp], {maxBuffer: 64 * 1024 * 1024, env: {...process.env, ...PARITY_VAR, ...WINDOWS_ENV, HOME: home}})
+	mkdirSync(path.join(home, 'AppData', 'Local'), {recursive: true})
+	const hostEnv = process.platform === 'win32' ? {USERPROFILE: home} : WINDOWS_ENV
+	// Python on Windows otherwise reads and writes the titles in the ANSI code page.
+	const child = run(python.command, [...python.args, ORACLE, ytDlp], {maxBuffer: 64 * 1024 * 1024, env: {...process.env, ...PARITY_VAR, ...hostEnv, HOME: home, PYTHONUTF8: '1'}})
 	child.child.stdin?.end(request)
 	const {stdout} = await child
 	const response: unknown = JSON.parse(stdout)

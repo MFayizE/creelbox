@@ -12,10 +12,16 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
+  # Sound for videos in Explore. It also covers recording (there is no
+  # playback-only permission); ExploreSessionService refuses the microphone.
+  - --socket=pulseaudio
   - --filesystem=xdg-download
   - --filesystem=xdg-videos
   - --filesystem=xdg-music
   - --talk-name=org.freedesktop.Notifications
+  # Tray icon on Linux desktops (KDE, GNOME with AppIndicator extension);
+  # scoped to this single service name rather than a wildcard (M-071).
+  - --talk-name=org.kde.StatusNotifierWatcher
   # yt-dlp reads the key that Chromium-based browsers encrypt their cookies with
   # from the Secret Service. No browser folder is granted here: the sandbox
   # reaches a profile only through a folder the user picks in the file chooser

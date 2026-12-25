@@ -82,8 +82,10 @@ jobs:
               - src/main/services/binary/BinaryProbe.ts
               - src/main/services/binary/FfmpegPackageMaterializer.ts
               - src/main/services/binary/FfmpegPackagePins.ts
+              - src/main/services/binary/renameWithRetry.ts
               - src/main/services/subtitleEmbedArgs.ts
               - src/main/utils/process.ts
+              - src/main/utils/processRegistry.ts
               - src/shared/runtimeBinaryManifest.ts
               - src/shared/runtimeBinarySchemas.ts
               - tests/fixtures/ffmpeg-remux/**

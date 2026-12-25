@@ -255,6 +255,9 @@ jobs:
           bun run build
           bunx cap sync android
 
+      - name: Check the generated Android configuration
+        run: bun scripts/check-android-release-config.ts apps/android/android/app/src/main/assets/capacitor.config.json
+
       - name: Decode Android release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -728,7 +731,7 @@ jobs:
           # Stable across release tags. Previously keyed on github.sha which
           # never hit, adding ~7 min per release. Invalidates only when flatpak
           # manifest or electron build inputs change.
-          cache-key: flatpak-builder-${{ hashFiles('flatpak/**', 'electron-builder.json5', 'package.json') }}
+          cache-key: flatpak-builder-${{ hashFiles('flatpak/*.in', 'flatpak/creelbox.sh', 'flatpak/*.desktop', 'electron-builder.json5', 'package.json') }}
       - name: Import Flatpak repo signing key
         # The key signs every commit and the repo summary; installed copies
         # refuse updates that it did not sign. Created once with
@@ -952,7 +955,7 @@ jobs:
             desc "Video and audio downloader for YouTube and 2000+ other sites"
             homepage "https://github.com/MFayizE/creelbox"
 
-            # Electron 44 requires macOS 13; refuse the install on older
+            # Electron 45 requires macOS 13; refuse the install on older
             # systems instead of shipping an app that cannot launch. A bare
             # symbol is a minimum; the ">= :x" string form is deprecated.
             depends_on macos: :ventura
@@ -972,7 +975,7 @@ jobs:
             end
 
             zap trash: [
-              "~/Library/Application Support/Creelbox",
+              "~/Library/Application Support/creelbox",
               "~/Library/Preferences/com.creelbox.app.plist",
               "~/Library/Logs/Creelbox",
             ]

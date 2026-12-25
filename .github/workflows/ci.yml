@@ -83,8 +83,9 @@ jobs:
   # is invisible there: path separators, CRLF checkouts, and shell shims that
   # spawn without a shell on POSIX but not on Windows. Everyone working on this
   # repo develops on macOS or Linux, so without a Windows leg those regressions
-  # reach contributors before they reach CI. Only the test suite: the rest of
-  # the gate (formatting, tooling parity, i18n catalogs, package packing) is
+  # reach contributors before they reach CI. Only the test suite and the
+  # filename parity check, which writes real files: the rest of the gate
+  # (formatting, tooling parity, i18n catalogs, package packing) is
   # platform-independent and already covered above.
   test-windows:
     name: test (windows ${{ matrix.shard }})
@@ -112,6 +113,11 @@ jobs:
 
       - name: Test
         run: bun run test --shard=${{ matrix.shard }}
+
+      # Once, not per shard. With CI set, it fails when Python or yt-dlp is missing.
+      - name: Check filename parity
+        if: matrix.shard == '1/2'
+        run: bun run check:filename-parity
 
   # The required context: passes only when every part above passed, so a
   # skipped or cancelled part fails it too.

@@ -64,6 +64,8 @@ CLAUDE.local.md
 # Third-party skills are restored from
 # skills-lock.json via `bun run agents:skills:restore`.
 .agents/skills/*
+!.agents/skills/creelbox-phase4-guardrails/
+!.agents/skills/creelbox-phase4-guardrails/**
 
 # Local agent/design artifacts
 # Anchored to the repo root on purpose: an unanchored `design/` would also swallow
