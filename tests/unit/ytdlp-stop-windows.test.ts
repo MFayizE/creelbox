@@ -27,6 +27,7 @@ vi.mock('@main/services/ytDlpJsRuntime', async importOriginal => {
 
 import {spawnYtDlp} from '@main/utils/process.js'
 import {probeElectronNodeRuntime} from '@main/services/ytDlpJsRuntime.js'
+import {runWithStallWatchdog} from '@main/services/download/transferStallWatchdog.js'
 import {PROBE_TIMEOUT_MESSAGE, YtDlp, type YtDlpRequest} from '@main/services/YtDlp.js'
 import {buildYtDlpSignal, trackFfmpegProcess} from '@main/services/phases/phaseHelpers.js'
 import {AsyncStack, type ActiveJob, type PhaseContext} from '@main/services/phases/types.js'
@@ -117,6 +118,14 @@ describe('stopping a signed-out yt-dlp run on Windows', () => {
 		controller.abort()
 
 		await expect(run).resolves.toMatchObject({kind: 'exit-error', rawError: 'Cancelled'})
+		expect(events).toEqual([TREE_KILL, 'close'])
+		expect(proc.kill).not.toHaveBeenCalled()
+	})
+
+	it('tree-kills a download that went silent, and reports a connection failure', async () => {
+		const result = await runWithStallWatchdog({}, signal => makeYtDlp().run(MEDIA, signal), 30)
+
+		expect(result).toMatchObject({kind: 'exit-error', errorKind: 'network'})
 		expect(events).toEqual([TREE_KILL, 'close'])
 		expect(proc.kill).not.toHaveBeenCalled()
 	})

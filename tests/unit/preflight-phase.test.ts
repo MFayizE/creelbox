@@ -79,7 +79,7 @@ describe('PreflightPhase', () => {
 		vi.mocked(checkDiskSpace).mockResolvedValue({ok: true, freeBytes: 999, requiredBytes: undefined})
 		const phase = PreflightPhase(500_000_000)
 		await phase.run(makeCtx('/my/output'))
-		expect(checkDiskSpace).toHaveBeenCalledWith('/my/output', 500_000_000)
+		expect(checkDiskSpace).toHaveBeenCalledWith('/my/output', 500_000_000, undefined, undefined, 0)
 	})
 
 	it('hard-failed error raw text includes GB amounts', async () => {

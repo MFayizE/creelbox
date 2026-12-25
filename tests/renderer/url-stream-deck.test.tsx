@@ -65,13 +65,13 @@ describe('URL stream deck', () => {
 		expect(screen.getByTestId('deck-blueprint-sample')).toBeInTheDocument()
 
 		fireEvent.click(screen.getByTestId('deck-mode-batch'))
-		expect(screen.getByTestId('deck-mode-batch')).toHaveAttribute('aria-selected', 'true')
+		expect(screen.getByTestId('deck-mode-batch')).toHaveAttribute('aria-pressed', 'true')
 
 		typeUrl(`${VIDEO}&si=tracked123\nhttps://example.com/two`)
 		expect(screen.getByTestId('deck-mode-smart')).toHaveAttribute('aria-disabled', 'true')
 		fireEvent.click(screen.getByTestId('url-clear'))
 
 		expect(useAppStore.getState().wizardUrl).toBe('')
-		expect(screen.getByTestId('deck-mode-smart')).toHaveAttribute('aria-selected', 'true')
+		expect(screen.getByTestId('deck-mode-smart')).toHaveAttribute('aria-pressed', 'true')
 	})
 })

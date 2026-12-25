@@ -308,6 +308,7 @@ test('Electron paused active fixture download resumes after app relaunch', async
 		await queue.action('Fixture Video 7', 'pause')
 		await queue.expectStatus('Fixture Video 7', 'paused-active', 60_000)
 
+		const requestsBeforeRelaunch = fixtureServer.telemetry().requests.length
 		const relaunched = await relaunch()
 		await relaunched.queue.open()
 		await relaunched.queue.expectStatus('Fixture Video 7', 'paused-active', 60_000)
@@ -315,6 +316,37 @@ test('Electron paused active fixture download resumes after app relaunch', async
 		await relaunched.queue.action('Fixture Video 7', 'resume')
 		await relaunched.queue.expectStatus('Fixture Video 7', 'done', 120_000)
 
+		const resumedMedia = fixtureServer
+			.telemetry()
+			.requests.slice(requestsBeforeRelaunch)
+			.filter((req): req is Extract<typeof req, {kind: 'media'}> => req.kind === 'media' && req.videoId === videoId && req.method === 'GET')
+		expect(resumedMedia.some(req => req.status === 206 && req.rangeStart > 0)).toBe(true)
+
+		files.expectMp4Count(1)
+	})
+})
+
+test('Electron hard-killed mid-transfer recovers on relaunch and resumes from partial bytes', async () => {
+	test.setTimeout(180_000)
+	const videoId = FIXTURE_VIDEO_IDS[9]
+
+	await withFixtureProductApp({behavior: {mediaSlowIds: [videoId]}, userDataPrefix: 'creelbox-fixture-crash-user-', outputPrefix: 'creelbox-fixture-crash-out-'}, async ({page, fixtureServer, queue, files, relaunch}) => {
+		await prepareSingleReview(page, videoId)
+		await page.locator('[data-testid="btn-download"]').click()
+		await queue.expectStatus('Fixture Video 10', 'running', 60_000)
+		await expect.poll(() => fixtureServer.telemetry().requests.some(req => req.kind === 'media' && req.videoId === videoId && req.method === 'GET'), {timeout: 30_000}).toBe(true)
+
+		const requestsBeforeKill = fixtureServer.telemetry().requests.length
+		const relaunched = await relaunch({hardKill: true})
+		await relaunched.queue.open()
+		fixtureServer.releaseSlowMedia(videoId)
+		await relaunched.queue.expectStatus('Fixture Video 10', 'done', 120_000)
+
+		const resumedMedia = fixtureServer
+			.telemetry()
+			.requests.slice(requestsBeforeKill)
+			.filter((req): req is Extract<typeof req, {kind: 'media'}> => req.kind === 'media' && req.videoId === videoId && req.method === 'GET')
+		expect(resumedMedia.some(req => req.status === 206 && req.rangeStart > 0)).toBe(true)
 		files.expectMp4Count(1)
 	})
 })

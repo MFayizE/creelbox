@@ -372,3 +372,36 @@ describe('TokenService.resetSession', () => {
 		expect(await service.getToken()).toEqual({token: 'token-xyz', visitorData: 'visitor-abc', fromCache: true})
 	})
 })
+
+describe('TokenService.getToken — deadline and cancel signal (M-030)', () => {
+	it('times out and releases the hidden window when ensureReady never settles', async () => {
+		vi.useFakeTimers()
+		try {
+			const provider = makeProvider({ensureReady: vi.fn(() => new Promise<void>(() => undefined))})
+			const service = new TokenService(provider)
+
+			const pending = service.getToken()
+			const expectation = expect(pending).rejects.toThrow(/timed out/i)
+			await vi.advanceTimersByTimeAsync(30_000)
+			await expectation
+
+			expect(provider.acquireWindow).toHaveBeenCalledOnce()
+			expect(provider.releaseWindow).toHaveBeenCalledOnce()
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('aborts promptly and releases the hidden window when the caller cancels', async () => {
+		const provider = makeProvider({ensureReady: vi.fn(() => new Promise<void>(() => undefined))})
+		const service = new TokenService(provider)
+		const controller = new AbortController()
+
+		const pending = service.getToken(controller.signal)
+		controller.abort()
+
+		await expect(pending).rejects.toThrow(/cancelled/i)
+		expect(provider.acquireWindow).toHaveBeenCalledOnce()
+		expect(provider.releaseWindow).toHaveBeenCalledOnce()
+	})
+})

@@ -3,7 +3,7 @@
 import {describe, expect, it, vi} from 'vite-plus/test'
 import {EventEmitter} from 'node:events'
 import {QueueService} from '@main/services/QueueService.js'
-import {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
 import type {PreparedJob} from '@shared/preparedJob.js'
 import type {QueueArtifactEvent} from '@shared/types.js'
@@ -17,8 +17,8 @@ class FakeDownloadService extends EventEmitter {
 	resume = vi.fn()
 }
 
-function fakeStore(): QueueStore {
-	return {load: vi.fn().mockResolvedValue({ok: true, data: {items: [], schedulerPaused: false}}), save: vi.fn().mockResolvedValue({ok: true, data: undefined})} as unknown as QueueStore
+function fakeStore() {
+	return createFakeQueueStore()
 }
 
 const SB_OFF = {mode: 'off'} as const
@@ -169,5 +169,17 @@ describe('Layer 1 — items of a post', () => {
 		await vi.waitFor(() => expect(qs.snapshot()[1]?.title).toBe('Real Title'))
 		expect(probed).toEqual(['https://example.com/plain'])
 		expect(qs.snapshot()[0]).toMatchObject({title: 'Untitled · #1', titleIsPlaceholder: true})
+	})
+
+	it('stores the probeInfoJsonRef returned by the title search so download start reuses it (M-186)', async () => {
+		const ds = new FakeDownloadService()
+		const qs = new QueueService(fakeStore(), ds as unknown as DownloadService, 0, 1)
+		const ref = {id: '00000000-0000-4000-8000-000000000099', createdAt: '2026-10-14T00:00:00.000Z', videoId: 'abc'}
+		qs.setTitleBackfillProbe(async () => ({kind: 'found', title: 'Real Title', probeInfoJsonRef: ref}))
+
+		qs.add([makeItem({id: 'q-reuse', status: 'pending', url: 'https://example.com/a', title: 'Untitled · #1', titleIsPlaceholder: true})])
+
+		await vi.waitFor(() => expect(qs.snapshot()[0]?.title).toBe('Real Title'))
+		expect(qs.snapshot()[0]?.probeInfoJsonRef).toEqual(ref)
 	})
 })

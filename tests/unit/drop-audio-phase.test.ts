@@ -87,4 +87,14 @@ describe('DropAudioPhase', () => {
 		expect(outcome).toEqual({kind: 'cancelled'})
 		expect(ctx.emitStatus).not.toHaveBeenCalledWith('done', STATUS_KEY.audioKept)
 	})
+
+	it('skips stripping audio when the file already existed on disk', async () => {
+		const ctx = makeCtx({alreadyDownloaded: true})
+
+		const outcome = await new PhaseExecutor().run(ctx, [DropAudioPhase])
+
+		expect(outcome).toEqual({kind: 'completed'})
+		expect(dropAudioStreams).not.toHaveBeenCalled()
+		expect(ctx.emitStatus).toHaveBeenCalledWith('done', STATUS_KEY.complete, {alreadyDownloaded: 1})
+	})
 })

@@ -9,7 +9,7 @@
 import {describe, expect, it, vi} from 'vite-plus/test'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {EventEmitter} from 'node:events'
 import {isCollectionUrl} from '@shared/urlIntent.js'
 import {makeItem} from '../shared/fixtures.js'
@@ -27,8 +27,8 @@ class FakeDownloadService extends EventEmitter {
 	resume = vi.fn()
 }
 
-function fakeStore(): QueueStore {
-	return {load: vi.fn().mockResolvedValue({ok: true, data: {items: [], schedulerPaused: false}}), save: vi.fn().mockResolvedValue({ok: true, data: undefined})} as unknown as QueueStore
+function fakeStore() {
+	return createFakeQueueStore()
 }
 
 function makeService(): QueueService {

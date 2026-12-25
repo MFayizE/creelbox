@@ -77,8 +77,7 @@ describe('queue lifecycle — quit and reload', () => {
 		await vi.waitFor(() => expect(first.qs.snapshot().find(i => i.id === 'a')?.status).toBe('running'))
 		await first.qs.pauseAll()
 		expect(first.qs.snapshotPayload().schedulerPaused).toBe(true)
-		// Give the trailing `persist()` a chance to flush.
-		await flushMicrotasks()
+		await first.qs.flushSaves()
 
 		// ──────── simulate quit + reload ────────
 		const second = await boot(dir)
@@ -97,7 +96,7 @@ describe('queue lifecycle — quit and reload', () => {
 		first.qs.add([makeItem({id: 'a', status: 'pending'}), makeItem({id: 'b', status: 'pending'}), makeItem({id: 'c', status: 'pending'}), makeItem({id: 'd', status: 'pending'})])
 		await vi.waitFor(() => expect(first.qs.snapshot().find(i => i.id === 'a')?.status).toBe('running'))
 		await first.qs.pauseAll()
-		await flushMicrotasks()
+		await first.qs.flushSaves()
 
 		const second = await boot(dir)
 		expect(second.qs.snapshot().find(i => i.id === 'a')?.tempDir).toBe('/tmp/.creelbox-temp/keep-me')
@@ -121,7 +120,7 @@ describe('queue lifecycle — quit and reload', () => {
 		await vi.waitFor(() => expect(first.qs.snapshot().find(i => i.id === 'a')?.status).toBe('running'))
 		await first.qs.pauseAll()
 		await first.qs.cancel(null)
-		await flushMicrotasks()
+		await first.qs.flushSaves()
 
 		const second = await boot(dir)
 		expect(second.qs.snapshotPayload().schedulerPaused).toBe(false)
@@ -142,7 +141,7 @@ describe('queue lifecycle — quit and reload', () => {
 		await first.qs.pauseAll()
 		// Cancel just the previously-running item.
 		await first.qs.cancel('a')
-		await flushMicrotasks()
+		await first.qs.flushSaves()
 
 		const second = await boot(dir)
 		expect(second.qs.snapshotPayload().schedulerPaused).toBe(true)
@@ -152,20 +151,22 @@ describe('queue lifecycle — quit and reload', () => {
 		expect(second.qs.snapshot()).toHaveLength(2)
 	})
 
-	it('add 4 → quit without pausing → reload demotes running → auto-spawns the head', async () => {
+	it('add 4 → quit without pausing → reload demotes running → auto-spawns the head with preserved tempDir', async () => {
 		const dir = await tempUserData()
 		const first = await boot(dir)
-		first.qs.add([makeItem({id: 'a', status: 'pending'}), makeItem({id: 'b', status: 'pending'})])
+		const tempDir = path.join(dir, '.creelbox-temp', 'job1abcd')
+		first.qs.add([makeItem({id: 'a', status: 'pending', outputDir: dir}), makeItem({id: 'b', status: 'pending', outputDir: dir})])
 		await vi.waitFor(() => expect(first.qs.snapshot().find(i => i.id === 'a')?.status).toBe('running'))
-		// No pauseAll — just leave the queue running and "quit" (drop the
-		// instance). QueueStore.save already demoted 'a' running→pending on the
-		// last persist.
-		await flushMicrotasks()
+		const jobId = first.qs.snapshot().find(i => i.id === 'a')?.lastJobId
+		first.ds.emit('tempDir', {jobId, tempDir})
+		// No pauseAll — simulate a hard quit after flushing the latest persist.
+		await first.qs.flushSaves()
 
 		const second = await boot(dir)
 		expect(second.qs.snapshotPayload().schedulerPaused).toBe(false)
-		// First pending picks up automatically on boot.
+		// First pending picks up automatically on boot with the preserved tempDir.
 		await vi.waitFor(() => expect(second.ds.start).toHaveBeenCalledOnce())
+		expect(second.ds.start).toHaveBeenCalledWith(expect.objectContaining({tempDir}))
 		expect(second.qs.snapshot().find(i => i.id === 'a')?.status).toBe('running')
 		expect(second.qs.snapshot().find(i => i.id === 'b')?.status).toBe('pending')
 	})
@@ -176,7 +177,7 @@ describe('queue lifecycle — quit and reload', () => {
 		first.qs.add([makeItem({id: 'p1', status: 'pending', lane: 'priority'}), makeItem({id: 'p2', status: 'pending', lane: 'priority'}), makeItem({id: 'p3', status: 'pending', lane: 'priority'}), makeItem({id: 'n1', status: 'pending', lane: 'normal'})])
 		await vi.waitFor(() => expect(first.ds.start).toHaveBeenCalledTimes(2))
 		await first.qs.pauseAll()
-		await flushMicrotasks()
+		await first.qs.flushSaves()
 
 		const second = await boot(dir, 1, 2)
 		expect(second.qs.snapshotPayload().schedulerPaused).toBe(true)
@@ -201,7 +202,7 @@ describe('queue lifecycle — completion + restart', () => {
 		first.qs.add([makeItem({id: 'a', status: 'pending'}), makeItem({id: 'b', status: 'pending'})])
 		await flushMicrotasks()
 		// Just quit without doing anything — 'a' was mid-spawn on first instance.
-		await flushMicrotasks()
+		await first.qs.flushSaves()
 
 		const second = await boot(dir)
 		// 'a' demoted to pending on save → second boot picks it up. Wait for spawn.

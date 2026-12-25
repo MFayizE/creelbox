@@ -8,7 +8,8 @@ import {describe, expect, it, vi} from 'vite-plus/test'
 import {EventEmitter} from 'node:events'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
+import {queueItemSchema} from '@shared/queueItemSchema.js'
 import {ok, type Result} from '@shared/result.js'
 import type {StartDownloadOutput} from '@shared/types.js'
 import {makeItem} from '../shared/fixtures.js'
@@ -26,7 +27,7 @@ function jobResult(jobId: string): Result<StartDownloadOutput> {
 
 function makeService() {
 	const ds = new FakeDownloadService()
-	const store = {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+	const store = createFakeQueueStore()
 	const qs = new QueueService(store, ds as unknown as DownloadService)
 	return {qs, ds}
 }
@@ -150,6 +151,21 @@ describe('spawn of a row paused while it was starting', () => {
 		expect(qs.snapshot()[0]).toMatchObject({status: 'paused-active', lastJobId: 'job-1'})
 		ds.emit('status', {jobId: 'job-1', stage: 'error', statusKey: 'unknownStartupFailure', error: {kind: 'unknown', raw: 'gone'}, at: new Date().toISOString()})
 		expect(qs.snapshot()[0]?.status).toBe('error')
+	})
+})
+
+describe('spawn of a retry that fails to start', () => {
+	it('keeps the partial files on the row, in a form the queue file accepts', async () => {
+		const {qs, ds} = makeService()
+		ds.start.mockResolvedValue({ok: false, error: {code: 'download', message: 'preflight failed'}})
+		const resumeContext = {kind: 'media-retry' as const, tempDir: '/tmp/.creelbox-temp/partial', reason: 'media-transfer' as const, failureKind: 'network' as const}
+		qs.add([makeItem({id: 'a', status: 'pending', resumeContext})])
+		await vi.waitFor(() => expect(qs.snapshot()[0]?.status).toBe('error'))
+
+		const row = qs.snapshot()[0]
+		expect(row?.error).toEqual({kind: 'unknown', raw: 'preflight failed'})
+		expect(row?.resumeContext).toEqual({kind: 'media-retry', tempDir: '/tmp/.creelbox-temp/partial', reason: 'media-transfer', failureKind: 'unknown'})
+		expect(queueItemSchema.safeParse(row).error?.issues ?? []).toEqual([])
 	})
 })
 

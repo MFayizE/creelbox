@@ -1012,6 +1012,55 @@ describe('bulk URL mode', () => {
 		expect(useAppStore.getState().bulkMetadataById).toEqual({'bulk-1': 'failed', 'bulk-2': 'failed'})
 	})
 
+	// Three pasted links, one whose title check failed, one still being checked
+	// and one done, queued as they are.
+	async function queueHalfHydratedBatch(filenameTemplate: string) {
+		const api = buildMockAppApi()
+		vi.mocked(api.downloads.probe).mockImplementation(({url}) => {
+			if (url.endsWith('/111')) return Promise.resolve(fail({kind: 'other', code: 'unknown', message: 'timed out'}))
+			if (url.endsWith('/222')) return new Promise(() => undefined)
+			return Promise.resolve(ok({...VIDEO_PROBE, title: 'Real name', videoId: '333'}))
+		})
+		window.appApi = api
+		const settings = defaultAppSettings('/tmp')
+		useAppStore.setState({settings: {...settings, common: {...settings.common, filenameTemplate}}, wizardOutputDir: '/tmp'})
+
+		useAppStore.getState().startBulkUrls(['https://vimeo.com/111', 'https://vimeo.com/222', 'https://vimeo.com/333'])
+		await vi.waitFor(() => {
+			expect(useAppStore.getState().bulkMetadataById).toEqual({'bulk-1': 'failed', 'bulk-2': 'resolving', 'bulk-3': 'done'})
+		})
+		await useAppStore.getState().addToQueue()
+
+		const queued = vi.mocked(api.queue.cmd.add).mock.calls[0]?.[0] ?? []
+		return queued.map(({title, titleIsPlaceholder, job}) => ({title, titleIsPlaceholder, template: job && 'filenameTemplate' in job ? job.filenameTemplate : null}))
+	}
+
+	it('queues rows without a loaded title with {title} open in the pattern of the user', async () => {
+		vi.stubGlobal('platform', 'linux')
+		try {
+			expect(await queueHalfHydratedBatch('{playlist_index} - {title}')).toEqual([
+				{title: 'vimeo.com/111', titleIsPlaceholder: true, template: '001 - {title}'},
+				{title: 'vimeo.com/222', titleIsPlaceholder: true, template: '002 - {title}'},
+				{title: 'Real name', titleIsPlaceholder: undefined, template: '003 - Real name'}
+			])
+		} finally {
+			vi.unstubAllGlobals()
+		}
+	})
+
+	it('never names a file after its web address on Windows either', async () => {
+		vi.stubGlobal('platform', 'win32')
+		try {
+			expect(await queueHalfHydratedBatch('{playlist_index} - {title}')).toEqual([
+				{title: 'vimeo.com/111', titleIsPlaceholder: true, template: '001 - {title}'},
+				{title: 'vimeo.com/222', titleIsPlaceholder: true, template: '002 - {title}'},
+				{title: 'Real name', titleIsPlaceholder: undefined, template: '003 - Real name'}
+			])
+		} finally {
+			vi.unstubAllGlobals()
+		}
+	})
+
 	it('limits bulk metadata probes to two concurrent URLs', async () => {
 		const api = buildMockAppApi()
 		const resolvers: ((value: Result<ProbeResult, ProbeError>) => void)[] = []
@@ -1373,5 +1422,56 @@ describe('playlist rows that are themselves playlists', () => {
 		useAppStore.setState({selectedPlaylistItemIds: ['v1', 'c1']})
 		useAppStore.getState().setPlaylistItemSelected('c1', false)
 		expect(useAppStore.getState().selectedPlaylistItemIds).toEqual(['v1'])
+	})
+})
+
+describe('late probe never pulls user back into the wizard (M-052, OD-016 default a)', () => {
+	it.each(['openHomeTab', 'openSettings', 'openAdvancedSettings', 'openCookiesSettings', 'openExploreSignIn', 'cancelWizardProbe', 'reset'] as const)('%s cancels the active check and ignores its late result', async exit => {
+		const api = buildMockAppApi({settings: defaultAppSettings('/downloads')})
+		let resolveProbe: (res: Result<ProbeResult, ProbeError>) => void = () => undefined
+		vi.mocked(api.downloads.probe).mockImplementation(() => new Promise(resolve => (resolveProbe = resolve)))
+		window.appApi = api
+		useAppStore.setState({...RESET_WIZARD_STATE, wizardUrl: YOUTUBE_URL, settings: defaultAppSettings('/downloads')})
+
+		const probing = useAppStore.getState().submitUrl()
+		expect(useAppStore.getState().wizardStep).toBe('formats')
+
+		const state = useAppStore.getState()
+		if (exit === 'openHomeTab') state.openHomeTab('queue')
+		else if (exit === 'openSettings') state.openSettings()
+		else if (exit === 'openAdvancedSettings') state.openAdvancedSettings('cookies')
+		else if (exit === 'openCookiesSettings') state.openCookiesSettings()
+		else if (exit === 'openExploreSignIn') state.openExploreSignIn({kind: 'youtube'})
+		else if (exit === 'cancelWizardProbe') state.cancelWizardProbe()
+		else state.reset()
+
+		expect(api.downloads.probeCancel).toHaveBeenCalled()
+		resolveProbe(ok(VIDEO_PROBE))
+		await probing
+
+		expect(useAppStore.getState().wizardStep).toBe('url')
+	})
+})
+
+describe('IMP-029 / M-054 — Retry after a failed batch of playlists re-checks each link separately', () => {
+	it('re-runs startBulkUrls with the original batch instead of joining URLs into one broken link', async () => {
+		const api = buildMockAppApi({settings: defaultAppSettings('/downloads')})
+		const seen: string[] = []
+		vi.mocked(api.downloads.probe).mockImplementation(async input => {
+			seen.push(input.url)
+			if (seen.length <= 2) return fail({kind: 'other', code: 'unknown', message: 'offline'})
+			return ok({...PLAYLIST_PROBE, webpageUrl: input.url})
+		})
+		window.appApi = api
+		const batch = ['https://www.youtube.com/playlist?list=PL1', 'https://www.youtube.com/playlist?list=PL2']
+		useAppStore.setState({...RESET_WIZARD_STATE, settings: defaultAppSettings('/downloads')})
+
+		useAppStore.getState().startBulkUrls(batch)
+		await vi.waitFor(() => expect(useAppStore.getState().wizardStep).toBe('error'))
+		expect(seen).toEqual(batch)
+
+		seen.length = 0
+		await useAppStore.getState().retryFormatProbe()
+		await vi.waitFor(() => expect(seen).toEqual(batch))
 	})
 })

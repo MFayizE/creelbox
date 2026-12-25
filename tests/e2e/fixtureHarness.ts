@@ -98,7 +98,7 @@ export type FixtureServerRequest =
 	// cookieDomains: the domains of every cookie yt-dlp held (never values).
 	| {kind: 'probe-start'; videoId: string; at: number; activeProbeCount: number; signedIn: boolean; marker: string | null; cookieDomains: string[]; extractorArgs: FixtureParsedExtractorArgs}
 	| {kind: 'probe-end'; videoId: string; at: number; activeProbeCount: number; status: number}
-	| {kind: 'media'; videoId: string; formatId: string; method: string; at: number; status: number}
+	| {kind: 'media'; videoId: string; formatId: string; method: string; at: number; status: number; rangeStart: number}
 	| {kind: 'subtitle'; videoId: string; lang: string; track: 'manual' | 'auto'; at: number; status: number}
 	| {kind: 'thumbnail'; videoId: string; at: number; status: number}
 
@@ -520,18 +520,21 @@ export async function startFixtureServer(initialBehavior: FixtureServerBehavior 
 				const [, videoId, formatId] = mediaMatch
 				const method = req.method ?? 'GET'
 				if (shouldFailMedia(videoId)) {
-					record({kind: 'media', videoId, formatId, method, status: 503, at: Date.now()})
+					record({kind: 'media', videoId, formatId, method, status: 503, rangeStart: 0, at: Date.now()})
 					res.writeHead(503, {'Content-Type': 'text/plain; charset=utf-8'})
 					res.end(`media failure for ${videoId}`)
 					return
 				}
 				const {body, contentType} = await bodyForMedia(formatId)
+				const range = parseRange(req.headers.range, body.length)
+				const status = range ? 206 : 200
+				const rangeStart = range?.start ?? 0
 				if (shouldTruncateMedia(videoId, formatId, method)) {
-					record({kind: 'media', videoId, formatId, method, status: 599, at: Date.now()})
+					record({kind: 'media', videoId, formatId, method, status: 599, rangeStart, at: Date.now()})
 					serveTruncatedBuffer(req, res, body, contentType)
 					return
 				}
-				record({kind: 'media', videoId, formatId, method, status: 200, at: Date.now()})
+				record({kind: 'media', videoId, formatId, method, status, rangeStart, at: Date.now()})
 				serveBuffer(req, res, body, contentType, behavior.mediaSlowIds.has(videoId) ? holdSlowMedia(videoId) : undefined)
 				return
 			}
@@ -853,7 +856,10 @@ export function writeE2eSettings(userDataDir: string, outputDir: string, configu
 	// Keep unrelated product workflows from claiming the OS-level global chord.
 	settings.common.hotkeyEnabled = false
 	settings.common.analyticsEnabled = false
+	// No waits between requests and before media: an empty Custom field means the Balanced one.
 	settings.common.networkPacingPreset = 'custom'
+	settings.common.pacingSleepRequests = 0
+	settings.common.pacingSleepInterval = 0
 	settings.common.embedChapters = false
 	settings.common.embedMetadata = false
 	settings.common.embedThumbnail = false

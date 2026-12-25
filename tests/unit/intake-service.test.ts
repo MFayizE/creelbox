@@ -6,7 +6,7 @@ import {IntakeService, type IntakeProbeRequest} from '@main/intake/IntakeService
 import {mainTranslator} from '@main/i18n.js'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {defaultAppSettings} from '@shared/constants.js'
 import type {SupportedLang} from '@shared/i18n/types.js'
 import {profileFormatLabel} from '@shared/profileFormatLabel.js'
@@ -55,7 +55,7 @@ interface Harness {
 }
 
 function harness({windowReported = true, now}: {windowReported?: boolean; now?: () => number} = {}): Harness {
-	const store = {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: true})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+	const store = createFakeQueueStore({schedulerPaused: true})
 	const queue = new QueueService(store, new FakeDownloadService() as unknown as DownloadService)
 	// Paused, so prepared rows stay pending and the snapshot is stable.
 	void queue.pauseAll()

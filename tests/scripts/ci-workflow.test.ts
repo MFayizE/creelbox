@@ -47,6 +47,15 @@ describe('CI workflow', () => {
 		expect(record(jobs['test-windows'], 'test-windows')['runs-on']).toBe('windows-latest')
 	})
 
+	it('checks file names against yt-dlp on Windows too, in one shard that exists', () => {
+		const steps = record(jobs['test-windows'], 'test-windows').steps
+		const parity = Array.isArray(steps) ? steps.filter(isRecord).filter(step => step.run === 'bun run check:filename-parity') : []
+		expect(parity).toHaveLength(1)
+		expect(parity[0]).not.toHaveProperty('continue-on-error')
+		const shard = /matrix\.shard == '([^']+)'/.exec(String(parity[0]?.if))?.[1]
+		expect(shards('test-windows')).toContain(shard)
+	})
+
 	it('passes `check`, the required context, only when every part passed', () => {
 		const check = record(jobs.check, 'check')
 		expect(check.name).toBe('check')

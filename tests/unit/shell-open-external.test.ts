@@ -6,6 +6,7 @@ import path from 'node:path'
 import {describe, expect, it, vi, beforeEach} from 'vite-plus/test'
 
 const handleCalls: {channel: string; fn: (e: unknown, payload: unknown) => unknown}[] = []
+let trustedEvent: unknown = null
 
 vi.mock('electron', () => ({
 	app: {getName: vi.fn().mockReturnValue('creelbox'), getVersion: vi.fn().mockReturnValue('1.0.0'), getPath: vi.fn().mockReturnValue('/tmp')},
@@ -13,7 +14,7 @@ vi.mock('electron', () => ({
 	shell: {openPath: vi.fn(), openExternal: vi.fn().mockResolvedValue(undefined), showItemInFolder: vi.fn()},
 	ipcMain: {
 		handle: vi.fn().mockImplementation((channel: string, fn: (e: unknown, p: unknown) => unknown) => {
-			handleCalls.push({channel, fn})
+			handleCalls.push({channel, fn: (e, p) => fn(e ?? trustedEvent, p)})
 		}),
 		removeHandler: vi.fn(),
 		on: vi.fn()
@@ -23,11 +24,21 @@ vi.mock('electron', () => ({
 import {registerFileHandlers} from '@main/ipc/fileHandlers.js'
 import {IPC_CHANNELS} from '@shared/ipc.js'
 import {shell} from 'electron'
+import {registerTrustedTestSender} from '../helpers/trustedIpcEvent.js'
+
+const allowedRoots: string[] = []
 
 beforeEach(() => {
 	handleCalls.length = 0
+	allowedRoots.length = 0
 	vi.clearAllMocks()
-	registerFileHandlers({} as never, {getDependencyDir: vi.fn().mockReturnValue('/tmp/cache')} as never, () => ({}))
+	trustedEvent = registerTrustedTestSender().event
+	registerFileHandlers(
+		{} as never,
+		{getDependencyDir: vi.fn().mockReturnValue('/tmp/cache')} as never,
+		() => ({}),
+		() => allowedRoots
+	)
 })
 
 function openExternalHandler() {
@@ -121,6 +132,7 @@ describe('shell:openFolder IPC validation', () => {
 			expect(shell.openPath).not.toHaveBeenCalled()
 
 			vi.mocked(shell.openPath).mockResolvedValue('')
+			allowedRoots.push(tmpDir)
 			const dirRes = (await call.fn(null, tmpDir)) as {ok: boolean}
 			expect(dirRes.ok).toBe(true)
 			expect(shell.openPath).toHaveBeenCalledWith(tmpDir)

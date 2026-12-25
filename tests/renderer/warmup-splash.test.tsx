@@ -443,4 +443,15 @@ describe('WarmupSplash', () => {
 			vi.useRealTimers()
 		}
 	})
+
+	it('shows Try again and Settings when warmup fails without diagnostics (M-228)', () => {
+		const repairWarmup = vi.fn().mockResolvedValue(undefined)
+		useAppStore.setState({repairWarmup})
+		render(<WarmupSplash initialized={true} warmupBlocking={['yt-dlp']} warmupDiagnostics={null} warmupProgress={null} warmupDownloads={downloadsFor(null)} showGreeting={false} />)
+
+		expect(screen.getByTestId('splash-overlay')).toHaveAttribute('data-state', 'blocked')
+		fireEvent.click(screen.getByRole('button', {name: /try again/i}))
+		expect(repairWarmup).toHaveBeenCalledTimes(1)
+		expect(screen.getByRole('button', {name: /settings/i})).toBeInTheDocument()
+	})
 })

@@ -4,7 +4,7 @@ import {describe, expect, it, vi, beforeEach, afterEach} from 'vite-plus/test'
 import {EventEmitter} from 'node:events'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {ok} from '@shared/result.js'
 import {AUTO_RETRY_BACKOFF_MS} from '@shared/autoRetry.js'
 import type {QueueItem, YtDlpErrorKind} from '@shared/types.js'
@@ -18,8 +18,8 @@ class FakeDownloadService extends EventEmitter {
 	setMaxConcurrent = vi.fn()
 }
 
-function fakeStore(items: QueueItem[] = []): QueueStore {
-	return {load: vi.fn().mockResolvedValue(ok({items, schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+function fakeStore(items: QueueItem[] = []) {
+	return createFakeQueueStore({initialItems: items})
 }
 
 function jobResult(jobId = 'job-1') {
@@ -123,6 +123,43 @@ describe('QueueService — automatic retry', () => {
 
 		expect(qs.snapshot()[0].status).toBe('cancelled')
 		expect(ds.start).toHaveBeenCalledOnce()
+	})
+
+	it('cancel all drops the planned retry of a failed row, for this session and the next', async () => {
+		const saved: {items: QueueItem[]; schedulerPaused: boolean} = {items: [], schedulerPaused: false}
+		const store = createFakeQueueStore()
+		vi.spyOn(store, 'load').mockImplementation(async () => ok(structuredClone(saved)))
+		vi.spyOn(store, 'save').mockImplementation(async (items: QueueItem[], schedulerPaused = false) => {
+			Object.assign(saved, structuredClone({items, schedulerPaused}))
+			return ok(undefined)
+		})
+		const ds = new FakeDownloadService()
+		ds.start.mockResolvedValue(jobResult())
+		const qs = new QueueService(store, ds as unknown as DownloadService)
+		qs.setAutoRetryAttempts(3)
+		qs.add([makeItem({id: 'a', status: 'pending'})])
+		await vi.waitFor(() => expect(ds.start).toHaveBeenCalledOnce())
+		ds.emit('status', failEvent('job-1', 'network'))
+		await flush()
+		// The plan is on disk, so clearing only the timer would leave it there.
+		expect(saved.items[0].retryAt).toBeTruthy()
+
+		await qs.cancel(null)
+
+		expect(qs.snapshot()[0].status).toBe('error')
+		expect(qs.snapshot()[0].retryAt).toBeUndefined()
+		expect(saved.items[0].retryAt).toBeUndefined()
+
+		await vi.advanceTimersByTimeAsync(AUTO_RETRY_BACKOFF_MS[0] * 2)
+		const nextDs = new FakeDownloadService()
+		nextDs.start.mockResolvedValue(jobResult())
+		const nextLaunch = new QueueService(store, nextDs as unknown as DownloadService)
+		nextLaunch.setAutoRetryAttempts(3)
+		await nextLaunch.init()
+		await vi.advanceTimersByTimeAsync(AUTO_RETRY_BACKOFF_MS[0] * 2)
+
+		expect(ds.start).toHaveBeenCalledOnce()
+		expect(nextDs.start).not.toHaveBeenCalled()
 	})
 
 	it('a manual retry clears the schedule and restores the full budget', async () => {

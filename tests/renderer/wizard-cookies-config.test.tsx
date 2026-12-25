@@ -130,6 +130,7 @@ describe('advanced network settings', () => {
 		openSettingsTab()
 
 		fireEvent.change(screen.getByTestId('filename-template-input'), {target: {value: '{uploader} - {title}'}})
+		fireEvent.blur(screen.getByTestId('filename-template-input'))
 
 		await waitFor(() => {
 			expect(mockApi.settings.update).toHaveBeenCalledWith({common: {filenameTemplate: '{uploader} - {title}'}})
@@ -146,6 +147,7 @@ describe('advanced network settings', () => {
 
 		fireEvent.change(screen.getByTestId('filename-template-input'), {target: {value: ''}})
 		fireEvent.click(screen.getByTestId('filename-token-uploader'))
+		fireEvent.blur(screen.getByTestId('filename-template-input'))
 
 		await waitFor(() => {
 			expect(mockApi.settings.update).toHaveBeenCalledWith({common: {filenameTemplate: '{uploader}'}})
@@ -213,6 +215,7 @@ describe('advanced network settings', () => {
 
 		fireEvent.change(screen.getByTestId('filename-template-input'), {target: {value: ''}})
 		fireEvent.click(screen.getByTestId('filename-token-playlist_title'))
+		fireEvent.blur(screen.getByTestId('filename-template-input'))
 
 		await waitFor(() => {
 			expect(mockApi.settings.update).toHaveBeenCalledWith({common: {filenameTemplate: '{playlist_title}'}})

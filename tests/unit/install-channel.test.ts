@@ -4,6 +4,7 @@ const ORIGINAL_PLATFORM = Object.getOwnPropertyDescriptor(process, 'platform')!
 const ORIGINAL_EXEC_PATH = Object.getOwnPropertyDescriptor(process, 'execPath')!
 const ORIGINAL_PORTABLE_ENV = process.env.PORTABLE_EXECUTABLE_FILE
 const ORIGINAL_APPIMAGE_ENV = process.env.APPIMAGE
+const ORIGINAL_APPDIR_ENV = process.env.APPDIR
 
 function setPlatform(value: NodeJS.Platform): void {
 	Object.defineProperty(process, 'platform', {value, configurable: true})
@@ -18,6 +19,7 @@ describe('detectInstallChannel', () => {
 		vi.resetModules()
 		delete process.env.PORTABLE_EXECUTABLE_FILE
 		delete process.env.APPIMAGE
+		delete process.env.APPDIR
 	})
 
 	afterEach(() => {
@@ -32,6 +34,11 @@ describe('detectInstallChannel', () => {
 			delete process.env.APPIMAGE
 		} else {
 			process.env.APPIMAGE = ORIGINAL_APPIMAGE_ENV
+		}
+		if (ORIGINAL_APPDIR_ENV === undefined) {
+			delete process.env.APPDIR
+		} else {
+			process.env.APPDIR = ORIGINAL_APPDIR_ENV
 		}
 		vi.restoreAllMocks()
 	})
@@ -94,16 +101,59 @@ describe('detectInstallChannel', () => {
 		vi.doUnmock('node:fs')
 	})
 
-	it('detects homebrew on darwin when Caskroom directory exists for the given app name', async () => {
+	it('detects scoop when portable unpack runs from %TEMP% with PORTABLE_EXECUTABLE_FILE in scoop apps (M-047)', async () => {
+		setPlatform('win32')
+		setExecPath('C:\\Users\\tester\\AppData\\Local\\Temp\\2xYzAb\\Creelbox.exe')
+		process.env.PORTABLE_EXECUTABLE_FILE = 'C:\\Users\\tester\\Scoop\\Apps\\creelbox\\current\\Creelbox.exe'
+		const {detectInstallChannel} = await import('@main/installChannel.js')
+		expect(detectInstallChannel('creelbox')).toBe('scoop')
+	})
+
+	it('detects scoop in a custom root when manifest.json and install.json sit beside PORTABLE_EXECUTABLE_FILE (M-047)', async () => {
+		setPlatform('win32')
+		setExecPath('C:\\Users\\tester\\AppData\\Local\\Temp\\2xYzAb\\Creelbox.exe')
+		process.env.PORTABLE_EXECUTABLE_FILE = 'D:\\Tools\\custom-scoop\\creelbox\\current\\Creelbox.exe'
+		vi.doMock('node:fs', () => ({default: {existsSync: (p: string) => p === 'D:\\Tools\\custom-scoop\\creelbox\\current\\manifest.json' || p === 'D:\\Tools\\custom-scoop\\creelbox\\current\\install.json'}}))
+		const {detectInstallChannel} = await import('@main/installChannel.js')
+		expect(detectInstallChannel('creelbox')).toBe('scoop')
+		vi.doUnmock('node:fs')
+	})
+
+	it('detects homebrew on darwin only when running from /Applications and Caskroom exists (M-204)', async () => {
 		setPlatform('darwin')
+		setExecPath('/Applications/Creelbox.app/Contents/MacOS/Creelbox')
 		vi.doMock('node:fs', () => ({default: {existsSync: (p: string) => p === '/opt/homebrew/Caskroom/creelbox'}}))
 		const {detectInstallChannel} = await import('@main/installChannel.js')
 		expect(detectInstallChannel('creelbox')).toBe('homebrew')
 		vi.doUnmock('node:fs')
 	})
 
+	it('reports direct on darwin when running outside /Applications even if Homebrew Caskroom exists (M-204)', async () => {
+		setPlatform('darwin')
+		setExecPath('/Users/tester/Downloads/Creelbox.app/Contents/MacOS/Creelbox')
+		vi.doMock('node:fs', () => ({default: {existsSync: (p: string) => p === '/opt/homebrew/Caskroom/creelbox'}}))
+		const {detectInstallChannel} = await import('@main/installChannel.js')
+		expect(detectInstallChannel('creelbox')).toBe('direct')
+		vi.doUnmock('node:fs')
+	})
+
+	it('detects homebrew on darwin from a custom HOMEBREW_PREFIX when running from /Applications (M-204)', async () => {
+		setPlatform('darwin')
+		setExecPath('/Applications/Creelbox.app/Contents/MacOS/Creelbox')
+		vi.stubEnv('HOMEBREW_PREFIX', '/Users/tester/homebrew')
+		vi.doMock('node:fs', () => ({default: {existsSync: (p: string) => p === '/Users/tester/homebrew/Caskroom/creelbox'}}))
+		try {
+			const {detectInstallChannel} = await import('@main/installChannel.js')
+			expect(detectInstallChannel('creelbox')).toBe('homebrew')
+		} finally {
+			vi.unstubAllEnvs()
+			vi.doUnmock('node:fs')
+		}
+	})
+
 	it('uses the supplied app name (not a hardcoded brand) for darwin Caskroom lookup', async () => {
 		setPlatform('darwin')
+		setExecPath('/Applications/Creelbox.app/Contents/MacOS/Creelbox')
 		vi.doMock('node:fs', () => ({default: {existsSync: (p: string) => p === '/opt/homebrew/Caskroom/foobar'}}))
 		const {detectInstallChannel} = await import('@main/installChannel.js')
 		expect(detectInstallChannel('foobar')).toBe('homebrew')
@@ -119,13 +169,45 @@ describe('detectInstallChannel', () => {
 		vi.doUnmock('node:fs')
 	})
 
-	it('detects an AppImage on linux when the runtime sets APPIMAGE', async () => {
-		setPlatform('linux')
-		process.env.APPIMAGE = '/home/tester/Creelbox-linux-x64.AppImage'
-		vi.doMock('node:fs', () => ({default: {existsSync: () => false}}))
-		const {detectInstallChannel} = await import('@main/installChannel.js')
-		expect(detectInstallChannel('creelbox')).toBe('appimage')
-		vi.doUnmock('node:fs')
+	describe('AppImage on linux', () => {
+		// `links` maps a path to what it really is, as realpath would.
+		async function detect({appImage, appDir, exec, links = {}}: {appImage: string; appDir?: string; exec: string; links?: Record<string, string>}): Promise<string> {
+			setPlatform('linux')
+			setExecPath(exec)
+			process.env.APPIMAGE = appImage
+			if (appDir !== undefined) process.env.APPDIR = appDir
+			vi.doMock('node:fs', () => ({default: {existsSync: () => false, realpathSync: (p: string) => links[p] ?? p}}))
+			try {
+				const {detectInstallChannel} = await import('@main/installChannel.js')
+				return detectInstallChannel('creelbox')
+			} finally {
+				vi.doUnmock('node:fs')
+			}
+		}
+
+		it.each([
+			['mounted', '/tmp/.mount_CreelXy12ab', '/tmp/.mount_CreelXy12ab/creelbox'],
+			['mounted, with a trailing slash', '/tmp/.mount_CreelXy12ab/', '/tmp/.mount_CreelXy12ab/creelbox'],
+			['started with --appimage-extract-and-run', '/tmp/appimage_extracted_0a1b', '/tmp/appimage_extracted_0a1b/creelbox'],
+			['in a folder whose name starts with two dots', '/tmp/x', '/tmp/x/..app/creelbox']
+		])('is one when the program runs from its own APPDIR: %s', async (_case, appDir, exec) => {
+			expect(await detect({appImage: '/opt/Creelbox.AppImage', appDir, exec})).toBe('appimage')
+		})
+
+		it('is one when TMPDIR is a link, which the program path has resolved and APPDIR has not', async () => {
+			expect(await detect({appImage: '/opt/Creelbox.AppImage', appDir: '/var/tmp/.mount_Creel', exec: '/data/tmp/.mount_Creel/creelbox', links: {'/var/tmp/.mount_Creel': '/data/tmp/.mount_Creel'}})).toBe('appimage')
+		})
+
+		it.each([
+			['outside the APPDIR', '/tmp/.mount_Other', '/home/u/creelbox/creelbox'],
+			['in a folder that only starts like the APPDIR', '/tmp/.mount_Other', '/tmp/.mount_Other2/creelbox'],
+			['with an APPDIR that climbs out', '/tmp/.mount_Other/..', '/home/u/creelbox/creelbox'],
+			['without an APPDIR', undefined, '/home/u/creelbox/creelbox'],
+			['with an empty APPDIR', '', '/home/u/creelbox/creelbox'],
+			['with a relative APPDIR', '.', '/home/u/creelbox/creelbox']
+		])('is the tarball when APPIMAGE came from another program: %s', async (_case, appDir, exec) => {
+			expect(await detect({appImage: '/opt/Other.AppImage', ...(appDir === undefined ? {} : {appDir}), exec})).toBe('tarball')
+		})
 	})
 
 	it('treats a linux install that is neither Flatpak nor an AppImage as the tarball', async () => {

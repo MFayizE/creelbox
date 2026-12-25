@@ -77,20 +77,26 @@ describe('release asset names', () => {
 		])
 	})
 
-	it('keeps Electron runAsNode enabled for yt-dlp JS runtime smoke', () => {
+	it('keeps Electron runAsNode enabled and closes inspector and file-privilege fuses (M-211)', () => {
 		const config = read('electron-builder.json5')
 
 		expect(config).toContain('"electronFuses"')
 		expect(config).toContain('"runAsNode": true')
 		expect(config).not.toContain('"runAsNode": false')
+		expect(config).toContain('"enableNodeCliInspectArguments": false')
+		expect(config).toContain('"grantFileProtocolExtraPrivileges": false')
 	})
 
-	it('applies Linux Electron fuses before replacing the executable with the no-sandbox wrapper', () => {
+	it('applies Linux Electron fuses before replacing the executable with the conditional sandbox wrapper (M-014)', () => {
 		const afterPack = read('build/afterPack.mjs')
 
 		expect(afterPack).toContain('context.packager.addElectronFuses(context, fuseConfig)')
 		expect(afterPack).toContain('context.packager.config.electronFuses = null')
 		expect(afterPack.indexOf('context.packager.addElectronFuses(context, fuseConfig)')).toBeLessThan(afterPack.indexOf('fs.renameSync(execPath, realBin)'))
+		// Conditional fallback only when unprivileged user namespaces are unavailable.
+		expect(afterPack).toContain('unprivileged_userns_clone')
+		expect(afterPack).toContain('apparmor_restrict_unprivileged_userns')
+		expect(afterPack).toContain('CREELBOX_NO_SANDBOX=1')
 		expect(afterPack).toContain('--no-sandbox')
 	})
 

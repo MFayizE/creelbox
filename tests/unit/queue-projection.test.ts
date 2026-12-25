@@ -8,6 +8,53 @@ function state(queue: QueueItem[] = [], queueTransfers: Record<string, QueueTran
 }
 
 describe('QueueProjection', () => {
+	it('passes on that the queue was not saved, until it is unbound', () => {
+		const heard = new Set<() => void>()
+		const events: QueueProjectionBindings = {
+			onSnapshot: () => vi.fn(),
+			onAdded: () => vi.fn(),
+			onUpdated: () => vi.fn(),
+			onRemoved: () => vi.fn(),
+			onScheduler: () => vi.fn(),
+			onTransfer: () => vi.fn(),
+			onSaveFailed: listener => {
+				heard.add(listener)
+				return () => heard.delete(listener)
+			}
+		}
+		const onSaveFailed = vi.fn()
+		const unbind = bindQueueProjection({events, get: () => state(), set: vi.fn(), schedule: vi.fn(), readSuccessfulDownloadCount: () => 0, onDoneIncrements: vi.fn(), onSaveFailed})
+
+		for (const listener of heard) listener()
+		expect(onSaveFailed).toHaveBeenCalledOnce()
+		unbind()
+		expect(heard.size).toBe(0)
+	})
+
+	it('passes on why waiting rows are held, until it is unbound', () => {
+		const heard = new Set<(event: {reason: 'connection' | 'tool'}) => void>()
+		const none = () => vi.fn()
+		const events: QueueProjectionBindings = {
+			onSnapshot: none,
+			onAdded: none,
+			onUpdated: none,
+			onRemoved: none,
+			onScheduler: none,
+			onTransfer: none,
+			onStartsHeld: listener => {
+				heard.add(listener)
+				return () => heard.delete(listener)
+			}
+		}
+		const onStartsHeld = vi.fn()
+		const unbind = bindQueueProjection({events, get: () => state(), set: vi.fn(), schedule: vi.fn(), readSuccessfulDownloadCount: () => 0, onDoneIncrements: vi.fn(), onStartsHeld})
+
+		for (const listener of heard) listener({reason: 'connection'})
+		expect(onStartsHeld.mock.calls).toEqual([[{reason: 'connection'}]])
+		unbind()
+		expect(heard.size).toBe(0)
+	})
+
 	it('projects snapshots', () => {
 		const patch = projectQueueSnapshot({items: [makeItem({id: 'q1', status: 'done'})], schedulerPaused: false})
 
@@ -19,6 +66,16 @@ describe('QueueProjection', () => {
 
 		expect(patch.schedulerPaused).toBe(true)
 		expect(patch.queue).toHaveLength(1)
+	})
+
+	it('deduplicates snapshot items by id and avoids duplicate rows on add', () => {
+		const first = makeItem({id: 'dup', status: 'pending'})
+		const latest = makeItem({id: 'dup', status: 'running'})
+		const patch = projectQueueSnapshot({items: [first, latest], schedulerPaused: false})
+		expect(patch.queue?.map(item => [item.id, item.status])).toEqual([['dup', 'running']])
+
+		const merged = applyQueueProjectionBatch(state([first]), {removes: new Set(), adds: [{items: [latest], atIdx: 0}], updates: new Map()})
+		expect(merged.queue.map(item => [item.id, item.status])).toEqual([['dup', 'running']])
 	})
 
 	it('applies remove, add, then update in a single batch and counts completed transitions', () => {

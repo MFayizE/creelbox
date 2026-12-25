@@ -37,6 +37,22 @@ describe('resolveNetworkPacing', () => {
 		expect(balanced.sleepRequests).toBe(NETWORK_PACING_PRESET_VALUES.balanced.sleepRequests)
 	})
 
+	it('uses the balanced waits for every custom field left empty', () => {
+		expect(resolveNetworkPacing(common({networkPacingPreset: 'custom'}))).toMatchObject({sleepRequests: 1, sleepInterval: 5, maxSleepInterval: 10, sleepSubtitles: 3})
+		expect(resolveNetworkPacing(common({networkPacingPreset: 'custom', pacingSleepInterval: 7}))).toMatchObject({sleepRequests: 1, sleepInterval: 7, maxSleepInterval: 10, sleepSubtitles: 3})
+	})
+
+	it('keeps a custom zero as no wait instead of filling it in', () => {
+		expect(resolveNetworkPacing(common({networkPacingPreset: 'custom', pacingSleepRequests: 0, pacingSleepSubtitles: 0}))).toMatchObject({sleepRequests: 0, sleepSubtitles: 0})
+	})
+
+	it('never returns a longest pause that yt-dlp would not get', () => {
+		// yt-dlp-bridge drops a maximum below the minimum, and both without a minimum.
+		expect(resolveNetworkPacing(common({networkPacingPreset: 'custom', pacingSleepInterval: 30}))).toMatchObject({sleepInterval: 30, maxSleepInterval: 30})
+		expect(resolveNetworkPacing(common({networkPacingPreset: 'custom', pacingSleepInterval: 30, pacingMaxSleepInterval: 20}))).toMatchObject({sleepInterval: 30, maxSleepInterval: 30})
+		expect(resolveNetworkPacing(common({networkPacingPreset: 'custom', pacingSleepInterval: 0, pacingMaxSleepInterval: 20}))).toMatchObject({sleepInterval: 0, maxSleepInterval: 0})
+	})
+
 	it('falls back to the balanced preset when settings are absent', () => {
 		expect(resolveNetworkPacing(undefined)).toMatchObject(NETWORK_PACING_PRESET_VALUES.balanced)
 		expect(resolveNetworkPacing(null).concurrentFragments).toBeUndefined()

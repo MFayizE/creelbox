@@ -28,7 +28,7 @@ vi.mock('@main/services/ytDlpJsRuntime', async importOriginal => {
 	const actual = await importOriginal<typeof import('@main/services/ytDlpJsRuntime.js')>()
 	return {...actual, probeElectronNodeRuntime: vi.fn()}
 })
-vi.mock('@main/utils/diskSpace', () => ({checkDiskSpace: vi.fn().mockResolvedValue({ok: true, freeBytes: 1e12, requiredBytes: 0})}))
+vi.mock('@main/utils/diskSpace', () => ({checkDiskSpace: vi.fn().mockResolvedValue({ok: true, freeBytes: 1e12, requiredBytes: 0}), directorySizeBytes: vi.fn().mockResolvedValue(0)}))
 vi.mock('@main/services/download/tempDirVisibility.js', async importOriginal => {
 	const actual = await importOriginal<typeof import('@main/services/download/tempDirVisibility.js')>()
 	return {...actual, hideTempDirRoot: vi.fn()}

@@ -14,8 +14,7 @@ import {QueueService} from '@main/services/QueueService.js'
 import {DownloadService} from '@main/services/DownloadService.js'
 import {YtDlp} from '@main/services/YtDlp.js'
 import type {ActiveDownload, PausedDownload} from '@main/services/phases/index.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
-import {ok} from '@shared/result.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {makeItem} from '../shared/fixtures.js'
 
 function deferred(): {promise: Promise<void>; resolve: () => void} {
@@ -26,8 +25,8 @@ function deferred(): {promise: Promise<void>; resolve: () => void} {
 	return {promise, resolve}
 }
 
-function fakeStore(): QueueStore {
-	return {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+function fakeStore() {
+	return createFakeQueueStore()
 }
 
 // `binariesReady` holds every job in "Preparing" (binary setup) until it resolves.

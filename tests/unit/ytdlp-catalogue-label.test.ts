@@ -90,10 +90,14 @@ describe('call rules', () => {
 			['yt_dlp/extractor/facebook.py', 'raise', 'Cannot parse data', 'maybe'],
 			['yt_dlp/extractor/facebook.py', 'raise', 'Could not find player data', 'no'],
 			['yt_dlp/extractor/youtube/_video.py', 'regex', 'title', 'no'],
-			['yt_dlp/extractor/youtube/_video.py', 'raise', 'This video is private', 'maybe']
+			['yt_dlp/extractor/youtube/_video.py', 'raise', 'Members-only content cannot be viewed', 'maybe']
 		] as const)('%s %s %s: account helps %s', (file, kind, template, accountHelps) => {
 			const site = kind === 'regex' ? {kind, call: '_search_regex', template, flags: {fatal: 'yes'}} : {kind, call: 'ExtractorError', template, flags: {expected: 'absent'}}
 			expect(label({...site, file} as Partial<RawSite>).label).toMatchObject({failureKind: 'siteChanged', accountHelps, from: {accountHelps: 'suffix:bugReport'}})
+		})
+
+		it('classifies "This video is private" directly as unavailable with accountHelps maybe (M-192)', () => {
+			expect(label({kind: 'raise', call: 'ExtractorError', template: 'This video is private', flags: {expected: 'absent'}, file: 'yt_dlp/extractor/youtube/_video.py'}).label).toMatchObject({failureKind: 'unavailable', accountHelps: 'maybe', from: {accountHelps: 'pattern:unavailable'}})
 		})
 
 		it('expected=True, or an expected only known at run time, prints no suffix', () => {

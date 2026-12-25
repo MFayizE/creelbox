@@ -25,6 +25,7 @@ export function buildMockAppApi(options: BuildMockOptions = {}): AppApi {
 		app: {
 			warmUp: vi.fn().mockResolvedValue(ok(defaultWarmUp)),
 			cancelWarmup: vi.fn().mockResolvedValue(undefined),
+			getToolsInfo: vi.fn().mockResolvedValue(ok({ytDlp: {source: 'managed', version: '2026.03.17', resolvedPath: '/mock/yt-dlp', customPath: null}, ffmpeg: {source: 'managed', version: 'ffmpeg 7.1', resolvedPath: '/mock/ffmpeg', customPath: null}})),
 			installYtDlpWithHomebrew: vi.fn().mockResolvedValue(ok({installedPath: '/opt/homebrew/bin/yt-dlp'})),
 			installYtDlpWithWinget: vi.fn().mockResolvedValue(ok({installedPath: 'C:\\Users\\mock\\AppData\\Local\\Microsoft\\WinGet\\Links\\yt-dlp.exe'})),
 			installFfmpegWithHomebrew: vi.fn().mockResolvedValue(ok({ffmpegPath: '/opt/homebrew/bin/ffmpeg', ffprobePath: '/opt/homebrew/bin/ffprobe'})),
@@ -59,7 +60,7 @@ export function buildMockAppApi(options: BuildMockOptions = {}): AppApi {
 			pause: vi.fn().mockResolvedValue(ok({paused: true})),
 			resume: vi.fn().mockResolvedValue(ok({resumed: false}))
 		},
-		settings: {get: vi.fn().mockResolvedValue(ok(settings)), update: vi.fn().mockResolvedValue(ok(settings))},
+		settings: {get: vi.fn().mockResolvedValue(ok(settings)), update: vi.fn().mockResolvedValue(ok(settings)), onChanged: vi.fn(() => () => undefined)},
 		hotkey: {getState: vi.fn().mockResolvedValue({ok: true, data: {accelerator: 'CommandOrControl+Shift+D', registered: true}}), testPress: vi.fn().mockResolvedValue(ok(undefined)), rendererReady: vi.fn().mockResolvedValue(ok(undefined))},
 		links: {rendererReady: vi.fn().mockResolvedValue(ok(undefined))},
 		shell: {openFolder: vi.fn().mockResolvedValue(ok({opened: true})), openExternal: vi.fn().mockResolvedValue(ok({opened: true})), openBinariesDir: vi.fn().mockResolvedValue(ok({opened: true}))},
@@ -99,6 +100,8 @@ export function buildMockAppApi(options: BuildMockOptions = {}): AppApi {
 				cancel: vi.fn().mockResolvedValue(ok(undefined)),
 				retry: vi.fn().mockResolvedValue(ok(undefined)),
 				clearCompleted: vi.fn().mockResolvedValue(ok(undefined)),
+				clearFailedAndCancelled: vi.fn().mockResolvedValue(ok(undefined)),
+				undoRemove: vi.fn().mockResolvedValue(ok({restored: 0})),
 				remove: vi.fn().mockResolvedValue(ok(undefined)),
 				replaceProbing: vi.fn((input: {itemId: string; items: QueueItem[]}) => Promise.resolve(ok({ids: input.items.map(item => item.id), skippedAlreadyQueued: 0}))),
 				setLane: vi.fn().mockResolvedValue(ok(undefined)),
@@ -114,7 +117,9 @@ export function buildMockAppApi(options: BuildMockOptions = {}): AppApi {
 				onUpdated: vi.fn().mockReturnValue(() => undefined),
 				onRemoved: vi.fn().mockReturnValue(() => undefined),
 				onScheduler: vi.fn().mockReturnValue(() => undefined),
-				onTransfer: vi.fn().mockReturnValue(() => undefined)
+				onTransfer: vi.fn().mockReturnValue(() => undefined),
+				onSaveFailed: vi.fn().mockReturnValue(() => undefined),
+				onStartsHeld: vi.fn().mockReturnValue(() => undefined)
 			}
 		},
 		explore: {

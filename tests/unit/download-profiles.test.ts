@@ -447,6 +447,21 @@ describe('download profile order', () => {
 		expect(normalized.order).toEqual(['audio-only', 'balanced'])
 	})
 
+	it('keeps the pins through every profile change, and drops only those of a deleted profile', () => {
+		const pinned = ['study-captions', 'audio-only', 'balanced']
+		const withCustom = {...saveDownloadProfileToPrefs(DEFAULT_DOWNLOAD_PROFILES_PREFS, customProfile()), pinned}
+		expect(saveDownloadProfileToPrefs(withCustom, customProfile()).pinned).toEqual(pinned)
+		expect(moveDownloadProfile(withCustom, 'study-captions', 'best-quality').pinned).toEqual(pinned)
+		expect(setDownloadProfileEnabled(withCustom, 'audio-only', false).pinned).toEqual(pinned)
+
+		expect(removeDownloadProfileFromPrefs(withCustom, 'study-captions').pinned).toEqual(['audio-only', 'balanced'])
+	})
+
+	it('leaves absent pins absent, and no pins empty', () => {
+		expect(normalizeDownloadProfilesPrefs(DEFAULT_DOWNLOAD_PROFILES_PREFS)).not.toHaveProperty('pinned')
+		expect(normalizeDownloadProfilesPrefs({...DEFAULT_DOWNLOAD_PROFILES_PREFS, pinned: []}).pinned).toEqual([])
+	})
+
 	it('leaves the order alone for an unknown profile or a drop on itself', () => {
 		expect(moveDownloadProfile(DEFAULT_DOWNLOAD_PROFILES_PREFS, 'gone', 'balanced').order).toBeUndefined()
 		expect(moveDownloadProfile(DEFAULT_DOWNLOAD_PROFILES_PREFS, 'balanced', 'gone').order).toBeUndefined()

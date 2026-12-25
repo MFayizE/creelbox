@@ -212,14 +212,14 @@ describe('ExploreSessionService cookies', () => {
 		expect(await makeService().readCookies(YOUTUBE)).toEqual([{name: 'a', value: '1', domain: '.youtube.com', hostOnly: false, path: '/', secure: false, httpOnly: false, session: false}])
 	})
 
-	it('reads every cookie but the Google and YouTube account cookies for another site', async () => {
+	it('reads only the target site cookies (and excludes other sites and Google/YouTube account cookies) (M-037)', async () => {
 		fakeSession.cookies.get.mockResolvedValue([
 			{name: 'a', value: '1', domain: '.youtube.com'},
 			{name: 'b', value: '2', domain: 'accounts.google.com'},
 			{name: 'c', value: '3', domain: '.vimeo.com'},
 			{name: 'd', value: '4', domain: '.vimeocdn.com'}
 		])
-		expect((await makeService().readCookies(VIMEO)).map(c => c.name)).toEqual(['c', 'd'])
+		expect((await makeService().readCookies(VIMEO)).map(c => c.name)).toEqual(['c'])
 	})
 
 	it('seeds fixture cookies into the partition', async () => {

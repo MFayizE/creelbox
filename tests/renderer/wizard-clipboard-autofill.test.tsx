@@ -245,7 +245,7 @@ describe('several links in the deck', () => {
 		fireEvent.change(screen.getByTestId('profiles-main-input'), {target: {value: 'https://example.com/one, https://example.com/two'}})
 
 		expect(screen.getByTestId('deck-batch-summary')).toHaveTextContent('Ready 2')
-		expect(screen.getByTestId('deck-mode-batch')).toHaveAttribute('aria-selected', 'true')
+		expect(screen.getByTestId('deck-mode-batch')).toHaveAttribute('aria-pressed', 'true')
 	})
 
 	it('counts what it will pull and says what it dropped', () => {

@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import {describe, expect, it} from 'vite-plus/test'
-import {decideCloseAction, decideRendererCrashAction, normalizeCloseBehavior} from '@main/windowLifecycle.js'
+import {decideCloseAction, decideRendererCrashAction, normalizeCloseBehavior, revealMainWindow} from '@main/windowLifecycle.js'
 
 describe('decideCloseAction — no tray (darwin or tray init failed)', () => {
 	it('darwin + no downloads → allow', () => {
@@ -22,6 +22,11 @@ describe('decideCloseAction — no tray (darwin or tray init failed)', () => {
 
 	it('linux without tray + running → warn-and-quit', () => {
 		expect(decideCloseAction({platform: 'linux', hasTray: false, closeBehavior: 'ask', runningCount: 3})).toBe('warn-and-quit')
+	})
+
+	it('linux without tray + closeBehavior=tray → minimize instead of hiding invisibly (M-071)', () => {
+		expect(decideCloseAction({platform: 'linux', hasTray: false, closeBehavior: 'tray', runningCount: 0})).toBe('minimize')
+		expect(decideCloseAction({platform: 'linux', hasTray: false, closeBehavior: 'tray', runningCount: 2})).toBe('minimize')
 	})
 })
 
@@ -62,6 +67,28 @@ describe('decideCloseAction — tray present', () => {
 		expect(normalizeCloseBehavior('tray')).toBe('tray')
 		expect(normalizeCloseBehavior('quit')).toBe('quit')
 		expect(normalizeCloseBehavior('ask')).toBe('ask')
+	})
+})
+
+describe('revealMainWindow', () => {
+	function reveal(minimized: boolean, headless: boolean): string[] {
+		const calls: string[] = []
+		revealMainWindow({isMinimized: () => minimized, restore: () => calls.push('restore'), show: () => calls.push('show'), focus: () => calls.push('focus')}, {headless})
+		return calls
+	}
+
+	it('shows and focuses a window hidden in the tray', () => {
+		// Also a minimized one on Wayland, which reports isMinimized() as false.
+		expect(reveal(false, false)).toEqual(['show', 'focus'])
+	})
+
+	it('restores, shows and focuses a minimized window', () => {
+		expect(reveal(true, false)).toEqual(['restore', 'show', 'focus'])
+	})
+
+	it('leaves a headless window hidden and without focus', () => {
+		expect(reveal(false, true)).toEqual([])
+		expect(reveal(true, true)).toEqual([])
 	})
 })
 

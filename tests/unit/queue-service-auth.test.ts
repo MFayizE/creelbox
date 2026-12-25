@@ -7,6 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {QueueService} from '@main/services/QueueService.js'
 import {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {queueItemSchema} from '@shared/queueItemSchema.js'
 import {ok} from '@shared/result.js'
 import {makeItem} from '../shared/fixtures.js'
@@ -23,8 +24,8 @@ class FakeDownloadService extends EventEmitter {
 	resume = vi.fn()
 }
 
-function fakeStore(): QueueStore {
-	return {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+function fakeStore() {
+	return createFakeQueueStore()
 }
 
 function jobResult(jobId = 'job-1') {
@@ -152,7 +153,11 @@ describe('QueueService — identity of a started job (R17)', () => {
 describe('QueueService — download-time escalation', () => {
 	it('persists auth on signingInWithExplore before the status event returns', async () => {
 		const snapshots: QueueItem[][] = []
-		const store = {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: false})), save: vi.fn((items: QueueItem[]) => Promise.resolve(void snapshots.push(structuredClone(items))))} as unknown as QueueStore
+		const store = createFakeQueueStore()
+		vi.spyOn(store, 'save').mockImplementation(items => {
+			snapshots.push(structuredClone(items))
+			return Promise.resolve(ok(undefined))
+		})
 		const ds = new FakeDownloadService()
 		ds.start.mockResolvedValue(jobResult('job-1'))
 		const qs = new QueueService(store, ds as unknown as DownloadService)
@@ -168,7 +173,11 @@ describe('QueueService — download-time escalation', () => {
 
 	it('pins a row anonymous on retryingWithoutSignIn before the status event returns, so a retry never starts it signed in', async () => {
 		const snapshots: QueueItem[][] = []
-		const store = {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: false})), save: vi.fn((items: QueueItem[]) => Promise.resolve(void snapshots.push(structuredClone(items))))} as unknown as QueueStore
+		const store = createFakeQueueStore()
+		vi.spyOn(store, 'save').mockImplementation(items => {
+			snapshots.push(structuredClone(items))
+			return Promise.resolve(ok(undefined))
+		})
 		const ds = new FakeDownloadService()
 		ds.start.mockResolvedValue(jobResult('job-1'))
 		const qs = new QueueService(store, ds as unknown as DownloadService)

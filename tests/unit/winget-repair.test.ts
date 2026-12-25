@@ -29,14 +29,18 @@ function onPath(found: Record<string, string>): void {
 const LINKS_FFMPEG = path.join(LINKS, 'ffmpeg.exe')
 const LINKS_FFPROBE = path.join(LINKS, 'ffprobe.exe')
 
+function isRegExe(file: string): boolean {
+	return path.win32.basename(file).toLowerCase() === 'reg.exe' && path.win32.isAbsolute(file)
+}
+
 function wingetArgs(): string[][] {
-	return execFileMock.mock.calls.filter(call => call[0] !== 'reg.exe').map(call => call[1] as string[])
+	return execFileMock.mock.calls.filter(call => !isRegExe(String(call[0]))).map(call => call[1] as string[])
 }
 
 // What `reg query <key> /v Path` prints, keyed by hive.
 function registryPath(paths: {user?: string; machine?: string}): void {
 	execFileMock.mockImplementation((file: string, args: string[], _opts: unknown, cb: ExecCallback) => {
-		if (file !== 'reg.exe') return cb(null, {stdout: '', stderr: ''})
+		if (!isRegExe(file)) return cb(null, {stdout: '', stderr: ''})
 		const value = args[1]?.startsWith('HKCU') ? paths.user : paths.machine
 		if (value === undefined) return cb(Object.assign(new Error('value not found'), {code: 1}))
 		cb(null, {stdout: `\r\n${args[1]}\r\n    Path    REG_EXPAND_SZ    ${value}\r\n\r\n`, stderr: ''})

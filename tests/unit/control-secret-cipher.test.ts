@@ -7,48 +7,54 @@ import {e2eTestSecretCipher, type SafeStorage, safeStorageCipher, safeStorageEnc
 // really encrypts, and a marked test cipher in unpackaged E2E runs only.
 
 function fakeSafeStorage(overrides: Partial<SafeStorage> = {}): SafeStorage {
-	return {isEncryptionAvailable: () => true, getSelectedStorageBackend: () => 'gnome_libsecret', encryptString: plain => Buffer.from(`enc:${plain}`), decryptString: data => data.toString('utf8').replace(/^enc:/, ''), ...overrides}
+	return {
+		isAsyncEncryptionAvailable: () => Promise.resolve(true),
+		getSelectedStorageBackend: () => 'gnome_libsecret',
+		encryptStringAsync: plain => Promise.resolve(Buffer.from(`enc:${plain}`)),
+		decryptStringAsync: data => Promise.resolve({result: data.toString('utf8').replace(/^enc:/, ''), shouldReEncrypt: false}),
+		...overrides
+	}
 }
 
 describe('safeStorageEncrypts', () => {
-	it('counts safeStorage only when it is available and, on Linux, not the hard-coded basic_text key', () => {
-		expect(safeStorageEncrypts(fakeSafeStorage(), 'darwin')).toBe(true)
-		expect(safeStorageEncrypts(fakeSafeStorage(), 'win32')).toBe(true)
-		expect(safeStorageEncrypts(fakeSafeStorage(), 'linux')).toBe(true)
-		expect(safeStorageEncrypts(fakeSafeStorage({isEncryptionAvailable: () => false}), 'darwin')).toBe(false)
-		expect(safeStorageEncrypts(fakeSafeStorage({isEncryptionAvailable: () => false}), 'linux')).toBe(false)
-		expect(safeStorageEncrypts(fakeSafeStorage({getSelectedStorageBackend: () => 'basic_text'}), 'linux')).toBe(false)
-		expect(safeStorageEncrypts(fakeSafeStorage({getSelectedStorageBackend: () => 'kwallet6'}), 'linux')).toBe(true)
+	it('counts safeStorage only when it is available and, on Linux, not the hard-coded basic_text key', async () => {
+		await expect(safeStorageEncrypts(fakeSafeStorage(), 'darwin')).resolves.toBe(true)
+		await expect(safeStorageEncrypts(fakeSafeStorage(), 'win32')).resolves.toBe(true)
+		await expect(safeStorageEncrypts(fakeSafeStorage(), 'linux')).resolves.toBe(true)
+		await expect(safeStorageEncrypts(fakeSafeStorage({isAsyncEncryptionAvailable: () => Promise.resolve(false)}), 'darwin')).resolves.toBe(false)
+		await expect(safeStorageEncrypts(fakeSafeStorage({isAsyncEncryptionAvailable: () => Promise.resolve(false)}), 'linux')).resolves.toBe(false)
+		await expect(safeStorageEncrypts(fakeSafeStorage({getSelectedStorageBackend: () => 'basic_text'}), 'linux')).resolves.toBe(false)
+		await expect(safeStorageEncrypts(fakeSafeStorage({getSelectedStorageBackend: () => 'kwallet6'}), 'linux')).resolves.toBe(true)
 	})
 
-	it('asks for the Linux backend only on Linux', () => {
+	it('asks for the Linux backend only on Linux', async () => {
 		const getSelectedStorageBackend = vi.fn(() => 'basic_text' as const)
-		expect(safeStorageEncrypts(fakeSafeStorage({getSelectedStorageBackend}), 'darwin')).toBe(true)
+		await expect(safeStorageEncrypts(fakeSafeStorage({getSelectedStorageBackend}), 'darwin')).resolves.toBe(true)
 		expect(getSelectedStorageBackend).not.toHaveBeenCalled()
 	})
 })
 
 describe('safeStorageCipher', () => {
-	it('touches safeStorage only when used', () => {
-		const isEncryptionAvailable = vi.fn(() => true)
-		const cipher = safeStorageCipher(fakeSafeStorage({isEncryptionAvailable}), 'linux')
-		expect(isEncryptionAvailable).not.toHaveBeenCalled()
-		expect(cipher.available()).toBe(true)
-		expect(cipher.decrypt(cipher.encrypt('secret'))).toBe('secret')
+	it('touches safeStorage only when used', async () => {
+		const isAsyncEncryptionAvailable = vi.fn(() => Promise.resolve(true))
+		const cipher = safeStorageCipher(fakeSafeStorage({isAsyncEncryptionAvailable}), 'linux')
+		expect(isAsyncEncryptionAvailable).not.toHaveBeenCalled()
+		await expect(cipher.available()).resolves.toBe(true)
+		await expect(cipher.decrypt(await cipher.encrypt('secret'))).resolves.toBe('secret')
 	})
 
-	it('refuses to encrypt with the basic_text key', () => {
+	it('refuses to encrypt with the basic_text key', async () => {
 		const cipher = safeStorageCipher(fakeSafeStorage({getSelectedStorageBackend: () => 'basic_text'}), 'linux')
-		expect(cipher.available()).toBe(false)
-		expect(() => cipher.encrypt('secret')).toThrow()
+		await expect(cipher.available()).resolves.toBe(false)
+		await expect(cipher.encrypt('secret')).rejects.toThrow()
 	})
 })
 
 describe('e2eTestSecretCipher', () => {
-	it('round-trips, and refuses data it did not make', () => {
-		expect(e2eTestSecretCipher.available()).toBe(true)
-		const data = e2eTestSecretCipher.encrypt('secret')
-		expect(e2eTestSecretCipher.decrypt(data)).toBe('secret')
-		expect(() => e2eTestSecretCipher.decrypt(Buffer.from('secret'))).toThrow()
+	it('round-trips, and refuses data it did not make', async () => {
+		await expect(e2eTestSecretCipher.available()).resolves.toBe(true)
+		const data = await e2eTestSecretCipher.encrypt('secret')
+		await expect(e2eTestSecretCipher.decrypt(data)).resolves.toBe('secret')
+		await expect(e2eTestSecretCipher.decrypt(Buffer.from('secret'))).rejects.toThrow()
 	})
 })

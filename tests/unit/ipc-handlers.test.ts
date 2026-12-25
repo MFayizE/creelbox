@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 // Capture every ipcMain.handle / removeHandler call so tests can introspect.
+let activeMainWebContents: {mainFrame: {url: string}} | null = null
 const handleCalls: {channel: string; fn: (e: unknown, payload: unknown) => unknown}[] = []
 const removeHandlerCalls: string[] = []
 
@@ -12,9 +13,10 @@ vi.mock('electron', () => ({
 	app: {getName: vi.fn().mockReturnValue('creelbox'), getVersion: vi.fn().mockReturnValue('1.0.0'), getPath: vi.fn().mockReturnValue('/tmp')},
 	dialog: {showOpenDialog: vi.fn()},
 	shell: {openPath: vi.fn(), openExternal: vi.fn(), showItemInFolder: vi.fn()},
+	session: {defaultSession: {setProxy: vi.fn().mockResolvedValue(undefined), closeAllConnections: vi.fn().mockResolvedValue(undefined), webRequest: {onBeforeRequest: vi.fn()}}},
 	ipcMain: {
 		handle: vi.fn().mockImplementation((channel: string, fn: (e: unknown, payload: unknown) => unknown) => {
-			handleCalls.push({channel, fn})
+			handleCalls.push({channel, fn: (e, payload) => fn(e ?? {sender: activeMainWebContents, senderFrame: activeMainWebContents?.mainFrame}, payload)})
 		}),
 		removeHandler: vi.fn().mockImplementation((channel: string) => {
 			removeHandlerCalls.push(channel)
@@ -40,10 +42,13 @@ class FakeDownloadService extends EventEmitter {
 function makeDeps() {
 	const downloadService = new FakeDownloadService()
 	const probeService = Object.assign(new EventEmitter(), {probe: vi.fn(), cancelInFlight: vi.fn()})
-	const mainWindow = {isDestroyed: vi.fn().mockReturnValue(false), webContents: {send: vi.fn()}, minimize: vi.fn(), maximize: vi.fn(), unmaximize: vi.fn(), close: vi.fn(), isMaximized: vi.fn().mockReturnValue(false)}
+	const webContents = {send: vi.fn(), on: vi.fn(), mainFrame: {url: 'file:///app/index.html'}}
+	activeMainWebContents = webContents
+	const mainWindow = {isDestroyed: vi.fn().mockReturnValue(false), webContents, minimize: vi.fn(), maximize: vi.fn(), unmaximize: vi.fn(), close: vi.fn(), isMaximized: vi.fn().mockReturnValue(false)}
 	const queueService = Object.assign(new EventEmitter(), {
 		add: vi.fn().mockReturnValue({ok: true, data: {ids: []}}),
 		replaceProbing: vi.fn((input: {items: {id: string}[]}) => ({ok: true, data: {ids: input.items.map(item => item.id)}})),
+		snapshot: vi.fn().mockReturnValue([]),
 		onProbeAbort: vi.fn(),
 		setTitleBackfillProbe: vi.fn(),
 		start: vi.fn().mockResolvedValue({ok: true, data: undefined}),
@@ -722,6 +727,58 @@ describe('registerIpcHandlers', () => {
 				vi.mocked(app.getPath).mockReturnValue('/tmp')
 				await fs.rm(tempDir, {force: true, recursive: true})
 			}
+		})
+
+		it('shell:openFolder rejects relative, UNC, null-byte, and disallowed folders, and opens allowed download folders', async () => {
+			const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-open-folder-'))
+			const disallowed = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-disallowed-'))
+			const deps = makeDeps()
+			deps._raw.settingsStore.getSync.mockReturnValue({common: {cookiesMode: 'off', defaultOutputDir: tempDir}, profiles: {active: {kind: 'builtin', id: 'balanced'}}})
+			registerIpcHandlers(deps)
+			const handler = findCall(IPC_CHANNELS.shellOpenFolder)!.fn
+			vi.mocked(shell.openPath).mockResolvedValue('')
+
+			try {
+				expect(((await handler(null, './relative')) as {ok: boolean}).ok).toBe(false)
+				expect(((await handler(null, '\\\\evil\\share\\folder')) as {ok: boolean}).ok).toBe(false)
+				expect(((await handler(null, `${tempDir}\0evil`)) as {ok: boolean}).ok).toBe(false)
+				expect(((await handler(null, disallowed)) as {ok: boolean}).ok).toBe(false)
+				expect(shell.openPath).not.toHaveBeenCalled()
+
+				expect((await handler(null, tempDir)) as {ok: boolean}).toEqual({ok: true, data: {opened: true}})
+				expect(shell.openPath).toHaveBeenCalledWith(tempDir)
+			} finally {
+				await fs.rm(tempDir, {recursive: true, force: true})
+				await fs.rm(disallowed, {recursive: true, force: true})
+			}
+		})
+
+		it('settings:update rejects unapproved executable paths, accepts dialog-approved paths, and allows clearing', async () => {
+			const deps = makeDeps()
+			deps._raw.settingsStore.get.mockResolvedValue({common: {binaryOverrides: {}}, playlist: {}, profiles: {active: {kind: 'builtin', id: 'balanced'}, custom: [], overrides: []}})
+			deps._raw.settingsStore.update.mockImplementation(async (patch: {common?: Record<string, unknown>}) => ({common: {...patch.common}, playlist: {}, profiles: {active: {kind: 'builtin', id: 'balanced'}, custom: [], overrides: []}}))
+			registerIpcHandlers(deps)
+
+			const updateHandler = findCall(IPC_CHANNELS.settingsUpdate)!.fn
+			const chooseHandler = findCall(IPC_CHANNELS.dialogChooseExecutable)!.fn
+			const evilPath = process.platform === 'win32' ? 'C:\\Windows\\System32\\cmd.exe' : '/bin/sh'
+			const pickedPath = process.platform === 'win32' ? 'C:\\Tools\\yt-dlp.exe' : '/usr/local/bin/yt-dlp'
+
+			// Unapproved path rejected before touching SettingsStore.
+			const rejected = (await updateHandler(null, {common: {binaryOverrides: {ytDlp: evilPath}}})) as {ok: boolean}
+			expect(rejected.ok).toBe(false)
+			expect(deps._raw.settingsStore.update).not.toHaveBeenCalled()
+
+			// Dialog-approved path accepted.
+			vi.mocked(dialog.showOpenDialog).mockResolvedValueOnce({canceled: false, filePaths: [pickedPath]})
+			const picked = (await chooseHandler(null, 'yt-dlp')) as {ok: boolean; data?: {path: string | null}}
+			expect(picked).toEqual({ok: true, data: {path: pickedPath}})
+			const accepted = (await updateHandler(null, {common: {binaryOverrides: {ytDlp: pickedPath}}})) as {ok: boolean}
+			expect(accepted.ok).toBe(true)
+
+			// Clearing back to default accepted without dialog approval.
+			const cleared = (await updateHandler(null, {common: {binaryOverrides: {ytDlp: undefined}}})) as {ok: boolean}
+			expect(cleared.ok).toBe(true)
 		})
 	})
 })

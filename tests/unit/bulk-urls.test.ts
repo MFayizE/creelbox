@@ -259,3 +259,47 @@ describe('deriveBulkUrlLabel', () => {
 		expect(deriveBulkUrlLabel('https://example.com/a/b?token=secret')).toBe('example.com/a/b')
 	})
 })
+
+describe('IMP-030 — balanced parens, video hosts, @handles, ReDoS & 8192-char cap', () => {
+	it('preserves balanced closing parentheses belonging to a URL while stripping unmatched outer wrappers', () => {
+		const res = parseBulkUrls('https://en.wikipedia.org/wiki/Example_(video) (https://vimeo.com/123)')
+		expect(res.accepted.map(item => item.url)).toEqual(['https://en.wikipedia.org/wiki/Example_(video)', 'https://vimeo.com/123'])
+	})
+
+	it('preserves known video host URLs and @handle segments ending in non-media extensions while filtering genuine static files', () => {
+		const res = parseBulkUrls(['https://www.youtube.com/@creator.pdf', 'https://vimeo.com/video.jpg', 'https://cdn.example.com/static/poster.png', 'https://example.com/docs/manual.pdf'].join('\n'))
+		expect(res.accepted.map(item => item.url)).toEqual(['https://www.youtube.com/@creator.pdf', 'https://vimeo.com/video.jpg'])
+		expect(res.nonMediaCount).toBe(2)
+	})
+
+	it('skips oversized URLs exceeding 8192 characters without stalling', () => {
+		const huge = `https://example.com/${'a'.repeat(10_000)}`
+		const res = parseBulkUrls(huge)
+		expect(res.accepted).toHaveLength(0)
+		expect(res.invalidCount).toBe(1)
+	})
+
+	it('parses 128 KB adversarial punctuation/separator inputs linearly (< 50 ms)', () => {
+		const inputs = [`https://example.com/${','.repeat(128 * 1024)}`, `https://example.com/${';'.repeat(128 * 1024)}`, `https://example.com/${"'".repeat(128 * 1024)}`, `https://example.com/${'a'.repeat(128 * 1024)}`]
+		for (const input of inputs) {
+			const start = performance.now()
+			parseBulkUrls(input)
+			expect(performance.now() - start).toBeLessThan(50)
+		}
+	})
+
+	it('parses 500 known links + 1 new link quickly with cleanUrl memoization (< 200 ms paste, < 50 ms incremental)', () => {
+		const list = Array.from({length: 500}, (_, i) => `https://www.youtube.com/watch?v=vid${String(i).padStart(7, '0')}&si=tok${i}`).join('\n')
+		const pasteStart = performance.now()
+		const first = parseBulkUrls(list)
+		const pasteMs = performance.now() - pasteStart
+		expect(first.accepted).toHaveLength(500)
+		expect(pasteMs).toBeLessThan(200)
+
+		const incStart = performance.now()
+		const second = parseBulkUrls(`${list}\nhttps://www.youtube.com/watch?v=vidNEW0001`)
+		const incMs = performance.now() - incStart
+		expect(second.accepted).toHaveLength(501)
+		expect(incMs).toBeLessThan(50)
+	})
+})

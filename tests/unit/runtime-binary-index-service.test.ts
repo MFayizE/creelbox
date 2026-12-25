@@ -221,4 +221,96 @@ describe('RuntimeBinaryIndexService', () => {
 		await expect(svc.candidatesFor('yt-dlp', AbortSignal.abort())).resolves.toEqual(bundled.entries)
 		await expect(svc.candidatesFor('yt-dlp')).resolves.toEqual([entry, ...bundled.entries])
 	})
+
+	it('never falls back to the unsigned upstream source when a remote index has an invalid signature (M-044)', async () => {
+		const keys = keyPair()
+		const index: RuntimeBinaryIndex = {schemaVersion: 2, generatedAt: '2026-06-12T00:00:00.000Z', entries: [entry]}
+		const payload = signed(index, keys.privateKeyPem)
+		const bundled: RuntimeBinaryIndex = {schemaVersion: 2, generatedAt: '2026-01-01T00:00:00.000Z', entries: [{...entry, version: 'bundled', sha256: 'b'.repeat(64)}]}
+		const upstreamLoad = vi.fn().mockResolvedValue({schemaVersion: 2, generatedAt: '2026-06-15T00:00:00.000Z', entries: [{...entry, version: 'unsigned', sha256: 'c'.repeat(64)}]})
+		const svc = new RuntimeBinaryIndexService(await tempDir(), {
+			publicKeyPem: keys.publicKeyPem,
+			remoteIndexUrl: 'https://updates.example/runtime-index-v2.json',
+			remoteSignatureUrl: 'https://updates.example/runtime-index-v2.sig',
+			bundledIndex: bundled,
+			upstream: {load: upstreamLoad} as never,
+			fetchText: async url => (url.endsWith('.sig') ? payload.signature : JSON.stringify({...index, generatedAt: '2026-06-13T00:00:00.000Z'}))
+		})
+
+		await expect(svc.candidatesFor('yt-dlp')).resolves.toEqual(bundled.entries)
+		expect(svc.selectedSource()).toBe('bundled')
+		expect(upstreamLoad).not.toHaveBeenCalled()
+	})
+
+	it('refuses a signed remote index older than last-known-good (anti-rollback, M-200)', async () => {
+		const keys = keyPair()
+		const newer: RuntimeBinaryIndex = {schemaVersion: 2, generatedAt: '2026-06-12T00:00:00.000Z', entries: [entry]}
+		const older: RuntimeBinaryIndex = {schemaVersion: 2, generatedAt: '2026-05-01T00:00:00.000Z', entries: [{...entry, version: '2026.05.01', sha256: 'd'.repeat(64)}]}
+		const newerPayload = signed(newer, keys.privateKeyPem)
+		const olderPayload = signed(older, keys.privateKeyPem)
+		const userData = await tempDir()
+		const manifestDir = path.join(userData, 'runtime-cache', 'manifests')
+		await fs.mkdir(manifestDir, {recursive: true})
+		await fs.writeFile(path.join(manifestDir, 'runtime-index-v2.json'), newerPayload.raw)
+		await fs.writeFile(path.join(manifestDir, 'runtime-index-v2.sig'), newerPayload.signature)
+		const upstreamLoad = vi.fn().mockResolvedValue(null)
+
+		const svc = new RuntimeBinaryIndexService(userData, {
+			publicKeyPem: keys.publicKeyPem,
+			remoteIndexUrl: 'https://updates.example/runtime-index-v2.json',
+			remoteSignatureUrl: 'https://updates.example/runtime-index-v2.sig',
+			bundledIndex: {schemaVersion: 2, generatedAt: '2026-01-01T00:00:00.000Z', entries: []},
+			upstream: {load: upstreamLoad} as never,
+			fetchText: async url => (url.endsWith('.sig') ? olderPayload.signature : olderPayload.raw)
+		})
+
+		await expect(svc.candidatesFor('yt-dlp')).resolves.toEqual([entry])
+		expect(svc.selectedSource()).toBe('last-known-good')
+		expect(upstreamLoad).not.toHaveBeenCalled()
+	})
+
+	it('rejects a remote index exceeding 1 MB (M-200)', async () => {
+		const keys = keyPair()
+		const oversized = 'x'.repeat(1024 * 1024 + 1)
+		const bundled: RuntimeBinaryIndex = {schemaVersion: 2, generatedAt: '2026-01-01T00:00:00.000Z', entries: [{...entry, version: 'bundled', sha256: 'b'.repeat(64)}]}
+		const upstreamLoad = vi.fn().mockResolvedValue(null)
+		const svc = new RuntimeBinaryIndexService(await tempDir(), {
+			publicKeyPem: keys.publicKeyPem,
+			remoteIndexUrl: 'https://updates.example/runtime-index-v2.json',
+			remoteSignatureUrl: 'https://updates.example/runtime-index-v2.sig',
+			bundledIndex: bundled,
+			upstream: {load: upstreamLoad} as never,
+			fetchText: async url => (url.endsWith('.sig') ? 'AAAA' : oversized)
+		})
+
+		await expect(svc.candidatesFor('yt-dlp')).resolves.toEqual(bundled.entries)
+		expect(svc.selectedSource()).toBe('bundled')
+		expect(upstreamLoad).not.toHaveBeenCalled()
+	})
+
+	it('falls back quickly to last-known-good when remote stalls (M-227)', async () => {
+		const keys = keyPair()
+		const index: RuntimeBinaryIndex = {schemaVersion: 2, generatedAt: '2026-06-12T00:00:00.000Z', entries: [entry]}
+		const payload = signed(index, keys.privateKeyPem)
+		const userData = await tempDir()
+		const manifestDir = path.join(userData, 'runtime-cache', 'manifests')
+		await fs.mkdir(manifestDir, {recursive: true})
+		await fs.writeFile(path.join(manifestDir, 'runtime-index-v2.json'), payload.raw)
+		await fs.writeFile(path.join(manifestDir, 'runtime-index-v2.sig'), payload.signature)
+		let receivedSignal: AbortSignal | undefined
+		const svc = new RuntimeBinaryIndexService(userData, {
+			publicKeyPem: keys.publicKeyPem,
+			remoteIndexUrl: 'https://updates.example/runtime-index-v2.json',
+			remoteSignatureUrl: 'https://updates.example/runtime-index-v2.sig',
+			bundledIndex: {schemaVersion: 2, generatedAt: '2026-01-01T00:00:00.000Z', entries: []},
+			fetchText: async (_url, signal) => {
+				receivedSignal = signal
+				throw new Error('timed out')
+			}
+		})
+
+		await expect(svc.candidatesFor('yt-dlp')).resolves.toEqual([entry])
+		expect(svc.selectedSource()).toBe('last-known-good')
+		expect(receivedSignal).toBeDefined()
+	})
 })

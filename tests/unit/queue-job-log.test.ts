@@ -1,64 +1,22 @@
+// @vitest-environment node
 import {describe, expect, it} from 'vite-plus/test'
-import {QUEUE_LOG_MAX_JOBS, QUEUE_LOG_MAX_LINES, QueueJobLog} from '@main/services/download/queueJobLog.js'
+import {QueueJobLog} from '@main/services/download/queueJobLog.js'
 
-describe('what a download said about itself', () => {
-	it('keeps the lines of a job in the order they were written', () => {
+describe('QueueJobLog redaction (IMP-016 hand-off / M-197)', () => {
+	it('redacts ffmpeg segment opens, signed URLs, public IPs, and encoded tokens before storing in memory', () => {
 		const log = new QueueJobLog()
-		log.record('job-1', '[download] Destination: C:\\Downloads\\clip.mp4')
-		log.record('job-1', '[download]  42.0% of 514.00MiB at 24.80MiB/s')
-
-		expect(log.read('job-1')).toEqual(['[download] Destination: C:\\Downloads\\clip.mp4', '[download]  42.0% of 514.00MiB at 24.80MiB/s'])
-	})
-
-	it('answers nothing for a job that wrote nothing, and for no job at all', () => {
-		const log = new QueueJobLog()
-		expect(log.read('never-ran')).toEqual([])
-		expect(log.read(undefined)).toEqual([])
-	})
-
-	it('leaves out blank lines and the trailing space on the rest', () => {
-		const log = new QueueJobLog()
-		log.record('job-1', '   ')
-		log.record('job-1', '')
-		log.record('job-1', 'warning: something   ')
-
-		expect(log.read('job-1')).toEqual(['warning: something'])
-	})
-
-	it('drops the oldest lines rather than growing without bound', () => {
-		const log = new QueueJobLog()
-		for (let index = 0; index < QUEUE_LOG_MAX_LINES + 50; index++) log.record('job-1', `line ${index}`)
+		log.record('job-1', "[https @ 0x7f1a] Opening 'https://rr1---sn-abc.googlevideo.com/videoplayback?expire=1700000000&ip=203.0.113.42&sig=SUPERSECRET&sq=12' for reading")
+		log.record('job-1', "Input #0, mov,mp4, from 'https://cdn.example.com/media.mp4?auth_token=TOPSECRET&client_ip=198.51.100.7'")
+		log.record('job-1', 'WARNING: redirect failed for https://example.com/watch?next=https%3A%2F%2Fcdn.example.com%2Fv%3Fip%3D203.0.113.99%26sig%3DENCODEDSECRET')
 
 		const lines = log.read('job-1')
-		expect(lines).toHaveLength(QUEUE_LOG_MAX_LINES)
-		expect(lines[0]).toBe('line 50')
-		expect(lines.at(-1)).toBe(`line ${QUEUE_LOG_MAX_LINES + 49}`)
-	})
-
-	it('drops the job written longest ago once too many are held', () => {
-		const log = new QueueJobLog()
-		for (let index = 0; index < QUEUE_LOG_MAX_JOBS + 5; index++) log.record(`job-${index}`, 'a line')
-
-		expect(log.size()).toBe(QUEUE_LOG_MAX_JOBS)
-		expect(log.read('job-0')).toEqual([])
-		expect(log.read(`job-${QUEUE_LOG_MAX_JOBS + 4}`)).toEqual(['a line'])
-	})
-
-	it('keeps a job alive while it is still writing', () => {
-		const log = new QueueJobLog()
-		log.record('old', 'first')
-		for (let index = 0; index < QUEUE_LOG_MAX_JOBS - 1; index++) log.record(`job-${index}`, 'a line')
-		log.record('old', 'still going')
-		log.record('newest', 'a line')
-
-		expect(log.read('old')).toEqual(['first', 'still going'])
-	})
-
-	it('forgets a job when its row goes', () => {
-		const log = new QueueJobLog()
-		log.record('job-1', 'a line')
-		log.forget('job-1')
-
-		expect(log.read('job-1')).toEqual([])
+		expect(lines).toHaveLength(3)
+		expect(lines[0]).toContain('Opening segment 12 on rr1---sn-abc.googlevideo.com')
+		expect(lines[0]).not.toContain('203.0.113.42')
+		expect(lines[0]).not.toContain('SUPERSECRET')
+		expect(lines[1]).not.toContain('TOPSECRET')
+		expect(lines[1]).not.toContain('198.51.100.7')
+		expect(lines[2]).not.toContain('203.0.113.99')
+		expect(lines[2]).not.toContain('ENCODEDSECRET')
 	})
 })

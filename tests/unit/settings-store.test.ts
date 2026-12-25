@@ -241,16 +241,22 @@ describe('settings and recent stores', () => {
 		expect((await store.get()).common.defaultOutputDir).toBe('/persisted/downloads')
 	})
 
-	it('keeps valid settings sections when the common section is malformed', async () => {
+	it('keeps valid sibling fields and backs up settings.json when one common field is malformed (M-060)', async () => {
 		const userData = await fs.mkdtemp(path.join(os.tmpdir(), 'settings-store-invalid-section-'))
-		await fs.writeFile(path.join(userData, 'settings.json'), JSON.stringify({...baseDefaults, common: {...baseDefaults.common, defaultOutputDir: 42, language: 'fr'}, profiles: {...baseDefaults.profiles, active: {kind: 'builtin', id: 'audio-only'}}}), 'utf-8')
+		await fs.writeFile(path.join(userData, 'settings.json'), JSON.stringify({...baseDefaults, common: {...baseDefaults.common, defaultOutputDir: 42, language: 'fr', uiTheme: 'neon'}, profiles: {...baseDefaults.profiles, active: {kind: 'builtin', id: 'audio-only'}}}), 'utf-8')
 
 		const store = new SettingsStore(userData, baseDefaults)
 		const settings = await store.get()
 
 		expect(settings.common.defaultOutputDir).toBe('/tmp')
-		expect(settings.common.language).toBeUndefined()
+		expect(settings.common.language).toBe('fr')
+		expect(settings.common.uiTheme).toBe(baseDefaults.common.uiTheme)
 		expect(settings.profiles.active).toEqual({kind: 'builtin', id: 'audio-only'})
+		const backupExists = await fs
+			.access(path.join(userData, 'settings.corrupt-backup.json'))
+			.then(() => true)
+			.catch(() => false)
+		expect(backupExists).toBe(true)
 	})
 
 	it('preserves current cookies mode and preferences when the legacy flag is malformed', async () => {
@@ -701,6 +707,31 @@ describe('settings and recent stores', () => {
 
 		const reloaded = await new SettingsStore(userData, baseDefaults).get()
 		expect(reloaded.profiles.order).toEqual(['audio-only', 'balanced'])
+	})
+
+	it('keeps pinned profiles across a restart, in memory and on disk', async () => {
+		const userData = await fs.mkdtemp(path.join(os.tmpdir(), 'settings-profile-pins-'))
+		const store = new SettingsStore(userData, baseDefaults)
+		await store.update({profiles: {pinned: ['audio-only', 'balanced']}})
+
+		const reloaded = new SettingsStore(userData, baseDefaults)
+		expect((await reloaded.get()).profiles.pinned).toEqual(['audio-only', 'balanced'])
+
+		await reloaded.update({common: {analyticsEnabled: false}})
+		const onDisk = JSON.parse(await fs.readFile(path.join(userData, 'settings.json'), 'utf-8')) as {profiles: {pinned?: unknown}}
+		expect(onDisk.profiles.pinned).toEqual(['audio-only', 'balanced'])
+	})
+
+	it('reads pins that were never saved as absent, and drops unreadable ones', async () => {
+		const userData = await fs.mkdtemp(path.join(os.tmpdir(), 'settings-profile-pins-bad-'))
+		const load = async (pins: Record<string, unknown>) => {
+			await fs.writeFile(path.join(userData, 'settings.json'), JSON.stringify({...baseDefaults, profiles: {active: {kind: 'builtin', id: 'audio-only'}, custom: [], overrides: [], ...pins}}), 'utf-8')
+			return (await new SettingsStore(userData, baseDefaults).get()).profiles
+		}
+
+		expect(await load({})).not.toHaveProperty('pinned')
+		expect(await load({pinned: ['audio-only', 7, null, 'balanced']})).toMatchObject({active: {kind: 'builtin', id: 'audio-only'}, pinned: ['audio-only', 'balanced']})
+		expect(await load({pinned: 'audio-only'})).not.toHaveProperty('pinned')
 	})
 
 	it('reads a profile order that was never saved as absent', async () => {

@@ -43,6 +43,21 @@ describe('TitleBar window controls', () => {
 		expect(screen.queryByTestId('native-window-controls-spacer')).not.toBeInTheDocument()
 	})
 
+	it('uses logical RTL-safe padding classes for both macOS and Windows/Linux (M-242)', async () => {
+		await renderTitleBar('linux')
+		expect(screen.getByTestId('title-bar').className).toContain('ps-4')
+		expect(screen.getByTestId('title-bar').className).toContain('pe-0')
+		expect(screen.getByTestId('title-bar').className).not.toContain('pl-4')
+	})
+
+	it('warns when an unknown browser-mock platform knob is passed (M-242)', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+		const {readKnobs} = await import('@renderer/dev/browserMockKnobs.js')
+		expect(readKnobs({search: '?platform=mac'}).platform).toBeNull()
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown platform "mac"'))
+		warn.mockRestore()
+	})
+
 	it('omits desktop window chrome on Android', async () => {
 		await renderTitleBar('android')
 

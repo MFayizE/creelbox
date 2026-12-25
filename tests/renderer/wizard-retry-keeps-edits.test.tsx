@@ -105,4 +105,23 @@ describe("same-run retries keep the user's edits", () => {
 
 		expect(useAppStore.getState().wizardStep).toBe('confirm')
 	})
+
+	it('replaces untouched automatic picks with the profile pick when retrying after a degraded probe', async () => {
+		const degradedFormats: FormatOption[] = [{formatId: '18', label: '360p', ext: 'mp4', resolution: '640x360', videoCodec: 'avc1.42001E', audioCodec: 'mp4a.40.2', isVideoOnly: false, isAudioOnly: false}]
+		const api = buildMockAppApi({settings: defaultAppSettings('/downloads')})
+		api.downloads.probe = vi.fn().mockResolvedValue(ok({...probe(degradedFormats), degraded: {kind: 'sabr'}}))
+		window.appApi = api
+		await useAppStore.getState().initialize()
+		useAppStore.getState().setWizardUrl(URL)
+		await useAppStore.getState().submitUrl()
+		expect(useAppStore.getState().selectedVideoFormatId).toBe('18')
+		expect(useAppStore.getState().wizardFormatsDegraded).not.toBeNull()
+
+		api.downloads.probe = vi.fn().mockResolvedValue(ok(probe(FORMATS)))
+		await useAppStore.getState().retryFormatProbe()
+
+		expect(useAppStore.getState().wizardFormatsDegraded).toBeNull()
+		expect(useAppStore.getState().selectedVideoFormatId).not.toBe('18')
+		expect(useAppStore.getState().audioSelection.kind).toBe('native')
+	})
 })

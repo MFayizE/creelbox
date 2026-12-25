@@ -4,7 +4,7 @@ import {describe, expect, it, vi, beforeEach, afterEach} from 'vite-plus/test'
 import {EventEmitter} from 'node:events'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {ok} from '@shared/result.js'
 import {AUTO_REMOVE_COMPLETED_DELAY_MS} from '@shared/constants.js'
 import type {QueueItem, YtDlpErrorKind} from '@shared/types.js'
@@ -18,8 +18,8 @@ class FakeDownloadService extends EventEmitter {
 	setMaxConcurrent = vi.fn()
 }
 
-function fakeStore(items: QueueItem[] = []): QueueStore {
-	return {load: vi.fn().mockResolvedValue(ok({items, schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+function fakeStore(items: QueueItem[] = []) {
+	return createFakeQueueStore({initialItems: items})
 }
 
 function jobResult(jobId = 'job-1') {

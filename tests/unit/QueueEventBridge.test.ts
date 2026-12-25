@@ -62,6 +62,42 @@ describe('QueueEventBridge', () => {
 		})
 	})
 
+	describe('a queue that could not be saved', () => {
+		it('reaches the window as a bare signal, once per event, until the bridge detaches', () => {
+			const service = makeService()
+			const window = makeWindow()
+			const bridge = new QueueEventBridge(service, window)
+			const signals = () => vi.mocked(window.webContents.send).mock.calls.filter(([channel]) => channel === IPC_CHANNELS.queueEventSaveFailed)
+
+			bridge.attach()
+			bridge.attach()
+			service.emit('save-failed')
+			expect(signals()).toEqual([[IPC_CHANNELS.queueEventSaveFailed, undefined]])
+
+			bridge.detach()
+			service.emit('save-failed')
+			expect(signals()).toHaveLength(1)
+			expect(service.listenerCount('save-failed')).toBe(0)
+		})
+	})
+
+	describe('a queue that holds its waiting rows', () => {
+		it('tells the window why, once per event, until the bridge detaches', () => {
+			const service = makeService()
+			const window = makeWindow()
+			const bridge = new QueueEventBridge(service, window)
+			const signals = () => vi.mocked(window.webContents.send).mock.calls.filter(([channel]) => channel === IPC_CHANNELS.queueEventStartsHeld)
+
+			bridge.attach()
+			bridge.attach()
+			service.emit('starts-held', {reason: 'tool'})
+			expect(signals()).toEqual([[IPC_CHANNELS.queueEventStartsHeld, {reason: 'tool'}]])
+
+			bridge.detach()
+			expect(service.listenerCount('starts-held')).toBe(0)
+		})
+	})
+
 	describe('scheduler pause feedback', () => {
 		it('snapshot carries the scheduler-paused flag and scheduler events are forwarded', () => {
 			const service = makeService()

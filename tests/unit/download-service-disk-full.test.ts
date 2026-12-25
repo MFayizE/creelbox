@@ -11,7 +11,7 @@ const EMBED_OFF: EmbedOptions = {chapters: false, metadata: false, thumbnail: fa
 const SB_OFF: SponsorBlockOptions = {mode: 'off'}
 const DEFAULT_JOB: PreparedJob = {kind: 'single-format', extractor: 'youtube', extractorKey: 'Youtube', formatId: '137+251', sponsorBlock: SB_OFF, embed: EMBED_OFF}
 
-vi.mock('@main/utils/diskSpace', () => ({checkDiskSpace: vi.fn()}))
+vi.mock('@main/utils/diskSpace', () => ({checkDiskSpace: vi.fn(), directorySizeBytes: vi.fn().mockResolvedValue(0)}))
 
 import {checkDiskSpace} from '@main/utils/diskSpace.js'
 
@@ -119,7 +119,7 @@ describe('DownloadService — postprocess ENOSPC reclassification', () => {
 })
 
 describe('DownloadService — retry temp dir ownership', () => {
-	it('cleans a supplied retry temp dir when preflight fails before VideoPhase owns it', async () => {
+	it('preserves a supplied retry temp dir when preflight fails with outOfDiskSpace before VideoPhase owns it', async () => {
 		const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-retry-output-'))
 		const tempDir = path.join(outputDir, '.creelbox-temp', 'job-1')
 		await fs.mkdir(tempDir, {recursive: true})
@@ -134,6 +134,65 @@ describe('DownloadService — retry temp dir ownership', () => {
 			await vi.waitFor(() => expect(recentJobsStore.push).toHaveBeenCalledOnce(), {timeout: 5000})
 
 			expect(runSpy).not.toHaveBeenCalled()
+			await expect(fs.access(tempDir)).resolves.toBeUndefined()
+		} finally {
+			await fs.rm(outputDir, {recursive: true, force: true})
+		}
+	})
+
+	it('preserves a supplied retry temp dir when network fails before Destination: is printed', async () => {
+		const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-retry-net-'))
+		const tempDir = path.join(outputDir, '.creelbox-temp', 'job-net')
+		await fs.mkdir(tempDir, {recursive: true})
+		await fs.writeFile(path.join(tempDir, 'video.part'), 'partial')
+		vi.mocked(checkDiskSpace).mockResolvedValueOnce({ok: true, freeBytes: 50_000_000_000, requiredBytes: 200 * 1024 * 1024})
+
+		const {service, recentJobsStore, ytDlp} = makeService()
+		vi.spyOn(ytDlp, 'run').mockResolvedValue(NETWORK_RESULT)
+
+		try {
+			await service.start({url: YOUTUBE_URL, outputDir, job: DEFAULT_JOB, tempDir})
+			await vi.waitFor(() => expect(recentJobsStore.push).toHaveBeenCalledOnce(), {timeout: 5000})
+
+			await expect(fs.access(tempDir)).resolves.toBeUndefined()
+		} finally {
+			await fs.rm(outputDir, {recursive: true, force: true})
+		}
+	})
+
+	it('preserves a supplied retry temp dir when tool preparation fails before phases start', async () => {
+		const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-retry-prep-'))
+		const tempDir = path.join(outputDir, '.creelbox-temp', 'job-prep')
+		await fs.mkdir(tempDir, {recursive: true})
+		await fs.writeFile(path.join(tempDir, 'video.part'), 'partial')
+
+		const {service, recentJobsStore, ytDlp} = makeService()
+		vi.spyOn(ytDlp, 'prepare').mockRejectedValue(new Error('binary prep failed'))
+
+		try {
+			const res = await service.start({url: YOUTUBE_URL, outputDir, job: DEFAULT_JOB, tempDir})
+			expect(res.ok).toBe(false)
+			expect(recentJobsStore.push).toHaveBeenCalledOnce()
+			await expect(fs.access(tempDir)).resolves.toBeUndefined()
+		} finally {
+			await fs.rm(outputDir, {recursive: true, force: true})
+		}
+	})
+
+	it('cleans a supplied retry temp dir on a permanently non-resumable failure', async () => {
+		const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-retry-drm-'))
+		const tempDir = path.join(outputDir, '.creelbox-temp', 'job-drm')
+		await fs.mkdir(tempDir, {recursive: true})
+		await fs.writeFile(path.join(tempDir, 'video.part'), 'partial')
+		vi.mocked(checkDiskSpace).mockResolvedValueOnce({ok: true, freeBytes: 50_000_000_000, requiredBytes: 200 * 1024 * 1024})
+
+		const {service, recentJobsStore, ytDlp} = makeService()
+		vi.spyOn(ytDlp, 'run').mockResolvedValue({kind: 'exit-error', exitCode: 1, errorKind: 'drmProtected', rawError: 'ERROR: This video is DRM protected', stdout: '', stderr: 'ERROR: This video is DRM protected'})
+
+		try {
+			await service.start({url: YOUTUBE_URL, outputDir, job: DEFAULT_JOB, tempDir})
+			await vi.waitFor(() => expect(recentJobsStore.push).toHaveBeenCalledOnce(), {timeout: 5000})
+
 			await expect(fs.access(tempDir)).rejects.toThrow()
 		} finally {
 			await fs.rm(outputDir, {recursive: true, force: true})

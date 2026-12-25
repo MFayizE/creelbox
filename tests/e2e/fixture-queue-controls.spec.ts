@@ -76,6 +76,7 @@ test('Electron quit while downloading keeps the whole queue and continues it on 
 		await expect(page.locator('[data-testid^="queue-manager-row-"][data-status="running"]')).toHaveCount(1, {timeout: 60_000})
 
 		// Quit mid-download (app.quit, as Cmd+Q does), confirming the quit dialog.
+		const requestsBeforeRelaunch = fixtureServer.telemetry().requests.length
 		const relaunched = await relaunch()
 		await relaunched.queue.open()
 		const restored = relaunched.page.locator('[data-testid^="queue-manager-row-"]')
@@ -85,6 +86,11 @@ test('Electron quit while downloading keeps the whole queue and continues it on 
 		// No resume click: the queue drains to real files on its own.
 		fixtureServer.releaseSlowMedia(FIRST_VIDEO_ID)
 		await expect(relaunched.page.locator('[data-testid^="queue-manager-row-"][data-status="done"]')).toHaveCount(FIXTURE_PLAYLIST_VIDEO_IDS.length, {timeout: 200_000})
+		const resumedMedia = fixtureServer
+			.telemetry()
+			.requests.slice(requestsBeforeRelaunch)
+			.filter((req): req is Extract<typeof req, {kind: 'media'}> => req.kind === 'media' && req.videoId === FIRST_VIDEO_ID && req.method === 'GET')
+		expect(resumedMedia.some(req => req.status === 206 && req.rangeStart > 0)).toBe(true)
 		files.expectMp4Count(FIXTURE_PLAYLIST_VIDEO_IDS.length)
 	})
 })

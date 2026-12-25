@@ -98,7 +98,7 @@ export interface FixtureProductContext {
 	urls: UrlHelpers
 	queue: QueueHelpers
 	files: FileHelpers
-	relaunch: () => Promise<{app: ElectronApplication; page: Page; queue: QueueHelpers}>
+	relaunch: (options?: {hardKill?: boolean}) => Promise<{app: ElectronApplication; page: Page; queue: QueueHelpers}>
 	// Starts Creelbox again on the same profile, as a second launch from the OS
 	// does: it hands its arguments to the running app and exits.
 	launchSecondInstance: (args: readonly string[]) => Promise<ProcessResult>
@@ -233,8 +233,22 @@ export async function withFixtureProductApp(options: FixtureProductOptions, run:
 			urls: urls(),
 			queue: queue(launched.page),
 			files: files(outputDir),
-			relaunch: async () => {
-				if (app) await quitApp(app)
+			relaunch: async relaunchOptions => {
+				if (app) {
+					if (relaunchOptions?.hardKill) {
+						const proc = app.process()
+						await new Promise<void>(resolve => {
+							if (proc.exitCode !== null || proc.killed) {
+								resolve()
+								return
+							}
+							proc.once('exit', () => resolve())
+							proc.kill('SIGKILL')
+						})
+					} else {
+						await quitApp(app)
+					}
+				}
 				const next = await launchFixtureApp(ytDlpPath, launchInput)
 				app = next.app
 				return {app: next.app, page: next.page, queue: queue(next.page)}

@@ -62,6 +62,26 @@ describe('App renderer', () => {
 		expect(await screen.findByTestId('profiles-main-input')).toBeInTheDocument()
 	})
 
+	it('tells the user when main could not save the queue', async () => {
+		render(<App />)
+		await screen.findByTestId('profiles-main-input')
+
+		const queueNotSaved = vi.mocked(mockAppApi.queue.events.onSaveFailed)?.mock.calls[0]?.[0]
+		queueNotSaved?.()
+
+		expect(await screen.findByText("Creelbox couldn't save your download queue. Recent changes may be missing after a restart.")).toBeInTheDocument()
+	})
+
+	it('tells the user when waiting downloads are held back', async () => {
+		render(<App />)
+		await screen.findByTestId('profiles-main-input')
+
+		const startsHeld = vi.mocked(mockAppApi.queue.events.onStartsHeld)?.mock.calls[0]?.[0]
+		startsHeld?.({reason: 'connection'})
+
+		expect(await screen.findByText(/^Downloads can't connect right now\./)).toBeInTheDocument()
+	})
+
 	it('shows the action rows by name, with what each does spoken', async () => {
 		render(<App />)
 

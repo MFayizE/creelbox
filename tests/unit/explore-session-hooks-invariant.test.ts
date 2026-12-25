@@ -11,7 +11,9 @@ import {describe, expect, it} from 'vite-plus/test'
 // decision rather than an accident.
 
 const MAIN = join(process.cwd(), 'src', 'main')
-const OWNER = 'src/main/services/explore/ExploreAdBlocker.ts'
+// ExploreAdBlocker owns webRequest listeners on the Explore partition;
+// sessionProxy owns fail-closed invalid-proxy blocking on session.defaultSession (M-038).
+const OWNERS = ['src/main/services/explore/ExploreAdBlocker.ts', 'src/main/services/sessionProxy.ts']
 const SESSION_HOOK = /\.webRequest\.on\w+\(|\.registerPreloadScript\(|\.setPreloads\(/
 
 function sources(dir: string): string[] {
@@ -23,10 +25,11 @@ function sources(dir: string): string[] {
 }
 
 describe('session request hooks', () => {
-	it('only the Explore ad blocker registers webRequest listeners or session preloads', () => {
+	it('only the Explore ad blocker and default-session proxy guard register webRequest listeners or session preloads', () => {
 		const owners = sources(MAIN)
 			.filter(file => SESSION_HOOK.test(readFileSync(file, 'utf8')))
 			.map(file => relative(process.cwd(), file).split('\\').join('/'))
-		expect(owners).toEqual([OWNER])
+			.sort()
+		expect(owners).toEqual(OWNERS)
 	})
 })

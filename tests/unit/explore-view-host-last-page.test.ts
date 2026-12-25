@@ -101,6 +101,20 @@ describe('ExploreViewHost recording the last page', () => {
 		expect(h.settings().exploreLastUrl).toBeUndefined()
 	})
 
+	it('Sign out sends every open Explore tab home, not just the active one (M-198)', async () => {
+		const h = makeHarness()
+		await h.host.setVisible(true)
+		await h.host.tabCommand({kind: 'open', url: 'https://www.youtube.com/watch?v=second'})
+		expect(views).toHaveLength(2)
+		views[0].webContents.loadURL.mockClear()
+		views[1].webContents.loadURL.mockClear()
+
+		await h.host.signOut()
+
+		expect(views[0].webContents.loadURL).toHaveBeenCalledWith('https://www.youtube.com/')
+		expect(views[1].webContents.loadURL).toHaveBeenCalledWith('https://www.youtube.com/')
+	})
+
 	it('Sign out forgets a page the view commits while the session is being cleared', async () => {
 		const h = makeHarness({settings: {exploreLastUrl: WATCH}})
 		await h.host.setVisible(true)

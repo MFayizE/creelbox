@@ -1,10 +1,11 @@
-import {fireEvent, render, screen} from '@testing-library/react'
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import {QueueTopActions} from '@renderer/components/queue/QueueTopActions.js'
 import {useAppStore} from '@renderer/store/useAppStore.js'
 import {i18next} from '@shared/i18n/index.js'
 import en from '@shared/i18n/locales/en.json' with {type: 'json'}
 import {makeItem} from '../shared/fixtures.js'
+import {buildMockAppApi} from '../shared/mockAppApi.js'
 
 // What the Downloads screen offers from the top bar, beside its name and count.
 describe('QueueTopActions', () => {
@@ -47,6 +48,41 @@ describe('QueueTopActions', () => {
 
 		fireEvent.click(retry)
 		expect(retryQueueItem.mock.calls.map(call => call[0])).toEqual(['a', 'b'])
+	})
+
+	// A link that failed while it was checked has no download to repeat: the queue
+	// refuses the download retry for it, so the button must check the link again.
+	it('checks a link again when its check failed, and downloads again when its download failed', () => {
+		window.appApi = buildMockAppApi()
+		useAppStore.setState({queue: [makeItem({id: 'unchecked', status: 'error', job: {kind: 'unresolved', extractor: '', extractorKey: ''}, probeMode: 'video'}), makeItem({id: 'broken', status: 'error'})]})
+
+		render(<QueueTopActions />)
+		fireEvent.click(screen.getByRole('button', {name: 'Retry Failed (2)'}))
+
+		expect(vi.mocked(window.appApi.intake.retry).mock.calls.map(([request]) => request.itemId)).toEqual(['unchecked'])
+		expect(window.appApi.queue.cmd.retry).toHaveBeenCalledExactlyOnceWith({itemId: 'broken'})
+	})
+
+	it('names the details panel button, which shows only an icon', () => {
+		render(<QueueTopActions />)
+
+		expect(screen.getByRole('button', {name: /details panel/i})).toBe(screen.getByTestId('queue-inspector-toggle'))
+	})
+
+	// Below a wide window these two show only an icon, so the hint names them.
+	it.each([
+		['queue-retry-failed', 'Retry Failed (1)'],
+		['queue-add-url', 'Add URL']
+	])('%s says what it does on focus, and is announced once', async (testId, text) => {
+		useAppStore.setState({queue: [makeItem({id: 'a', status: 'error'})]})
+		render(<QueueTopActions />)
+		const button = screen.getByTestId(testId)
+
+		act(() => button.focus())
+
+		await waitFor(() => expect(document.querySelector('[data-slot="tooltip-content"]')).toHaveTextContent(text))
+		expect(button).toHaveAccessibleName(text)
+		expect(button).not.toHaveAccessibleDescription()
 	})
 
 	it('does not offer to pause a queue that is already paused', () => {

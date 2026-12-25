@@ -7,7 +7,7 @@ import {describe, expect, it, vi} from 'vite-plus/test'
 vi.mock('electron', () => ({app: {getPath: vi.fn().mockReturnValue('/tmp')}, ipcMain: {handle: vi.fn(), removeHandler: vi.fn(), on: vi.fn()}}))
 
 import {cleanupTempDirByPath, isContainedTempDir} from '@main/services/download/cleanup.js'
-import {isTrustedIpcSender} from '@main/ipc/utils.js'
+import {isTrustedIpcSender, setTrustedIpcSender} from '@main/ipc/utils.js'
 import {redactDiagnosticLog} from '@main/services/diagnosticRedaction.js'
 import {parseBulkUrls} from '@shared/bulkUrls.js'
 import {queueItemSchema} from '@shared/queueItemSchema.js'
@@ -42,15 +42,37 @@ describe('Security hardening — Stage 1a', () => {
 		}
 	})
 
-	it('rejects IPC senders that are not mainFrame or originate outside app UI origins', () => {
+	it('rejects null events, foreign WebContents with app URLs, subframes, and external origins', () => {
 		const mainFrame = {url: 'file:///app/index.html'}
+		const mainWebContents = {mainFrame} as unknown as Electron.WebContents
+		const foreignMainFrame = {url: 'file:///app/index.html'}
+		const foreignWebContents = {mainFrame: foreignMainFrame} as unknown as Electron.WebContents
 		const devMainFrame = {url: 'http://127.0.0.1:5173/#settings'}
+		const devWebContents = {mainFrame: devMainFrame} as unknown as Electron.WebContents
 		const webFrame = {url: 'https://evil.example/'}
-		expect(isTrustedIpcSender({sender: {mainFrame}, senderFrame: mainFrame})).toBe(true)
-		expect(isTrustedIpcSender({sender: {mainFrame: devMainFrame}, senderFrame: devMainFrame})).toBe(true)
-		expect(isTrustedIpcSender({sender: {mainFrame: webFrame}, senderFrame: webFrame})).toBe(false)
-		expect(isTrustedIpcSender({sender: {mainFrame}, senderFrame: {url: 'file:///app/subframe.html'}})).toBe(false)
-		expect(isTrustedIpcSender({sender: {mainFrame}, senderFrame: null})).toBe(false)
+		const webContents = {mainFrame: webFrame} as unknown as Electron.WebContents
+
+		try {
+			// Without a registered sender, everything fails closed.
+			setTrustedIpcSender(null)
+			expect(isTrustedIpcSender(null)).toBe(false)
+			expect(isTrustedIpcSender({sender: mainWebContents, senderFrame: mainFrame})).toBe(false)
+
+			setTrustedIpcSender(mainWebContents)
+			expect(isTrustedIpcSender(null)).toBe(false)
+			expect(isTrustedIpcSender({sender: mainWebContents, senderFrame: mainFrame})).toBe(true)
+			expect(isTrustedIpcSender({sender: foreignWebContents, senderFrame: foreignMainFrame})).toBe(false)
+			expect(isTrustedIpcSender({sender: mainWebContents, senderFrame: {url: 'file:///app/subframe.html'}})).toBe(false)
+			expect(isTrustedIpcSender({sender: mainWebContents, senderFrame: null})).toBe(false)
+
+			setTrustedIpcSender(devWebContents)
+			expect(isTrustedIpcSender({sender: devWebContents, senderFrame: devMainFrame})).toBe(true)
+
+			setTrustedIpcSender(webContents)
+			expect(isTrustedIpcSender({sender: webContents, senderFrame: webFrame})).toBe(false)
+		} finally {
+			setTrustedIpcSender(null)
+		}
 	})
 
 	it('redacts JSON-escaped Windows user paths, POSIX paths without stripping quotes, and proxy userinfo', () => {

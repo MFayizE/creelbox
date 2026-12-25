@@ -3,7 +3,7 @@ import {mkdtemp, rm, mkdir, writeFile} from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {canSelfUpdateMacBundle, installMacZipUpdate, macUpdateInfoSchema, resolveMacAppBundlePath, resolveMacZipUrl, selectMacZipFile, verifyBase64Sha512} from '@main/services/updater/MacSelfUpdater.js'
+import {canSelfUpdateMacBundle, installMacZipUpdate, isMacOsVersionSupported, macUpdateInfoSchema, parseInfoPlistMinimumSystemVersion, resolveMacAppBundlePath, resolveMacUpdateStagingParent, resolveMacZipUrl, selectMacZipFile, verifyBase64Sha512} from '@main/services/updater/MacSelfUpdater.js'
 
 const TEMP_DIRS: string[] = []
 
@@ -68,6 +68,31 @@ describe('MacSelfUpdater helpers', () => {
 		const digest = createHash('sha512').update(payload).digest('base64')
 		expect(verifyBase64Sha512(digest, digest)).toBe(true)
 		expect(verifyBase64Sha512(digest, 'invalid-digest')).toBe(false)
+	})
+
+	it('returns null instead of falling back to the wrong architecture ZIP (M-203)', () => {
+		const armOnly = [{url: 'Creelbox-mac-arm64.zip', sha512: 'zip-arm'}]
+		const x64Only = [{url: 'Creelbox-mac-x64.zip', sha512: 'zip-x64'}]
+		expect(selectMacZipFile(armOnly, 'x64')).toBeNull()
+		expect(selectMacZipFile(x64Only, 'arm64')).toBeNull()
+	})
+
+	it('stages macOS updates beside the target .app bundle on the same volume (M-202)', () => {
+		expect(resolveMacUpdateStagingParent('/Volumes/External/Applications/Creelbox.app')).toBe('/Volumes/External/Applications')
+		expect(resolveMacUpdateStagingParent('/Applications/Creelbox.app')).toBe('/Applications')
+	})
+
+	it('parses LSMinimumSystemVersion and compares macOS versions accurately (M-203)', () => {
+		const plist = '<plist><dict><key>LSMinimumSystemVersion</key><string>13.0</string></dict></plist>'
+		expect(parseInfoPlistMinimumSystemVersion(plist)).toBe('13.0')
+		expect(parseInfoPlistMinimumSystemVersion('<plist><dict></dict></plist>')).toBeNull()
+		expect(isMacOsVersionSupported('13.0', '13.0')).toBe(true)
+		expect(isMacOsVersionSupported('15.2', '13.0')).toBe(true)
+		expect(isMacOsVersionSupported('12.7.6', '13.0')).toBe(false)
+	})
+
+	it('rejects macOS update before download when minimumSystemVersion exceeds host macOS (M-203)', async () => {
+		await expect(installMacZipUpdate({feed: {provider: 'github', owner: 'MFayizE', repo: 'creelbox', channel: 'latest'}, updateInfo: {version: '2.0.0', minimumSystemVersion: '15.0', files: [{url: 'Creelbox-mac-arm64.zip', sha512: 'abc'}]}, macOsVersion: '13.6'})).rejects.toThrow(/requires macOS 15\.0/i)
 	})
 
 	it('rejects install cleanly if metadata lacks macOS update files', async () => {

@@ -7,7 +7,7 @@ import {IntakeService, type IntakeAddRequest} from '@main/intake/IntakeService.j
 import {mainTranslator} from '@main/i18n.js'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {defaultAppSettings} from '@shared/constants.js'
 import {intakeHotkeyTrigger, outcomeForProbeError} from '@shared/intake/hotkeyIntake.js'
 import type {IntakeEvent, IntakePlacement} from '@shared/intake/intakeEvents.js'
@@ -112,7 +112,7 @@ interface Harness {
 }
 
 function harness(): Harness {
-	const store = {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: true})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+	const store = createFakeQueueStore({schedulerPaused: true})
 	const queue = new QueueService(store, new FakeDownloadService() as unknown as DownloadService)
 	void queue.pauseAll()
 	const settings = defaultAppSettings('/downloads')

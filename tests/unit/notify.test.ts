@@ -50,6 +50,28 @@ describe('which failures reach the user', () => {
 		expect(sink).toHaveBeenCalledTimes(6)
 	})
 
+	it('says the queue was not saved, in one toast however often it repeats', () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		const sink = vi.fn()
+		setNotificationSink(sink)
+		notify.queueSaveFailed()
+		notify.queueSaveFailed()
+
+		expect(sink.mock.calls[0]).toEqual(['warning', "Creelbox couldn't save your download queue. Recent changes may be missing after a restart.", 'queue-save'])
+		expect(sink.mock.calls[1]?.[2]).toBe('queue-save')
+	})
+
+	it.each([
+		['connection', "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."],
+		['tool', "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."]
+	] as const)('says why waiting downloads are held (%s)', (reason, message) => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {})
+		const sink = vi.fn()
+		setNotificationSink(sink)
+		notify.queueStartsHeld(reason)
+		expect(sink.mock.calls).toEqual([['warning', message, 'queue-held']])
+	})
+
 	it('does not notify for a shortened filename', () => {
 		// Trimming a long title to fit is routine and happens on a large share of
 		// downloads. Surfacing it would teach users to ignore the surface.
