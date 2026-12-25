@@ -9,7 +9,8 @@ Procedure for handling a Dependabot PR. No API-billed AI review — local Claude
 | `.github/dependabot.yml` | Schedule, groups, 2-day cooldown |
 | `.github/workflows/ci.yml` | `vp check` (format, lint, types, import cycles), knip, LOC, pin guard, tests |
 | `.github/workflows/deps-vuln-gate.yml` | Vulnerability gate on any PR touching `package.json`/`bun.lock` |
-| `bunfig.toml` | `minimumReleaseAge = 604800` (7d) local install floor |
+| `bunfig.toml` | `minimumReleaseAge = 604800` (7d) local install floor (root workspace) |
+| `apps/android/bunfig.toml` | `minimumReleaseAge = 604800` (7d) local install floor (`apps/android`, outside workspaces) |
 | `package.json` | All deps exact-pinned (no `^`/`~`) |
 | `scripts/check-dependency-pins.mjs` | Enforces pin discipline |
 | `scripts/depsVuln.ts` | Vulnerability gate: fails on production advisories ≥high, lists tooling-only ones without failing |
