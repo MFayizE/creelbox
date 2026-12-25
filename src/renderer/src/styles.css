@@ -1325,10 +1325,10 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--primary: hsl(81 100% 50%);
 	--primary-foreground: hsl(171 59% 7%);
 	/* #DC2626, the design sheet's error red for the light scheme. */
-	--destructive: hsl(0, 72%, 51%);
+	--destructive: hsl(0, 74%, 42%);
 	/* Status hues darkened in the light scheme so text and icons clear 4.5:1. */
 	--success: hsl(155, 80%, 24%);
-	--warning: hsl(32, 95%, 36%);
+	--warning: hsl(32, 95%, 30%);
 	/* Sky blue aligned with the prototype's queued/info state, darkened to clear AA on white. */
 	--info: hsl(200, 96%, 32%);
 	--accent-border: var(--selected-foreground);

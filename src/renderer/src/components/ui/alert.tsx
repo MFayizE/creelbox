@@ -23,7 +23,7 @@ const alertVariants = cva(
 )
 
 function Alert({className, variant, size = 'default', ...props}: React.ComponentProps<'div'> & VariantProps<typeof alertVariants>): ReactNode {
-	return <div data-slot="alert" role="alert" data-size={size} className={cn(alertVariants({variant, size}), className)} {...props} />
+	return <div data-slot="alert" data-size={size} className={cn(alertVariants({variant, size}), className)} {...props} />
 }
 
 function AlertTitle({className, ...props}: React.ComponentProps<'div'>): ReactNode {

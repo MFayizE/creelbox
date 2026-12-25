@@ -24,9 +24,8 @@
 	--border: #dfeae3;
 	--border-strong: #c6dbd0;
 	--input: #c8dcd0;
-	/* The prototype's #7a948b reads at 3.3:1 on a white card; this is the same
-	   hue taken far enough to clear AA against it. */
-	--text-subtle: #5f7970;
+	/* Darkened to clear WCAG AA (>= 4.5:1) against every light surface (card, background, secondary, tile, chrome, accent). */
+	--text-subtle: #567067;
 	/* Secondary green, not the lime: lime text on a white card is 1.24:1 and
 	   the kit prohibits it. The lime carries ink, never the other way round. */
 	--selected-foreground: #0e3d2e;
@@ -75,9 +74,8 @@
 	--border: rgba(231, 255, 233, 0.09);
 	--border-strong: rgba(231, 255, 233, 0.16);
 	--input: rgba(231, 255, 233, 0.16);
-	/* As in the light scheme: the prototype's #638278 is 4.0:1 on the dark
-	   card, so the same hue is lifted until it clears AA. */
-	--text-subtle: #6e8c82;
+	/* Lifted to clear WCAG AA (>= 4.5:1) against every dark surface (card, background, secondary, tile, chrome, accent). */
+	--text-subtle: #84a197;
 	/* The lime reads as text only on the dark canvas, where it is 13.84:1. */
 	--selected-foreground: #a7ff00;
 	--line: rgba(231, 255, 233, 0.16);

@@ -167,7 +167,14 @@ describe('style contrast (WCAG AA)', () => {
 		{text: '--muted-foreground', surface: '--card'},
 		{text: '--muted-foreground', surface: '--popover'},
 		{text: '--text-subtle', surface: '--card'},
+		{text: '--text-subtle', surface: '--background'},
+		{text: '--text-subtle', surface: '--secondary'},
+		{text: '--text-subtle', surface: '--surface-tile'},
+		{text: '--text-subtle', surface: '--surface-chrome'},
+		{text: '--text-subtle', surface: '--accent'},
 		{text: '--selected-foreground', surface: '--card'},
+		{text: '--selected-foreground', surface: '--background'},
+		{text: '--selected-foreground', surface: '--secondary'},
 		{text: '--foreground', surface: '--surface-stage'},
 		{text: '--muted-foreground', surface: '--surface-stage'}
 	]
@@ -181,5 +188,54 @@ describe('style contrast (WCAG AA)', () => {
 		const surfaceColor = over(read(surface), canvas)
 		const textColor = over(read(text), surfaceColor)
 		expect(wcagContrast(textColor, surfaceColor)).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('forbids text-primary (lime on white) on links, badges, and icons in renderer components (M-008 / IMP-010)', () => {
+		const componentsDir = path.join(RENDERER, 'components')
+		const files = walkFiles(componentsDir, file => /\.(ts|tsx)$/.test(file))
+		const offenders: string[] = []
+		for (const file of files) {
+			const content = readFileSync(file, 'utf8')
+			const matches = content.match(/\btext-primary(?!-foreground)\b/g)
+			if (matches) {
+				offenders.push(`${path.relative(RENDERER, file)} (${matches.length})`)
+			}
+		}
+		expect(offenders).toEqual([])
+	})
+
+	it('underlines link variants at rest using text-selected-foreground (M-008 / OD-009)', () => {
+		const btnVariants = readFileSync(path.join(RENDERER, 'components/ui/button.variants.ts'), 'utf8')
+		const badgeSrc = readFileSync(path.join(RENDERER, 'components/ui/badge.tsx'), 'utf8')
+		expect(btnVariants).toContain("link: 'text-selected-foreground underline underline-offset-4")
+		expect(badgeSrc).toContain("link: 'text-selected-foreground underline underline-offset-4")
+	})
+
+	it('keeps light-theme destructive and warning tokens >= 4.5:1 on white card (M-095 / IMP-052)', () => {
+		const stylesCss = readFileSync(path.join(RENDERER, 'styles.css'), 'utf8')
+		const lightBlock = stylesCss.slice(stylesCss.indexOf(':root {'), stylesCss.indexOf('.dark {'))
+		const destructiveMatch = /--destructive:\s*([^;]+);/.exec(lightBlock)
+		const warningMatch = /--warning:\s*([^;]+);/.exec(lightBlock)
+		expect(destructiveMatch).not.toBeNull()
+		expect(warningMatch).not.toBeNull()
+		const white = toRgb(parse('#ffffff')!)
+		const destructive = toRgb(parse(destructiveMatch![1].trim())!)
+		const warning = toRgb(parse(warningMatch![1].trim())!)
+		expect(wcagContrast(destructive, white)).toBeGreaterThanOrEqual(4.5)
+		expect(wcagContrast(warning, white)).toBeGreaterThanOrEqual(4.5)
+		// Also verify tinted badge surface (10% destructive / 12% warning over white)
+		expect(wcagContrast(destructive, over({...destructive, alpha: 0.1}, white))).toBeGreaterThanOrEqual(4.5)
+		expect(wcagContrast(warning, over({...warning, alpha: 0.12}, white))).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('uses a dark visible thumb and edge on light-theme checked Switch (M-096 / IMP-052)', () => {
+		const switchSrc = readFileSync(path.join(RENDERER, 'components/ui/switch.tsx'), 'utf8')
+		expect(switchSrc).toContain('data-checked:bg-primary-foreground')
+		expect(switchSrc).toContain('data-checked:border-selected-foreground')
+	})
+
+	it('defaults Alert to a non-urgent role so static notices do not announce as alerts (M-282 / IMP-052)', () => {
+		const alertSrc = readFileSync(path.join(RENDERER, 'components/ui/alert.tsx'), 'utf8')
+		expect(alertSrc).not.toContain('role="alert"')
 	})
 })
