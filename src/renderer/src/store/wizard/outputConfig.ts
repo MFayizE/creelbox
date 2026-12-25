@@ -11,6 +11,7 @@ import {DEFAULTS} from '@shared/constants.js'
 import {splitDir} from '@shared/subfolder.js'
 import {notify} from '@renderer/lib/notify.js'
 import type {GetState, OutputConfigSlice, SetState} from '../types.js'
+import {enqueueSettingsUpdate} from '../systemSlice.js'
 
 export function createOutputConfigSlice(set: SetState, get: GetState): OutputConfigSlice {
 	return {
@@ -28,7 +29,7 @@ export function createOutputConfigSlice(set: SetState, get: GetState): OutputCon
 
 		setWizardOutputDir: async (dir, persist = true) => {
 			set({wizardOutputDir: dir, syncedDownloadedIds: []})
-			if (persist) await window.appApi.settings.update({common: {defaultOutputDir: dir}})
+			if (persist) await enqueueSettingsUpdate(set, 'defaultOutputDir', {common: {defaultOutputDir: dir}})
 		},
 
 		chooseWizardFolder: async () => {
@@ -36,7 +37,7 @@ export function createOutputConfigSlice(set: SetState, get: GetState): OutputCon
 			const result = await window.appApi.dialog.chooseFolder(get().wizardOutputDir || undefined)
 			if (!result.ok || !result.data.path) return
 			set({wizardOutputDir: result.data.path, syncedDownloadedIds: []})
-			await window.appApi.settings.update({common: {defaultOutputDir: result.data.path}})
+			await enqueueSettingsUpdate(set, 'defaultOutputDir', {common: {defaultOutputDir: result.data.path}})
 		},
 
 		// Point the playlist at an exact folder (sync "Change folder"). We keep ONE
@@ -54,7 +55,7 @@ export function createOutputConfigSlice(set: SetState, get: GetState): OutputCon
 				return
 			}
 			set({wizardOutputDir: parent, wizardSubfolderEnabled: true, wizardSubfolderName: leaf, syncedDownloadedIds: []})
-			await window.appApi.settings.update({common: {defaultOutputDir: parent}})
+			await enqueueSettingsUpdate(set, 'defaultOutputDir', {common: {defaultOutputDir: parent}})
 		},
 
 		setWizardSubfolderEnabled: enabled => set({wizardSubfolderEnabled: enabled}),

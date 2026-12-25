@@ -120,8 +120,8 @@ function UpdateProfileDialog({open, onOpenChange}: {open: boolean; onOpenChange:
 					{rows.map(row => (
 						<div key={row.area} className="grid gap-1 border-t border-border px-3.5 py-2.5 text-sm first:border-t-0" data-testid={`profile-diff-${row.area}`}>
 							<span className="font-semibold text-foreground">{t(DIFF_LABEL_KEYS[row.area])}</span>
-							{row.before ? <span className="text-muted-foreground line-through decoration-subtle-foreground/60">{row.before}</span> : null}
-							{row.after ? <span className="text-foreground">{row.after}</span> : null}
+							{row.before ? <del className="text-muted-foreground line-through decoration-subtle-foreground/60">{row.before}</del> : null}
+							{row.after ? <ins className="text-foreground no-underline">{row.after}</ins> : null}
 						</div>
 					))}
 				</Card>

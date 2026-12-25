@@ -20,13 +20,13 @@ import type {
 import type {GlobalHdr} from '@shared/hdrSetting.js'
 import {BUILTIN_DOWNLOAD_PROFILES, isBuiltinDownloadProfileId, profileSubtitleMode, subtitleModeForMedia} from '@shared/downloadProfiles.js'
 import {effectiveFileType, effectiveVideoCodec, selectionOrder, type SelectionOrder} from '@shared/selectionOrder.js'
-import {DEFAULT_AUDIO_BITRATE, MAX_SUBTITLE_LANGUAGES, SPONSORBLOCK_CATEGORIES, type AiUpscaled} from '@shared/schemas.js'
+import {MAX_SUBTITLE_LANGUAGES, SPONSORBLOCK_CATEGORIES, type AiUpscaled} from '@shared/schemas.js'
 import {canEmbedThumbnail, mediaIntentFromProfileMedia, mediaIntentSpec} from '@shared/mediaIntent.js'
 import {isValidSubfolder, safeFolderName} from '@shared/subfolder.js'
 import {type FilenameTemplateFailure, validateFilenameTemplate} from '@shared/filenameTemplate.js'
 
 export type DownloadProfileMediaMode = DownloadProfile['media']['kind']
-export type DownloadProfileAudioQuality = 'best' | '320' | '192' | '128'
+export type DownloadProfileAudioQuality = 'best' | `${AudioBitrate}`
 // The editor's Native audio select: follow Settings, or this profile's own.
 export type DownloadProfileNativeAudio = 'default' | NativeAudioPreference
 // The editor's HDR video select: follow Settings, or this profile's own.
@@ -132,14 +132,15 @@ export function draftDefaultSubfolderName(draft: Pick<DownloadProfileDraft, 'pro
 	return builtin ? builtin.subfolder.name : defaultProfileSubfolderName(draft.profileName ?? '', draft.fallbackName)
 }
 
+// What "Best quality" stores for a format that needs a bitrate.
+const BEST_AUDIO_BITRATE: AudioBitrate = 320
+
 function smartTvCompatibleResolution(goal: VideoGoal, resolution: PlaylistVideoTier): PlaylistVideoTier {
 	return goal === 'smart-tv' && SMART_TV_MP4_BLOCKED_TIERS.has(resolution) ? SMART_TV_MP4_MAX_TIER : resolution
 }
 
-function bitrateToQuality(bitrateKbps: number | undefined): DownloadProfileAudioQuality {
-	if (bitrateKbps === 320) return '320'
-	if (bitrateKbps === 128) return '128'
-	return bitrateKbps === undefined ? 'best' : '192'
+function bitrateToQuality(bitrateKbps: AudioBitrate | undefined): DownloadProfileAudioQuality {
+	return bitrateKbps === undefined ? 'best' : `${bitrateKbps}`
 }
 
 function videoMedia(profile: DownloadProfile | null): Extract<DownloadProfile['media'], {kind: 'video-audio' | 'video-only'}> | null {
@@ -335,7 +336,7 @@ export function validateDownloadProfileDraft(draft: DownloadProfileDraft): Downl
 }
 
 function audioBitrateFromQuality(audioQuality: DownloadProfileAudioQuality): AudioBitrate {
-	return audioQuality === 'best' ? DEFAULT_AUDIO_BITRATE : (Number(audioQuality) as AudioBitrate)
+	return audioQuality === 'best' ? BEST_AUDIO_BITRATE : (Number(audioQuality) as AudioBitrate)
 }
 
 function effectiveSubtitleEnabled(draft: DownloadProfileDraft): boolean {
@@ -362,7 +363,7 @@ export function downloadProfileFromDraft(draft: DownloadProfileDraft, now: strin
 		filename: draft.filenameTemplate.trim() ? {kind: 'custom', template: draft.filenameTemplate.trim()} : {kind: 'default'},
 		subfolder: {enabled: draft.saveInsideSubfolder, name: draft.saveInsideSubfolder ? draft.subfolderName.trim() || draftDefaultSubfolderName(draft) : ''},
 		sponsorBlock: {mode: showVideo ? draft.sponsorBlockMode : 'off', categories: showVideo && draft.sponsorBlockMode !== 'off' ? [...draft.sponsorBlockCategories] : []},
-		embed: {chapters: showVideo && draft.embedChapters, metadata: draft.embedMetadata, thumbnail: draft.embedThumbnail && canDraftEmbedThumbnail(draft), description: draft.saveDescription, thumbnailSidecar: draft.saveThumbnail},
+		embed: {chapters: draft.embedChapters, metadata: draft.embedMetadata, thumbnail: draft.embedThumbnail && canDraftEmbedThumbnail(draft), description: draft.saveDescription, thumbnailSidecar: draft.saveThumbnail},
 		createdAt: draft.createdAt ?? now,
 		updatedAt: now
 	}

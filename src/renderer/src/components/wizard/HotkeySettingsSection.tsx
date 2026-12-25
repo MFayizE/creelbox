@@ -93,7 +93,7 @@ export function HotkeySettingsSection(): ReactNode {
 				</FieldContent>
 				<div className="flex flex-wrap items-center gap-2" data-testid="profiles-settings-hotkey-recorder">
 					{recording ? (
-						<Button type="button" variant="outline" size="sm" ref={recordingButtonRef} onKeyDown={handleKeyDown} onBlur={() => stopRecording(false)} data-testid="profiles-settings-hotkey-recording">
+						<Button type="button" variant="outline" size="sm" ref={recordingButtonRef} onKeyDown={handleKeyDown} onMouseDown={event => event.preventDefault()} onClick={() => stopRecording(true)} onBlur={() => stopRecording(false)} data-testid="profiles-settings-hotkey-recording">
 							{t('common.cancel')}
 						</Button>
 					) : (
@@ -114,10 +114,15 @@ export function HotkeySettingsSection(): ReactNode {
 						<RotateCcw data-icon="inline-start" aria-hidden />
 						{t('wizard.url.hotkey.reset')}
 					</Button>
-					<Button type="button" variant={hotkeyRegistration === 'registered' ? 'glow' : 'outline'} size="sm" disabled={hotkeyRegistration !== 'registered'} onClick={() => void window.appApi.hotkey.testPress()} data-testid="profiles-settings-hotkey-test">
+					<Button type="button" variant={hotkeyRegistration === 'registered' ? 'glow' : 'outline'} size="sm" disabled={hotkeyRegistration !== 'registered' && hotkeyRegistration !== 'waiting'} onClick={() => void window.appApi.hotkey.testPress()} data-testid="profiles-settings-hotkey-test">
 						{t('wizard.url.hotkey.test')}
 					</Button>
 				</div>
+				{hotkeyRegistration === 'waiting' ? (
+					<p className="basis-full text-xs text-subtle-foreground" data-testid="profiles-settings-hotkey-wayland-waiting">
+						{t('wizard.url.hotkey.waylandWaiting')}
+					</p>
+				) : null}
 				{hotkeyRegistration === 'conflict' ? (
 					<FieldError className="basis-full" data-testid="profiles-settings-hotkey-conflict">
 						{t('wizard.url.hotkey.conflict')}

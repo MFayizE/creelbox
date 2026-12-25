@@ -166,6 +166,7 @@ function CookiesBrowserField(): ReactNode {
 			</Select>
 			<FieldDescription>{t('wizard.url.cookies.browserHelp')}</FieldDescription>
 			{cookiesBrowser ? null : <WarningText text={t('wizard.url.cookies.enabledButNoBrowser')} />}
+			{cookiesBrowser === 'safari' && window.platform === 'darwin' ? <FieldDescription data-testid="cookies-safari-fda-hint">{t('wizard.url.cookies.safariFullDiskAccess')}</FieldDescription> : null}
 			{cookiesBrowser && cookiesBrowser !== 'safari' ? <CookiesBrowserProfileField /> : null}
 		</Field>
 	)
@@ -211,7 +212,12 @@ function CookiesBrowserProfileField(): ReactNode {
 			</InputGroup>
 			<FieldDescription>{t('wizard.url.cookies.profileHelp')}</FieldDescription>
 			{/* Electron can't show hidden folders in the Linux dialog; GTK leaves that to the user. */}
-			{window.platform === 'linux' ? <FieldDescription data-testid="cookies-browser-profile-hidden-hint">{t('wizard.url.cookies.profileHiddenLinux')}</FieldDescription> : null}
+			{window.platform === 'linux' ? (
+				<>
+					<FieldDescription data-testid="cookies-browser-profile-hidden-hint">{t('wizard.url.cookies.profileHiddenLinux')}</FieldDescription>
+					<FieldDescription data-testid="cookies-browser-profile-snap-flatpak-hint">{t('wizard.url.cookies.profileLinuxSnapFlatpakHint')}</FieldDescription>
+				</>
+			) : null}
 		</Field>
 	)
 }

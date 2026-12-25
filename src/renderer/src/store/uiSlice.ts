@@ -2,6 +2,7 @@ import {ZOOM_MIN, ZOOM_MAX, ZOOM_STEP} from '@shared/schemas.js'
 import {DEFAULTS} from '@shared/constants.js'
 import type {AppState, GetState, SetState, UiSlice} from './types.js'
 import {recordStartupPick} from './startupPicks.js'
+import {enqueueSettingsUpdate} from './systemSlice.js'
 
 export function createUiSlice(set: SetState, get: GetState): UiSlice {
 	return {
@@ -20,17 +21,13 @@ export function createUiSlice(set: SetState, get: GetState): UiSlice {
 			const stepInverse = 1 / ZOOM_STEP
 			const clamped = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom)) * stepInverse) / stepInverse
 			set({uiZoom: clamped})
-			void window.appApi.settings.update({common: {uiZoom: clamped}}).then(result => {
-				if (!result.ok) console.error('[settings] uiZoom save failed', result.error)
-			})
+			void enqueueSettingsUpdate(set, 'uiZoom', {common: {uiZoom: clamped}})
 		},
 
 		setUiTheme: theme => {
 			recordStartupPick({uiTheme: theme})
 			set({uiTheme: theme})
-			void window.appApi.settings.update({common: {uiTheme: theme}}).then(result => {
-				if (!result.ok) console.error('[settings] uiTheme save failed', result.error)
-			})
+			void enqueueSettingsUpdate(set, 'uiTheme', {common: {uiTheme: theme}})
 		},
 
 		setAboutDialogOpen: open => set({aboutDialogOpen: open}),

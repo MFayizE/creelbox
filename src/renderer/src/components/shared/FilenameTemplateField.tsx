@@ -24,6 +24,8 @@ const ERROR_KEYS = {
 export interface FilenameTemplateFieldProps {
 	value: string
 	onChange: (value: string) => void
+	onBlur?: () => void
+	onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void
 	error: FilenameTemplateFailure | null
 	label: string
 	description: string
@@ -83,7 +85,7 @@ function FilenameTemplatePreview({value, singleVideo}: {value: string; singleVid
  * per-profile override and the single-video Review step. Token chips insert at
  * the caret so most users never type a brace.
  */
-export function FilenameTemplateField({value, onChange, error, label, description, placeholder, testId, singleVideo = false}: FilenameTemplateFieldProps): React.JSX.Element {
+export function FilenameTemplateField({value, onChange, onBlur, onKeyDown, error, label, description, placeholder, testId, singleVideo = false}: FilenameTemplateFieldProps): React.JSX.Element {
 	const {t} = useTranslation()
 	const inputId = useId()
 	const errorId = useId()
@@ -123,7 +125,21 @@ export function FilenameTemplateField({value, onChange, error, label, descriptio
 				<FieldDescription>{description}</FieldDescription>
 			</FieldContent>
 
-			<Input id={inputId} ref={inputRef} value={value} placeholder={placeholder} onChange={event => onChange(event.target.value)} spellCheck={false} autoComplete="off" className="font-mono text-xs" data-testid={testId} aria-invalid={error !== null} aria-describedby={error ? errorId : undefined} />
+			<Input
+				id={inputId}
+				ref={inputRef}
+				value={value}
+				placeholder={placeholder}
+				onChange={event => onChange(event.target.value)}
+				onBlur={onBlur}
+				onKeyDown={onKeyDown}
+				spellCheck={false}
+				autoComplete="off"
+				className="font-mono text-xs"
+				data-testid={testId}
+				aria-invalid={error !== null}
+				aria-describedby={error ? errorId : undefined}
+			/>
 
 			<div className="flex flex-wrap gap-1">
 				{tokens.map(token => (

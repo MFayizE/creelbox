@@ -10,15 +10,21 @@ import type {BulkUrlPreview} from './bulkUrlPreview.js'
 // one record of what will be pulled, and nothing is kept beside it.
 export function UrlBatchList({preview, onRemove}: {preview: BulkUrlPreview; onRemove: (url: string) => void}): ReactNode {
 	const {t} = useTranslation()
+	const skippedCount = preview.nonMediaCount + preview.invalidCount
 
 	return (
 		<div className="border-t border-border px-[18px] py-3" data-testid="deck-batch">
-			<div className="flex flex-wrap items-center justify-between gap-2 pb-2 text-deck-meta" data-testid="deck-batch-summary">
+			<div role="status" className="flex flex-wrap items-center justify-between gap-2 pb-2 text-deck-meta" data-testid="deck-batch-summary">
 				<span className="flex items-center gap-2">
 					<strong data-testid="deck-batch-ready">{t('wizard.url.deck.batchReady', {count: preview.accepted.length})}</strong>
 					{preview.rejected.length > 0 ? (
 						<span className="rounded-md bg-accent px-2 py-0.5 text-deck-micro font-semibold text-selected" data-testid="deck-batch-dedupe">
 							{t('wizard.url.deck.dedupe', {count: preview.rejected.length})}
+						</span>
+					) : null}
+					{skippedCount > 0 ? (
+						<span className="rounded-md bg-secondary px-2 py-0.5 text-deck-micro font-semibold text-muted-foreground" data-testid="deck-batch-skipped">
+							{t('wizard.url.deck.skipped', {count: skippedCount})}
 						</span>
 					) : null}
 				</span>

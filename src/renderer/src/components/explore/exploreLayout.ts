@@ -65,3 +65,36 @@ export function boundsClearOfToasts(bounds: ExploreViewBounds): ExploreViewBound
 export function sameBounds(a: ExploreViewBounds, b: ExploreViewBounds): boolean {
 	return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
 }
+
+const OVERLAY_OR_TOAST_SELECTOR = '[data-sonner-toast], [data-sonner-toaster], [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], .splash-overlay, .tally-popup'
+
+export function mutationAffectsOverlayOrBounds(mutation: MutationRecord, placeholder: HTMLElement | null): boolean {
+	if (mutation.type === 'attributes') {
+		return mutation.target instanceof Element && (mutation.target.matches(OVERLAY_OR_TOAST_SELECTOR) || mutation.target.querySelector(OVERLAY_OR_TOAST_SELECTOR) !== null || mutation.target.contains(placeholder))
+	}
+	if (mutation.target === document.body) return true
+	if (mutation.target instanceof Element && (mutation.target.matches(OVERLAY_OR_TOAST_SELECTOR) || mutation.target.contains(placeholder))) {
+		return true
+	}
+	for (const nodes of [mutation.addedNodes, mutation.removedNodes]) {
+		for (const node of nodes) {
+			if (node instanceof Element && (node.matches(OVERLAY_OR_TOAST_SELECTOR) || node.querySelector(OVERLAY_OR_TOAST_SELECTOR) !== null)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+export function subscribeExploreOverlays(onChange: () => void): () => void {
+	const observer = new MutationObserver(mutations => {
+		for (const mutation of mutations) {
+			if (mutationAffectsOverlayOrBounds(mutation, null)) {
+				onChange()
+				return
+			}
+		}
+	})
+	observer.observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['role', 'hidden']})
+	return () => observer.disconnect()
+}

@@ -102,7 +102,7 @@ function ProfileSubfolderFields({defaultSubfolderName, saveInsideSubfolder, subf
 					{t('wizard.folder.subfolder.toggle')}
 				</FieldLabel>
 			</Field>
-			<Field className="gap-1.5 pl-7">
+			<Field className="gap-1.5 ps-7">
 				<FieldLabel htmlFor="profile-subfolder-name">{t('wizard.profileEditor.field.subfolderName')}</FieldLabel>
 				<InputGroup aria-label={t('wizard.profileEditor.field.subfolderName')}>
 					<InputGroupInput

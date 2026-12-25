@@ -6,45 +6,12 @@ import type {ExploreViewBounds, ExploreViewState} from '@shared/types.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {Button} from '../ui/button.js'
 import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from '../ui/empty.js'
-import {boundsClearOfToasts, hasBlockingOverlay, sameBounds, visibleBounds} from './exploreLayout.js'
+import {boundsClearOfToasts, hasBlockingOverlay, mutationAffectsOverlayOrBounds, sameBounds, subscribeExploreOverlays, visibleBounds} from './exploreLayout.js'
 import {afterNextPaint, captureExploreView, decodeSnapshot} from './exploreSnapshot.js'
 
 // browser-mock has no native view; its dev page stands in for it. Gating the
 // dynamic import keeps the dev chunk out of production builds.
 const ExploreMockPage = import.meta.env.MODE === 'browser-mock' ? lazy(() => import('../../dev/ExploreMockPage.js').then(module => ({default: module.ExploreMockPage}))) : null
-
-const OVERLAY_OR_TOAST_SELECTOR = '[data-sonner-toast], [data-sonner-toaster], [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], .splash-overlay, .tally-popup'
-
-function mutationAffectsOverlayOrBounds(mutation: MutationRecord, placeholder: HTMLElement | null): boolean {
-	if (mutation.type === 'attributes') {
-		return mutation.target instanceof Element && (mutation.target.matches(OVERLAY_OR_TOAST_SELECTOR) || mutation.target.querySelector(OVERLAY_OR_TOAST_SELECTOR) !== null || mutation.target.contains(placeholder))
-	}
-	if (mutation.target === document.body) return true
-	if (mutation.target instanceof Element && (mutation.target.matches(OVERLAY_OR_TOAST_SELECTOR) || mutation.target.contains(placeholder))) {
-		return true
-	}
-	for (const nodes of [mutation.addedNodes, mutation.removedNodes]) {
-		for (const node of nodes) {
-			if (node instanceof Element && (node.matches(OVERLAY_OR_TOAST_SELECTOR) || node.querySelector(OVERLAY_OR_TOAST_SELECTOR) !== null)) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-function subscribeOverlays(onChange: () => void): () => void {
-	const observer = new MutationObserver(mutations => {
-		for (const mutation of mutations) {
-			if (mutationAffectsOverlayOrBounds(mutation, null)) {
-				onChange()
-				return
-			}
-		}
-	})
-	observer.observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['role', 'hidden']})
-	return () => observer.disconnect()
-}
 
 interface ExploreViewportProps {
 	error: ExploreViewState['error']
@@ -65,7 +32,7 @@ export function ExploreViewport({error, onRetry, onOpenSettings}: ExploreViewpor
 	const uiZoom = useAppStore(state => state.uiZoom)
 	// React re-reads the snapshot right after subscribing, so an overlay that
 	// opened between render and the observer attaching is not missed.
-	const overlayOpen = useSyncExternalStore(subscribeOverlays, hasBlockingOverlay, () => false)
+	const overlayOpen = useSyncExternalStore(subscribeExploreOverlays, hasBlockingOverlay, () => false)
 	const visible = !overlayOpen && error === null
 	// The picture of the page shown while an overlay hides the view.
 	const [snapshot, setSnapshot] = useState<string | null>(null)
@@ -172,18 +139,6 @@ export function ExploreViewport({error, onRetry, onOpenSettings}: ExploreViewpor
 		}
 	}, [sendBounds, visible])
 
-	// An address left for the view ("Sign in in Explore" for another site), taken
-	// once. Declared after the show, so on a first show it is sent right behind
-	// it: main builds a new view before its first wait, and a page navigated to
-	// during that wait stays. Also taken with the view already shown, and over a
-	// load error, which the asked-for page replaces; never under an overlay.
-	const pendingAddress = useAppStore(state => state.explorePendingAddress)
-	useEffect(() => {
-		if (pendingAddress === null || overlayOpen || (!visible && error === null)) return
-		const address = useAppStore.getState().takeExplorePendingAddress()
-		if (address !== null) void loadAddress(address)
-	}, [pendingAddress, visible, overlayOpen, error])
-
 	return (
 		<div ref={placeholderRef} className="relative flex min-h-64 flex-1 flex-col overflow-hidden bg-background" data-testid="explore-viewport">
 			{error ? <ExploreError error={error} onRetry={onRetry} onOpenSettings={onOpenSettings} /> : null}
@@ -197,11 +152,6 @@ export function ExploreViewport({error, onRetry, onOpenSettings}: ExploreViewpor
 			) : null}
 		</div>
 	)
-}
-
-async function loadAddress(url: string): Promise<void> {
-	const result = await window.appApi.explore.navigate({kind: 'address', url})
-	if (!result.ok) console.warn('[explore] pending address not loaded', result.error.code)
 }
 
 interface SnapshotRun {

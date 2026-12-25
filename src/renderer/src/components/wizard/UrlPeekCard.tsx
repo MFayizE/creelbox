@@ -56,7 +56,7 @@ export function UrlPeekCard({peek, profile, onPickTracks}: {peek: UrlPeek; profi
 
 	if (peek.status !== 'ready') {
 		return (
-			<div className="flex items-center gap-2.5 border-t border-border px-[18px] py-3 text-deck-meta text-muted-foreground" data-testid="deck-peek">
+			<div role="status" className="flex items-center gap-2.5 border-t border-border px-[18px] py-3 text-deck-meta text-muted-foreground" data-testid="deck-peek">
 				{peek.status === 'loading' ? <Loader2 aria-hidden className="size-4 animate-spin" /> : null}
 				{t(peek.status === 'loading' ? 'wizard.url.deck.peekLooking' : 'wizard.url.deck.peekFailed')}
 			</div>

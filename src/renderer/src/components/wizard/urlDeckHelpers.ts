@@ -24,16 +24,46 @@ export function cleanDeckPasteText(raw: string): string {
 }
 
 /**
- * Drops a resolved URL from the composer field even if its raw line kept
- * tracking parameters or surrounding whitespace.
+ * Drops a resolved URL token from the composer field even when multiple links
+ * share a line (comma/space separated), carry list numbering, trailing dots,
+ * or share a prefix with a longer URL (for example `/1` next to `/11`).
  */
 export function dropUrlFromBatchText(wizardUrl: string, targetUrl: string): string {
-	return wizardUrl
-		.split('\n')
-		.filter(line => {
-			const trimmed = line.trim()
-			if (!trimmed) return false
-			return trimmed !== targetUrl && cleanUrl(trimmed) !== targetUrl
+	const URL_TOKEN_RE = /https?:\/\/[^\s,]+/gi
+	const stripTrailingPunct = (token: string): {core: string; trailing: string} => {
+		const match = /^(.+?)([.,;:!?]+)$/.exec(token)
+		return match ? {core: match[1], trailing: match[2]} : {core: token, trailing: ''}
+	}
+	const isTarget = (token: string): boolean => {
+		const {core} = stripTrailingPunct(token)
+		return core === targetUrl || cleanUrl(core) === targetUrl
+	}
+
+	const keptLines: string[] = []
+	for (const line of wizardUrl.split('\n')) {
+		const trimmed = line.trim()
+		if (!trimmed) continue
+		const tokens = trimmed.match(URL_TOKEN_RE)
+		if (!tokens) {
+			keptLines.push(line)
+			continue
+		}
+		if (!tokens.some(isTarget)) {
+			keptLines.push(line)
+			continue
+		}
+		const remaining = line.replace(URL_TOKEN_RE, match => {
+			if (isTarget(match)) return ''
+			return match
 		})
-		.join('\n')
+		// Drop the whole line when no URL remains (for example "1. https://...").
+		if (!/https?:\/\//i.test(remaining)) continue
+		const cleaned = remaining
+			.replace(/\s*,\s*(?=,|$)/g, '')
+			.replace(/^\s*,\s*/, '')
+			.replace(/\s{2,}/g, ' ')
+			.trim()
+		if (cleaned) keptLines.push(cleaned)
+	}
+	return keptLines.join('\n')
 }

@@ -2,10 +2,11 @@ import {useState, type ReactNode} from 'react'
 import {useShallow} from 'zustand/react/shallow'
 import {useTranslation} from 'react-i18next'
 import {NETWORK_PACING_PRESET_VALUES} from '@shared/constants.js'
+import {resolveNetworkPacing} from '@shared/networkPacing.js'
 import {pacingSleepSecondsSchema} from '@shared/settingLimits.js'
-import type {NetworkPacingPreset} from '@shared/types.js'
+import type {CommonSettings, NetworkPacingPreset} from '@shared/types.js'
 import {useAppStore} from '../../store/useAppStore.js'
-import {Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldTitle} from '../ui/field.js'
+import {Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldTitle} from '../ui/field.js'
 import {InputGroup, InputGroupAddon, InputGroupInput, InputGroupText} from '../ui/input-group.js'
 import {ToggleGroup} from '../ui/toggle-group.js'
 import {OptionCard} from '../shared/OptionCard.js'
@@ -19,7 +20,8 @@ const CUSTOM_FIELDS = [
 	{key: 'pacingSleepSubtitles', labelKey: 'sleepSubtitles', unitKey: 'seconds', testId: 'pacing-sleep-subtitles'}
 ] as const
 
-const OFF_SUBTITLE_SLEEP_SECONDS = 3
+// yt-dlp-bridge's own subtitle pause, which it adds when a preset names none (Off).
+const DEFAULT_SUBTITLE_SLEEP_SECONDS = 3
 
 function toDraft(value: number | undefined): string {
 	return value === undefined ? '' : String(value)
@@ -30,17 +32,13 @@ function formatSeconds(value: number | undefined): string {
 	return `${value}s`
 }
 
-function pacingSummaryValues(preset: NetworkPacingPreset, common: {pacingSleepRequests?: number; pacingSleepInterval?: number; pacingMaxSleepInterval?: number; pacingSleepSubtitles?: number} | undefined): {requests: string; downloads: string; subtitles: string} {
-	if (preset === 'custom') {
-		const req = common?.pacingSleepRequests ?? NETWORK_PACING_PRESET_VALUES.balanced.sleepRequests
-		const min = common?.pacingSleepInterval ?? NETWORK_PACING_PRESET_VALUES.balanced.sleepInterval ?? 0
-		const max = common?.pacingMaxSleepInterval ?? NETWORK_PACING_PRESET_VALUES.balanced.maxSleepInterval ?? 0
-		const sub = common?.pacingSleepSubtitles ?? NETWORK_PACING_PRESET_VALUES.balanced.sleepSubtitles
-		return {requests: formatSeconds(req), downloads: `${min}-${max}s`, subtitles: formatSeconds(sub)}
-	}
-	const values = NETWORK_PACING_PRESET_VALUES[preset]
-	const subtitleSleep = preset === 'off' ? OFF_SUBTITLE_SLEEP_SECONDS : values.sleepSubtitles
-	return {requests: formatSeconds(values.sleepRequests), downloads: values.sleepInterval !== undefined && values.maxSleepInterval !== undefined ? `${values.sleepInterval}-${values.maxSleepInterval}s` : '0s', subtitles: formatSeconds(subtitleSleep)}
+function formatRange(min = 0, max = 0): string {
+	return min === max ? formatSeconds(min) : `${min}-${max}s`
+}
+
+function pacingSummaryValues(common: CommonSettings | undefined): {requests: string; downloads: string; subtitles: string} {
+	const {sleepRequests, sleepInterval, maxSleepInterval, sleepSubtitles = DEFAULT_SUBTITLE_SLEEP_SECONDS} = resolveNetworkPacing(common)
+	return {requests: formatSeconds(sleepRequests), downloads: formatRange(sleepInterval, maxSleepInterval), subtitles: formatSeconds(sleepSubtitles)}
 }
 
 export function NetworkPacingSettings(): ReactNode {
@@ -58,18 +56,24 @@ export function NetworkPacingSettings(): ReactNode {
 	const common = settings?.common
 	const pacingPreset: NetworkPacingPreset = common?.networkPacingPreset ?? 'balanced'
 	const [fieldDrafts, setFieldDrafts] = useState<Partial<Record<(typeof CUSTOM_FIELDS)[number]['key'], string>>>({})
+	const [fieldErrors, setFieldErrors] = useState<Partial<Record<(typeof CUSTOM_FIELDS)[number]['key'], boolean>>>({})
 
 	const FIELD_SETTERS = {pacingSleepRequests: setPacingSleepRequests, pacingSleepInterval: setPacingSleepInterval, pacingMaxSleepInterval: setPacingMaxSleepInterval, pacingSleepSubtitles: setPacingSleepSubtitles} as const
 
 	function onFieldChange(key: (typeof CUSTOM_FIELDS)[number]['key'], value: string): void {
 		setFieldDrafts(prev => ({...prev, [key]: value}))
+		setFieldErrors(prev => ({...prev, [key]: false}))
 	}
 
 	function onFieldBlur(key: (typeof CUSTOM_FIELDS)[number]['key']): void {
 		const draft = fieldDrafts[key]
 		if (draft === undefined) return
 		const parsed = draft === '' ? 0 : Number(draft)
-		if (!pacingSleepSecondsSchema.safeParse(parsed).success) return
+		if (!pacingSleepSecondsSchema.safeParse(parsed).success) {
+			setFieldErrors(prev => ({...prev, [key]: true}))
+			return
+		}
+		setFieldErrors(prev => ({...prev, [key]: false}))
 		setFieldDrafts(prev => {
 			const next = {...prev}
 			delete next[key]
@@ -120,7 +124,10 @@ export function NetworkPacingSettings(): ReactNode {
 									id={field.testId}
 									type="number"
 									min={0}
+									max={120}
 									value={fieldDrafts[field.key] ?? toDraft(common?.[field.key])}
+									aria-invalid={fieldErrors[field.key] ? true : undefined}
+									aria-describedby={fieldErrors[field.key] ? `${field.testId}-error` : undefined}
 									onChange={e => onFieldChange(field.key, e.target.value)}
 									onBlur={() => onFieldBlur(field.key)}
 									placeholder={String(NETWORK_PACING_PRESET_VALUES.balanced[field.labelKey] ?? '')}
@@ -131,13 +138,18 @@ export function NetworkPacingSettings(): ReactNode {
 									<InputGroupText className="text-caption">{t(`wizard.url.networkPacing.units.${field.unitKey}`)}</InputGroupText>
 								</InputGroupAddon>
 							</InputGroup>
+							{fieldErrors[field.key] ? (
+								<FieldError id={`${field.testId}-error`} data-testid={`${field.testId}-error`}>
+									{t('wizard.url.networkPacing.rangeError', {min: 0, max: 120})}
+								</FieldError>
+							) : null}
 						</Field>
 					))}
 				</FieldGroup>
 			)}
 
 			<p className="font-mono text-deck-micro font-medium text-selected-foreground" data-testid="network-pacing-summary">
-				{t('wizard.url.networkPacing.summary', pacingSummaryValues(pacingPreset, common))}
+				{t('wizard.url.networkPacing.summary', pacingSummaryValues(common))}
 			</p>
 		</Field>
 	)

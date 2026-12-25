@@ -4,6 +4,7 @@ import {useTranslation} from 'react-i18next'
 import {Search, X} from 'lucide-react'
 import {DEFAULTS} from '@shared/constants.js'
 import {useAppStore} from '../../store/useAppStore.js'
+import {subscribeSettingsSaved} from '../../store/settingsSavePulse.js'
 import type {AdvancedSettingsTarget} from '../../store/types.js'
 import {Button} from '../ui/button.js'
 import {Input} from '../ui/input.js'
@@ -164,20 +165,21 @@ export function DownloadProfilesSettingsTab({query: externalQuery, onQueryChange
 	)
 }
 
-// Track brief "Saved ✓" confirmation whenever settings or theme/zoom/language updates.
+// Track brief "Saved ✓" confirmation only after a confirmed save succeeds (M-283).
 function useSavedPulse(): boolean {
-	const {settings, uiTheme, uiZoom, language} = useAppStore(useShallow(state => ({settings: state.settings, uiTheme: state.uiTheme, uiZoom: state.uiZoom, language: state.language})))
 	const [pulsing, setPulsing] = useState(false)
-	const mounted = useRef(false)
 	useEffect(() => {
-		if (!mounted.current) {
-			mounted.current = true
-			return
+		let timer: number | undefined
+		const unsubscribe = subscribeSettingsSaved(() => {
+			setPulsing(true)
+			if (timer !== undefined) window.clearTimeout(timer)
+			timer = window.setTimeout(() => setPulsing(false), 1400)
+		})
+		return () => {
+			unsubscribe()
+			if (timer !== undefined) window.clearTimeout(timer)
 		}
-		setPulsing(true)
-		const timer = window.setTimeout(() => setPulsing(false), 1400)
-		return () => window.clearTimeout(timer)
-	}, [settings, uiTheme, uiZoom, language])
+	}, [])
 	return pulsing
 }
 
@@ -343,7 +345,8 @@ function useAdvancedSettingsAutoScroll(): void {
 		if (!target) return
 		settled.current = null
 		const element = document.querySelector(`[data-testid="${ADVANCED_SETTINGS_TARGET_TEST_IDS[target]}"]`)
-		if (element instanceof HTMLElement) element.scrollIntoView?.({block: 'center', behavior: 'smooth'})
+		const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		if (element instanceof HTMLElement) element.scrollIntoView?.({block: 'center', behavior: reduced ? 'auto' : 'smooth'})
 	}, [advancedAutoOpen, advancedAutoTarget, setAdvancedAutoOpen, setSettingsSection])
 }
 

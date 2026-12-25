@@ -8,7 +8,9 @@ import type {QueueItem, QueueSelectionAction} from '@shared/types.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {Alert, AlertAction, AlertTitle} from '../ui/alert.js'
+import {AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle} from '../ui/alert-dialog.js'
 import {Button} from '../ui/button.js'
+import {Sheet, SheetContent} from '../ui/sheet.js'
 import type {ListSelectionAction} from '../shared/listSelection.js'
 import {useRowSelectionInteractions} from '../shared/useRowSelectionInteractions.js'
 import {useWidthBreakpoint} from '../shared/useWidthBreakpoint.js'
@@ -61,6 +63,9 @@ export function QueueManagerTab(): ReactNode {
 	const setQueueView = useAppStore(state => state.setQueueView)
 	const cancelAll = useAppStore(state => state.cancelAll)
 	const clearCompleted = useAppStore(state => state.clearCompleted)
+	const clearFailedAndCancelled = useAppStore(state => state.clearFailedAndCancelled)
+	const retryRow = useAppStore(state => state.retryRow)
+	const [cancelAllOpen, setCancelAllOpen] = useState(false)
 	const autoRemoveCompleted = useAppStore(state => state.settings?.common.autoRemoveCompleted ?? false)
 	const setAutoRemoveCompleted = useAppStore(state => state.setAutoRemoveCompleted)
 	const cancelItemDownload = useAppStore(state => state.cancelItemDownload)
@@ -77,14 +82,6 @@ export function QueueManagerTab(): ReactNode {
 		prevOverlayInspectorRef.current = isOverlayInspector
 		if (!wasOverlay && isOverlayInspector) setInspectorOpen(false)
 	}, [isOverlayInspector, setInspectorOpen])
-	useEffect(() => {
-		if (!isOverlayInspector || !inspectorOpen) return undefined
-		const onKeyDown = (event: KeyboardEvent): void => {
-			if (event.key === 'Escape') setInspectorOpen(false)
-		}
-		window.addEventListener('keydown', onKeyDown)
-		return () => window.removeEventListener('keydown', onKeyDown)
-	}, [inspectorOpen, isOverlayInspector, setInspectorOpen])
 	const {selectedIds, contextIds} = selection
 	const dispatchSelection = useCallback((action: ListSelectionAction): void => {
 		dispatch({type: 'selection', action})
@@ -235,13 +232,18 @@ export function QueueManagerTab(): ReactNode {
 			onToggleAll: () => dispatchSelection(allChecked ? {type: 'clear'} : {type: 'set', ids: stableShownIds}),
 			allChecked,
 			someChecked,
-			onRowAction: (action, itemId) =>
+			onRowAction: (action, itemId) => {
+				if (action === 'retry') {
+					void retryRow(itemId)
+					return
+				}
 				runSelectedAction(
 					action,
 					queueRef.current.filter(item => item.id === itemId)
 				)
+			}
 		}),
-		[allChecked, someChecked, dispatchSelection, runSelectedAction, selectedIds, stableShownIds]
+		[allChecked, someChecked, dispatchSelection, retryRow, runSelectedAction, selectedIds, stableShownIds]
 	)
 	const columns = useQueueManagerColumns({expandedIds, onToggleExpanded: toggleExpanded, onCancelProbing: cancelProbing, t})
 
@@ -303,6 +305,8 @@ export function QueueManagerTab(): ReactNode {
 	// ticked it keeps the anchor/last row rather than blanking out.
 	const inspected = selectedItems.length === 1 ? (selectedItems[0] ?? null) : selectedItems.length > 1 ? (selectedItems.find(item => item.id === selection.anchorId) ?? selectedItems.at(-1) ?? null) : null
 
+	const activeCancelCount = useMemo(() => queue.filter(item => item.status === QUEUE_STATUS.running || item.status === QUEUE_STATUS.pending || item.status === QUEUE_STATUS.pausedActive || item.status === QUEUE_STATUS.pausedHeld).length, [queue])
+
 	return (
 		<section className="console-split grid min-h-0 w-full flex-1" data-inspector={inspectorOpen && !isOverlayInspector ? 'open' : 'closed'} data-testid="queue-manager-tab">
 			<div className="flex min-h-0 min-w-0 flex-col px-3 py-3 sm:px-4.5 sm:py-3.5" data-testid="queue-manager-main">
@@ -317,8 +321,12 @@ export function QueueManagerTab(): ReactNode {
 						onViewChange={setQueueView}
 						sort={tablePreferences.sorting[0] ?? null}
 						onSortChange={(id, desc) => setSorting([{id, desc}])}
-						onCancelAll={() => void cancelAll()}
+						onCancelAll={() => {
+							if (activeCancelCount > 0) setCancelAllOpen(true)
+							else void cancelAll()
+						}}
 						onClearCompleted={() => void clearCompleted()}
+						onClearFailedAndCancelled={() => void clearFailedAndCancelled()}
 						autoRemoveCompleted={autoRemoveCompleted}
 						onAutoRemoveCompletedChange={enabled => void setAutoRemoveCompleted(enabled)}
 						onResetColumns={resetColumns}
@@ -388,14 +396,36 @@ export function QueueManagerTab(): ReactNode {
 			</div>
 			{inspectorOpen ? (
 				isOverlayInspector ? (
-					<>
-						<div className="dialog-backdrop fixed inset-0 z-40 h-dvh w-screen" aria-hidden="true" onClick={() => setInspectorOpen(false)} data-testid="queue-inspector-backdrop" />
-						<QueueInspector item={inspected} onRemove={item => runSelectedAction('remove', [item])} onClose={() => setInspectorOpen(false)} className="fixed inset-y-0 end-0 z-50 h-dvh w-84 max-w-[calc(100vw-1rem)] shadow-2xl" />
-					</>
+					<Sheet open={inspectorOpen} onOpenChange={setInspectorOpen}>
+						<SheetContent showCloseButton={false} overlayTestId="queue-inspector-backdrop" className="h-dvh w-84 max-w-[calc(100vw-1rem)] border-0 p-0 shadow-2xl">
+							<QueueInspector item={inspected} onRemove={item => runSelectedAction('remove', [item])} onClose={() => setInspectorOpen(false)} className="h-full w-full" />
+						</SheetContent>
+					</Sheet>
 				) : (
 					<QueueInspector item={inspected} onRemove={item => runSelectedAction('remove', [item])} onClose={() => setInspectorOpen(false)} />
 				)
 			) : null}
+			<AlertDialog open={cancelAllOpen} onOpenChange={setCancelAllOpen}>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogTitle>{t('queue.cancelAllConfirmTitle')}</AlertDialogTitle>
+						<AlertDialogDescription>{t('queue.cancelAllConfirmDescription', {count: activeCancelCount})}</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+						<AlertDialogAction
+							variant="destructive"
+							onClick={() => {
+								setCancelAllOpen(false)
+								void cancelAll()
+							}}
+							data-testid="queue-cancel-all-confirm"
+						>
+							{t('queue.cancelAllConfirmAction')}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</section>
 	)
 }

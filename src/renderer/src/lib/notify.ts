@@ -8,6 +8,7 @@
 import i18next from 'i18next'
 import type {HotkeyOutcome} from '@shared/types.js'
 import type {ListSizeChoice} from '@shared/schemas.js'
+import type {QueueStartsHeldReason} from '@shared/queueHoldSchemas.js'
 import {HOTKEY_OUTCOME_COPY} from '@shared/hotkeyOutcomes.js'
 import {toastItemName} from './toastItemName.js'
 
@@ -38,6 +39,8 @@ const FAILURE_ACTION_LABEL = {retry: 'common.retry', 'sign-in': 'wizard.formats.
 // A list past the load limit asks how many; one under it, what to download.
 const NEEDS_CHOICE_TOAST = {capped: 'notifications.quickDownload.chooseHowMany', uncapped: 'notifications.quickDownload.chooseFromList'} as const satisfies Record<'capped' | 'uncapped', string>
 
+const STARTS_HELD_TOAST = {connection: 'notifications.queue.waitingForConnection', tool: 'notifications.queue.waitingForTool'} as const satisfies Record<QueueStartsHeldReason, string>
+
 let sink: NotificationSink | null = null
 
 /** Register the UI that renders notifications. `null` unregisters (tests). */
@@ -67,6 +70,9 @@ export const notify = {
 	settingsSaveFailed(field: string, error: unknown): void {
 		console.error(`[settings] ${field} save failed`, error)
 		emit('error', i18next.t('notifications.settingsSaveFailed'), 'settings-save')
+	},
+	profileDeleted(onUndo: () => void): void {
+		emit('info', i18next.t('notifications.profileDeleted'), 'profile-deleted', [{label: i18next.t('common.undo'), onClick: onUndo}])
 	},
 	warmupFailed(reason: string, error: unknown): void {
 		// `reason` is a diagnostic string ('post-homebrew repair threw'); the user
@@ -126,6 +132,30 @@ export const notify = {
 		const {key, level} = HOTKEY_OUTCOME_COPY[outcome]
 		emit(level, i18next.t(key), 'hotkey')
 	},
+
+	// Main sends this without a cause (the log has it) and already spaces the
+	// repeats out; the shared id keeps one toast on screen.
+	queueSaveFailed(): void {
+		console.error('[queue] the queue could not be saved')
+		emit('warning', i18next.t('notifications.queue.saveFailed'), 'queue-save')
+	},
+
+	// Main sends this once per hold; the queue goes on by itself.
+	queueStartsHeld(reason: QueueStartsHeldReason): void {
+		console.warn(`[queue] waiting downloads are held: ${reason}`)
+		emit('warning', i18next.t(STARTS_HELD_TOAST[reason]), 'queue-held')
+	},
+
+	// Logs raw error for diagnostics only; the user toast never exposes raw URLs or paths.
+	queueCommandFailed(action: string, error: unknown): void {
+		console.error(`[queue] ${action} failed`, error)
+		emit('error', i18next.t('notifications.queue.commandFailed'), `queue-cmd-${action}`)
+	},
+
+	queueRemovedUndo(count: number, onUndo: () => void): void {
+		emit('info', i18next.t('notifications.queue.removedUndo', {count}), 'queue-removed-undo', [{label: i18next.t('common.undo'), onClick: onUndo}])
+	},
+
 	// A batch that overlaps what is already live in the queue is trimmed rather
 	// than rejected (see `withoutAlreadyQueued`). Not an error: the rest queued,
 	// or there was nothing new to queue. One id, so repeats collapse.

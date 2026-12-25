@@ -1,4 +1,4 @@
-import {useEffect, useRef, type ReactNode, type RefObject} from 'react'
+import {useEffect, useRef, useSyncExternalStore, type ReactNode, type RefObject} from 'react'
 import {useShallow} from 'zustand/react/shallow'
 import type {ExploreNavigateCommand, ExploreViewState} from '@shared/types.js'
 import {isExploreAdBlockOn} from '@shared/exploreAdBlock.js'
@@ -9,6 +9,7 @@ import {exploreSearchEngineOf} from '@shared/sites/exploreSearch.js'
 import {replaceHash} from '@renderer/lib/navigation.js'
 import {selectCompactChrome} from '../../store/uiSlice.js'
 import {useAppStore} from '../../store/useAppStore.js'
+import {useWidthBreakpoint} from '../shared/useWidthBreakpoint.js'
 import {ExploreAddressHint, ExploreAddressHintLive} from './ExploreAddressHint.js'
 import {openExploreInteractive, useExploreLinkActions} from './exploreLinkActions.js'
 import {ExploreLinkCallout} from './ExploreLinkCallout.js'
@@ -19,6 +20,7 @@ import {useProfileDisplayName} from '@renderer/lib/profileName.js'
 import {buildDownloadProfileActionModel} from '../wizard/downloadProfileActions.js'
 import {ExploreToolbar, type ExploreProfileMenuActions} from './ExploreToolbar.js'
 import {ExploreViewport} from './ExploreViewport.js'
+import {hasBlockingOverlay, subscribeExploreOverlays} from './exploreLayout.js'
 import {ExploreHome} from './ExploreHome.js'
 import {ExploreSniffer} from './ExploreSniffer.js'
 import {resolveExploreTabsState, sendExploreTabCommand} from './exploreTabs.js'
@@ -26,6 +28,8 @@ import {resolveExploreTabsState, sendExploreTabCommand} from './exploreTabs.js'
 const NO_PAGE: ExploreViewState = {url: '', title: '', canGoBack: false, canGoForward: false, loading: false, signedIn: false, error: null, adBlock: 'off', adBlockCount: 0}
 
 const NO_PAGE_AD_BLOCK_ON: ExploreViewState = {...NO_PAGE, adBlock: 'starting', adBlockCount: 0}
+const SNIFFER_OVERLAY_MAX_WIDTH = 895
+const SNIFFER_BREAKPOINTS = [SNIFFER_OVERLAY_MAX_WIDTH]
 
 // Edit, New and Manage in the profile menu belong to the home (its editor and
 // tabs). In compact layout the home's icon-only tab list rides in the toolbar.
@@ -91,6 +95,7 @@ function ExploreBrowser({onEditProfile, onNewProfile, onManageProfiles}: Explore
 	const setExploreZoom = useAppStore(s => s.setExploreZoom)
 	const compact = useAppStore(selectCompactChrome)
 	const setExploreCompactChrome = useAppStore(s => s.setExploreCompactChrome)
+	const isOverlaySniffer = useWidthBreakpoint(SNIFFER_BREAKPOINTS) <= SNIFFER_OVERLAY_MAX_WIDTH
 	const {addressHint, setAddressHint} = useAppStore(useShallow(s => ({addressHint: s.exploreAddressHint, setAddressHint: s.setExploreAddressHint})))
 	const profiles = buildDownloadProfileActionModel(profilesPrefs)
 	const profileName = useProfileDisplayName()
@@ -102,6 +107,18 @@ function ExploreBrowser({onEditProfile, onNewProfile, onManageProfiles}: Explore
 	// The cookies warning comes first; the callout waits until it is gone.
 	const linkCalloutPending = useAppStore(s => s.settings?.common !== undefined && s.settings.common.exploreLinkCalloutDismissed !== true)
 	const dismissExploreLinkCallout = useAppStore(s => s.dismissExploreLinkCallout)
+
+	// An address left for the view ("Sign in in Explore" for another site), taken
+	// once here in ExploreBrowser so it also works when the active tab is on the
+	// Explore start page (M-042). Runs after ExploreViewport's show effect on
+	// first mount, and never under a blocking overlay.
+	const pendingAddress = useAppStore(state => state.explorePendingAddress)
+	const overlayOpen = useSyncExternalStore(subscribeExploreOverlays, hasBlockingOverlay, () => false)
+	useEffect(() => {
+		if (pendingAddress === null || overlayOpen) return
+		const address = useAppStore.getState().takeExplorePendingAddress()
+		if (address !== null) void loadAddress(address)
+	}, [pendingAddress, overlayOpen])
 
 	// A Download prepares in the background as a row in Downloads; the page
 	// title names the row until the probe knows the video's own.
@@ -169,6 +186,7 @@ function ExploreBrowser({onEditProfile, onNewProfile, onManageProfiles}: Explore
 				{atHome ? <ExploreHome onOpen={entry => navigate({kind: 'address', url: entry.url})} /> : <ExploreViewport error={state.error} onRetry={() => navigate({kind: 'reload'})} onOpenSettings={() => replaceHash('settings')} />}
 				{snifferOpen ? (
 					<ExploreSniffer
+						overlay={isOverlaySniffer}
 						sniff={sniff}
 						profileName={autoDownloadProfileName}
 						onClose={() => setExploreSniffOpen(false)}
@@ -229,4 +247,9 @@ function useExploreModeNudge(): NudgeMode | null {
 	if (!common || mode === 'explore' || pendingAutoSwitch) return null
 	if (common.exploreModeNudgeDismissedFor === mode) return null
 	return mode
+}
+
+async function loadAddress(url: string): Promise<void> {
+	const result = await window.appApi.explore.navigate({kind: 'address', url})
+	if (!result.ok) console.warn('[explore] pending address not loaded', result.error.code)
 }

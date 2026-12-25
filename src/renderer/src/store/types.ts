@@ -451,11 +451,14 @@ export interface QueueSlice {
 	resumeItemDownload: (itemId: string) => Promise<void>
 	removeQueueItem: (itemId: string) => Promise<void>
 	retryQueueItem: (itemId: string) => Promise<void>
+	// What a Retry button on any failed row calls: checks the link again when the check failed, else downloads again.
+	retryRow: (itemId: string) => Promise<void>
 	// The Explore offer's "Enable cookies and retry" on a failed download: the stored cookies on, then download again.
 	retryDownloadWithCookies: (itemId: string) => Promise<void>
 	applyQueueSelectionAction: (action: QueueSelectionAction, itemIds: string[]) => Promise<Result<QueueSelectionCommandResult>>
 	changeQueueOutputTarget: (itemIds: string[], outputDir: string) => Promise<Result<QueueOutputTargetChangeResult>>
 	clearCompleted: () => Promise<void>
+	clearFailedAndCancelled: () => Promise<void>
 	pauseAll: () => Promise<void>
 	resumeAll: () => Promise<void>
 	cancelAll: () => Promise<void>

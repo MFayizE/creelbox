@@ -28,6 +28,9 @@ export function readKnobs(location: Pick<Location, 'search'> | URL): BrowserMock
 
 	const rawPlatform = params.get('platform')
 	const platform: MockPlatform | null = (MOCK_PLATFORMS as readonly string[]).includes(rawPlatform ?? '') ? (rawPlatform as MockPlatform) : null
+	if (rawPlatform !== null && platform === null) {
+		console.warn(`[browser-mock] Unknown platform "${rawPlatform}" — expected one of: ${MOCK_PLATFORMS.join(', ')}`)
+	}
 
 	return {theme, locale, platform, showcase: params.get('showcase') === '1'}
 }

@@ -19,10 +19,39 @@ import {configuredCookiesRetryMode} from './wizard/probeErrorExperience.js'
 import {prepareManualQueueSubmission, prepareMultiProfileQueueSubmission} from './wizard/queueSubmission.js'
 import {submitPreparedQueueSubmission} from './wizard/queueSubmissionAdapter.js'
 import {settlePlaceholder} from './quickDownload/quickDownloadPipeline.js'
+import {isProbeErrorRow} from '../components/queue/queueAttention.js'
 import {DownloadProfileOutputMissingError} from '@shared/downloadProfiles.js'
 
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error)
+}
+
+async function runQueueCommand<T>(action: string, run: () => Promise<{ok: boolean; error?: unknown; data?: T}>): Promise<void> {
+	try {
+		const result = await run()
+		if (!result.ok) notify.queueCommandFailed(action, result.error)
+	} catch (err) {
+		notify.queueCommandFailed(action, err)
+	}
+}
+
+async function runUndoableQueueCommand(action: string, run: () => Promise<{ok: boolean; error?: unknown; data?: {undoId?: string; count: number} | void}>): Promise<void> {
+	try {
+		const result = await run()
+		if (!result.ok) {
+			notify.queueCommandFailed(action, result.error)
+			return
+		}
+		const undoId = result.data && 'undoId' in result.data ? result.data.undoId : undefined
+		const count = result.data && 'count' in result.data ? result.data.count : 0
+		if (undoId && count > 0) {
+			notify.queueRemovedUndo(count, () => {
+				void runQueueCommand('undoRemove', () => window.appApi.queue.cmd.undoRemove?.({undoId}) ?? Promise.resolve({ok: true, data: {restored: 0}}))
+			})
+		}
+	} catch (err) {
+		notify.queueCommandFailed(action, err)
+	}
 }
 
 async function saveEditedProfile(get: GetState, profile: DownloadProfile): Promise<void> {
@@ -114,27 +143,32 @@ export function createQueueSlice(set: SetState, get: GetState): QueueSlice {
 		addAndDownloadImmediately: () => submitWizardToQueue(set, get, 'priority'),
 
 		setItemLane: async (itemId, lane) => {
-			await window.appApi.queue.cmd.setLane({itemId, lane})
+			await runQueueCommand('setLane', () => window.appApi.queue.cmd.setLane({itemId, lane}))
 		},
 
 		cancelItemDownload: async itemId => {
-			await window.appApi.queue.cmd.cancel({itemId})
+			await runQueueCommand('cancel', () => window.appApi.queue.cmd.cancel({itemId}))
 		},
 
 		pauseItemDownload: async itemId => {
-			await window.appApi.queue.cmd.pause({itemId})
+			await runQueueCommand('pause', () => window.appApi.queue.cmd.pause({itemId}))
 		},
 
 		resumeItemDownload: async itemId => {
-			await window.appApi.queue.cmd.resume({itemId})
+			await runQueueCommand('resume', () => window.appApi.queue.cmd.resume({itemId}))
 		},
 
 		removeQueueItem: async itemId => {
-			await window.appApi.queue.cmd.remove({itemId})
+			await runUndoableQueueCommand('remove', () => window.appApi.queue.cmd.remove({itemId}))
 		},
 
 		retryQueueItem: async itemId => {
-			await window.appApi.queue.cmd.retry({itemId})
+			await runQueueCommand('retry', () => window.appApi.queue.cmd.retry({itemId}))
+		},
+
+		retryRow: async itemId => {
+			const row = get().queue.find(item => item.id === itemId)
+			await (row && isProbeErrorRow(row) ? get().retryQuickDownloadRow(itemId) : get().retryQueueItem(itemId))
 		},
 
 		retryDownloadWithCookies: async itemId => {
@@ -145,30 +179,38 @@ export function createQueueSlice(set: SetState, get: GetState): QueueSlice {
 		},
 
 		applyQueueSelectionAction: async (action, itemIds) => {
-			return window.appApi.queue.cmd.applySelectionAction({action, itemIds})
+			const result = await window.appApi.queue.cmd.applySelectionAction({action, itemIds})
+			if (!result.ok) notify.queueCommandFailed(action, result.error)
+			return result
 		},
 
 		changeQueueOutputTarget: async (itemIds, outputDir) => {
-			return window.appApi.queue.cmd.changeOutputTarget({itemIds, outputDir})
+			const result = await window.appApi.queue.cmd.changeOutputTarget({itemIds, outputDir})
+			if (!result.ok) notify.queueCommandFailed('changeOutputTarget', result.error)
+			return result
 		},
 
 		clearCompleted: async () => {
-			await window.appApi.queue.cmd.clearCompleted()
+			await runUndoableQueueCommand('clearCompleted', () => window.appApi.queue.cmd.clearCompleted())
+		},
+
+		clearFailedAndCancelled: async () => {
+			await runUndoableQueueCommand('clearFailedAndCancelled', () => window.appApi.queue.cmd.clearFailedAndCancelled?.() ?? Promise.resolve({ok: true, data: undefined}))
 		},
 
 		// Delegated to QueueService — the global pauseAll/resumeAll route flips
 		// the scheduler-paused flag atomically with the per-item pause/resume so
 		// pause-all can't auto-spawn the next pending item mid-flight.
 		pauseAll: async () => {
-			await window.appApi.queue.cmd.pauseAll()
+			await runQueueCommand('pauseAll', () => window.appApi.queue.cmd.pauseAll())
 		},
 
 		resumeAll: async () => {
-			await window.appApi.queue.cmd.resumeAll()
+			await runQueueCommand('resumeAll', () => window.appApi.queue.cmd.resumeAll())
 		},
 
 		cancelAll: async () => {
-			await window.appApi.queue.cmd.cancel({itemId: null})
+			await runQueueCommand('cancelAll', () => window.appApi.queue.cmd.cancel({itemId: null}))
 		},
 
 		openItemFolder: async itemId => {

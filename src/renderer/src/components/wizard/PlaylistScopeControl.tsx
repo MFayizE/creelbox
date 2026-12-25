@@ -34,10 +34,10 @@ function scopeSummary(scope: PlaylistScope, appLimit: number, t: TFunction): str
 	return scope.items.kind === 'app-limit' ? t('wizard.url.playlistScope.summaryAppLimit', {count: appLimit}) : scope.items.kind === 'first' ? t('wizard.url.playlistScope.summaryFirst', {count: scope.items.count}) : t('wizard.url.playlistScope.summaryRange', {from: scope.items.from, to: scope.items.to})
 }
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown, fallback: string): string {
 	if (error instanceof Error && error.message) return error.message
 	if (typeof error === 'string' && error.length > 0) return error
-	return 'Unknown error'
+	return fallback
 }
 
 // react-doctor-disable-next-line react-doctor/prefer-useReducer -- independent dialog draft fields are clearer as local state than reducer actions here
@@ -89,7 +89,7 @@ export function PlaylistScopeControl({onApplyScope, applyLabel, pendingLabel, di
 				await onApplyScope(parsedScope)
 				setOpen(false)
 			} catch (error) {
-				setApplyError(t('wizard.url.playlistScope.applyError', {message: errorMessage(error)}))
+				setApplyError(t('wizard.url.playlistScope.applyError', {message: errorMessage(error, t('common.unknownError'))}))
 			} finally {
 				setApplying(false)
 			}
@@ -155,21 +155,56 @@ export function PlaylistScopeControl({onApplyScope, applyLabel, pendingLabel, di
 								<ToggleGroupItem value="first" className="justify-start">
 									{t('wizard.url.playlistScope.first')}
 								</ToggleGroupItem>
-								{mode === 'first' && <Input type="number" min={PLAYLIST_PROBE_LIMIT_MIN} max={PLAYLIST_PROBE_LIMIT_MAX} value={firstDraft} onChange={event => setFirstDraft(event.target.value)} className="h-8 font-mono" data-testid="playlist-scope-first-input" />}
+								{mode === 'first' && (
+									<Input
+										type="number"
+										min={PLAYLIST_PROBE_LIMIT_MIN}
+										max={PLAYLIST_PROBE_LIMIT_MAX}
+										value={firstDraft}
+										aria-label={t('wizard.url.playlistScope.first')}
+										aria-invalid={!parsedScope || undefined}
+										aria-describedby={!parsedScope ? 'playlist-scope-invalid' : undefined}
+										onChange={event => setFirstDraft(event.target.value)}
+										className="h-8 font-mono"
+										data-testid="playlist-scope-first-input"
+									/>
+								)}
 								<ToggleGroupItem value="range" className="justify-start">
 									{t('wizard.url.playlistScope.range')}
 								</ToggleGroupItem>
 								{mode === 'range' && (
 									<div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-										<Input type="number" min={PLAYLIST_PROBE_LIMIT_MIN} max={PLAYLIST_PROBE_LIMIT_MAX} value={fromDraft} onChange={event => setFromDraft(event.target.value)} className="h-8 font-mono" data-testid="playlist-scope-range-from" />
+										<Input
+											type="number"
+											min={PLAYLIST_PROBE_LIMIT_MIN}
+											max={PLAYLIST_PROBE_LIMIT_MAX}
+											value={fromDraft}
+											aria-label={t('wizard.url.playlistScope.range')}
+											aria-invalid={!parsedScope || undefined}
+											aria-describedby={!parsedScope ? 'playlist-scope-invalid' : undefined}
+											onChange={event => setFromDraft(event.target.value)}
+											className="h-8 font-mono"
+											data-testid="playlist-scope-range-from"
+										/>
 										<span className="text-caption text-subtle-foreground">{t('wizard.url.playlistScope.to')}</span>
-										<Input type="number" min={PLAYLIST_PROBE_LIMIT_MIN} max={PLAYLIST_PROBE_LIMIT_MAX} value={toDraft} onChange={event => setToDraft(event.target.value)} className="h-8 font-mono" data-testid="playlist-scope-range-to" />
+										<Input
+											type="number"
+											min={PLAYLIST_PROBE_LIMIT_MIN}
+											max={PLAYLIST_PROBE_LIMIT_MAX}
+											value={toDraft}
+											aria-label={t('wizard.url.playlistScope.to')}
+											aria-invalid={!parsedScope || undefined}
+											aria-describedby={!parsedScope ? 'playlist-scope-invalid' : undefined}
+											onChange={event => setToDraft(event.target.value)}
+											className="h-8 font-mono"
+											data-testid="playlist-scope-range-to"
+										/>
 									</div>
 								)}
 							</ToggleGroup>
 						</Field>
 						{!parsedScope && (
-							<Alert variant="warning">
+							<Alert variant="warning" id="playlist-scope-invalid">
 								<AlertDescription>{t('wizard.url.playlistScope.invalid', {max: PLAYLIST_PROBE_LIMIT_MAX})}</AlertDescription>
 							</Alert>
 						)}

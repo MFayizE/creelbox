@@ -363,6 +363,16 @@ export function installBrowserMock(): void {
 			cancelWarmup: async () => {
 				/* no-op in browser */
 			},
+			getToolsInfo: () => {
+				const overrides = settings.common.binaryOverrides
+				return Promise.resolve({
+					ok: true,
+					data: {
+						ytDlp: {source: overrides?.ytDlp ? 'custom' : 'managed', version: '2026.03.17', resolvedPath: overrides?.ytDlp ?? '/mock/yt-dlp', customPath: overrides?.ytDlp ?? null},
+						ffmpeg: {source: overrides?.ffmpeg ? 'custom' : 'managed', version: 'ffmpeg 7.1', resolvedPath: overrides?.ffmpeg ?? '/mock/ffmpeg', customPath: overrides?.ffmpeg ?? null}
+					}
+				})
+			},
 			installYtDlpWithHomebrew: async () => {
 				await delay(800)
 				return {ok: true, data: {installedPath: '/opt/homebrew/bin/yt-dlp'}}
@@ -575,6 +585,13 @@ export function installBrowserMock(): void {
 					}
 					return Promise.resolve({ok: true, data: undefined} as const)
 				},
+				clearFailedAndCancelled: () => {
+					for (const item of [...queueItems]) {
+						if (item.status === QUEUE_STATUS.error || item.status === QUEUE_STATUS.cancelled) removeQueueItem(item.id)
+					}
+					return Promise.resolve({ok: true, data: undefined} as const)
+				},
+				undoRemove: () => Promise.resolve({ok: true, data: {restored: 0}} as const),
 				remove: ({itemId}) => {
 					removeQueueItem(itemId)
 					return Promise.resolve({ok: true, data: undefined} as const)

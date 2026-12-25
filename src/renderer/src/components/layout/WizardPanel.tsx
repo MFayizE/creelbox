@@ -34,7 +34,7 @@ function WizardStepFallback(): ReactNode {
 
 export function WizardPanel(): ReactNode {
 	const {t, i18n} = useTranslation()
-	const {wizardStep, wizardOrigin, wizardMode, wizardUrl, wizardWebpageUrl, playlistSelection, wizardExtractor, multiProfileMode, wizardMediaKind, selectedPlaylistItemIds, playlistProbeLoading, playlistScopeReloading, goToStep, reset, cancelWizardProbe, formatsLoading} = useAppStore(
+	const {wizardStep, wizardOrigin, wizardMode, wizardUrl, wizardWebpageUrl, playlistSelection, wizardExtractor, multiProfileMode, wizardMediaKind, selectedPlaylistItemIds, playlistProbeLoading, playlistScopeReloading, goToStep, cancelWizardProbe, formatsLoading} = useAppStore(
 		useShallow(state => ({
 			wizardStep: state.wizardStep,
 			wizardOrigin: state.wizardOrigin,
@@ -49,7 +49,6 @@ export function WizardPanel(): ReactNode {
 			playlistProbeLoading: state.playlistProbeLoading,
 			playlistScopeReloading: state.playlistScopeReloading,
 			goToStep: state.goToStep,
-			reset: state.reset,
 			cancelWizardProbe: state.cancelWizardProbe,
 			formatsLoading: state.formatsLoading
 		}))
@@ -94,17 +93,33 @@ export function WizardPanel(): ReactNode {
 	const prevIndexRef = useRef(activePostIndex)
 	const [isBackward, setIsBackward] = useState(false)
 
+	const prevStepRef = useRef(wizardStep)
 	useEffect(() => {
 		setIsBackward(activePostIndex >= 0 && prevIndexRef.current >= 0 && activePostIndex < prevIndexRef.current)
 		prevIndexRef.current = activePostIndex
 	}, [activePostIndex])
 
+	// Move focus to the new step heading when advancing or stepping back in the
+	// wizard so keyboard and screen-reader users never land on <body> (M-102).
+	useEffect(() => {
+		if (prevStepRef.current === wizardStep) return
+		prevStepRef.current = wizardStep
+		if (isDownloadHome) return
+		const frame = requestAnimationFrame(() => {
+			const heading = document.querySelector<HTMLElement>('[data-wizard-step-heading]')
+			heading?.focus({preventScroll: true})
+		})
+		return () => cancelAnimationFrame(frame)
+	}, [wizardStep, isDownloadHome])
+
+	// Back from the wizard preserves the loaded playlist and choices, matching
+	// the navigation rail (M-106, OD-016 default (a)). Explicit "Start over" resets.
 	function handleExitWizard(): void {
 		if (formatsLoading || (isBatch && playlistProbeLoading)) {
 			cancelWizardProbe()
 			return
 		}
-		reset()
+		goToStep('url')
 	}
 
 	return (
@@ -129,6 +144,11 @@ export function WizardPanel(): ReactNode {
 			) : (
 				<div className="wizard-body grid min-h-0 min-w-0 flex-1 grid-cols-1 min-[1020px]:grid-cols-[minmax(0,1fr)_320px]">
 					<div className="flex min-h-0 min-w-0 flex-col overflow-y-auto scroll-pb-40" data-testid="wizard-scrollport">
+						{wizardStep !== 'error' && postUrlSteps[activePostIndex] ? (
+							<h2 tabIndex={-1} data-wizard-step-heading="" className="sr-only outline-none">
+								{stepLabel(postUrlSteps[activePostIndex])}
+							</h2>
+						) : null}
 						<WizardStage enabled>{wizardStep === 'error' ? <StepError /> : activeDescriptor ? <Suspense fallback={<WizardStepFallback />}>{activeDescriptor.render()}</Suspense> : null}</WizardStage>
 						<MixedUrlPromptDialog />
 					</div>
