@@ -22,16 +22,17 @@ Windows is built separately via a dedicated Windows Installer workflow (smoke-te
 
 Creelbox uses GitHub immutable releases for release asset integrity and the GitHub release asset verification UI. The workflow finishes all mutable release work while the release is still a draft, then publishes/undrafts as the last step. `actions/attest` is intentionally not used for release assets; immutable releases create release attestations for the published assets, while workflow provenance attestations are a separate SLSA/build-chain concern. Keep `SHA256SUMS` for package-manager hashes and offline verification; keep updater metadata (`latest*.yml`) and blockmaps outside the checksum contract.
 
-This fork does not publish to winget, and has no `release_to_winget.yml`. Upstream's workflow bumped `AntonioOrionus.Creelbox`, a package identifier under its author's publisher namespace: this fork cannot push to it, and should not. Publishing here would mean a one-time `komac new` under this fork's own publisher identifier first, then a workflow of its own; the third-party action it would use takes a `WINGET_TOKEN`, so pin it to a full commit SHA.
+This fork does not publish to winget, and has no `release_to_winget.yml` (WinGet is not planned; `OD-010` default `(a)`).
 
-## Required GitHub repo secret
+## Required GitHub repo secrets (scoped to `release-signing` environment)
 
 | Secret                    | Used by            | Scope                                                        |
 | ------------------------- | ------------------ | ------------------------------------------------------------ |
-| `WINGET_TOKEN`            | all 3 publish jobs | classic PAT, `public_repo` + `workflow`                      |
+| `SCOOP_REPO_TOKEN`        | `publish-scoop`    | fine-grained PAT, `contents: write` on `MFayizE/scoop-bucket` only (90-day expiry) |
+| `HOMEBREW_REPO_TOKEN`     | `publish-homebrew` | fine-grained PAT, `contents: write` on `MFayizE/homebrew-creelbox` only (90-day expiry) |
 | `FLATPAK_GPG_PRIVATE_KEY` | `build-flatpak`    | signs the Flatpak repo; must match `flatpak/repo-signing-key.asc` |
 
-Despite the name, this single token authenticates Scoop, Homebrew, **and** Winget pushes (needs `public_repo` to push to external bucket/tap repos and to fork `microsoft/winget-pkgs`). Rotate every 90 days.
+Each publish job uses its own fine-grained token scoped strictly to its destination repository (`M-160`). Rotate every 90 days and revoke any legacy classic `WINGET_TOKEN` (`OA-10` / `OA-11`). All signing and channel-publish jobs run inside the protected `release-signing` GitHub Environment (`OD-035` default `(a)`).
 
 ## Winget, if this fork ever wants it
 

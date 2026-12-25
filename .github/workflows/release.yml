@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Ensure tag matches package version and release branch
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
@@ -168,6 +169,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Ensure single draft release exists for this tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -198,6 +201,7 @@ jobs:
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.prepare-release.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment: release-signing
     permissions:
       contents: write
     env:
@@ -356,6 +360,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
@@ -456,6 +462,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set release title and notes
         # Hand-written user-facing notes live in CHANGELOG.md, keyed by version
         # (e.g. `## 0.3.5`). Extract that section from main, then append the
@@ -712,7 +720,9 @@ jobs:
     # publish-flatpak-repo do the publishing.
     permissions:
       contents: read
+    environment: release-signing
     container:
+      # TODO(IMP-060 / M-158 / OA-15): pin by @sha256: digest from ghcr.io when online.
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
       options: --privileged
     steps:
@@ -721,6 +731,7 @@ jobs:
           # Need full tag history so render-flatpak-manifest.py can read tagger
           # dates of prior v* tags to render the metainfo <releases> block.
           fetch-depth: 0
+          persist-credentials: false
           fetch-tags: true
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
@@ -811,6 +822,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: creelbox-x86_64.flatpak
@@ -876,6 +889,7 @@ jobs:
   publish-scoop:
     timeout-minutes: 10
     needs: publish-release
+    environment: release-signing
     # Skip for pre-release tags (e.g. v0.4.0-beta.1) — only stable releases
     # bump the public Scoop bucket.
     if: ${{ !contains(github.ref_name, '-') }}
@@ -885,11 +899,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: MFayizE/scoop-bucket
-          token: ${{ secrets.WINGET_TOKEN }}
+          token: ${{ secrets.SCOOP_REPO_TOKEN }}
       - name: Download SHA256SUMS
         run: gh release download ${{ github.ref_name }} --repo ${{ github.repository }} --pattern SHA256SUMS
         env:
-          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          GH_TOKEN: ${{ secrets.SCOOP_REPO_TOKEN }}
       - name: Update manifest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -937,6 +951,7 @@ jobs:
   publish-homebrew:
     timeout-minutes: 10
     needs: publish-release
+    environment: release-signing
     # Skip for pre-release tags — only stable releases bump the Homebrew tap.
     if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
@@ -945,11 +960,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: MFayizE/homebrew-creelbox
-          token: ${{ secrets.WINGET_TOKEN }}
+          token: ${{ secrets.HOMEBREW_REPO_TOKEN }}
       - name: Download SHA256SUMS
         run: gh release download ${{ github.ref_name }} --repo ${{ github.repository }} --pattern SHA256SUMS
         env:
-          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          GH_TOKEN: ${{ secrets.HOMEBREW_REPO_TOKEN }}
       - name: Update cask
         # We ship two arch-specific DMGs (arm64 + x64) instead of a universal
         # build, so the cask uses on_arm / on_intel stanzas. The whole file is

@@ -42,3 +42,30 @@ describe('IMP-001 release graph guards', () => {
 		expect(jobSection(RELEASE_YML, 'publish-release')).toContain('assert-draft-release.sh')
 	})
 })
+
+describe('IMP-060 release secrets and least-privilege guards', () => {
+	it('M-160 (OD-010): removes WINGET_TOKEN and isolates Scoop and Homebrew tokens', () => {
+		expect(RELEASE_YML).not.toContain('WINGET_TOKEN')
+		const codeowners = readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8')
+		expect(codeowners).not.toContain('WINGET_TOKEN')
+		const scoop = jobSection(RELEASE_YML, 'publish-scoop')
+		const homebrew = jobSection(RELEASE_YML, 'publish-homebrew')
+		expect(scoop).toContain('secrets.SCOOP_REPO_TOKEN')
+		expect(scoop).not.toContain('HOMEBREW_REPO_TOKEN')
+		expect(homebrew).toContain('secrets.HOMEBREW_REPO_TOKEN')
+		expect(homebrew).not.toContain('SCOOP_REPO_TOKEN')
+	})
+
+	it('M-317 (OD-035): gates signing and channel-publish jobs behind protected release-signing environment', () => {
+		for (const job of ['build-android', 'build-flatpak', 'publish-scoop', 'publish-homebrew']) {
+			expect(jobSection(RELEASE_YML, job), `${job} missing environment: release-signing`).toMatch(/^\s+environment:\s*release-signing$/m)
+		}
+	})
+
+	it('M-162: disables git credential persistence on non-push checkouts in release.yml', () => {
+		for (const job of ['verify-version', 'prepare-release', 'build-android', 'build', 'publish-release', 'build-flatpak', 'upload-flatpak']) {
+			const section = jobSection(RELEASE_YML, job)
+			expect(section, `${job} missing persist-credentials: false`).toContain('persist-credentials: false')
+		}
+	})
+})
