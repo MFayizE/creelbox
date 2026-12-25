@@ -1,5 +1,7 @@
 # Warmup reports go to their own Counterscale site
 
+Status: accepted, 2026-12-25 (matched to code per `OD-040` default (a)).
+
 The first launch depends on the network (ADR 0010): the splash waits while warmup fetches yt-dlp and the FFmpeg package, and every daily user fetches again whenever the binary manifest moves. The heartbeat cannot show whether that works. It goes out before the window opens, so before warmup starts, and it counts installs, not outcomes. A user who gives up on the splash looks the same as one who tried the app and left.
 
 A warmup that has to fetch a managed binary therefore sends a **warmup report**: `started` at its first download, then one outcome (`ok`, `failed`, `stopped`, or `quit` when the app closes mid-download). The reports go to the heartbeat's collector under a second site id, `creelbox-warmup`, with their own nine dashboard slots. Started minus outcomes counts the setups that were abandoned, with no identifier.

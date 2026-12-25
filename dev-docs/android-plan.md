@@ -1,5 +1,7 @@
 # Creelbox for Android — functionality plan
 
+> **Historical note (`IMP-040`, `M-341`):** This document describes the original porting plan (including reusing `AppApi` broadly). The shipped architecture is recorded in [ADR 0024: Android runs its own interface over a narrow contract](../docs/adr/0024-android-runs-its-own-interface-over-a-narrow-contract.md): Android builds `AndroidAppApi` from native plugins only, never from `browserMock.ts` or `src/renderer/src/dev/*`.
+
 Capacitor 9.2 shell, Kotlin native layer, and the existing React 19 / Tailwind v4 /
 shadcn renderer reused directly (no `@ionic/react` UI override layer — keeping desktop
 token parity while using Capacitor native plugins for Android system integration).

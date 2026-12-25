@@ -246,6 +246,10 @@ export function parseNativeProbeJson(rawJson: string, fallbackUrl: string): Pars
 		return {ok: false, code: asString(obj.code, 'ytdlp'), message: asString(obj.message, 'Failed to inspect link.')}
 	}
 
+	if (obj.kind !== 'video' && obj.kind !== 'playlist') {
+		return {ok: false, code: 'parse', message: 'Invalid probe response: missing kind.'}
+	}
+
 	const extractor = asString(obj.extractor, 'generic')
 	const extractorKey = asString(obj.extractorKey, extractor)
 	const webpageUrl = asString(obj.webpageUrl, fallbackUrl)

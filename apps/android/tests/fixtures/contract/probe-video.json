@@ -1,0 +1,12 @@
+{
+	"ok": true,
+	"kind": "video",
+	"extractor": "youtube",
+	"extractorKey": "Youtube",
+	"webpageUrl": "https://www.youtube.com/watch?v=abc12345678",
+	"videoId": "abc12345678",
+	"title": "Contract Fixture Video",
+	"thumbnail": "https://i.ytimg.com/vi/abc12345678/hqdefault.jpg",
+	"duration": 120,
+	"formats": [{"formatId": "22", "ext": "mp4", "resolution": "1280x720", "width": 1280, "height": 720, "vcodec": "avc1", "acodec": "mp4a", "filesize": 10485760, "hasVideo": true, "hasAudio": true}]
+}

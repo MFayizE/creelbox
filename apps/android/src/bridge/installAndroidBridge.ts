@@ -1,12 +1,11 @@
+import {defaultAppSettings} from '@shared/constants.js'
 import {fail, ok, type Result} from '@shared/result.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
 import {admitAgainstLive, canApplyQueueActionToItem} from '@shared/queueActions.js'
 import {isCollectionUrl} from '@shared/urlIntent.js'
-import {illegalTransition, transition, type QueueEvent} from '@shared/queueTransition.js'
 import type {AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
 import type {AppApi, SettingsPatch} from '@shared/api.js'
-import {installBrowserMock} from '@renderer/browserMock.js'
-import {createIntakeMock} from '@renderer/dev/intakeMock.js'
+import {createNativeWarmUpOutput, createUnavailableExploreApi, type AndroidAppApi} from './androidAppApi.js'
 import type {SharedIntentPayload} from './insetsPlugin.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
 import {cookieFileIsGone, cookieFileOf, downloadRequest} from './downloadRequest.js'
@@ -49,7 +48,7 @@ function savePersistedSettings(settings: AppSettings): void {
 	}
 }
 
-function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
+function createNativeAndroidApi(): AndroidAppApi {
 	const storedRows = readPersistedQueue()
 	const queueItems: AndroidQueueRow[] = storedRows ?? []
 	const queueItemById = new Map<string, AndroidQueueRow>(queueItems.map(item => [item.id, item]))
@@ -131,13 +130,6 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		swapQueueItem(row.id, [{...first, id: row.id}, ...rest])
 	}
 	const isPlaceholder = (item: QueueItem): boolean => item.status === QUEUE_STATUS.probing || item.status === QUEUE_STATUS.needsChoice
-
-	const applyProbeStageEvent = (itemId: string, evt: QueueEvent): Promise<Result<void>> => {
-		const item = queueItemById.get(itemId)
-		if (!item || illegalTransition(item, evt)) return Promise.resolve(fail({code: 'validation', message: `${evt.kind} is a stale signal`}))
-		setQueueItem(transition(item, evt))
-		return Promise.resolve(ok(undefined))
-	}
 
 	// Listen to real Chaquopy yt-dlp download progress ticks
 	void CreelboxEngine.addListener('downloadProgress', (evt: NativeDownloadProgressEvent) => {
@@ -345,16 +337,14 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 	let cachedSettings: AppSettings | null = null
 	const getAndroidSettings = async (): Promise<Result<AppSettings>> => {
 		if (cachedSettings) return ok(cachedSettings)
-		const baseRes = await baseApi.settings.get()
-		if (!baseRes.ok) return baseRes
+		const defaults = defaultAppSettings('Downloads/Creelbox')
 		const persisted = readPersistedSettings()
 		const persistedDir = persisted?.common?.defaultOutputDir
 		const defaultDir = safFolder?.displayName ?? (persistedDir && persistedDir.length > 0 ? persistedDir : 'Downloads/Creelbox')
-		const common = {...baseRes.data.common, ...(persisted?.common ?? {}), defaultOutputDir: defaultDir}
-		cachedSettings = {...baseRes.data, common: (await cookieFileIsGone(common)) ? {...common, cookiesMode: 'off', cookiesPath: ''} : common, playlist: {...baseRes.data.playlist, ...(persisted?.playlist ?? {})}, profiles: {...baseRes.data.profiles, ...(persisted?.profiles ?? {})}}
+		const common = {...defaults.common, ...(persisted?.common ?? {}), defaultOutputDir: defaultDir}
+		cachedSettings = {...defaults, common: (await cookieFileIsGone(common)) ? {...common, cookiesMode: 'off', cookiesPath: ''} : common, playlist: {...defaults.playlist, ...(persisted?.playlist ?? {})}, profiles: {...defaults.profiles, ...(persisted?.profiles ?? {})}}
 		return ok(cachedSettings)
 	}
-	// Prime cachedSettings eagerly so synchronous IntakeMockDeps.settings() always has Android defaults.
 	void getAndroidSettings()
 
 	const updateAndroidSettings = async (patch: SettingsPatch): Promise<Result<AppSettings>> => {
@@ -517,40 +507,19 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		changeOutputTarget: () => Promise.resolve(ok({outputDir: 'Downloads/Creelbox', items: [], skipped: []}))
 	}
 
-	const intakeNative = createIntakeMock({
-		probe: input => probeNative(input),
-		add: items => queueCmd.add(items),
-		replaceProbing: input => queueCmd.replaceProbing(input),
-		items: () => queueItems,
-		transition: applyProbeStageEvent,
-		settings: () => {
-			if (!cachedSettings) throw new Error('Android settings not yet initialized')
-			return cachedSettings
-		},
-		clearListOffer: (itemId: string) => {
-			const item = queueItemById.get(itemId)
-			if (item?.listOffer) setQueueItem({...item, listOffer: undefined})
-		}
-	})
-
 	return {
-		...baseApi,
 		app: {
-			...baseApi.app,
-			warmUp: async input => {
+			warmUp: async () => {
 				try {
 					const info = await CreelboxEngine.warmUp()
 					noteEngineStart(info)
-					const baseWarmup = await baseApi.app.warmUp(input)
-					if (!baseWarmup.ok) return baseWarmup
-					return ok({...baseWarmup.data, dependencies: {...baseWarmup.data.dependencies, 'yt-dlp': {...baseWarmup.data.dependencies['yt-dlp'], state: 'runnable' as const, resolvedPath: `chaquopy:yt-dlp@${info.ytDlpVersion}`, versionOutput: info.ytDlpVersion}}})
-				} catch {
-					return baseApi.app.warmUp(input)
+					return ok(createNativeWarmUpOutput(info.ytDlpVersion))
+				} catch (error) {
+					return fail({code: 'unknown', message: messageOf(error)})
 				}
 			}
 		},
 		downloads: {
-			...baseApi.downloads,
 			probe: probeNative,
 			probeCancel: () => {
 				if (activeProbeJobId) void CreelboxEngine.cancelJob({jobId: activeProbeJobId})
@@ -567,8 +536,14 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			}
 		},
 		settings: {get: getAndroidSettings, update: updateAndroidSettings},
-		intake: intakeNative,
-		explore: isNativeAndroidExploreAvailable() ? createNativeExploreApi() : baseApi.explore,
+		explore: isNativeAndroidExploreAvailable() ? createNativeExploreApi() : createUnavailableExploreApi(),
+		events: {onOpenedLink: callback => incomingLinks.listen(callback)},
+		links: {
+			rendererReady: () => {
+				incomingLinks.flush()
+				return Promise.resolve(ok(undefined))
+			}
+		},
 		queue: {
 			cmd: queueCmd,
 			events: {
@@ -600,7 +575,6 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			}
 		},
 		dialog: {
-			...baseApi.dialog,
 			chooseFolder: async () => {
 				const picked = await CreelboxEngine.chooseFolder()
 				if (picked.cancelled || !picked.treeUri) {
@@ -623,7 +597,6 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			}
 		},
 		logs: {
-			...baseApi.logs,
 			saveDiagnostics: async () => {
 				// These always go to Downloads, whatever folder is chosen.
 				if ((await storageRefusal(undefined)) !== null) return fail({code: 'unknown', message: 'Allow storage access for Creelbox to save diagnostics to Downloads.'})
@@ -637,7 +610,6 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		},
 		updater: createNativeAndroidUpdater(window.appVersion),
 		shell: {
-			...baseApi.shell,
 			openFolder: async (targetPath?: string) => {
 				if (targetPath && /^(content|file):\/\//.test(targetPath)) {
 					const res = await CreelboxEngine.openSavedUri({uri: targetPath})
@@ -655,32 +627,14 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 }
 
 export function installAndroidBridge(): void {
+	if (!isNativeAndroidEngineAvailable()) {
+		throw new Error('Creelbox native engine plugin (CreelboxEngine) is unavailable on this device.')
+	}
+
 	document.documentElement.dataset.platform = 'android'
-
-	installBrowserMock()
-
 	window.platform = 'android'
 	window.appVersion = typeof __CREELBOX_ANDROID_VERSION__ === 'string' ? __CREELBOX_ANDROID_VERSION__ : '1.0.0'
 	window.runtimeInfo = {arch: 'arm64', osVersion: navigator.userAgent, installChannel: null, systemLanguage: navigator.language || 'en'}
 
-	const baseApi = window.appApi
-	const bridgedApi = isNativeAndroidEngineAvailable() ? createNativeAndroidOverrides(baseApi) : baseApi
-
-	window.appApi = {
-		...bridgedApi,
-		events: {...bridgedApi.events, onOpenedLink: callback => incomingLinks.listen(callback)},
-		links: {
-			rendererReady: () => {
-				incomingLinks.flush()
-				return Promise.resolve(ok(undefined))
-			}
-		},
-		shell: {
-			...bridgedApi.shell,
-			openExternal: (url: string) => {
-				const opened = window.open(url, '_blank', 'noopener,noreferrer') !== null
-				return Promise.resolve(ok({opened}))
-			}
-		}
-	}
+	window.appApi = createNativeAndroidApi() as unknown as AppApi
 }

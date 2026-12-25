@@ -2,18 +2,25 @@ import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/reac
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 
 vi.mock('@capacitor/core', () => ({
-	Capacitor: {isNativePlatform: () => false, getPlatform: () => 'web'},
+	Capacitor: {isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: (name: string) => name === 'CreelboxEngine'},
 	registerPlugin: () => ({
 		addListener: vi.fn().mockResolvedValue({remove: vi.fn()}),
+		warmUp: vi.fn().mockResolvedValue({ok: true, ytDlpVersion: '2026.03.17', pythonVersion: '3.11', overlayActive: false, downloadsDir: 'Downloads/Creelbox'}),
+		getPendingResults: vi.fn().mockResolvedValue({activeRuns: [], results: []}),
+		ackResult: vi.fn().mockResolvedValue(undefined),
+		stopDownloadService: vi.fn().mockResolvedValue(undefined),
+		requestNotificationPermission: vi.fn().mockResolvedValue({granted: true}),
+		hasCookieFile: vi.fn().mockResolvedValue({exists: false}),
+		deleteCookieFile: vi.fn().mockResolvedValue({ok: true}),
 		getNetworkInfo: vi.fn().mockResolvedValue({connected: true, metered: false, type: 'wifi'}),
 		getDeviceAbi: vi.fn().mockResolvedValue({abi: 'arm64-v8a'}),
 		getEngineVersion: vi.fn().mockResolvedValue({version: '2026.03.17', pythonVersion: '3.11'}),
 		getTempCacheStats: vi.fn().mockResolvedValue({bytes: 1024 * 1024 * 12, mb: 12, files: 3}),
 		clearTempCache: vi.fn().mockResolvedValue({clearedBytes: 1024 * 1024 * 12}),
 		readClipboard: vi.fn().mockResolvedValue({text: ''}),
-		probe: vi.fn().mockResolvedValue({ok: true, title: 'Sample Video', thumbnail: '', duration: 120}),
+		probe: vi.fn().mockResolvedValue({json: JSON.stringify({ok: true, kind: 'video', title: 'Sample Video', thumbnail: '', duration: 120, formats: []})}),
 		startDownload: vi.fn().mockResolvedValue({ok: true}),
-		cancelDownload: vi.fn().mockResolvedValue({ok: true}),
+		cancelJob: vi.fn().mockResolvedValue(undefined),
 		setBounds: vi.fn().mockResolvedValue({ok: true}),
 		hide: vi.fn().mockResolvedValue({ok: true}),
 		navigate: vi.fn().mockResolvedValue({ok: true}),
