@@ -6,7 +6,7 @@ export type {ClassifyOpts} from './classifier.js'
 
 export {extractLastError, isPostprocessFailure} from './extractors.js'
 
-export {rateLimitEvidence, rateLimitLine, accountCookiesRejected, sabrSkippedClient} from './signals.js'
+export {rateLimitEvidence, rateLimitLine, accountCookiesRejected, sabrSkippedClient, isFileSizeLimitError, isBrowserCookiesUnavailableError} from './signals.js'
 export {SIGNAL_PATTERNS} from './patterns.js'
 
 export {errorKindMetadata, ERROR_KIND_METADATA} from './metadata.js'

@@ -38,9 +38,9 @@ export const ERROR_PATTERNS: Record<ClassifierKind, RegExp> = {
 	ageRestricted: /this video is age.?restricted|sign in to confirm your age|age.?restricted.*requires authentication/i,
 
 	// Generic yt-dlp + extractor unavailability lines. Includes the youtube
-	// 'This video is unavailable' reason and 'Private video' from the
-	// playabilityStatus skip reasons.
-	unavailable: /private video|this video is unavailable|video has been removed/i,
+	// 'This video is unavailable' reason, 'Private video' / 'This video is private',
+	// and upcoming live/premiere notices.
+	unavailable: /private video|video is private|this video is unavailable|video has been removed|this live event will begin in|this premiere will begin in|\bpremieres in\b/i,
 
 	// YoutubeDL.process_video_result raises "Requested format is not
 	// available. Use --list-formats for a list of available formats" when the
@@ -53,10 +53,9 @@ export const ERROR_PATTERNS: Record<ClassifierKind, RegExp> = {
 	// Default GeoRestrictedError msg (extractor/common.py:1259): "This video
 	// is not available from your location due to geo restriction". Plus the
 	// YouTube subreason: "The uploader has not made this video available in
-	// your country" — note: the negation is in "has not made", so we match on
-	// the positive "available in your country" tail. Plus 'geo-restricted'
-	// and 'geo restriction'.
-	geoBlocked: /available in your country|geo.?restrict(?:ed|ion)|not available from your location/i,
+	// your country", rights-holder blocks ("blocked it in your country"),
+	// 'geo-restricted', and 'geo restriction'.
+	geoBlocked: /available in your country|blocked it in your country|geo.?restrict(?:ed|ion)|not available from your location/i,
 
 	// YoutubeDL.py:2898 wraps with "This video is DRM protected and ..." when
 	// _has_drm is set. Plus generic 'Unsupported DRM' from f4m/m3u8 paths.
@@ -87,7 +86,8 @@ export const ERROR_PATTERNS: Record<ClassifierKind, RegExp> = {
 	// description file / subtitles file". Sits after outOfDiskSpace so ENOSPC
 	// on the same call sites keeps its own kind, and before postprocessFailure
 	// so a "Postprocessing: Unable to create directory" line names the cause.
-	outputNotWritable: /unable to (?:open for writing|write data|create directory):[^\n]*(?:\[Errno (?:1|13|30)\]|\[WinError 5\]|permission denied|read-only file system|access is denied|operation not permitted)|cannot write [^\n]*(?:metadata to JSON file|description file|subtitles file)/i,
+	outputNotWritable:
+		/unable to (?:open for writing|write data|create directory):[^\n]*(?:\[Errno (?:1|13|27|30)\]|\[WinError 5\]|permission denied|read-only file system|access is denied|operation not permitted|file too large)|\[Errno 27\]\s*file too large|cannot write [^\n]*(?:metadata to JSON file|description file|subtitles file)/i,
 
 	// YouTube ranged-HTTP truncation + retry exhaustion. Three real sources:
 	//  - utils/_utils.py report_retry: "{e}. Giving up after N retries"
@@ -153,7 +153,12 @@ export const SIGNAL_PATTERNS = {
 	accountCookiesRejected: /provided (\w+) account cookies are no longer valid/i,
 	// youtube/_video.py, when a player client lists https formats but withholds
 	// their URLs (SABR-only streaming). Captures the client name.
-	sabrSkippedFormats: /Some (\S+) client https formats have been skipped as they are missing a URL/
+	sabrSkippedFormats: /Some (\S+) client https formats have been skipped as they are missing a URL/,
+	// FAT32 4 GB file-size ceiling across Unix/Windows (M-193).
+	fileSizeLimit: /\[errno 27\]|file too large|exceeds(?: the)? maximum file size/i,
+	// Browser cookies database missing (Snap/Flatpak Linux browsers) or blocked
+	// by macOS Full Disk Access for Safari (M-199).
+	browserCookiesUnavailable: /could not find (?:chromium|chrome|brave|edge|opera|vivaldi|whale|firefox|safari) cookies database|operation not permitted:[^\n]*cookies\.binarycookies/i
 } as const satisfies Record<string, RegExp>
 
 export const PATTERN_ENTRIES = Object.entries(ERROR_PATTERNS) as [ClassifierKind, RegExp][]

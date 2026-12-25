@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vite-plus/test'
 import {readdirSync, readFileSync} from 'node:fs'
 import {join, dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {classifyYtDlpStderr, classifyAll, extractLastError, isPostprocessFailure, errorKindMetadata, YT_DLP_ERROR_KINDS, ERROR_KIND_METADATA} from '../src/index.js'
+import {classifyYtDlpStderr, classifyAll, extractLastError, isBrowserCookiesUnavailableError, isFileSizeLimitError, isPostprocessFailure, errorKindMetadata, YT_DLP_ERROR_KINDS, ERROR_KIND_METADATA} from '../src/index.js'
 import type {YtDlpErrorKind} from '../src/index.js'
 
 const FIXTURES_ROOT = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'yt-dlp-stderr')
@@ -199,5 +199,35 @@ describe('errorKindMetadata', () => {
 		expect(md.suggestedFlags).toContain('--cookies-from-browser')
 		expect(md.recoverable).toBe(true)
 		expect(md.userActionable).toBe(true)
+	})
+})
+
+describe('classifyYtDlpStderr — rights-holder country block, private video & upcoming premiere (M-192)', () => {
+	it.each([
+		['ERROR: [youtube] abc: This video contains content from WMG, who has blocked it in your country on copyright grounds', 'geoBlocked'],
+		['ERROR: [youtube] abc: Video unavailable. This video contains content from Sony Music, who has blocked it in your country', 'geoBlocked'],
+		['ERROR: [youtube] abc: This video is private', 'unavailable'],
+		['ERROR: [youtube] abc: This live event will begin in 2 hours', 'unavailable'],
+		['ERROR: [youtube] abc: Premieres in 45 minutes', 'unavailable'],
+		['ERROR: [youtube] abc: This premiere will begin in 3 days', 'unavailable'],
+		['ERROR: unable to write data: [Errno 27] File too large', 'outputNotWritable'],
+		['[Errno 27] File too large', 'outputNotWritable']
+	] as const)('%s → %s', (stderr, expected) => {
+		expect(classifyYtDlpStderr(stderr).kind).toBe(expected)
+	})
+})
+
+describe('IMP-050 error signal helpers (M-193, M-199)', () => {
+	it('detects FAT32 4 GB file-size limit errors', () => {
+		expect(isFileSizeLimitError('ERROR: unable to write data: [Errno 27] File too large')).toBe(true)
+		expect(isFileSizeLimitError('av_interleaved_write_frame(): File too large')).toBe(true)
+		expect(isFileSizeLimitError('ERROR: HTTP Error 404: Not Found')).toBe(false)
+	})
+
+	it('detects browser cookies missing / Safari Full Disk Access errors', () => {
+		expect(isBrowserCookiesUnavailableError('ERROR: could not find chromium cookies database in "/home/u/.config/chromium"')).toBe(true)
+		expect(isBrowserCookiesUnavailableError('ERROR: could not find safari cookies database')).toBe(true)
+		expect(isBrowserCookiesUnavailableError("PermissionError: [Errno 1] Operation not permitted: '/Users/u/Library/Cookies/Cookies.binarycookies'")).toBe(true)
+		expect(isBrowserCookiesUnavailableError('ERROR: HTTP Error 429')).toBe(false)
 	})
 })

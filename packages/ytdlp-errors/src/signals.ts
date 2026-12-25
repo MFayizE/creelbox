@@ -38,3 +38,13 @@ export function accountCookiesRejected(stderr: string): string | null {
 export function sabrSkippedClient(line: string): string | null {
 	return SIGNAL_PATTERNS.sabrSkippedFormats.exec(line)?.[1] ?? null
 }
+
+// True when yt-dlp/FFmpeg hit the 4 GB single-file limit (e.g. FAT32 USB stick).
+export function isFileSizeLimitError(stderr: string): boolean {
+	return SIGNAL_PATTERNS.fileSizeLimit.test(stderr)
+}
+
+// True when yt-dlp cannot find a browser cookies database or macOS blocks Safari cookies.
+export function isBrowserCookiesUnavailableError(stderr: string): boolean {
+	return SIGNAL_PATTERNS.browserCookiesUnavailable.test(stderr)
+}

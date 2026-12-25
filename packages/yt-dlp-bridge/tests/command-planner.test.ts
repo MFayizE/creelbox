@@ -81,7 +81,26 @@ describe('planWorkflow — media', () => {
 		const plan = planWorkflow({kind: 'media', url: URL, output: {directory: '/out', tempDirectory: '/out/.tmp/job'}, selection: {formatId: 'hls-3217'}, resume: {loadInfoJsonPath: '/out/.tmp/job/_creelbox.info.json'}})
 
 		expect(adjacent(plan.args, '--fragment-retries', String(DEFAULT_DOWNLOAD_RETRY_POLICY.fragmentRetries))).toBe(true)
-		expect(adjacent(plan.args, '--retry-sleep', DEFAULT_DOWNLOAD_RETRY_POLICY.retrySleep)).toBe(true)
+		expect(adjacent(plan.args, '--retry-sleep', 'fragment:exp=1:20')).toBe(true)
+	})
+
+	// A direct file uses the `http` retries and a stream in pieces the `fragment`
+	// ones. Without a wait of its own, a direct file spends every retry within
+	// milliseconds of a connection that is refused for a few seconds.
+	it.each([
+		['a saved link', {loadInfoJsonPath: '/out/.tmp/job/_creelbox.info.json'}],
+		['a fresh link', undefined]
+	])('waits longer and longer between retries of a direct file and of pieces, for %s', (_name, resume) => {
+		const plan = planWorkflow({kind: 'media', url: URL, output: {directory: '/out', tempDirectory: '/out/.tmp/job'}, selection: {formatId: '18'}, resume})
+
+		expect(plan.args.filter((_arg, index) => plan.args[index - 1] === '--retry-sleep').sort()).toEqual(['fragment:exp=1:20', 'http:exp=1:20'])
+	})
+
+	// 1 + 2 + 4 + 8 + 16 + 20 seconds of waiting: about 50 seconds bridged.
+	it('gives a saved link six retries', () => {
+		const plan = planWorkflow({kind: 'media', url: URL, output: {directory: '/out', tempDirectory: '/out/.tmp/job'}, selection: {formatId: '18'}, resume: {loadInfoJsonPath: '/out/.tmp/job/_creelbox.info.json'}})
+
+		expect(adjacent(plan.args, '--retries', '6')).toBe(true)
 	})
 
 	// `socketTimeout` is optional on the published interface, so a policy that
@@ -90,6 +109,9 @@ describe('planWorkflow — media', () => {
 		const plan = planWorkflow({kind: 'media', url: URL, output: {directory: '/out'}, selection: {formatId: 'hls-3217'}}, {downloadRetryPolicy: {retries: 2, fragmentRetries: 2, retrySleep: 'fragment:0'}})
 
 		expect(adjacent(plan.args, '--socket-timeout', String(DEFAULT_SOCKET_TIMEOUT_SECONDS))).toBe(true)
+		// One value stays one flag.
+		expect(plan.args.filter(arg => arg === '--retry-sleep')).toHaveLength(1)
+		expect(adjacent(plan.args, '--retry-sleep', 'fragment:0')).toBe(true)
 	})
 
 	it('plans the full retry budget when no info-json is replayed', () => {

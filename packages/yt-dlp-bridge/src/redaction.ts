@@ -1,7 +1,7 @@
 const SECRET_PATTERNS = [
 	/(po_token=)([^,\s;"']+)/gi,
 	/(visitor_data=)([^,\s;"']+)/gi,
-	/(password=)([^,\s;"']+)/gi,
+	/(password=)([^,\s;&"']+)/gi,
 	/(access[_-]?token=)([^,\s;&"']+)/gi,
 	/(refresh[_-]?token=)([^,\s;&"']+)/gi,
 	/(Authorization:\s*Bearer\s+)([A-Za-z0-9._~+/-]+)/gi,
