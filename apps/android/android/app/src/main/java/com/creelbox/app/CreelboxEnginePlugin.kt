@@ -241,7 +241,7 @@ class CreelboxEnginePlugin : Plugin() {
             } catch (e: NotDownloaded) {
                 call.resolve(JSObject().apply { put("json", e.result.toString()) })
             } catch (e: Exception) {
-                Log.e(TAG, "probe failed for $url", e)
+                Log.e(TAG, "probe failed for ${UpdateCheck.hostOnly(url)}", e)
                 call.reject("Probe failed: ${e.message}", e)
             }
         }
@@ -818,10 +818,10 @@ class CreelboxEnginePlugin : Plugin() {
     @PluginMethod
     fun installApkFromUrl(call: PluginCall) {
         val urlString = call.getString("url")?.trim()
-        if (urlString.isNullOrEmpty() || !urlString.startsWith("https://")) {
+        if (urlString.isNullOrEmpty() || !UpdateCheck.isAllowedUpdateUrl(urlString)) {
             call.resolve(JSObject().apply {
                 put("ok", false)
-                put("message", "A valid HTTPS APK URL is required")
+                put("message", "Only HTTPS GitHub release URLs are allowed for updates")
             })
             return
         }
@@ -846,31 +846,56 @@ class CreelboxEnginePlugin : Plugin() {
             return
         }
 
+        val initialUrl = urlString
         executor.execute {
-            val apkFile = File(context.cacheDir, "creelbox-update.apk")
+            val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+            val apkFile = File(updatesDir, "creelbox-update.apk")
             try {
-                val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 30_000
-                    instanceFollowRedirects = true
+                var currentUrl: String = initialUrl
+                var conn: HttpURLConnection? = null
+                for (hop in 0 until 5) {
+                    if (!UpdateCheck.isAllowedUpdateUrl(currentUrl)) {
+                        throw SecurityException("Update redirect to disallowed host rejected")
+                    }
+                    val attempt = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15_000
+                        readTimeout = 30_000
+                        instanceFollowRedirects = false
+                    }
+                    attempt.connect()
+                    val code = attempt.responseCode
+                    if (code in 300..399) {
+                        val nextLocation = attempt.getHeaderField("Location") ?: throw IllegalStateException("Redirect missing Location")
+                        attempt.disconnect()
+                        currentUrl = URL(URL(currentUrl), nextLocation).toString()
+                        continue
+                    }
+                    conn = attempt
+                    break
                 }
-                conn.connect()
-                if (conn.responseCode !in 200..299) {
-                    throw IllegalStateException("HTTP ${conn.responseCode} downloading update")
+                val activeConn = conn ?: throw IllegalStateException("Too many redirects downloading update")
+                if (activeConn.responseCode !in 200..299) {
+                    throw IllegalStateException("HTTP ${activeConn.responseCode} downloading update")
                 }
-                val total = conn.contentLengthLong
+                val total = activeConn.contentLengthLong
+                if (total > UpdateCheck.MAX_APK_BYTES) {
+                    throw SecurityException("Update APK exceeds maximum allowed size")
+                }
                 var downloaded = 0L
                 val startMs = System.currentTimeMillis()
                 var lastEmit = 0L
 
-                conn.inputStream.use { input ->
+                activeConn.inputStream.use { input ->
                     FileOutputStream(apkFile).use { output ->
                         val buf = ByteArray(64 * 1024)
                         while (true) {
                             val read = input.read(buf)
                             if (read <= 0) break
-                            output.write(buf, 0, read)
                             downloaded += read
+                            if (downloaded > UpdateCheck.MAX_APK_BYTES) {
+                                throw SecurityException("Update APK exceeds maximum allowed size")
+                            }
+                            output.write(buf, 0, read)
                             val now = System.currentTimeMillis()
                             if (now - lastEmit >= 200L) {
                                 lastEmit = now
@@ -887,7 +912,31 @@ class CreelboxEnginePlugin : Plugin() {
                         }
                     }
                 }
-                conn.disconnect()
+                activeConn.disconnect()
+
+                val pm = context.packageManager
+                @Suppress("DEPRECATION")
+                val pkgFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+                val installedInfo = pm.getPackageInfo(context.packageName, pkgFlags)
+                val archiveInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, pkgFlags)
+                    ?: throw SecurityException("Downloaded file is not a valid APK")
+                val installedVer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) installedInfo.longVersionCode else @Suppress("DEPRECATION") installedInfo.versionCode.toLong()
+                val archiveVer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) archiveInfo.longVersionCode else @Suppress("DEPRECATION") archiveInfo.versionCode.toLong()
+                fun signerSet(info: android.content.pm.PackageInfo): Set<String> {
+                    val sigs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        info.signingInfo?.apkContentsSigners
+                    } else {
+                        @Suppress("DEPRECATION")
+                        info.signatures
+                    } ?: return emptySet()
+                    return sigs.map { sig ->
+                        java.security.MessageDigest.getInstance("SHA-256").digest(sig.toByteArray())
+                            .joinToString(":") { b -> "%02X".format(b) }
+                    }.toSet()
+                }
+                if (!UpdateCheck.isAcceptableApkInfo(context.packageName, archiveInfo.packageName, installedVer, archiveVer, signerSet(installedInfo), signerSet(archiveInfo))) {
+                    throw SecurityException("Update APK failed package, version, or signature verification")
+                }
 
                 val contentUri = shareableUri(apkFile)
                 activity.runOnUiThread {
@@ -939,7 +988,7 @@ class CreelboxEnginePlugin : Plugin() {
                     appendLine("--- Recent Logs ---")
                     appendLine(logcatLines)
                 }
-                tempFile.writeText(report)
+                tempFile.writeText(UpdateCheck.redactDiagnosticText(report))
                 val saved = copyToPublicDownloads(tempFile, filename, "text/plain", "Creelbox")
                 call.resolve(JSObject().apply {
                     put("ok", true)

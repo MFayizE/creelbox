@@ -35,7 +35,7 @@ vi.mock('@capacitor/haptics', () => ({Haptics: {impact: vi.fn().mockResolvedValu
 vi.mock('@capacitor/app', () => ({App: {addListener: vi.fn().mockResolvedValue({remove: vi.fn()})}}))
 
 import {AndroidApp} from '../src/AndroidApp.js'
-import {createNativeAndroidUpdater} from '../src/bridge/androidUpdater.js'
+import {createNativeAndroidUpdater, pickApkAsset} from '../src/bridge/androidUpdater.js'
 import {installAndroidBridge} from '../src/bridge/installAndroidBridge.js'
 import {formatDuration, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, stripPlaylistParam} from '../src/ui/playlistUtils.js'
 
@@ -71,21 +71,20 @@ describe('Creelbox for Android smoke tests', () => {
 		}
 	})
 
-	it('matches ABI-specific APK assets and compares v* semver in androidUpdater', async () => {
-		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-			new Response(
-				JSON.stringify({
-					tag_name: 'v1.1.0',
-					html_url: 'https://github.com/MFayizE/creelbox/releases/tag/v1.1.0',
-					assets: [
-						{name: 'Creelbox-android-x86_64.apk', browser_download_url: 'https://example.test/x86_64.apk'},
-						{name: 'Creelbox-android-arm64-v8a.apk', browser_download_url: 'https://example.test/arm64.apk'},
-						{name: 'Creelbox-android-universal.apk', browser_download_url: 'https://example.test/universal.apk'}
-					]
-				}),
-				{status: 200, headers: {'Content-Type': 'application/json'}}
-			)
-		)
+	it('matches ABI-specific APK assets and compares v* semver in androidUpdater (M-138)', async () => {
+		const assets = [
+			{name: 'Creelbox-android-x86_64.apk', url: 'https://github.com/MFayizE/creelbox/releases/download/v1.1.0/Creelbox-android-x86_64.apk'},
+			{name: 'Creelbox-android-arm64-v8a.apk', url: 'https://github.com/MFayizE/creelbox/releases/download/v1.1.0/Creelbox-android-arm64-v8a.apk'},
+			{name: 'Creelbox-android-universal.apk', url: 'https://github.com/MFayizE/creelbox/releases/download/v1.1.0/Creelbox-android-universal.apk'}
+		]
+		expect(pickApkAsset(assets, 'arm64-v8a')?.name).toBe('Creelbox-android-arm64-v8a.apk')
+		expect(pickApkAsset(assets, 'x86_64')?.name).toBe('Creelbox-android-x86_64.apk')
+		expect(pickApkAsset(assets, 'armeabi-v7a')?.name).toBe('Creelbox-android-universal.apk')
+		expect(pickApkAsset([assets[0]!], 'arm64-v8a')).toBeNull()
+
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(JSON.stringify({tag_name: 'v1.1.0', html_url: 'https://github.com/MFayizE/creelbox/releases/tag/v1.1.0', assets: assets.map(a => ({name: a.name, browser_download_url: a.url}))}), {status: 200, headers: {'Content-Type': 'application/json'}}))
 
 		const updater = createNativeAndroidUpdater('1.0.0')
 		const state = await updater.check()
