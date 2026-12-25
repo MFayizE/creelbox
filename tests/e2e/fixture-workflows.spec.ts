@@ -835,3 +835,17 @@ test('Electron nesting template collapses the folder when the flat playlist prob
 		}
 	)
 })
+
+test('fixture server serves segmented HLS and SponsorBlock routes for realistic download tests', async () => {
+	const videoId = FIXTURE_VIDEO_IDS[0]
+	await withFixtureProductApp({userDataPrefix: 'creelbox-fixture-m148-user-', outputPrefix: 'creelbox-fixture-m148-out-', behavior: {segmentedIds: [videoId], sponsorblockIds: [videoId]}}, async ({fixtureServer}) => {
+		const manifestRes = await fetch(`${fixtureServer.baseUrl}/segments/${videoId}/manifest.m3u8`)
+		expect(manifestRes.status).toBe(200)
+		expect(await manifestRes.text()).toContain('#EXT-X-ENDLIST')
+		const sbRes = await fetch(`${fixtureServer.baseUrl}/sponsorblock/${videoId}/segments.json`)
+		expect(sbRes.status).toBe(200)
+		const sb: unknown = await sbRes.json()
+		expect(Array.isArray(sb)).toBe(true)
+		if (Array.isArray(sb)) expect(sb[0]).toMatchObject({category: 'sponsor', actionType: 'skip'})
+	})
+})

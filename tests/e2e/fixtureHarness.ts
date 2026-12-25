@@ -106,6 +106,8 @@ export type FixtureServerRequest =
 	| {kind: 'media'; videoId: string; formatId: string; method: string; at: number; status: number; rangeStart: number}
 	| {kind: 'subtitle'; videoId: string; lang: string; track: 'manual' | 'auto'; at: number; status: number}
 	| {kind: 'thumbnail'; videoId: string; at: number; status: number}
+	| {kind: 'segment'; videoId: string; segment: string; at: number; status: number}
+	| {kind: 'sponsorblock'; videoId: string; at: number; status: number}
 
 export interface FixtureServerTelemetry {
 	requests: FixtureServerRequest[]
@@ -126,6 +128,8 @@ interface NormalizedFixtureBehavior {
 	subtitleFailureIds: Set<string>
 	subtitleSlowIds: Set<string>
 	extractionScript: Map<string, FixtureExtractionStep[]>
+	segmentedIds: Set<string>
+	sponsorblockIds: Set<string>
 }
 
 function parsedExtractorArgs(query: URLSearchParams): FixtureParsedExtractorArgs {
@@ -386,7 +390,9 @@ function normalizeBehavior(input: FixtureServerBehavior = {}): NormalizedFixture
 		mediaFormatTruncateIds: new Set(input.mediaFormatTruncateIds ?? []),
 		subtitleFailureIds: new Set(input.subtitleFailureIds ?? []),
 		subtitleSlowIds: new Set(input.subtitleSlowIds ?? []),
-		extractionScript: new Map(Object.entries(input.extractionScript ?? {}).map(([videoId, steps]) => [videoId, [...steps]]))
+		extractionScript: new Map(Object.entries(input.extractionScript ?? {}).map(([videoId, steps]) => [videoId, [...steps]])),
+		segmentedIds: new Set(input.segmentedIds ?? []),
+		sponsorblockIds: new Set(input.sponsorblockIds ?? [])
 	}
 }
 
@@ -563,6 +569,38 @@ export async function startFixtureServer(initialBehavior: FixtureServerBehavior 
 				record({kind: 'subtitle', videoId, lang, track, status: 200, at: Date.now()})
 				if (behavior.subtitleSlowIds.has(videoId)) serveBuffer(req, res, slowVtt(videoId, lang, track), 'text/vtt; charset=utf-8', holdSlowMedia(videoId))
 				else serveBuffer(req, res, vtt(videoId, lang, track), 'text/vtt; charset=utf-8')
+				return
+			}
+			const segmentMatch = /^\/segments\/([^/]+)\/(manifest\.m3u8|seg-[0-2]\.ts)$/.exec(requestUrl.pathname)
+			if (segmentMatch) {
+				const [, videoId, segment] = segmentMatch
+				if (!behavior.segmentedIds.has(videoId)) {
+					res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'})
+					res.end('not found')
+					return
+				}
+				record({kind: 'segment', videoId, segment, status: 200, at: Date.now()})
+				if (segment === 'manifest.m3u8') {
+					const manifest = ['#EXTM3U', '#EXT-X-VERSION:3', '#EXT-X-TARGETDURATION:2', '#EXTINF:2.0,', 'seg-0.ts', '#EXTINF:2.0,', 'seg-1.ts', '#EXTINF:2.0,', 'seg-2.ts', '#EXT-X-ENDLIST', ''].join('\n')
+					serveBuffer(req, res, Buffer.from(manifest, 'utf8'), 'application/vnd.apple.mpegurl; charset=utf-8')
+				} else {
+					const packet = Buffer.alloc(188, 0)
+					packet[0] = 0x47
+					serveBuffer(req, res, packet, 'video/mp2t')
+				}
+				return
+			}
+			const sponsorblockMatch = /^\/sponsorblock\/([^/]+)\/segments\.json$/.exec(requestUrl.pathname)
+			if (sponsorblockMatch) {
+				const [, videoId] = sponsorblockMatch
+				if (!behavior.sponsorblockIds.has(videoId)) {
+					res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'})
+					res.end('not found')
+					return
+				}
+				record({kind: 'sponsorblock', videoId, status: 200, at: Date.now()})
+				const payload = JSON.stringify([{category: 'sponsor', actionType: 'skip', segment: [1.0, 3.0], UUID: `fixture-sponsor-${videoId}`}])
+				serveBuffer(req, res, Buffer.from(payload, 'utf8'), 'application/json; charset=utf-8')
 				return
 			}
 			res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'})
