@@ -52,7 +52,7 @@ import creelbox_engine as engine  # noqa: E402
 
 # What the engine asks of yt-dlp that yt-dlp does not know: the entry in docs/engineering-audit/11-master-findings-register.md
 # and the task that repairs it. The repair also removes the line here.
-KNOWN_ENGINE_FAULTS = {"yes_playlist": "M-265 / IMP-047"}
+KNOWN_ENGINE_FAULTS: dict[str, str] = {}
 
 
 # --- No network ---------------------------------------------------------------------------------------------------

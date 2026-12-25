@@ -311,11 +311,28 @@ def _is_position(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 1
 
 
+def _map_entries_with_meta(raw_entries: Any, extractor: str, url: str) -> tuple[list[dict[str, Any]], bool, int | None]:
+    is_list = isinstance(raw_entries, list)
+    if is_list:
+        total_count: int | None = len(raw_entries)
+        entries_iter: Any = raw_entries
+        truncated_raw = len(raw_entries) > _MAX_ENTRIES
+    else:
+        buffered = list(itertools.islice(raw_entries, _MAX_ENTRIES + 1))
+        truncated_raw = len(buffered) > _MAX_ENTRIES
+        total_count = None if truncated_raw else len(buffered)
+        entries_iter = buffered[:_MAX_ENTRIES]
+    mapped = _map_entries_from_iter(entries_iter, extractor, url)
+    return mapped, truncated_raw, total_count
+
+
 def _map_entries(raw_entries: Any, extractor: str, url: str) -> list[dict[str, Any]]:
+    return _map_entries_with_meta(raw_entries, extractor, url)[0]
+
+
+def _map_entries_from_iter(entries_iter: Any, extractor: str, url: str) -> list[dict[str, Any]]:
     is_yt = "youtube" in extractor.lower()
     mapped_entries: list[dict[str, Any]] = []
-    # yt-dlp extract_flat frequently returns a generator rather than a list.
-    entries_iter = raw_entries if isinstance(raw_entries, list) else itertools.islice(raw_entries, _MAX_ENTRIES)
     for idx, entry in enumerate(entries_iter):
         if len(mapped_entries) >= _MAX_ENTRIES:
             break
@@ -454,7 +471,6 @@ def probe(
         "socket_timeout": 25,
         "retries": 2,
         "noplaylist": playlist_mode == "video",
-        "yes_playlist": want_playlist,
         "extract_flat": "in_playlist" if playlist_mode != "video" else False,
         # One broken entry (an image in a post, a private video) must not cost the others.
         # `_read_link` raises what this swallows when nothing is left.

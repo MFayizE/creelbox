@@ -1,4 +1,4 @@
-import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 
 // The native engine, faked at the plugin boundary, so the bridge's own queue runs.
@@ -154,7 +154,7 @@ describe('the codec', () => {
 	it('of a queued row is the one chosen in Interactive, not the one of the profile', async () => {
 		open()
 		await interactive()
-		click(/Best \(AV1\/VP9\)/i)
+		fireEvent.click(within(screen.getByRole('group', {name: 'Codec'})).getByRole('button', {name: /Best quality/i}))
 		click('Up to 720p')
 		click(/^Review$/i)
 		click('Queue Download')

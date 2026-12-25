@@ -988,9 +988,9 @@ export function AndroidApp(): ReactNode {
 								<div className="cb-sec-row">
 									<span>Codec</span>
 								</div>
-								<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
+								<div role="group" aria-label="Codec" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
 									<button type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.opt === 'best' ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, opt: 'best'} : null))}>
-										Best (AV1/VP9)
+										Best quality
 									</button>
 									<button type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.opt === 'tv' ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, opt: 'tv'} : null))}>
 										Smart TV H.264
@@ -1002,7 +1002,7 @@ export function AndroidApp(): ReactNode {
 						<div className="cb-sec-row">
 							<span>Resolution</span>
 						</div>
-						<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
+						<div role="group" aria-label="Resolution" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
 							{Object.keys(RES_TO_TIER).map(resLabel => (
 								<button key={resLabel} type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.res === resLabel ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, res: resLabel, tier: RES_TO_TIER[resLabel]} : null))}>
 									{resLabel}

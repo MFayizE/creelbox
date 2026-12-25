@@ -29,6 +29,19 @@ interface InteractiveSheetProps {
 	onQueue: (selection: InteractiveQueueSelection) => void
 }
 
+export function resolveEnglishSubtitleLangs(probeResult: ProbeResult | null): string[] {
+	if (!probeResult || probeResult.kind !== 'video') return ['en']
+	const keys = [...Object.keys(probeResult.subtitles ?? {}), ...Object.keys(probeResult.automaticCaptions ?? {})]
+	if (keys.length === 0) return ['en']
+	const exact = keys.find(k => k.toLowerCase() === 'en')
+	if (exact) return [exact]
+	const regional = keys.find(k => k.toLowerCase().startsWith('en-'))
+	if (regional) return [regional]
+	const iso3 = keys.find(k => k.toLowerCase() === 'eng')
+	if (iso3) return [iso3]
+	return ['en']
+}
+
 export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt, defaultTier, defaultAudioOnly, renderError, onClose, onQueue}: InteractiveSheetProps): ReactNode {
 	const [probeLoading, setProbeLoading] = useState(false)
 	const [probeError, setProbeError] = useState<LocalizedError | null>(null)
@@ -159,12 +172,12 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 				tier,
 				audioOnly,
 				opt,
-				subtitleLangs: subs ? ['en'] : []
+				subtitleLangs: subs ? resolveEnglishSubtitleLangs(probeResult) : []
 			})
 		} else {
 			const targetUrl = scopeMode === 'video' && isMixedVideoAndPlaylistUrl(url) ? stripPlaylistParam(url) : url
 			const singleEntry = probeResult?.kind === 'video' ? [{url: targetUrl, title: probeResult.title, thumbnail: probeResult.thumbnail}] : undefined
-			onQueue({urls: [targetUrl], entries: singleEntry, tier, audioOnly, opt, subtitleLangs: subs ? ['en'] : []})
+			onQueue({urls: [targetUrl], entries: singleEntry, tier, audioOnly, opt, subtitleLangs: subs ? resolveEnglishSubtitleLangs(probeResult) : []})
 		}
 	}
 
@@ -308,9 +321,9 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 									<div className="cb-sec-row">
 										<span>Codec</span>
 									</div>
-									<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
+									<div role="group" aria-label="Codec" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
 										<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'best' ? ' on' : ''}`} onClick={() => setOpt('best')}>
-											Best (AV1/VP9)
+											Best quality
 										</button>
 										<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'tv' ? ' on' : ''}`} onClick={() => setOpt('tv')}>
 											Smart TV H.264
@@ -322,7 +335,7 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 							<div className="cb-sec-row">
 								<span>Resolution</span>
 							</div>
-							<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
+							<div role="group" aria-label="Resolution" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
 								{(
 									[
 										['best', 'Best quality', false],
