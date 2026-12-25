@@ -214,7 +214,7 @@ function ManagedProfileCard({t, profile, active, profilesPrefs, canToggleOff, pi
 			data-disabled-profile={!profile.enabled || undefined}
 			className={cn(
 				'relative flex flex-col gap-3 rounded-2xl border-[1.5px] p-[14px_16px] transition-all',
-				active ? 'card-active-fill border-primary shadow-accent-soft' : 'border-border bg-card hover:border-border-strong',
+				active ? 'card-active-fill border-accent-border shadow-accent-soft' : 'border-border bg-card hover:border-border-strong',
 				!profile.enabled && 'opacity-60 hover:opacity-95',
 				list && 'flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 md:flex-row md:flex-nowrap',
 				isDragging && 'z-20 cursor-grabbing outline-2 outline-offset-2 outline-primary/70'

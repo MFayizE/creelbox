@@ -71,7 +71,7 @@ export function ExploreSniffer({
 								aria-checked={taken}
 								aria-label={item.title}
 								onClick={() => onToggle(item.id)}
-								className={cn('size-4 shrink-0 rounded-deck-inner border p-0', taken ? 'border-primary bg-primary text-primary-foreground' : 'border-border-strong bg-input')}
+								className={cn('size-4 shrink-0 rounded-deck-inner border p-0', taken ? 'border-primary bg-primary text-primary-foreground' : 'border-control-edge bg-input')}
 								data-testid={`explore-sniffer-check-${item.id}`}
 							>
 								{taken ? <Check aria-hidden className="size-3" /> : null}

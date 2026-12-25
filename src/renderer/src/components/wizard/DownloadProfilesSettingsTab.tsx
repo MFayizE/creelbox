@@ -90,7 +90,7 @@ export function DownloadProfilesSettingsTab({query: externalQuery, onQueryChange
 					</span>
 				</div>
 
-				<div className="flex h-[34px] items-center gap-1.5 rounded-deck-control border border-border-strong bg-background px-2.5 focus-within:border-primary">
+				<div className="flex h-[34px] items-center gap-1.5 rounded-deck-control border border-border-strong bg-background px-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
 					<Search aria-hidden className="size-3.5 shrink-0 text-subtle-foreground" />
 					<Input ref={searchInputRef} variant="bare" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('settings.search.placeholder')} aria-label={t('settings.search.placeholder')} className="text-deck-meta" data-testid="settings-search" />
 					{query ? (

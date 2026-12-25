@@ -238,4 +238,61 @@ describe('style contrast (WCAG AA)', () => {
 		const alertSrc = readFileSync(path.join(RENDERER, 'components/ui/alert.tsx'), 'utf8')
 		expect(alertSrc).not.toContain('role="alert"')
 	})
+
+	it('uses --accent-border and a tick icon on checked RadioGroupChip (M-097 / IMP-052)', () => {
+		const radioSrc = readFileSync(path.join(RENDERER, 'components/ui/radio-group.tsx'), 'utf8')
+		expect(radioSrc).toContain('data-checked:border-accent-border')
+		expect(radioSrc).toContain('data-checked:bg-accent')
+		expect(radioSrc).toContain('Check')
+		const themeSrc = readFileSync(path.join(RENDERER, 'components/system/ThemeToggle.tsx'), 'utf8')
+		expect(themeSrc).toContain('border-accent-border bg-accent')
+	})
+
+	it('defines --control-edge >= 3:1 in both themes and wires it to checkboxes (M-098 / IMP-052)', () => {
+		const stylesCss = readFileSync(path.join(RENDERER, 'styles.css'), 'utf8')
+		const lightBlock = stylesCss.slice(stylesCss.indexOf(':root {'), stylesCss.indexOf('.dark {'))
+		const darkBlock = stylesCss.slice(stylesCss.indexOf('.dark {'))
+		const lightEdge = /--control-edge:\s*([^;]+);/.exec(lightBlock)
+		const darkEdge = /--control-edge:\s*([^;]+);/.exec(darkBlock)
+		expect(lightEdge).not.toBeNull()
+		expect(darkEdge).not.toBeNull()
+		expect(wcagContrast(toRgb(parse(lightEdge![1].trim())!), toRgb(parse('#ffffff')!))).toBeGreaterThanOrEqual(3)
+		expect(wcagContrast(toRgb(parse(lightEdge![1].trim())!), toRgb(parse('#f2f7f4')!))).toBeGreaterThanOrEqual(3)
+		expect(wcagContrast(toRgb(parse(darkEdge![1].trim())!), toRgb(parse('#0b221e')!))).toBeGreaterThanOrEqual(3)
+		expect(wcagContrast(toRgb(parse(darkEdge![1].trim())!), toRgb(parse('#0f2c26')!))).toBeGreaterThanOrEqual(3)
+		const checkboxSrc = readFileSync(path.join(RENDERER, 'components/ui/checkbox.tsx'), 'utf8')
+		expect(checkboxSrc).toContain('border-control-edge')
+		const snifferSrc = readFileSync(path.join(RENDERER, 'components/explore/ExploreSniffer.tsx'), 'utf8')
+		expect(snifferSrc).toContain('border-control-edge')
+	})
+
+	it('uses --ring instead of lime --primary for focus marks across table handles and search fields (M-099 / IMP-052)', () => {
+		const headerSrc = readFileSync(path.join(RENDERER, 'components/queue/QueueTableHeaderRow.tsx'), 'utf8')
+		expect(headerSrc).toContain('focus-visible:after:bg-ring')
+		expect(headerSrc).not.toContain('focus-visible:after:bg-primary')
+		const stylesCss = readFileSync(path.join(RENDERER, 'styles.css'), 'utf8')
+		expect(stylesCss).not.toMatch(/\.explore-url-pill:focus-within\s*\{[^}]*var\(--primary\)/)
+		for (const rel of ['components/wizard/DownloadProfilesSettingsTab.tsx', 'components/wizard/ProfileLibraryToolbar.tsx', 'components/wizard/UrlStreamDeck.tsx']) {
+			const src = readFileSync(path.join(RENDERER, rel), 'utf8')
+			expect(src, `${rel} should not use focus-within:border-primary`).not.toContain('focus-within:border-primary')
+		}
+	})
+
+	it('applies persisted/system theme class in main.tsx before first React render without inline scripts (M-280 / IMP-052)', () => {
+		const mainSrc = readFileSync(path.join(RENDERER, 'main.tsx'), 'utf8')
+		const indexHtml = readFileSync(path.resolve(RENDERER, '../index.html'), 'utf8')
+		expect(mainSrc).toContain("classList.toggle('dark'")
+		expect(mainSrc.indexOf("classList.toggle('dark'")).toBeLessThan(mainSrc.indexOf('createRoot('))
+		expect(indexHtml).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i)
+	})
+
+	it('aligns DESIGN.md header tokens with minimal.css and current Creelbox look (M-345 / IMP-052)', () => {
+		const designMd = readFileSync(path.resolve(RENDERER, '../../../DESIGN.md'), 'utf8')
+		const header = designMd.slice(0, designMd.indexOf('---', 4))
+		expect(header).not.toContain('#157584')
+		expect(header).not.toContain('#070a12')
+		expect(header).toContain('#a7ff00')
+		expect(header).toContain('#071b18')
+		expect(header).toContain('#0e3d2e')
+	})
 })

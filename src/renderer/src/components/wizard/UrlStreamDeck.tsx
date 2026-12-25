@@ -273,7 +273,7 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 					</div>
 				</header>
 
-				<div className="stream-deck-card overflow-hidden rounded-deck-card border border-border-strong bg-card transition-colors focus-within:border-primary" data-testid="deck-composer">
+				<div className="stream-deck-card overflow-hidden rounded-deck-card border border-border-strong bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50" data-testid="deck-composer">
 					<div className="flex items-start gap-3 px-3.5 pb-3 pt-4 sm:px-[18px]">
 						<span className="mt-px grid size-[38px] shrink-0 place-items-center rounded-deck-control bg-accent text-selected">
 							<Link2 aria-hidden className="size-[18px]" />

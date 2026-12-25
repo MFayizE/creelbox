@@ -208,7 +208,7 @@ function ColumnResizeHandle({label, widthPercent, onPreview, onCommit, onCancel}
 			aria-valuemax={100}
 			aria-valuenow={Math.round(widthPercent)}
 			tabIndex={0}
-			className="absolute inset-y-0 -end-1 z-10 flex w-2 cursor-col-resize touch-none justify-center select-none after:h-full after:w-px after:bg-transparent after:transition-colors group-hover/head:after:bg-border hover:after:bg-primary focus-visible:outline-none focus-visible:after:bg-primary"
+			className="absolute inset-y-0 -end-1 z-10 flex w-2 cursor-col-resize touch-none justify-center select-none after:h-full after:w-px after:bg-transparent after:transition-colors group-hover/head:after:bg-border hover:after:bg-ring focus-visible:outline-none focus-visible:after:w-0.5 focus-visible:after:bg-ring"
 			onPointerDown={event => {
 				if (event.button !== 0) return
 				// Keeps the header from starting a column move.

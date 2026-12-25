@@ -1,23 +1,27 @@
 ---
 name: Creelbox
-description: Free, open-source desktop downloader for YouTube + 2000 sites. Dark + light modes, deep-teal signal, glass panels.
+description: Free, open-source desktop downloader for YouTube + 2000 sites. One acid-lime brand (#a7ff00) on deep green ink (#071b18) in light and dark schemes (ADR 0023).
 colors:
-  brand: "#157584"
-  brand-hover: "#105e6a"
-  bg-base: "#070a12"
-  surface-glass: "#121621"
-  surface-raised: "#171c2b"
-  ink: "#f1f1f9"
-  ink-muted: "#9aa3c4"
-  ink-subtle: "#6b738f"
-  border-hairline: "#ffffff14"
-  border-glow: "#1f69ff66"
-  status-done: "#1ec87b"
-  status-paused: "#ffc042"
-  status-error: "#ff385d"
+  brand: "#a7ff00"
+  brand-hover: "hsl(81 100% 42%)"
+  bg-base: "#071b18"
+  surface-light: "#f8faf8"
+  surface-card-dark: "#0b221e"
+  surface-raised-dark: "#0f2c26"
+  ink-light: "#071b18"
+  ink-dark: "#f2faf6"
+  selected-light: "#0e3d2e"
+  subtle-fill-light: "#e7ffe9"
+  text-subtle-light: "#567067"
+  text-subtle-dark: "#84a197"
+  control-edge-light: "#6f887d"
+  control-edge-dark: "#66817a"
+  status-done: "#047857"
+  status-paused: "hsl(32, 95%, 30%)"
+  status-error: "hsl(0, 74%, 42%)"
 typography:
   display:
-    fontFamily: "Inter, sans-serif"
+    fontFamily: "Inter Tight, Inter, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.2

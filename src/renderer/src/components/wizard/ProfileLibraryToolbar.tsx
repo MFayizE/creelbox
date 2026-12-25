@@ -52,7 +52,7 @@ export function ProfileLibraryToolbar({
 				})}
 			</div>
 			<div className="flex flex-wrap items-center gap-2">
-				<span className="flex w-60 max-w-full items-center gap-2 rounded-deck-control border border-border bg-card px-2.5 py-1.5 focus-within:border-primary">
+				<span className="flex w-60 max-w-full items-center gap-2 rounded-deck-control border border-border bg-card px-2.5 py-1.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
 					<Search aria-hidden className="size-4 shrink-0 text-subtle-foreground" />
 					<Input variant="bare" type="search" value={query} onChange={event => onQuery(event.target.value)} placeholder={t('wizard.url.profile.searchPlaceholder')} aria-label={t('wizard.url.profile.searchLabel')} className="text-deck-action" data-testid="profiles-library-search" />
 					{query ? (

@@ -41,6 +41,11 @@ async function bootstrap(): Promise<void> {
 		throw new Error('Renderer root element was not found')
 	}
 
+	const forcedTheme = document.documentElement.dataset.bootSplashTheme
+	const prefersDark = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)').matches : true
+	const initialDark = forcedTheme === 'dark' ? true : forcedTheme === 'light' ? false : prefersDark
+	document.documentElement.classList.toggle('dark', initialDark)
+
 	createRoot(rootElement).render(
 		<React.StrictMode>
 			<ErrorBoundary scope="app" onSaveDiagnostics={() => void window.appApi.logs.saveDiagnostics()}>
