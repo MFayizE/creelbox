@@ -110,7 +110,7 @@ TAG="v$VERSION"
 # 5. tag must not already exist locally or on remote
 if [[ "$VERIFY_ONLY" == false ]]; then
   if git rev-parse "$TAG" >/dev/null 2>&1; then
-    echo "ERR: tag '$TAG' already exists locally. Bump package.json version or delete the tag." >&2
+    echo "ERR: tag '$TAG' already exists locally. Bump package.json version; never reuse or delete a published tag." >&2
     exit 1
   fi
   if git ls-remote --exit-code --tags origin "$TAG" >/dev/null 2>&1; then

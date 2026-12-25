@@ -147,6 +147,19 @@ The beta pushes `main` and its tag together, atomically. If the push is rejected
 
 Download the pre-release artifacts from GitHub Releases to test them. Afterwards, the stable release is the normal path above (`0.3.2-beta.1` -> `0.3.2`); do not leave `main` on a new pre-release version.
 
+## When a release goes wrong
+
+A version number is never reused (`OD-004` default `(a)`): never delete or move a published tag.
+
+1. **Failed draft job (not yet published):** Fix the transient issue and re-run the failed job in GitHub Actions (`gh run rerun <id> --failed`). `prepare-release` removes stale draft assets before uploading new ones, and `scripts/assert-draft-release.sh` refuses to upload if the release is already public.
+2. **Code defect found after tagging/publishing:** Fix forward on `main`, bump `package.json` to the next version number, assemble changelog fragments, and cut a fresh tag with `bun run release:stable`.
+3. **Withdraw a bad published release per channel:**
+   - **GitHub Releases:** Mark the release as pre-release / add a prominent warning notice at the top of the release notes pointing users to the fixed version (or mark it draft only if caught immediately before mirrors sync).
+   - **Flatpak repo:** Revert or republish the previous good commit in `gh-pages` `flatpak/`.
+   - **Scoop:** Revert the bucket manifest commit in the Scoop bucket repository.
+   - **Homebrew:** Revert the cask commit in the Homebrew tap repository.
+   - **Winget:** Submit a removal/revert PR against `microsoft/winget-pkgs` (or supersede with the fixed version PR).
+
 ## Common misses
 
 - Do not forget `git push origin main` after the version bump; `release:stable` refuses while local `main` is ahead of `origin/main`.

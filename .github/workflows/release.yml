@@ -3,14 +3,6 @@ name: Release
 on:
   push:
     tags: ['v*']
-  # Android-only backfill: builds the APKs from the dispatched ref and attaches
-  # them to an already-published release (e.g. one cut before Android existed).
-  # Every desktop job is skipped on dispatch.
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Existing release tag to attach Android APKs to (e.g. v1.0.0); must match package.json version'
-        required: true
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -172,13 +164,27 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Ensure single draft release exists for this tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-                 --draft --title "$GITHUB_REF_NAME" --notes ""
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            bash scripts/assert-draft-release.sh "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY"
+            # Delete stale assets from an earlier failed run so publish-release
+            # can never mix old and new artifacts in the same release (M-002).
+            mapfile -t stale < <(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+            for asset in "${stale[@]}"; do
+              if [[ -n "$asset" ]]; then
+                echo "Deleting stale draft asset: $asset"
+                gh release delete-asset "$GITHUB_REF_NAME" "$asset" --repo "$GITHUB_REPOSITORY" --yes
+              fi
+            done
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --draft --title "$GITHUB_REF_NAME" --notes ""
+          fi
 
   build-android:
     # Android ships in the same `v*` release as desktop, at the same version.
@@ -269,6 +275,13 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/creelbox-release.jks"
           echo "CREELBOX_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/creelbox-release.jks" >> "$GITHUB_ENV"
 
+      - name: Run Android tests before building release APKs
+        run: |
+          set -euo pipefail
+          (cd apps/android && bun run test)
+          python3 -m unittest discover -s apps/android/tests/engine -v
+          (cd apps/android/android && chmod +x gradlew && ./gradlew :app:testDebugUnitTest --no-daemon)
+
       - name: Build signed split APKs
         working-directory: apps/android/android
         env:
@@ -299,6 +312,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          bash scripts/assert-draft-release.sh "$RELEASE_TAG" "$GITHUB_REPOSITORY"
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             "$RUNNER_TEMP"/android-dist/Creelbox-android-*.apk
 
@@ -548,6 +562,7 @@ jobs:
               --pattern "$builder_name" \
               --dir "$tmpdir"
             mv "$tmpdir/$builder_name" "$tmpdir/$public_name"
+            bash scripts/assert-draft-release.sh "${GITHUB_REF_NAME}" "${GITHUB_REPOSITORY}"
             gh release upload "${GITHUB_REF_NAME}" \
               --repo "${GITHUB_REPOSITORY}" \
               "$tmpdir/$public_name" \
@@ -787,6 +802,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: creelbox-x86_64.flatpak
@@ -800,6 +816,7 @@ jobs:
             exit 1
           fi
           mv "$FILE" "Creelbox-linux-x64.flatpak"
+          bash scripts/assert-draft-release.sh "$GITHUB_REF_NAME" "${{ github.repository }}"
           gh release upload "$GITHUB_REF_NAME" \
             --repo "${{ github.repository }}" \
             "Creelbox-linux-x64.flatpak" \
