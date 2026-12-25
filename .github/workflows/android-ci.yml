@@ -9,6 +9,7 @@ on:
       - 'src/renderer/**'
       - 'package.json'
       - 'bun.lock'
+      - 'scripts/check-android-release-config.ts'
       - '.github/workflows/android-ci.yml'
   pull_request:
     paths:
@@ -17,6 +18,7 @@ on:
       - 'src/renderer/**'
       - 'package.json'
       - 'bun.lock'
+      - 'scripts/check-android-release-config.ts'
       - '.github/workflows/android-ci.yml'
   workflow_dispatch:
 
@@ -141,6 +143,10 @@ jobs:
         working-directory: apps/android/android
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 
+      - name: Run Android lint
+        working-directory: apps/android/android
+        run: ./gradlew :app:lintDebug --no-daemon
+
       - name: Smoke-verify APK contents & package metadata
         run: |
           APK="apps/android/android/app/build/outputs/apk/debug/app-debug.apk"
@@ -148,6 +154,7 @@ jobs:
           LISTING="$(unzip -l "$APK")"
           echo "$LISTING" | grep -q "assets/public/index.html"
           echo "$LISTING" | grep -q "lib/arm64-v8a/libqjs.so"
+          echo "$LISTING" | grep -q "lib/x86_64/libqjs.so"
           echo "$LISTING" | grep -q "assets/chaquopy/"
           AAPT2="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)"
           if [[ -n "$AAPT2" ]]; then
@@ -161,3 +168,17 @@ jobs:
           name: creelbox-android-debug-apk
           path: apps/android/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
+
+  android-gate:
+    name: Android gate
+    if: always()
+    needs: [android-web-smoke, android-apk-smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both Android smoke jobs to succeed
+        env:
+          WEB_RESULT: ${{ needs.android-web-smoke.result }}
+          APK_RESULT: ${{ needs.android-apk-smoke.result }}
+        run: |
+          echo "android-web-smoke=$WEB_RESULT android-apk-smoke=$APK_RESULT"
+          test "$WEB_RESULT" = "success" -a "$APK_RESULT" = "success"

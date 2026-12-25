@@ -171,7 +171,7 @@ describe('main-health workflow', () => {
 	})
 
 	it.each(MAIN_REQUIRED_CHECKS)('$workflow reports "$context" on pushes to main', ({workflow: name, context}) => {
-		const file = ['ci.yml', 'dev-smoke.yml', 'e2e-cold-start.yml', 'e2e-fixtures.yml', 'ffmpeg-remux-matrix.yml', 'installer-smoke.yml'].map(loadWorkflow).find(doc => doc.name === name)
+		const file = ['android-ci.yml', 'ci.yml', 'dev-smoke.yml', 'e2e-cold-start.yml', 'e2e-fixtures.yml', 'ffmpeg-remux-matrix.yml', 'installer-smoke.yml'].map(loadWorkflow).find(doc => doc.name === name)
 		expect(file, `no workflow named ${name}`).toBeDefined()
 		const jobs = isRecord(file?.jobs) ? Object.values(file.jobs) : []
 		expect(jobs.some(job => isRecord(job) && job.name === context)).toBe(true)

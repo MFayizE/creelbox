@@ -45,7 +45,7 @@ The workflows still trigger on every PR; only their jobs skip. A `paths:` trigge
 
 ## Branch protection contract (`main`)
 
-Required checks: `check`, `FFmpeg remux gate`, `E2E fixtures gate`, `Cold start gate`, `Windows installer gate`, `Dev smoke gate`.
+Required checks: `check`, `FFmpeg remux gate`, `E2E fixtures gate`, `Cold start gate`, `Windows installer gate`, `Dev smoke gate`, `Android gate`.
 
 `check` is CI's last job and passes only when every part passed: `gates` (`bun run check` with `CHECK_TESTS_SEPARATELY=1`, so every gate but the unit tests), the unit tests in three Linux shards, and two Windows shards. On one runner the unit tests took about 6.5 minutes while every other gate shared its CPUs, and that one job set the wait for every push.
 

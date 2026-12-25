@@ -18,7 +18,8 @@ export const MAIN_REQUIRED_CHECKS = [
 	{context: 'E2E fixtures gate', workflow: 'E2E Fixtures'},
 	{context: 'Cold start gate', workflow: 'E2E Cold Start'},
 	{context: 'Windows installer gate', workflow: 'Windows Installer'},
-	{context: 'Dev smoke gate', workflow: 'Dev Smoke'}
+	{context: 'Dev smoke gate', workflow: 'Dev Smoke'},
+	{context: 'Android gate', workflow: 'Android CI'}
 ] as const
 
 export const MAIN_HEALTH_TITLE = 'main is red'

@@ -9,9 +9,7 @@
 
 import {readFileSync} from 'node:fs'
 
-const PKG_PATH = 'package.json'
-const pkg = JSON.parse(readFileSync(PKG_PATH, 'utf8'))
-
+const PKG_PATHS = ['package.json', 'apps/android/package.json']
 const SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
 
 // Anything starting with these is a non-registry spec we don't pin.
@@ -21,7 +19,6 @@ const PROTOCOL_PREFIXES = ['workspace:', 'file:', 'link:', 'portal:', 'git+', 'g
 const EXACT_SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 
 const offenders = []
-const catalog = pkg.catalog ?? {}
 
 // "npm:@scope/name@1.2.3" — the version follows the last "@" (a scoped name
 // has its own leading "@"). An alias is a registry fetch, so it pins like one.
@@ -35,18 +32,23 @@ function isPinned(range) {
 	return PROTOCOL_PREFIXES.some(p => range.startsWith(p)) || EXACT_SEMVER.test(range) || isExactNpmAlias(range)
 }
 
-for (const [name, range] of Object.entries(catalog)) {
-	if (typeof range !== 'string' || !isPinned(range)) offenders.push({section: 'catalog', name, range})
-}
+for (const pkgPath of PKG_PATHS) {
+	const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+	const catalog = pkg.catalog ?? {}
 
-for (const section of SECTIONS) {
-	const deps = pkg[section]
-	if (!deps) continue
-	for (const [name, range] of Object.entries(deps)) {
-		if (typeof range !== 'string') continue
-		if (isPinned(range)) continue
-		if (range === 'catalog:' && Object.hasOwn(catalog, name)) continue
-		offenders.push({section, name, range})
+	for (const [name, range] of Object.entries(catalog)) {
+		if (typeof range !== 'string' || !isPinned(range)) offenders.push({pkgPath, section: 'catalog', name, range})
+	}
+
+	for (const section of SECTIONS) {
+		const deps = pkg[section]
+		if (!deps) continue
+		for (const [name, range] of Object.entries(deps)) {
+			if (typeof range !== 'string') continue
+			if (isPinned(range)) continue
+			if (range === 'catalog:' && Object.hasOwn(catalog, name)) continue
+			offenders.push({pkgPath, section, name, range})
+		}
 	}
 }
 
@@ -56,8 +58,8 @@ if (offenders.length === 0) {
 }
 
 console.error(`[check:pins] FAIL — ${offenders.length} dependency/ies use ranges:`)
-for (const {section, name, range} of offenders) {
-	console.error(`  ${section}\t${name}\t${range}`)
+for (const {pkgPath, section, name, range} of offenders) {
+	console.error(`  ${pkgPath}\t${section}\t${name}\t${range}`)
 }
 console.error(`\nReplace with exact versions (look up resolved version in bun.lock).` + `\nSupply-chain posture requires exact pins — see bunfig.toml.`)
 process.exit(1)

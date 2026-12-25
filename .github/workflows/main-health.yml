@@ -14,7 +14,7 @@ name: Main Health
 # contract"; tests/scripts/main-health.test.ts holds them together.
 on:
   workflow_run:
-    workflows: [CI, FFmpeg Remux Matrix, E2E Fixtures, E2E Cold Start, Windows Installer, Dev Smoke]
+    workflows: [CI, FFmpeg Remux Matrix, E2E Fixtures, E2E Cold Start, Windows Installer, Dev Smoke, Android CI]
     types: [completed]
     branches: [main]
   workflow_dispatch:
