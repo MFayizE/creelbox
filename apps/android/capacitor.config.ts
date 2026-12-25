@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
 	webDir: 'dist',
 	backgroundColor: '#071b18',
 	android: {backgroundColor: '#071b18', allowMixedContent: false},
-	plugins: {StatusBar: {overlaysWebView: true, style: 'DARK', backgroundColor: '#071b18'}, Keyboard: {resize: KeyboardResize.Native, style: KeyboardStyle.Dark, resizeOnFullScreen: true}}
+	plugins: {CapacitorHttp: {enabled: false}, CapacitorCookies: {enabled: false}, StatusBar: {overlaysWebView: true, style: 'DARK', backgroundColor: '#071b18'}, Keyboard: {resize: KeyboardResize.Native, style: KeyboardStyle.Dark, resizeOnFullScreen: true}}
 }
 
 export default config

@@ -560,13 +560,28 @@ class CreelboxExplorePlugin : Plugin() {
     fun signOut(call: PluginCall) {
         activity.runOnUiThread {
             try {
-                CookieManager.getInstance().removeAllCookies(null)
-                CookieManager.getInstance().flush()
+                for (tab in tabs.values) {
+                    tab.webView.apply {
+                        clearCache(true)
+                        clearHistory()
+                        clearFormData()
+                    }
+                }
+                val cookies = CookieManager.getInstance()
+                cookies.removeAllCookies { _ ->
+                    try {
+                        cookies.flush()
+                    } catch (e: Exception) {
+                        Log.w(TAG, "signOut cookie flush failed", e)
+                    }
+                    publishState()
+                    call.resolve()
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "signOut cookie clear failed", e)
+                publishState()
+                call.resolve()
             }
-            publishState()
-            call.resolve()
         }
     }
 

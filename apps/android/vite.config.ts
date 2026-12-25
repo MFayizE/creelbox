@@ -27,6 +27,6 @@ export default defineConfig({
 		]
 	},
 	server: {port: 5175, strictPort: true, fs: {allow: [rootDir]}},
-	build: {outDir: 'dist', emptyOutDir: true, target: 'es2020', cssMinify: true, sourcemap: false, reportCompressedSize: false},
+	build: {outDir: 'dist', emptyOutDir: true, target: 'chrome120', cssMinify: true, sourcemap: false, reportCompressedSize: false},
 	test: {globals: true, environment: 'jsdom', include: ['tests/**/*.test.{ts,tsx}'], testTimeout: 15_000}
 })

@@ -7,21 +7,15 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** Logins stay on the phone: they are in no backup, and do not move to a new phone. */
+/** Logins, WebView storage, engine files, and partial results stay on the phone (IMP-044 / OD-025). */
 class BackupRulesTest {
     private val main = File("src/main")
     private val secrets = setOf(
-        // What the user imported.
         "file" to "cookies/",
-        // Sites the user signed in to in Explore. Newer WebViews have a folder per profile.
-        "root" to "app_webview/Cookies",
-        "root" to "app_webview/Cookies-journal",
-        "root" to "app_webview/Cookies-wal",
-        "root" to "app_webview/Cookies-shm",
-        "root" to "app_webview/Default/Cookies",
-        "root" to "app_webview/Default/Cookies-journal",
-        "root" to "app_webview/Default/Cookies-wal",
-        "root" to "app_webview/Default/Cookies-shm"
+        "file" to "ytdlp-overlay/",
+        "file" to "staging/",
+        "file" to "download-results/",
+        "root" to "app_webview/"
     )
 
     private fun read(file: File) = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
@@ -35,7 +29,7 @@ class BackupRulesTest {
     }
 
     @Test
-    fun `backups up to Android 11 hold no login`() {
+    fun `backups up to Android 11 hold no login, webview storage, or engine files`() {
         val rules = rules("fullBackupContent")
         assertEquals("full-backup-content", rules.tagName)
         assertEquals(secrets, rules.excluded())
@@ -43,7 +37,7 @@ class BackupRulesTest {
     }
 
     @Test
-    fun `backups and moves to a new phone from Android 12 on hold no login`() {
+    fun `backups and moves to a new phone from Android 12 on hold no login, webview storage, or engine files`() {
         val rules = rules("dataExtractionRules")
         assertEquals("data-extraction-rules", rules.tagName)
         for (way in listOf("cloud-backup", "device-transfer")) {
@@ -58,5 +52,14 @@ class BackupRulesTest {
         val plugin = File(main, "java/com/creelbox/app/CreelboxEnginePlugin.kt").readText()
         assertTrue(plugin.contains("File(context.filesDir, \"cookies\")"))
         assertTrue("Android never backs this one up", plugin.contains("File(context.noBackupFilesDir, \"run-cookies\")"))
+    }
+
+    @Test
+    fun `Explore signOut clears cache, history, form data, and waits for removeAllCookies callback (M-075)`() {
+        val explore = File(main, "java/com/creelbox/app/CreelboxExplorePlugin.kt").readText()
+        assertTrue("expected clearCache(true)", explore.contains("clearCache(true)"))
+        assertTrue("expected clearHistory()", explore.contains("clearHistory()"))
+        assertTrue("expected clearFormData()", explore.contains("clearFormData()"))
+        assertTrue("expected removeAllCookies callback", explore.contains("removeAllCookies {"))
     }
 }
