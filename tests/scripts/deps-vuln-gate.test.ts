@@ -36,6 +36,16 @@ describe('evaluateAudit', () => {
 		expect(result.devOnly.map(item => [item.pkg, item.id])).toEqual([['tool', 'GHSA-3333-3333-3333']])
 	})
 
+	it('M-173: treats shipped devDependencies like electron as blocking', () => {
+		const prod: AuditReport = {}
+		const all: AuditReport = {electron: [advisory('GHSA-eeee-eeee-eeee', 'high')]}
+
+		const result = evaluateAudit({prod, all, threshold: 'high', accepted: [], today: TODAY})
+
+		expect(result.blocking.map(item => [item.pkg, item.id])).toEqual([['electron', 'GHSA-eeee-eeee-eeee']])
+		expect(result.devOnly).toEqual([])
+	})
+
 	it('does not list a production advisory as dev-only', () => {
 		const shared: AuditReport = {both: [advisory('GHSA-4444-4444-4444', 'high')]}
 

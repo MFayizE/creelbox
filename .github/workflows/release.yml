@@ -69,6 +69,9 @@ jobs:
       - name: Check
         run: bun run check
 
+      - name: Dependency vulnerability gate (M-173)
+        run: bun run deps:vuln
+
       # PRs change English only (ADR 0017); the release starts with the translation
       # sync PR, so by the tag every locale must be fully translated and compiled.
       - name: Translation completeness

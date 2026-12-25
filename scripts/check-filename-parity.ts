@@ -37,7 +37,9 @@ import {inFlightReserve, type InFlightReserve} from '../src/shared/nameBudget.js
 import {limitsFor, measure} from '../src/shared/pathLimits.js'
 import {findPython, PYTHON_REQUIREMENT, type PythonCommand} from './selection-parity/python.js'
 
-const YT_DLP = {version: '2026.08.19', sha256: '1fa6733c37ea6fb51c99ad8fe785e7b7e5f3246c9b980230329d4fb72ed8d4d6'}
+import {YT_DLP_PIN} from '../src/main/services/binary/YtDlpPin.js'
+
+const YT_DLP = YT_DLP_PIN.zipapp
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CACHE_DIR = path.join(ROOT, 'node_modules/.cache/creelbox-filename-parity')

@@ -13,6 +13,11 @@ on:
       # false-fire the gate on stale advisories unrelated to the PR.
       - 'package.json'
       - 'bun.lock'
+      - 'apps/android/package.json'
+      - 'apps/android/bun.lock'
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,15 +40,50 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
 
       - name: Check dependency audit scope
+        if: github.event_name == 'pull_request'
         id: audit-scope
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha }}
         run: bun scripts/dependencyAuditScope.ts "${BASE_REF}"
 
       - name: Install dependencies
-        if: steps.audit-scope.outputs.audit_required == 'true'
+        if: github.event_name != 'pull_request' || steps.audit-scope.outputs.audit_required == 'true'
         run: bun install --frozen-lockfile
 
-      - name: Run vulnerability gate (production tree, threshold=high)
-        if: steps.audit-scope.outputs.audit_required == 'true'
+      - name: Run vulnerability gate (production tree + shipped Electron, threshold=high)
+        if: github.event_name != 'pull_request' || steps.audit-scope.outputs.audit_required == 'true'
         run: bun run deps:vuln
+
+      - name: Install Android dependencies
+        if: github.event_name != 'pull_request'
+        working-directory: apps/android
+        run: bun install --frozen-lockfile
+
+      - name: Run Android vulnerability gate (Ruling 5)
+        if: github.event_name != 'pull_request'
+        working-directory: apps/android
+        run: bun ../../scripts/depsVuln.ts
+
+  notify:
+    timeout-minutes: 5
+    needs: audit
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on scheduled vulnerability issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="Daily dependency vulnerability gate failed"
+          ISSUE_NUMBER=$(gh issue list --repo "$REPO" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          BODY="The scheduled dependency vulnerability gate failed: ${RUN_URL}"
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "$BODY"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" --body "$BODY"
+          fi

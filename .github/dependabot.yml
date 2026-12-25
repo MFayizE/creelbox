@@ -62,3 +62,38 @@ updates:
           - minor
           - patch
     open-pull-requests-limit: 5
+
+  # Android JS dependencies (apps/android) — matches apps/android/bunfig.toml
+  # 7-day release-age floor (M-328, Ruling 5).
+  - package-ecosystem: bun
+    directory: /apps/android
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      android-js:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
+  # Android Gradle dependencies (apps/android/android) (M-328, OD-021 default (a)).
+  - package-ecosystem: gradle
+    directory: /apps/android/android
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      android-gradle:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
