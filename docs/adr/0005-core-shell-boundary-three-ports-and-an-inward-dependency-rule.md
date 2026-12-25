@@ -55,3 +55,7 @@ Finally, the gates prove core does not *import* Electron. They do not prove core
 does not *assume* it. `ytDlpJsRuntime.ts` passes every gate while unconditionally
 returning `ELECTRON_RUN_AS_NODE: '1'` — meaningless in a container. Assumptions
 of that shape have to be found by reading, not by tooling.
+
+## Enforcement Note (2026-12-25, `IMP-067` / `M-181`)
+
+Today, `scripts/check-shared-boundary.ts` enforces the active inward rule that `src/shared/` imports no `electron`, `@main`, or `@renderer` modules.

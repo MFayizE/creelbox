@@ -16,7 +16,7 @@
 
 import {execFileSync} from 'node:child_process'
 import {existsSync, readFileSync} from 'node:fs'
-import {dirname, resolve} from 'node:path'
+import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -24,13 +24,40 @@ const SCRIPTS = ['scripts/install.sh']
 
 const has = cmd => {
 	try {
-		// `which` directly, not `command -v` through a shell: passing args with
-		// shell:true is deprecated in Node and needs no escaping here anyway.
-		execFileSync('which', [cmd], {stdio: 'ignore'})
+		execFileSync(process.platform === 'win32' ? 'where' : 'which', [cmd], {stdio: 'ignore'})
 		return true
 	} catch {
 		return false
 	}
+}
+
+// Finds a POSIX sh binary, checking Git for Windows locations when invoked
+// from PowerShell or cmd.exe without Git Bash on PATH (M-338).
+function findPosixShell() {
+	if (has('sh')) return 'sh'
+	if (process.platform === 'win32') {
+		for (const candidate of ['C:\\Program Files\\Git\\bin\\sh.exe', 'C:\\Program Files\\Git\\usr\\bin\\sh.exe']) {
+			if (existsSync(candidate)) return candidate
+		}
+		try {
+			const gitPath = execFileSync('where', ['git'], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']})
+				.split(/\r?\n/)[0]
+				?.trim()
+			if (gitPath) {
+				const candidate = join(dirname(dirname(gitPath)), 'bin', 'sh.exe')
+				if (existsSync(candidate)) return candidate
+			}
+		} catch {
+			// Fall through to null.
+		}
+	}
+	return null
+}
+
+const POSIX_SH = findPosixShell()
+if (!POSIX_SH && process.platform === 'win32') {
+	console.log('[shell] SKIPPED — needs Git Bash (sh) on Windows.')
+	process.exit(0)
 }
 
 let failed = false
@@ -43,7 +70,7 @@ for (const rel of SCRIPTS) {
 		continue
 	}
 
-	for (const sh of ['sh', 'dash']) {
+	for (const sh of [POSIX_SH ?? 'sh', 'dash']) {
 		if (sh === 'dash' && !has('dash')) continue
 		try {
 			execFileSync(sh, ['-n', abs], {stdio: 'pipe'})

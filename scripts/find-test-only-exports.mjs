@@ -26,12 +26,22 @@ for (const [testFile, deps] of Object.entries(testGraph)) {
 	}
 }
 
+// Normalize madge's root-relative keys into repo-relative `src/...` paths (M-346).
+function normalizeToSrc(dep) {
+	const cleaned = dep.replaceAll('\\', '/')
+	if (cleaned.startsWith('src/')) return cleaned
+	if (cleaned.startsWith('../src/')) return cleaned.slice(3)
+	if (cleaned.startsWith('../') || cleaned.startsWith('node_modules/')) return null
+	return `src/${cleaned}`
+}
+
 // Find src/ files imported ONLY by tests/ (not by any other src/ file)
 const testOnly = []
-for (const [srcFile, testImporters] of importedByTests.entries()) {
-	if (!srcFile.startsWith('src/')) continue
-	const srcImporters = importedBy.get(srcFile)
-	const hasNonTestImporter = srcImporters && [...srcImporters].some(f => !f.startsWith('tests/'))
+for (const [rawFile, testImporters] of importedByTests.entries()) {
+	const srcFile = normalizeToSrc(rawFile)
+	if (!srcFile) continue
+	const srcImporters = importedBy.get(rawFile) ?? importedBy.get(srcFile)
+	const hasNonTestImporter = srcImporters && [...srcImporters].some(f => !f.replaceAll('\\', '/').startsWith('tests/'))
 	if (!hasNonTestImporter) {
 		testOnly.push({file: srcFile, importedBy: [...testImporters]})
 	}

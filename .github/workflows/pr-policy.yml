@@ -68,3 +68,17 @@ jobs:
       - name: Check the translation sync is complete
         if: ${{ !cancelled() && steps.policy.outputs.translation_sync == 'true' }}
         run: bun run check:i18n:complete
+
+      # Prevent accidental reverts of merged work on main (M-339).
+      # Add `Allow revert: <reason>` to the PR body for a deliberate revert.
+      - name: Check for reverted main work
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if printf '%s\n' "${PR_BODY:-}" | grep -qi '^Allow revert:'; then
+            export CREELBOX_ALLOW_REVERT=1
+          fi
+          printf 'refs/heads/pr %s refs/heads/pr %s\n' "$HEAD_SHA" "$BASE_SHA" | bun scripts/check-push.ts
