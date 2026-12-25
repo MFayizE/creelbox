@@ -258,7 +258,7 @@ Glow carries meaning at two intensities: the soft edge gradient says "this is a 
 - **Style:** Glass Surface fill, gradient edge, 16px radius. The URL field is the hero input: taller (~44px), generous horizontal padding, and a leading link/clipboard icon. It does **not** show a trailing add button at rest; when text exists, the trailing affordance is clear (`X`) only.
 - **Focus:** Border shifts to brand, 3px brand ring glow. The field lights up when active, reinforcing One Voice.
 - **Placeholder:** Ink Subtle, but must still clear 4.5:1; "Paste a URL…" sits in muted, not faint.
-- **Error / Disabled:** Error draws the destructive border + low-alpha ring; disabled drops to 50% opacity, no pointer.
+- **Error / Disabled:** Error draws the destructive border + low-alpha ring; disabled drops to 50% opacity, no pointer. Contrast limits for text (4.5:1) and control edges/states (3:1, WCAG 1.4.11) are merge-blocking (`OD-032` default `(a)`); see `tests/unit/style-contract.test.ts` and `tests/browser/accessibility-known-faults.json`.
 
 ### Cards / Panels
 

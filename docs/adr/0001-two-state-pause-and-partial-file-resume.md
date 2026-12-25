@@ -18,3 +18,25 @@ partial-file mechanism, but only for failures where resuming is actually safe:
 transient transfer, network, rate-limit, post-process, and out-of-disk errors.
 Other failure kinds start fresh, because resuming them would reuse a corrupt or
 meaningless partial state.
+
+A running download records its `tempDir` as soon as it is created so a hard
+crash or forced kill keeps the partial folder when the row is demoted to
+`pending` on restart. A supplied partial folder is preserved across early
+resumable failures (even before new bytes arrive on that attempt), disk-space
+preflight subtracts bytes already inside `tempDir`, and cancel/remove/cancelAll
+clean `item.tempDir ?? item.resumeContext?.tempDir` within `outputDir`.
+
+Android follows the same partial-file policy inside its app-private staging
+folder: resumable failures keep staged tracks (and offline network drops hold
+the row until connectivity returns), while cancel, remove, completion, and
+non-resumable failures delete the job folder within the staging root. Raw
+adaptive tracks are deleted immediately after muxing succeeds (cutting peak
+space from 3× to 2×), and pre-flight free-space checks subtract already-staged
+bytes before starting or saving.
+
+Desktop queue persistence writes `queue.json` asynchronously and atomically
+(serialized with non-blocking retries on transient `EBUSY`/`EPERM`/`EACCES`
+file locks). Critical lifecycle mutations (`add`, `remove`, `undoRemove`,
+`clear*`, `pause`, `cancel`, `completed`, `failed`, and quit flush) persist
+immediately; high-frequency metadata patches (`titleBackfill`, `tempDir`,
+`artifact:disk-check`) coalesce with a 250 ms debounce and 1,000 ms maxWait.

@@ -5,7 +5,7 @@ Internal engineering docs — feature designs, architecture notes, system maps.
 **Not** to be confused with:
 
 - `readme-src/` — README source of truth (English plus every supported locale; see [readme-pipeline.md](readme-pipeline.md)).
-- `AGENTS.md` (with `CLAUDE.md` as a symlink) — agent operating notes (tracked, but keep detail here and link out).
+- `AGENTS.md` (`CLAUDE.md` imports it) — agent operating notes (tracked, but keep detail here and link out).
 
 Site content does not belong here: it lives in the private `creelbox-web` repo (see below).
 

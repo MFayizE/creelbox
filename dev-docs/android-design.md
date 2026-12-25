@@ -141,7 +141,8 @@ dismiss is a blocker bug.
   confirm).
 - **Reduced motion (`prefers-reduced-motion: reduce`):** Collapse sheet/screen slides and
   splash zoom to fast `120 ms` opacity crossfades (or instant state swaps) with zero
-  transform travel.
+  transform travel. Stop endless animations (`animation-iteration-count: 1 !important`) and
+  render indeterminate progress bars and shimmers as calm static bars.
 
 ---
 
@@ -205,8 +206,12 @@ identifiers (`Service.onTimeout`, `Room`, `ACTION_OPEN_DOCUMENT_TREE`, `403`, `C
 - **Destructive actions:** Irreversible actions (`Clear Explore browsing data`, `Cancel
   active download`) require a single confirmation dialog with **Cancel on the left** and
   the **red action verb on the right** (never `"OK"`/`"Yes"`). Reversible removals
-  (`Remove finished item`, `Unpin profile`) execute immediately with a **5-second Undo
-  snackbar**.
+  (`Remove finished item`, `Clear finished`, `Unpin profile`) execute immediately with a
+  **5-second Undo snackbar**.
+- **Clear finished:** Offered in Downloads while a saved row exists. It takes saved rows off
+  the list, never a failed, cancelled, paused or waiting one, and deletes no file. After a
+  restart the list still has every unfinished row, and the newest finished ones as long as
+  there are no more than 150 rows.
 - **Onboarding:** Always include a visible `"Skip for now"` / `"Use default folder"` path
   and a clear pre-permission card explaining Android 13+ **Download notifications** before
   triggering `POST_NOTIFICATIONS`.
@@ -282,3 +287,8 @@ against `browserMock.ts`, so it does not block on Kotlin.
 - Custom multi-window foldable hinge-posture splits (standard tablet rail + `720 px`
   content measure cover unfolded screens cleanly for v1).
 - Desktop Electron layouts, which remain unchanged.
+
+## Collections & Link Classification (`IMP-029` / `M-015`)
+
+- `apps/android/src/ui/playlistUtils.ts` delegates YouTube link classification to `@shared/urlIntent.js` (`classifyUrlIntent`, `isMixedUrlIntent`), so YouTube channels, playlists, searches, and music browse containers open the list flow identically to desktop.
+- `apps/android/src/bridge/installAndroidBridge.ts` refuses bare collection URLs in `queue.cmd.add` (`job.kind !== 'unresolved' && isCollectionUrl(url)`), and `creelbox_engine.py` sets `playlistend: 200` on downloads as a second line of defense.

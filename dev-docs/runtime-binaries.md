@@ -108,6 +108,10 @@ Read them together when a startup is reported as slow:
 - A branch that logged no `Warmup branch settled` line at all never finished. The `Warmup completed` summary is written at the end, so a hang produces settled lines for the branches that did complete and silence for the one that did not.
 - The token branch is not awaited and therefore never appears as `gatedBy`. Its `branches.token` entry stays `0` when it had not settled by the time warmup completed, which is expected rather than a fault — the first YouTube probe mints on demand.
 
+## Setup locks and Windows renames
+
+`ArtifactInstall.ts` records `{pid, token, createdAt}` in each lock directory's `owner.json` and keeps an in-memory set of locks genuinely held by this process. A lock is reclaimed immediately when its PID is dead, when it carries this process's PID but is not in the in-memory set (PID reuse in Flatpak namespaces), or when `createdAt` is older than 30 minutes (live holders refresh it via a 60 s heartbeat). Held locks are released on quit via `releaseAllHeldArtifactLocksSync()`. On Windows, both materializers commit their final directory swap via `renameWithRetry` (up to 2 s across `EPERM`/`EACCES`/`EBUSY`) so brief antivirus scans do not fail setup.
+
 ## Local development
 
 Useful commands:
@@ -122,3 +126,9 @@ bun run dev:local-manifest
 ```
 
 Use `dev:local-manifest` when changing generator behavior and testing the app against a freshly generated signed local manifest. `generate` writes v1 to `--out` and v2 next to it (`--out-v2` overrides); `local` writes and signs v2, the file current builds read.
+
+## Custom tool paths and Settings reset
+
+Custom `yt-dlp`, `FFmpeg`, and `FFprobe` executable paths (`settings.common.binaryOverrides.{ytDlp,ffmpeg,ffprobe}`) can only be set to local, absolute, non-UNC paths approved by the main-process `dialog:chooseExecutable` picker (or the app's own Homebrew/WinGet installer handlers) during the current session. Existing stored values are preserved across unrelated settings saves, and clearing an override resets it to the managed default.
+
+Users can view the active `yt-dlp` and `FFmpeg` source and version under **Settings → About → Tools** and click **Reset to default** to clear a custom path and trigger a fresh warmup.

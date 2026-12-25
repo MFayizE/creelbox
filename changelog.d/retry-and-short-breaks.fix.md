@@ -1,0 +1,1 @@
+Downloads now ride out a short network break instead of failing right away. The Retry buttons in the Downloads top bar and details panel now also work for links that failed while they were being checked, and cancelling all downloads also cancels their planned automatic retries.

@@ -10,17 +10,16 @@ still blocked and never handed to another program, a popup still needs the
 user's click, and Google's sign-in and consent pages are still reached by
 clicking a site's own Sign in, never typed.
 
-The hard part is which cookies a download from another site gets. Three
-options were weighed. The site's own domain only is the tightest, but many
-sites keep their sign-in on another domain or serve the media from a player
-on one, so it fails exactly the downloads escalation is for. The whole session
-is what `--cookies-from-browser` does, and yt-dlp sends each cookie only to the
-hosts it belongs to anyway, but it would write the Google account's cookies,
-which open Gmail and every other Google service, into a file on every
-escalation from any site. The choice is the whole session minus the account
-cookies of the sites Explore knows (Google's and YouTube's): another site's jar
-works across its own domains and never carries the Google account. YouTube
-keeps its youtube.com-only jar.
+The hard part is which cookies a download from another site gets. Originally
+Creelbox exported the whole Explore session minus Google/YouTube account
+cookies. Following the Phase 4 security review (`IMP-031`, `M-037` / `M-041`),
+that rule was narrowed to match Android's `SiteCookies.kt`: a download on
+another site receives only the cookies belonging to that site's host, its bare
+domain (without `www.`/`m.`/`mobile.`), and its known sister domains
+(`twitter.com`/`x.com`, `instagram.com`/`instagr.am`,
+`facebook.com`/`fb.com`/`fb.watch`, `reddit.com`/`redd.it`,
+`bilibili.com`/`b23.tv`). Google and YouTube account cookies remain excluded
+from non-YouTube jars, and YouTube keeps its youtube.com-only jar.
 
 Escalation stays as ADR 0008 decided: anonymous first, the Explore session only
 after a failure an account can fix, except where a site's sign-in policy is

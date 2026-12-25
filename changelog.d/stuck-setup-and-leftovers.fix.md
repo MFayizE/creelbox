@@ -1,0 +1,1 @@
+Reclaim stale artifact-install locks (unheld self-PID and aged locks) with quit cleanup, retry transient Windows AV folder renames, track detached Unix helper process groups for orphan cleanup after crashes, detect FAT32 4 GB file-size limits, and add platform guidance for Snap/Flatpak browser cookies and macOS Safari Full Disk Access.

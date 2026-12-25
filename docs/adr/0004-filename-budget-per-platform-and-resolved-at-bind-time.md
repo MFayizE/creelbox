@@ -40,9 +40,12 @@ the filename.
 A token Creelbox has no value for stays a token rather than binding to empty,
 because Creelbox's metadata is not always richer than yt-dlp's — binding an absent
 id would turn `{title} [{id}]` into `Title []` for an extractor whose id yt-dlp
-could still resolve. Playlist fields are exempt: Creelbox queues each entry as its
-own single-video job, so yt-dlp has no playlist context and empty is the correct
-answer there.
+could still resolve. Its worst-case expansion reserve is also measured in the
+platform's own unit (`3×` on UTF-8 Linux where full-width look-alikes are 3
+bytes; `2×` on UTF-16 Windows/macOS where full-width look-alikes are 1 code
+unit and `:` becomes `" -"`). Playlist fields are exempt: Creelbox queues each
+entry as its own single-video job, so yt-dlp has no playlist context and empty
+is the correct answer there.
 
 When a name will not fit, tokens give up length in a fixed order —
 `playlist_title`, then `uploader`, then `title` — sacrificing context before

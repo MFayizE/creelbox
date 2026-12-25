@@ -125,6 +125,27 @@ goes ahead. The wizard's Format and error steps and the quick-download alert
 show `RateLimitAlert`, whose "Try now" lets one request through; its clean
 answer ends that cooldown early, but not a newer one another request met since.
 
+## When starts can only fail
+
+`QueueCircuitBreaker` (`src/main/services/download/`) keeps waiting rows
+`pending` while starting them can only fail. The scheduler asks it for each row
+before `QueueSiteHold`.
+
+| Trigger | Holds | Ends |
+| --- | --- | --- |
+| Electron reports no connection (`net.isOnline()`), checked on each pass and every 5 s while rows wait | every row, no trial | the connection is back |
+| 3 failures in a row that are `network`, `chunkTransferFailure` or a yt-dlp that does not start | the rows of the one site that failed; every row once a second site or the tool itself fails | one trial row starts after 15 s, then 30 s, then every 60 s; bytes or any answer from the site end the hold |
+
+A Retry, Resume or Resume All by the user ends either hold at once. Automatic
+retries do not. The window gets one toast per hold (`queue:event:startsHeld`).
+
+`countQueueSlots` decides who holds a slot: rows that run or start. A paused row
+holds none, so a resume past the ceiling waits as `pending`.
+
+A yt-dlp run without a new line for 120 s, plus any sleep yt-dlp announced, is
+stopped with its process tree and fails as `network`, which keeps its partial
+files (`runWithStallWatchdog`). Local steps such as joining are not timed.
+
 ## Wizard steps per mode
 
 Step list: `wizardStepNameSchema` in `src/shared/schemas.ts`. Visibility:

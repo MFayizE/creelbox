@@ -67,7 +67,7 @@ Only when the maintainer explicitly asks for a beta; releases normally go stable
 - Manually download the artifact from the GitHub Release page to validate.
 - When ready: bump to plain semver (`v0.4.0`), tag annotated, push.
 
-**NSIS installer:** pin `electron-builder ≥ 26.9.0` (26.8.x has a `multiUser.nsh:35` buffer over-read on cold-heap). Drop `build/installer.nsh`. Any future custom NSIS `Page custom` callback must open with `${If} ${Silent} \n Abort \n ${EndIf}`. Note: the registry `latest` dist-tag is broken `26.8.1`; pin from `next` channel — `bun update --latest` silently downgrades.
+**NSIS installer & Portable:** pin `electron-builder ≥ 26.9.0` (26.8.x has a `multiUser.nsh:35` buffer over-read on cold-heap). `build/installer.nsh` records the `--winget` marker, asks a running Creelbox to close gracefully via `customCheckAppRunning` before force-closing (so `quitGate` saves the queue and stops child tools), and offers an opt-in default-No prompt on real uninstalls to delete `$APPDATA\creelbox`. `electron-builder.json5` sets `portable.unpackDirName: true` so a second portable/Scoop launch unpacks into its own directory without deleting files of a running instance, and `portableUnpackCleanup.ts` sweeps stale crashed unpack directories on startup. Any future custom NSIS `Page custom` callback must open with `${If} ${Silent} \n Abort \n ${EndIf}`. Note: the registry `latest` dist-tag is broken `26.8.1`; pin from `next` channel — `bun update --latest` silently downgrades.
 
 ## Download size: what was measured and deferred
 

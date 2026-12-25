@@ -1,0 +1,1 @@
+On Android, destructive confirmation buttons are now easy to read in the dark theme, closing the Downloads search clears the filter (and opening it focuses the search box), and endless loading animations stop calmly when reduced motion is enabled.

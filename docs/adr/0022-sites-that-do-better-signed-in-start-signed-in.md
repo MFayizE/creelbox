@@ -89,7 +89,9 @@ The `explore` cookie mode now means more than "when needed": on "first" sites th
 account is used by default. `off` stays the opt-out, and the changelog says so.
 
 A big batch on a "first" site is slower than an anonymous one, by design. The pacing
-values are first guesses, kept as data per site.
+values are first guesses, kept as data per site. When a row is held by signed-in pacing
+for longer than 15 seconds, the row displays the site and wait end time (`signedInWait`),
+and changing cookies, Explore, or pacing settings wakes held rows immediately.
 
 A failing item on a "first" site can cost one more launch than before.
 

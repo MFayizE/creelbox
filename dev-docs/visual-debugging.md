@@ -47,6 +47,12 @@ The renderer's `browserMock.ts` stubs `window.appApi` with simulated downloads, 
 
 Update-banner scenarios (`update-direct`, `update-scoop`, `update-homebrew`, `update-winget`, `update-portable`, `update-flatpak`) are the only ones that emit an update event.
 
+## Accessibility & real-keyboard harness (`IMP-051`)
+
+- **`tests/browser/accessibility.spec.ts`** runs `axe-core` (dev-only, `OD-033` default `(a)`) over representative Scenario Workbench views in both `dark` and `light` themes.
+- **`tests/browser/accessibility-known-faults.json`** is a shrink-only allowlist (`OD-032` default `(a)`): every entry must carry a `finding` ID matching `M-NNN`. Remove entries as their owning task (`IMP-052`, `IMP-053`, etc.) closes them; never add entries without an audited finding.
+- **`tests/helpers/userEvent.ts`** exports `setupUser()` wrapping `@testing-library/user-event` for real typing and focus tests. **`tests/unit/direct-event-ratchet.test.ts`** blocks adding new direct `fireEvent.change(...)` calls in `tests/renderer/` (lower `tests/unit/direct-event-baseline.json` with `UPDATE_DIRECT_EVENT_RATCHET=1` when converting a file).
+
 For realtime interaction with the real Electron renderer, expose Electron CDP through `electron-vite`:
 
 ```bash
