@@ -359,15 +359,15 @@ export interface QueueItem {
 	// Per-item opt-out for the playlist `.m3u` artifact. Defaults true; only an
 	// explicit `false` (set by the wizard in playlist mode) suppresses the write.
 	writeM3u: boolean
-	// Persisted resume context. `lastJobId` set iff status ∈ {running,
-	// paused-active}; `tempDir` set iff paused-active mid-download.
+	// Persisted resume context (lastJobId for running/paused-active, tempDir for mid-download pause).
 	tempDir?: string
 	lastJobId?: string
 	resumeContext?: QueueResumeContext
-	// Automatic-retry bookkeeping. `retryAt` is present only while a retry is
-	// pending, and drives the countdown the queue row shows.
+	// Automatic-retry count and pending countdown timestamp.
 	retryCount: number
 	retryAt?: string
+	// Active signed-in pacing wait > 15s (M-031), cleared on start.
+	signedInWait?: {site: string; reason: 'signedInLimit' | 'signedInSpacing' | 'signedInBudget'; until: number}
 	probeInfoJsonRef?: ProbeInfoJsonRef
 	// `exploreSession` once a probe escalated; sticky for the job's whole life.
 	auth?: JobAuth
@@ -780,12 +780,12 @@ export interface UpdateAvailablePayload {
 	version: string
 	currentVersion: string
 	installChannel: InstallChannel
-	// True only for a direct macOS install with `brew` on the Mac: the banner can
-	// then offer to move the app under Homebrew while updating.
+	// True only for a direct macOS install with `brew` on the Mac.
 	homebrewAvailable: boolean
-	// True only for a direct macOS install running from a writable `.app` location
-	// (for example /Applications), enabling verified in-app ZIP replacement.
+	// True only for a direct macOS install in a writable `.app` location.
 	macSelfUpdateAvailable?: boolean
+	// False when a Linux AppImage or its parent folder is read-only.
+	appImageSelfUpdateAvailable?: boolean
 }
 
 export type UpdateInstallResult = {ok: true} | {ok: false; error: string}

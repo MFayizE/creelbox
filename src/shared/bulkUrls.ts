@@ -31,10 +31,9 @@ export interface BulkUrlParseResult {
 // (`'https://a','title'`), and a possessive `'s` ending it is the sentence's.
 const URL_RE = /https?:\/\/(?:[^\s,;|<>"'`]|'(?=[^\s,;|<>"'`)\]])|[,;](?!\s*['"]?https?:\/\/))+/gi
 const TRAILING_PUNCTUATION_CHARS = new Set([')', ']', '.', ',', ';', ':', "'"])
-const TRAILING_POSSESSIVE_RE = /'s$/i
 const MAX_BULK_URL_INPUT_CHARS = 512 * 1024
-// `!` and `?` end a sentence, but also a query value (`?token=abc!`).
-const TRAILING_SENTENCE_MARKS_RE = /[!?]+$/
+export const MAX_URL_LENGTH = 8192
+const KNOWN_VIDEO_HOST_SUFFIXES = ['vimeo.com', 'twitch.tv', 'tiktok.com', 'instagram.com', 'x.com', 'twitter.com', 'reddit.com', 'soundcloud.com', 'dailymotion.com', 'bilibili.com', 'facebook.com'] as const
 const OBVIOUS_NON_MEDIA_FILE_EXTENSIONS = new Set([
 	'7z',
 	'apk',
@@ -122,9 +121,8 @@ function hasTrailingPunctuation(token: string): boolean {
 // A final `'s` is the sentence's possessive, except in a YouTube search's query
 // value (`?search_query=it's`).
 function trimPossessive(token: string): string {
-	const possessive = TRAILING_POSSESSIVE_RE.exec(token)
-	if (!possessive) return token
-	const rest = token.slice(0, possessive.index)
+	if (token.length < 2 || token[token.length - 2] !== "'" || (token[token.length - 1] !== 's' && token[token.length - 1] !== 'S')) return token
+	const rest = token.slice(0, -2)
 	return isYouTubeSearchLink(rest) && endsInQueryValue(rest) && !hasTrailingPunctuation(rest) ? token : rest
 }
 
@@ -132,9 +130,10 @@ function trimPossessive(token: string): string {
 // (`?q=what?`) right after the value itself, not after a closing `)` or quote.
 // After a YouTube link other than a search it is always the sentence's.
 function trimSentenceMarks(token: string): string {
-	const marks = TRAILING_SENTENCE_MARKS_RE.exec(token)
-	if (!marks) return token
-	const rest = token.slice(0, marks.index)
+	let end = token.length
+	while (end > 0 && (token[end - 1] === '!' || token[end - 1] === '?')) end--
+	if (end === token.length) return token
+	const rest = token.slice(0, end)
 	return endsInQueryValue(rest) && !hasTrailingPunctuation(rest) && !isYouTubeIdLink(rest) ? token : rest
 }
 
@@ -147,7 +146,21 @@ function cutYouTubeAtApostrophe(token: string): string {
 
 function stripTrailingPunctuation(value: string): string {
 	let end = value.length
-	while (end > 0 && TRAILING_PUNCTUATION_CHARS.has(value[end - 1])) end--
+	let openParens = 0
+	let closeParens = 0
+	for (const char of value) {
+		if (char === '(') openParens++
+		else if (char === ')') closeParens++
+	}
+	while (end > 0) {
+		const ch = value[end - 1]
+		if (!TRAILING_PUNCTUATION_CHARS.has(ch)) break
+		if (ch === ')') {
+			if (closeParens <= openParens) break
+			closeParens--
+		}
+		end--
+	}
 	return end === value.length ? value : value.slice(0, end)
 }
 
@@ -168,12 +181,22 @@ function decodedPathname(url: URL): string {
 	}
 }
 
+function isKnownVideoHost(hostname: string): boolean {
+	const lower = hostname.toLowerCase()
+	if (isYouTubeHostname(lower)) return true
+	return KNOWN_VIDEO_HOST_SUFFIXES.some(suffix => lower === suffix || lower.endsWith(`.${suffix}`))
+}
+
 function isObviouslyNonMediaUrl(url: string): boolean {
 	try {
 		const parsed = new URL(url)
+		if (isKnownVideoHost(parsed.hostname)) return false
 		const lastPathSegment = decodedPathname(parsed).replace(/\/+$/, '').split('/').pop()?.toLowerCase() ?? ''
-		const extension = /\.([a-z0-9]+)$/.exec(lastPathSegment)?.[1]
-		return extension ? OBVIOUS_NON_MEDIA_FILE_EXTENSIONS.has(extension) : false
+		if (lastPathSegment.startsWith('@')) return false
+		const dot = lastPathSegment.lastIndexOf('.')
+		if (dot <= 0) return false
+		const extension = lastPathSegment.slice(dot + 1)
+		return OBVIOUS_NON_MEDIA_FILE_EXTENSIONS.has(extension)
 	} catch {
 		return false
 	}
@@ -206,7 +229,13 @@ export function parseBulkUrls(raw: string): BulkUrlParseResult {
 	let rejectedIndex = 0
 
 	for (const match of bounded.matchAll(URL_RE)) {
-		const cleaned = cleanUrl(trimUrlToken(match[0]))
+		const rawToken = match[0]
+		const trimmed = trimUrlToken(rawToken)
+		if (trimmed.length > MAX_URL_LENGTH) {
+			invalidCount++
+			continue
+		}
+		const cleaned = cleanUrl(trimmed)
 
 		if (!URL.canParse(cleaned)) {
 			invalidCount++

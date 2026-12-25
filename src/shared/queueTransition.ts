@@ -58,7 +58,7 @@ function canRestartProbe(item: QueueItem): boolean {
 export function transition(item: QueueItem, evt: QueueEvent): QueueItem {
 	switch (evt.kind) {
 		case 'started':
-			return {...item, status: QUEUE_STATUS.running, lastJobId: evt.lastJobId, error: null, progressPercent: 0, progressDetail: null, resumeContext: undefined}
+			return {...item, status: QUEUE_STATUS.running, lastJobId: evt.lastJobId, error: null, progressPercent: 0, progressDetail: null, resumeContext: undefined, signedInWait: undefined}
 		case 'progress':
 			return {...item, progressPercent: evt.percent, ...(evt.detail !== undefined ? {progressDetail: evt.detail} : {})}
 		case 'paused-active':
@@ -98,6 +98,8 @@ export function illegalTransition(item: QueueItem, evt: QueueEvent): string | nu
 	if (evt.kind === 'needs-choice' && item.status !== QUEUE_STATUS.probing) {
 		return `event needs-choice on ${item.status} item is a stale signal`
 	}
+	// No job, nothing to run: such a row probes again (`probe-restarted`) or stays as it is.
+	if (evt.kind === 'retry-reset' && item.job.kind === 'unresolved') return `event retry-reset on ${item.status} item that has no job`
 	if (evt.kind === 'probe-restarted') return canRestartProbe(item) ? null : `event probe-restarted on ${item.status} item with a ${item.job.kind} job`
 	// A probing item has no job yet: only its own outcome or a cancellation
 	// may touch it. Everything else (started/progress/…) is a stale download

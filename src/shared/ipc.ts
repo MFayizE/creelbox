@@ -1,6 +1,7 @@
 export const IPC_CHANNELS = {
 	appWarmUp: 'app:warmUp',
 	appCancelWarmup: 'app:cancelWarmup',
+	appGetToolsInfo: 'app:getToolsInfo',
 	appInstallYtDlpHomebrew: 'app:installYtDlpHomebrew',
 	appInstallYtDlpWinget: 'app:installYtDlpWinget',
 	appInstallFfmpegHomebrew: 'app:installFfmpegHomebrew',
@@ -18,6 +19,7 @@ export const IPC_CHANNELS = {
 	chooseBrowserProfileFolder: 'dialog:chooseBrowserProfileFolder',
 	settingsGet: 'settings:get',
 	settingsUpdate: 'settings:update',
+	settingsChanged: 'settings:changed',
 	appSetLanguage: 'app:setLanguage',
 	shellOpenFolder: 'shell:openFolder',
 	shellOpenExternal: 'shell:openExternal',
@@ -41,6 +43,8 @@ export const IPC_CHANNELS = {
 	queueCmdCancel: 'queue:cmd:cancel',
 	queueCmdRetry: 'queue:cmd:retry',
 	queueCmdClearCompleted: 'queue:cmd:clearCompleted',
+	queueCmdClearFailedAndCancelled: 'queue:cmd:clearFailedAndCancelled',
+	queueCmdUndoRemove: 'queue:cmd:undoRemove',
 	queueCmdRemove: 'queue:cmd:remove',
 	queueCmdReplaceProbing: 'queue:cmd:replaceProbing',
 	queueCmdSetLane: 'queue:cmd:setLane',
@@ -61,6 +65,11 @@ export const IPC_CHANNELS = {
 	// Transfer rates for the running rows, on their own cadence and never
 	// persisted: see QueueTransferBridge.
 	queueEventTransfer: 'queue:event:transfer',
+	// The queue file did not take the whole queue. No payload: a cause could
+	// name a link or a folder, and the log has it.
+	queueEventSaveFailed: 'queue:event:saveFailed',
+	// Waiting rows are held back because starting them can only fail. Sent once per hold.
+	queueEventStartsHeld: 'queue:event:startsHeld',
 	// Explore view — a native WebContentsView hosted in main. Renderer commands in,
 	// state out; cookies never cross these channels.
 	exploreNavigate: 'explore:navigate',

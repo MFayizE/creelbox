@@ -374,27 +374,20 @@ export function renderTemplateDirs(template: string, meta: TemplateMetadata): st
 const CREELBOX_OWNED_TOKENS: readonly FilenameToken[] = PLAYLIST_FILENAME_TOKENS
 
 // Worst-case width of each token yt-dlp expands itself, as written after it
-// sanitizes the value, charged only when the token actually stays unbound. A
-// capped token reserves its cap three times over (LATE_TOKEN_CAP);
-// `resolution` is exact, since `%(height&{}p|)s` renders at most "4320p"; `id`
-// is an allowance rather than a cap, because playlist dedupe matches the full
-// video id and truncating it would silently break that.
-const sanitized = (cap: number): number => cap * SANITIZED_BYTES_PER_BYTE
-const LATE_TOKEN_RESERVE: Record<FilenameToken, number> = {
-	title: sanitized(LATE_TOKEN_CAP.title),
-	uploader: sanitized(LATE_TOKEN_CAP.uploader),
-	id: 24,
-	date: 10,
-	year: 4,
-	resolution: 6,
-	site: 40,
-	categories: sanitized(LATE_TOKEN_CAP.categories),
-	artist: sanitized(LATE_TOKEN_CAP.artist),
-	album: sanitized(LATE_TOKEN_CAP.album),
-	track: sanitized(LATE_TOKEN_CAP.track),
-	playlist_index: 6,
-	playlist_title: sanitized(LATE_TOKEN_CAP.playlist_title),
-	playlist_id: 40
+// sanitizes the value, charged only when the token actually stays unbound. On
+// UTF-8 platforms (Linux), `"*:<>?|/\` become 3-byte full-width look-alikes
+// (3×). On UTF-16 platforms (Windows/macOS), those look-alikes are 1 code unit
+// and `:` becomes `" -"` (2×). `resolution` is exact, since `%(height&{}p|)s`
+// renders at most "4320p"; `id` is an allowance rather than a cap, because
+// playlist dedupe matches the full video id and truncating it would silently
+// break that.
+const LATE_FIXED_RESERVE: Partial<Record<FilenameToken, number>> = {id: 24, date: 10, year: 4, resolution: 6, site: 40, playlist_index: 6, playlist_id: 40}
+
+function lateTokenReserve(token: FilenameToken, unit: 'utf8-bytes' | 'utf16-units'): number {
+	const fixed = LATE_FIXED_RESERVE[token]
+	if (fixed !== undefined) return fixed
+	const cap = (LATE_TOKEN_CAP as Partial<Record<FilenameToken, number>>)[token] ?? 0
+	return cap * (unit === 'utf8-bytes' ? SANITIZED_BYTES_PER_BYTE : 2)
 }
 
 // A bound value becomes literal template text, so anything that would change
@@ -453,6 +446,7 @@ export function bindFilenameTemplate(template: string, meta: TemplateMetadata, c
 	// default and the suffix would be lost, so the default is bound with it.
 	if (!parsed.ok) return suffix ? bindFilenameTemplate(DEFAULT_FILENAME_TEMPLATE, meta, ctx, suffix) : {ok: true, template, truncated: []}
 
+	const limits = limitsFor(ctx.platform)
 	const pieces: BudgetPiece[] = parsed.file.map(segment => {
 		if (segment.kind === 'literal') return {kind: 'literal' as const, text: segment.text}
 		const value = sanitizeBoundLiteral(boundValue(segment.token, meta))
@@ -463,7 +457,7 @@ export function bindFilenameTemplate(template: string, meta: TemplateMetadata, c
 		// Leave those as tokens and pay a reserve for them instead. Playlist
 		// fields are exempt: yt-dlp genuinely cannot know them, so empty is right.
 		const creelboxOwned = CREELBOX_OWNED_TOKENS.includes(segment.token)
-		if (value === '' && !creelboxOwned) return {kind: 'placeholder' as const, text: `{${segment.token}}`, reserve: LATE_TOKEN_RESERVE[segment.token]}
+		if (value === '' && !creelboxOwned) return {kind: 'placeholder' as const, text: `{${segment.token}}`, reserve: lateTokenReserve(segment.token, limits.componentUnit)}
 		return {kind: 'token' as const, token: segment.token, text: value}
 	})
 
@@ -472,7 +466,7 @@ export function bindFilenameTemplate(template: string, meta: TemplateMetadata, c
 	// against the typed-length limit and hide it from directory resolution.
 	if (suffix) pieces.push({kind: 'literal', text: ` ${suffix}`})
 
-	const fitted = fitName({pieces, outputDir: ctx.outputDir, limits: limitsFor(ctx.platform), inFlight: ctx.inFlight})
+	const fitted = fitName({pieces, outputDir: ctx.outputDir, limits, inFlight: ctx.inFlight})
 	if (!fitted.ok) return fitted
 
 	return {ok: true, template: renderName(fitted.pieces), truncated: fitted.truncated}

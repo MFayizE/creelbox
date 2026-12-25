@@ -1,8 +1,10 @@
 import {IPC_CHANNELS} from '@shared/ipc.js'
 import type {AppApi, LocalClientsApi} from '@shared/api.js'
 import type {LocalClientsSnapshot} from '@shared/localClients.js'
+import type {QueueStartsHeldEventPayload} from '@shared/queueHoldSchemas.js'
 import {isReleaseFlagOn} from '@shared/releaseFlags.js'
 import type {
+	AppSettings,
 	ExploreLinkAction,
 	ExploreTabsState,
 	ExploreViewState,
@@ -56,6 +58,7 @@ export function createPreloadApi(ipcRenderer: PreloadIpcRenderer): AppApi {
 		app: {
 			warmUp: input => ipcRenderer.invoke(IPC_CHANNELS.appWarmUp, input ?? {}),
 			cancelWarmup: () => ipcRenderer.invoke(IPC_CHANNELS.appCancelWarmup),
+			getToolsInfo: () => ipcRenderer.invoke(IPC_CHANNELS.appGetToolsInfo),
 			installYtDlpWithHomebrew: () => ipcRenderer.invoke(IPC_CHANNELS.appInstallYtDlpHomebrew),
 			installYtDlpWithWinget: () => ipcRenderer.invoke(IPC_CHANNELS.appInstallYtDlpWinget),
 			installFfmpegWithHomebrew: () => ipcRenderer.invoke(IPC_CHANNELS.appInstallFfmpegHomebrew),
@@ -84,7 +87,17 @@ export function createPreloadApi(ipcRenderer: PreloadIpcRenderer): AppApi {
 			pause: (input = {}) => ipcRenderer.invoke(IPC_CHANNELS.downloadsPause, input),
 			resume: input => ipcRenderer.invoke(IPC_CHANNELS.downloadsResume, input)
 		},
-		settings: {get: () => ipcRenderer.invoke(IPC_CHANNELS.settingsGet), update: input => ipcRenderer.invoke(IPC_CHANNELS.settingsUpdate, input)},
+		settings: {
+			get: () => ipcRenderer.invoke(IPC_CHANNELS.settingsGet),
+			update: input => ipcRenderer.invoke(IPC_CHANNELS.settingsUpdate, input),
+			onChanged: listener => {
+				const wrapped = (_event: unknown, payload: unknown): void => listener(payload as AppSettings)
+				ipcRenderer.on(IPC_CHANNELS.settingsChanged, wrapped)
+				return () => {
+					ipcRenderer.removeListener(IPC_CHANNELS.settingsChanged, wrapped)
+				}
+			}
+		},
 		hotkey: {getState: () => ipcRenderer.invoke(IPC_CHANNELS.hotkeyGetState), testPress: () => ipcRenderer.invoke(IPC_CHANNELS.hotkeyTestPress), rendererReady: () => ipcRenderer.invoke(IPC_CHANNELS.hotkeyRendererReady)},
 		links: {rendererReady: () => ipcRenderer.invoke(IPC_CHANNELS.linksRendererReady)},
 		shell: {openFolder: targetPath => ipcRenderer.invoke(IPC_CHANNELS.shellOpenFolder, targetPath), openExternal: url => ipcRenderer.invoke(IPC_CHANNELS.shellOpenExternal, url), openBinariesDir: () => ipcRenderer.invoke(IPC_CHANNELS.shellOpenBinariesDir)},
@@ -166,6 +179,8 @@ export function createPreloadApi(ipcRenderer: PreloadIpcRenderer): AppApi {
 				retry: (input: {itemId: string}) => ipcRenderer.invoke(IPC_CHANNELS.queueCmdRetry, input),
 				getLog: (input: {itemId: string}) => ipcRenderer.invoke(IPC_CHANNELS.queueCmdGetLog, input),
 				clearCompleted: () => ipcRenderer.invoke(IPC_CHANNELS.queueCmdClearCompleted),
+				clearFailedAndCancelled: () => ipcRenderer.invoke(IPC_CHANNELS.queueCmdClearFailedAndCancelled),
+				undoRemove: input => ipcRenderer.invoke(IPC_CHANNELS.queueCmdUndoRemove, input),
 				remove: (input: {itemId: string}) => ipcRenderer.invoke(IPC_CHANNELS.queueCmdRemove, input),
 				replaceProbing: (input: {itemId: string; items: QueueItem[]}) => ipcRenderer.invoke(IPC_CHANNELS.queueCmdReplaceProbing, input),
 				setLane: (input: {itemId: string; lane: QueueLane}) => ipcRenderer.invoke(IPC_CHANNELS.queueCmdSetLane, input),
@@ -215,6 +230,20 @@ export function createPreloadApi(ipcRenderer: PreloadIpcRenderer): AppApi {
 					ipcRenderer.on(IPC_CHANNELS.queueEventTransfer, wrapped)
 					return () => {
 						ipcRenderer.removeListener(IPC_CHANNELS.queueEventTransfer, wrapped)
+					}
+				},
+				onSaveFailed: listener => {
+					const wrapped = (): void => listener()
+					ipcRenderer.on(IPC_CHANNELS.queueEventSaveFailed, wrapped)
+					return () => {
+						ipcRenderer.removeListener(IPC_CHANNELS.queueEventSaveFailed, wrapped)
+					}
+				},
+				onStartsHeld: listener => {
+					const wrapped = (_: unknown, event: QueueStartsHeldEventPayload): void => listener(event)
+					ipcRenderer.on(IPC_CHANNELS.queueEventStartsHeld, wrapped)
+					return () => {
+						ipcRenderer.removeListener(IPC_CHANNELS.queueEventStartsHeld, wrapped)
 					}
 				}
 			}

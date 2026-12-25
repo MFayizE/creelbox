@@ -91,10 +91,10 @@ export function normalizeDownloadProfilesPrefs(prefs: DownloadProfilesPrefs | un
 	const enabledOverrides = Object.fromEntries(Object.entries(rawOverrides).filter(([id, value]) => typeof value === 'boolean' && isBuiltinDownloadProfileId(id)))
 	const custom = (source.custom ?? []).filter(profile => !isBuiltinDownloadProfileId(profile.id))
 	const normalized: DownloadProfilesPrefs = {active: source.active ?? DEFAULT_DOWNLOAD_PROFILE_REF, custom, overrides: (source.overrides ?? []).filter(profile => isBuiltinDownloadProfileId(profile.id)), enabledOverrides}
-	if (!source.order) return normalized
 	// Ids of deleted profiles drop out, so a removed profile leaves no gap.
 	const known = new Set([...BUILTIN_DOWNLOAD_PROFILES.map(profile => profile.id), ...custom.map(profile => profile.id)])
-	return {...normalized, order: [...new Set(source.order)].filter(id => known.has(id))}
+	const existing = (ids: readonly string[]): string[] => [...new Set(ids)].filter(id => known.has(id))
+	return {...normalized, ...(source.order ? {order: existing(source.order)} : {}), ...(source.pinned ? {pinned: existing(source.pinned)} : {})}
 }
 
 // Profiles the user never placed (made after the last reorder, or built-ins an
