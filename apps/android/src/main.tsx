@@ -12,18 +12,13 @@ import './ui/androidPrototype.css'
 import {AndroidApp} from './AndroidApp.js'
 import {ErrorBoundary} from '@renderer/components/shared/ErrorBoundary.js'
 import {dispatchIncomingAndroidUrl, installAndroidBridge} from './bridge/installAndroidBridge.js'
+import {invokeAndroidBackHandler} from './bridge/androidBackButton.js'
 import {startCapacitorRuntime, triggerLightHaptic} from './bridge/capacitorRuntime.js'
 
 function handleAndroidBackButton(): boolean {
-	// Dismiss any open bottom sheet or Settings overlay via Escape
-	const openOverlay = document.querySelector('[role="dialog"], [role="alertdialog"], .cb-settings-overlay')
-	if (openOverlay) {
-		document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))
+	return invokeAndroidBackHandler(() => {
 		void triggerLightHaptic()
-		return true
-	}
-	// Allow Capacitor to minimize cleanly from root Pull tab
-	return false
+	})
 }
 
 async function bootstrapAndroid(): Promise<void> {

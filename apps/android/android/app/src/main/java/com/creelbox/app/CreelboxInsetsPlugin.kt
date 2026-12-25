@@ -91,6 +91,7 @@ class CreelboxInsetsPlugin : Plugin() {
 
         fun handleIntent(intent: Intent?) {
             if (intent == null) return
+            if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return
             when (intent.action) {
                 Intent.ACTION_SEND -> IncomingLinks.shared(intent.getStringExtra(Intent.EXTRA_TEXT))?.let { deliver(it, "share") }
                 Intent.ACTION_VIEW -> IncomingLinks.opened(intent.dataString)?.let { deliver(it, "deeplink") }

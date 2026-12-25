@@ -119,6 +119,12 @@ Desktop assumptions measured in the renderer, each needing a touch & TalkBack an
 ### Back is a first-class control
 
 **Back is the most-used gesture in Android** (wired via `@capacitor/app` `backButton` and
+`apps/android/src/bridge/androidBackButton.ts`). Exact order:
+1. Open dialog, alertdialog, or bottom sheet (dispatches `Escape`)
+2. Open Settings overlay / sub-page
+3. Active Explore tab web history (`canGoBack`)
+4. Non-root tab (returns to the `Pull` tab)
+5. Minimize app (`CapApp.minimizeApp()`)
 Android 14+ predictive back). It dismisses whatever is on top, in exact order:
 
 ```

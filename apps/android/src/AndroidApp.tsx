@@ -1,48 +1,33 @@
-import {useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react'
 import {App as CapacitorApp} from '@capacitor/app'
 import {AlertCircle, Check, Compass, FolderOpen, Inbox, Link2, ListVideo, Loader2, Moon, Play, Plus, RotateCcw, Search, Settings, Sun, Users, X, Zap} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {SourceItem} from '@shared/sourceItem.js'
 import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, QueueItem} from '@shared/types.js'
+import {registerAndroidBackHandler, runBackChain} from './bridge/androidBackButton.js'
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
 import {CreelboxExplore, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
 import {deleteCookieFile} from './bridge/downloadRequest.js'
 import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
-import type {AndroidQueueRow} from './bridge/queueHolds.js'
-import {folderLabel, isWifiOnlyEnabled, setWifiOnly} from './bridge/savePreferences.js'
+import {folderLabel, setWifiOnly} from './bridge/savePreferences.js'
+import {buildQueueItemForUrl} from './ui/androidQueueBuilders.js'
+import {ACTIVE_PROFILE_KEY, applyThemeToDocument, ONBOARDED_KEY, PINNED_PROFILES_KEY, PREFS_STORAGE_KEY, PROFILES_STORAGE_KEY, readStoredPrefs, readStoredProfiles, readStoredTheme, RES_TO_TIER, THEME_STORAGE_KEY, type ThemeMode} from './ui/androidStorage.js'
 import {BottomSheet} from './ui/BottomSheet.js'
+import {CreelboxMark} from './ui/CreelboxMark.js'
 import {DownloadsScreen} from './ui/DownloadsScreen.js'
 import {probeFailure} from './ui/errorGuidance.js'
 import {ErrorNotice} from './ui/ErrorNotice.js'
 import {ExploreScreen} from './ui/ExploreScreen.js'
-import {codecName, formatName} from './ui/formatName.js'
+import {codecName} from './ui/formatName.js'
 import {InteractiveSheet, type InteractiveQueueSelection} from './ui/InteractiveSheet.js'
 import {isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, stripPlaylistParam} from './ui/playlistUtils.js'
 import {ProfilesScreen} from './ui/ProfilesScreen.js'
 import {ProfileIcon, PullScreen, type AndroidProfileSummary} from './ui/PullScreen.js'
-import {SEARCH_ENGINES} from './ui/searchEngines.js'
 import {SettingsScreen, type AndroidPrefsState, type SettingsSection} from './ui/SettingsScreen.js'
 
 type AndroidTab = 'pull' | 'explore' | 'downloads' | 'profiles'
-type ThemeMode = 'system' | 'light' | 'dark'
-
-const THEME_STORAGE_KEY = 'creelbox:android:theme:v1'
-const ACTIVE_PROFILE_KEY = 'creelbox:android:active-profile:v1'
-const PINNED_PROFILES_KEY = 'creelbox:android:pinned-profiles:v1'
-const PROFILES_STORAGE_KEY = 'creelbox:android:profiles:v1'
-const PREFS_STORAGE_KEY = 'creelbox:android:prefs:v1'
-const ONBOARDED_KEY = 'creelbox:android:onboarded:v1'
-
-const DEFAULT_PROFILES: readonly AndroidProfileSummary[] = [
-	{id: '1080p', name: 'Full HD 1080p', codec: 'MP4 · H.264', tier: '1080', res: 'Up to 1080p', opt: 'tv', subfolder: 'Full HD 1080p', icon: 'film'},
-	{id: 'best', name: 'Best available', codec: 'AV1 · VP9', tier: 'best', res: 'Best quality', opt: 'best', subfolder: 'Best available', icon: 'film'},
-	{id: '4k', name: '4K UHD 2160p', codec: 'AV1 · VP9', tier: '2160', res: 'Up to 4K', opt: 'best', subfolder: '4K UHD 2160p', icon: 'film'},
-	{id: '720p', name: 'Balanced 720p', codec: 'MP4 · H.264', tier: '720', res: 'Up to 720p', opt: 'tv', subfolder: 'Balanced 720p', icon: 'sliders'},
-	{id: '480p', name: 'Data saver 480p', codec: 'MP4 · H.264', tier: '480', res: 'Up to 480p', opt: 'tv', subfolder: 'Data saver 480p', icon: 'scissors'},
-	{id: 'audio', name: 'Audio only', codec: 'M4A · Opus', tier: 'audio', res: 'Audio only', opt: 'best', subfolder: 'Audio only', icon: 'audio'}
-]
 
 interface ConfirmDialogState {
 	title: string
@@ -60,165 +45,6 @@ interface ProfileDraft {
 	res: string
 	tier: string
 	icon: AndroidProfileSummary['icon']
-}
-
-const RES_TO_TIER: Record<string, string> = {'Best quality': 'best', 'Up to 4K': '2160', 'Up to 1080p': '1080', 'Up to 720p': '720', 'Up to 480p': '480', 'Audio only': 'audio'}
-
-function readStoredProfiles(): AndroidProfileSummary[] {
-	try {
-		const raw = window.localStorage.getItem(PROFILES_STORAGE_KEY)
-		if (raw) {
-			const parsed: unknown = JSON.parse(raw)
-			if (Array.isArray(parsed) && parsed.length > 0) return parsed as AndroidProfileSummary[]
-		}
-	} catch {
-		// ignore
-	}
-	return [...DEFAULT_PROFILES]
-}
-
-function readStoredPrefs(): AndroidPrefsState {
-	let stored: Record<string, unknown> = {}
-	try {
-		const parsed: unknown = JSON.parse(window.localStorage.getItem(PREFS_STORAGE_KEY) ?? '{}')
-		if (typeof parsed === 'object' && parsed !== null) stored = parsed as Record<string, unknown>
-	} catch {
-		// ignore
-	}
-	// The queue reads `wifiOnly` by itself, so that it is stored in one place only.
-	return {wifiOnly: isWifiOnlyEnabled(), showExplore: stored.showExplore !== false, searchEngine: SEARCH_ENGINES.find(engine => engine === stored.searchEngine) ?? 'DuckDuckGo'}
-}
-
-function readStoredTheme(): ThemeMode {
-	try {
-		const raw = window.localStorage.getItem(THEME_STORAGE_KEY)
-		if (raw === 'light' || raw === 'dark' || raw === 'system') return raw
-	} catch {
-		// ignore
-	}
-	return 'dark'
-}
-
-function applyThemeToDocument(mode: ThemeMode): 'light' | 'dark' {
-	const resolved: 'light' | 'dark' = mode === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode
-	document.documentElement.dataset.theme = resolved
-	document.documentElement.classList.toggle('dark', resolved === 'dark')
-	return resolved
-}
-
-// The brand monogram, from brand/logo/monogram-{reversed,primary}.svg: the same
-// paths and swoosh gradient, cropped to the glyph. Reversed (white) on dark,
-// primary (ink) on light. Do not redraw it by hand.
-const MARK_VIEWBOX = '25.19 31.15 187.26 97.48'
-const MARK_LEFT_E =
-	'M122.45 72.63 C122.17 57.83 114.7 45.04 102.32 38.19 C89.95 31.35 74.17 31.27 59.83 37.98 C45.49 44.69 34.32 57.39 29.75 72.17 C25.19 86.94 27.78 102.03 36.72 112.77 C45.66 123.51 59.89 128.63 75.03 126.54 L75.01 106.24 C69.24 107.04 63.62 105.98 58.99 103.23 C54.37 100.48 50.98 96.18 49.34 90.97 Z M49.65 75.07 C51.83 68.46 56.38 62.57 62.37 58.6 C68.36 54.63 75.34 52.88 81.91 53.7 C88.47 54.52 94.13 57.85 97.72 63.01 Z'
-const MARK_RIGHT_E =
-	'M212.45 72.63 C212.18 58.11 204.97 45.5 192.98 38.56 C180.98 31.62 165.58 31.15 151.35 37.29 C137.13 43.43 125.73 55.48 120.54 69.84 C115.34 84.19 116.97 99.21 124.92 110.42 C132.87 121.63 146.23 127.74 161.03 126.93 C175.83 126.11 190.35 118.47 200.29 106.28 L184.89 94.82 C180.63 100.05 174.82 103.85 168.5 105.54 C162.18 107.22 155.77 106.68 150.43 104.01 C145.08 101.34 141.15 96.72 139.34 90.97 Z M139.65 75.07 C141.83 68.46 146.38 62.57 152.37 58.6 C158.36 54.63 165.34 52.88 171.91 53.7 C178.47 54.52 184.13 57.85 187.72 63.01 Z'
-const MARK_SWOOSH =
-	'M68.94 106.48 C71.34 106.57 73.77 106.5 76.15 106.14 C78.35 105.81 80.56 105.44 82.67 104.74 C84.78 104.03 86.94 103.39 88.93 102.39 C91.02 101.33 93.2 100.43 95.17 99.17 C97.26 97.83 99.49 96.7 101.5 95.24 C103.63 93.7 105.93 92.41 108.03 90.84 C110.22 89.2 112.61 87.84 114.85 86.27 C117.17 84.64 119.68 83.29 122.13 81.85 C124.67 80.35 127.36 79.12 130.06 77.95 C132.89 76.72 135.85 75.75 138.84 75 C157.88 70.23 176.93 65.45 195.97 60.67 L199.83 76.07 C180.79 80.84 161.75 85.62 142.7 90.4 C140.55 90.94 138.47 91.73 136.44 92.61 C134.34 93.52 132.39 94.73 130.43 95.89 C128.35 97.12 126.47 98.67 124.5 100.05 C122.4 101.52 120.54 103.3 118.49 104.84 C116.32 106.46 114.38 108.37 112.19 109.96 C109.88 111.63 107.76 113.55 105.36 115.09 C102.83 116.7 100.4 118.49 97.72 119.84 C94.88 121.27 92.04 122.76 89.03 123.76 C85.81 124.84 82.53 125.8 79.17 126.31 C75.55 126.85 71.87 127.1 68.22 126.97 Z'
-const MARK_SWOOSH_STOPS = {
-	dark: [
-		['0%', '#FFFFFF'],
-		['20%', '#D4FF7A'],
-		['47%', '#A7FF00'],
-		['64%', '#A7FF00'],
-		['84%', '#D4FF7A'],
-		['100%', '#FFFFFF']
-	],
-	light: [
-		['0%', '#071B18'],
-		['18%', '#0E3D2E'],
-		['46%', '#A7FF00'],
-		['64%', '#A7FF00'],
-		['85%', '#0E3D2E'],
-		['100%', '#071B18']
-	]
-} as const
-
-function CreelboxMark({dark, size = 30}: {dark: boolean; size?: number}): ReactNode {
-	const gradientId = `cb-mark-${useId().replace(/:/g, '')}`
-	const h = Math.round((size * 97.48) / 187.26)
-	const letters = dark ? '#FFFFFF' : '#071B18'
-	return (
-		<svg viewBox={MARK_VIEWBOX} width={size} height={h} aria-hidden="true">
-			<defs>
-				<linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="76.58" y1="114.73" x2="193.9" y2="70.37">
-					{MARK_SWOOSH_STOPS[dark ? 'dark' : 'light'].map(([offset, color]) => (
-						<stop key={offset} offset={offset} stopColor={color} />
-					))}
-				</linearGradient>
-			</defs>
-			<path d={MARK_LEFT_E} fill={letters} />
-			<path d={MARK_RIGHT_E} fill={letters} />
-			<path d={MARK_SWOOSH} fill={`url(#${gradientId})`} />
-		</svg>
-	)
-}
-
-function createUuid(): string {
-	if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-		return crypto.randomUUID()
-	}
-	if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-		const bytes = new Uint8Array(16)
-		crypto.getRandomValues(bytes)
-		bytes[6] = (bytes[6] & 0x0f) | 0x40
-		bytes[8] = (bytes[8] & 0x3f) | 0x80
-		const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
-		return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
-	}
-	return `cb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-}
-
-function buildQueueItemForUrl(
-	url: string,
-	profile: AndroidProfileSummary,
-	outputDir: string,
-	override?: {tier?: string; audioOnly?: boolean; opt?: 'best' | 'tv'; subtitleLangs?: string[]; title?: string; thumbnail?: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}
-): AndroidQueueRow {
-	const id = createUuid()
-	const isAudio = override?.audioOnly ?? profile.tier === 'audio'
-	const tier = override?.tier ?? profile.tier
-	const opt = override?.opt ?? profile.opt
-	// Interactive chooses for itself, so its files do not belong to the profile.
-	const chosen = override?.tier !== undefined
-	const subfolder = chosen ? undefined : profile.subfolder
-	const normalizedTier = tier === 'best' || tier === '2160' || tier === '1440' || tier === '1080' || tier === '720' || tier === '480' || tier === '360' ? tier : '1080'
-	const subLangs = override?.subtitleLangs ?? []
-	const subtitles = subLangs.length > 0 ? {request: {kind: 'languages' as const, languages: subLangs, source: 'manual-and-auto' as const}, mode: 'sidecar' as const, format: 'vtt' as const} : undefined
-
-	return {
-		id,
-		url,
-		title: override?.title?.trim() ? override.title.trim() : url.replace(/^https?:\/\/(www\.|m\.)?/, '').slice(0, 60),
-		thumbnail: override?.thumbnail ?? '',
-		outputDir: folderLabel(outputDir, subfolder),
-		subfolder,
-		formatLabel: isAudio || chosen ? formatName({audioOnly: isAudio, tier: normalizedTier, opt}) : `${profile.name} · ${profile.codec}`,
-		status: QUEUE_STATUS.pending,
-		lane: 'normal',
-		progressPercent: 0,
-		progressDetail: 'Queued…',
-		lastStatus: null,
-		error: null,
-		addedAt: new Date().toISOString(),
-		finishedAt: null,
-		playlistGroupId: override?.playlistTitle,
-		...(override?.sourceItem ? {sourceItem: override.sourceItem} : {}),
-		writeM3u: false,
-		retryCount: 0,
-		artifacts: [],
-		job: {
-			kind: 'ranged-format',
-			extractor: 'generic',
-			extractorKey: 'Generic',
-			intent: isAudio ? {kind: 'audio-only', audio: {format: 'best'}} : {kind: 'video-audio', goal: opt === 'tv' ? 'smart-tv' : 'best-picture', tier: normalizedTier, fileType: 'auto', audio: {native: {kind: 'default'}}},
-			filenameTemplate: '%(title)s [%(id)s].%(ext)s',
-			subtitles,
-			sponsorBlock: {mode: 'off'},
-			embed: {chapters: false, metadata: false, thumbnail: false, description: false, thumbnailSidecar: false}
-		}
-	}
 }
 
 export function AndroidApp(): ReactNode {
@@ -718,9 +544,31 @@ export function AndroidApp(): ReactNode {
 			else if (settingsOpen) setSettingsOpen(false)
 			else if (tab !== 'pull') setTab('pull')
 		}
+		const unregisterBack = registerAndroidBackHandler(() =>
+			runBackChain([
+				() => {
+					if (!settingsOpen) return false
+					setSettingsOpen(false)
+					return true
+				},
+				() => {
+					if (tab !== 'explore' || !exploreState.canGoBack) return false
+					void window.appApi.explore.navigate({kind: 'back'})
+					return true
+				},
+				() => {
+					if (tab === 'pull') return false
+					setTab('pull')
+					return true
+				}
+			])
+		)
 		document.addEventListener('keydown', onKeyDown)
-		return () => document.removeEventListener('keydown', onKeyDown)
-	}, [confirmDialog, pullFailure, sharedUrlSheet, profileDraft, interactiveUrl, selectedQueueItemId, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab])
+		return () => {
+			unregisterBack()
+			document.removeEventListener('keydown', onKeyDown)
+		}
+	}, [confirmDialog, pullFailure, sharedUrlSheet, profileDraft, interactiveUrl, selectedQueueItemId, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab, exploreState.canGoBack])
 
 	const badgeCount = queueItems.filter(q => q.status === QUEUE_STATUS.running || q.status === QUEUE_STATUS.probing || q.status === QUEUE_STATUS.needsChoice || q.status === QUEUE_STATUS.error).length
 	const activeJob = queueItems.find(q => q.status === QUEUE_STATUS.running) ?? null
