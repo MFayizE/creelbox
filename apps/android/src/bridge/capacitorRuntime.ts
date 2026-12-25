@@ -27,7 +27,7 @@ async function syncStatusBarTheme(): Promise<void> {
 	try {
 		await StatusBar.setOverlaysWebView({overlay: true})
 		await StatusBar.setStyle({style: isDark ? Style.Dark : Style.Light})
-		await StatusBar.setBackgroundColor({color: isDark ? '#071b18' : '#f8faf8'})
+		await StatusBar.setBackgroundColor({color: isDark ? '#071b18' : '#f6faf7'})
 	} catch {
 		// Ignore on environments where StatusBar plugin is unavailable
 	}

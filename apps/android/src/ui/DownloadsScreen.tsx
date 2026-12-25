@@ -1,5 +1,5 @@
 import {memo, useEffect, useRef, useState, type ReactNode} from 'react'
-import {ChevronRight, Download, Inbox, RotateCcw, Search, X} from 'lucide-react'
+import {AlertCircle, Ban, CheckCircle2, ChevronRight, Clock, Download, Inbox, Pause, RotateCcw, Search, SlidersHorizontal, X} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
 
@@ -25,6 +25,27 @@ const FILTERS: readonly [QueueFilter, string][] = [
 	['done', 'Saved'],
 	['failed', 'Failed']
 ]
+
+function statusIcon(status: QueueItem['status']): ReactNode {
+	switch (status) {
+		case QUEUE_STATUS.running:
+			return <Download size={14} aria-hidden />
+		case QUEUE_STATUS.probing:
+		case QUEUE_STATUS.pending:
+			return <Clock size={14} aria-hidden />
+		case QUEUE_STATUS.needsChoice:
+			return <SlidersHorizontal size={14} aria-hidden />
+		case QUEUE_STATUS.pausedActive:
+		case QUEUE_STATUS.pausedHeld:
+			return <Pause size={14} aria-hidden />
+		case QUEUE_STATUS.done:
+			return <CheckCircle2 size={14} aria-hidden />
+		case QUEUE_STATUS.error:
+			return <AlertCircle size={14} aria-hidden />
+		case QUEUE_STATUS.cancelled:
+			return <Ban size={14} aria-hidden />
+	}
+}
 
 function statusLabel(item: QueueItem): string {
 	switch (item.status) {
@@ -156,7 +177,10 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 								</button>
 
 								<div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px'}}>
-									<span className={`cb-badge ${it.status}`}>{statusLabel(it)}</span>
+									<span className={`cb-badge ${it.status}`}>
+										{statusIcon(it.status)}
+										<span>{statusLabel(it)}</span>
+									</span>
 
 									{it.status === QUEUE_STATUS.error || it.status === QUEUE_STATUS.cancelled ? (
 										<button type="button" className="cb-btn-tonal cb-btn-sm danger" onClick={() => onRetry(it.id)}>

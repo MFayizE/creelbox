@@ -119,6 +119,12 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 						setUrlError(null)
 						onUrlTextChange(e.target.value)
 					}}
+					onKeyDown={e => {
+						if (e.key === 'Enter' && !e.shiftKey) {
+							e.preventDefault()
+							handleQuickPullClick()
+						}
+					}}
 				/>
 
 				{urlError ? (

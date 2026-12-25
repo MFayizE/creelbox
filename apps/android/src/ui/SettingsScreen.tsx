@@ -130,7 +130,9 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 					>
 						<ArrowLeft size={20} aria-hidden />
 					</button>
-					<span className="cb-tb-title">{title}</span>
+					<h1 className="cb-tb-title" style={{margin: 0}}>
+						{title}
+					</h1>
 				</div>
 			</header>
 

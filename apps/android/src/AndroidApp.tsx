@@ -587,6 +587,25 @@ export function AndroidApp(): ReactNode {
 
 	const badgeCount = queueItems.filter(q => q.status === QUEUE_STATUS.running || q.status === QUEUE_STATUS.probing || q.status === QUEUE_STATUS.needsChoice || q.status === QUEUE_STATUS.error).length
 	const activeJob = queueItems.find(q => q.status === QUEUE_STATUS.running) ?? null
+	const toastNode = toastState ? (
+		<div className={tab === 'explore' ? 'cb-toast in-explore' : 'cb-toast'} role="status" aria-live="polite">
+			<span>{toastState.msg}</span>
+			{toastState.undo ? (
+				<button
+					type="button"
+					className="cb-snack-undo"
+					onClick={() => {
+						const fn = toastState.undo
+						setToastState(null)
+						fn?.()
+					}}
+				>
+					Undo
+				</button>
+			) : null}
+		</div>
+	) : null
+
 	const anyOverlayOpen = showOnboarding || settingsOpen || profilePickerOpen || profileDraft !== null || exploreTabsOpen || sniffSheetOpen || selectedQueueItemId !== null || interactiveUrl !== null || pullFailure !== null || sharedUrlSheet !== null || confirmDialog !== null
 
 	const renderError = (error: LocalizedError, url: string | null, close: () => void, options: {title?: string; onRetry?: () => void} = {}): ReactNode => (
@@ -619,10 +638,14 @@ export function AndroidApp(): ReactNode {
 							{tab === 'pull' ? (
 								<>
 									<CreelboxMark dark={resolvedTheme === 'dark'} />
-									<span className="cb-tb-title">Creelbox</span>
+									<h1 className="cb-tb-title" style={{margin: 0}}>
+										Creelbox
+									</h1>
 								</>
 							) : (
-								<span className="cb-tb-title">{tab === 'downloads' ? 'Downloads' : 'Profiles'}</span>
+								<h1 className="cb-tb-title" style={{margin: 0}}>
+									{tab === 'downloads' ? 'Downloads' : 'Profiles'}
+								</h1>
 							)}
 						</div>
 						<div className="cb-tb-right">
@@ -683,6 +706,7 @@ export function AndroidApp(): ReactNode {
 					{tab === 'explore' ? (
 						<ExploreScreen
 							overlayOpen={anyOverlayOpen}
+							toast={tab === 'explore' ? toastNode : undefined}
 							viewState={exploreState}
 							tabsState={exploreTabs}
 							detectedLinks={detectedLinks}
@@ -1432,25 +1456,8 @@ export function AndroidApp(): ReactNode {
 				</div>
 			) : null}
 
-			{/* Snackbar Toast with optional 5s Undo */}
-			{toastState ? (
-				<div className="cb-toast" role="status" aria-live="polite">
-					<span>{toastState.msg}</span>
-					{toastState.undo ? (
-						<button
-							type="button"
-							className="cb-snack-undo"
-							onClick={() => {
-								const fn = toastState.undo
-								setToastState(null)
-								fn?.()
-							}}
-						>
-							Undo
-						</button>
-					) : null}
-				</div>
-			) : null}
+			{/* Snackbar Toast with optional 5s Undo (rendered inside ExploreScreen on Explore tab so native WebView shrinks above it) */}
+			{tab !== 'explore' ? toastNode : null}
 		</div>
 	)
 }

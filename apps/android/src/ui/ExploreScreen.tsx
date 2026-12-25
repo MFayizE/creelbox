@@ -11,6 +11,7 @@ interface ExploreScreenProps {
 	detectedLinks: readonly DetectedExploreLink[]
 	hasCookies: boolean
 	searchEngine: SearchEngine
+	toast?: ReactNode
 	onQuickPullUrl: (url: string) => void
 	onOpenSniffSheet: () => void
 	onOpenTabsSheet: () => void
@@ -37,7 +38,7 @@ export function normalizeExploreAddress(raw: string, engine: SearchEngine): stri
 	return searchAddress(engine, trimmed)
 }
 
-export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState, tabsState, detectedLinks, hasCookies, searchEngine, onQuickPullUrl, onOpenSniffSheet, onOpenTabsSheet, onToggleAdBlock, onOpenCookiesSettings, onOpenSettings}: ExploreScreenProps): ReactNode {
+export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState, tabsState, detectedLinks, hasCookies, searchEngine, toast, onQuickPullUrl, onOpenSniffSheet, onOpenTabsSheet, onToggleAdBlock, onOpenCookiesSettings, onOpenSettings}: ExploreScreenProps): ReactNode {
 	const viewportRef = useRef<HTMLDivElement>(null)
 	const [addressDraft, setAddressDraft] = useState(viewState.url || '')
 	const [editingAddress, setEditingAddress] = useState(false)
@@ -127,6 +128,8 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 					</div>
 				) : null}
 			</div>
+
+			{toast}
 
 			{/* Prototype Bottom Thumb Dock (matches .exp-dock) */}
 			<div className="cb-exp-dock">
