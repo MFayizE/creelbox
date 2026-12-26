@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Downloader with a browser built in",
 		"licenseLine": "GPLv3 · by Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3 licence",
 		"meta": "Version {{version}} • Free & Open Source • Windows, macOS & Linux",
 		"openTitle": "About Creelbox",
 		"reportIssue": "Report an issue",
+		"sourceCodeLink": "Source code (v{{version}})",
 		"tagline": "Paste a link, or browse to it. YouTube and 2000+ other sites.",
 		"thirdPartyNotices": "View third-party notices",
 		"websiteLink": "Website"
@@ -35,7 +37,9 @@
 		"continue": "Continue",
 		"loading": "Loading",
 		"retry": "Retry",
-		"startOver": "Start over"
+		"startOver": "Start over",
+		"undo": "Undo",
+		"unknownError": "Unknown error"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -312,9 +316,16 @@
 			"submissionFailed": "Could not add that link — try again in Creelbox"
 		},
 		"playlistFolderRejected": "That folder can't be used for this playlist.",
+		"profileDeleted": "Profile deleted",
 		"queue": {
+			"commandFailed": "That queue action couldn't be completed.",
+			"removedUndo_one": "Removed {{count}} download",
+			"removedUndo_other": "Removed {{count}} downloads",
+			"saveFailed": "Creelbox couldn't save your download queue. Recent changes may be missing after a restart.",
 			"skippedAlreadyQueued_one": "{{count}} video is already in the queue — skipped",
-			"skippedAlreadyQueued_other": "{{count}} videos are already in the queue — skipped"
+			"skippedAlreadyQueued_other": "{{count}} videos are already in the queue — skipped",
+			"waitingForConnection": "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue.",
+			"waitingForTool": "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
 		},
 		"quickDownload": {
 			"added": "Added: {{title}}",
@@ -415,6 +426,10 @@
 			"hint": "Remove each download from the list a few seconds after it finishes. Files stay in your folder.",
 			"label": "Auto-clear"
 		},
+		"cancelAllConfirmAction": "Cancel downloads",
+		"cancelAllConfirmDescription_one": "This stops {{count}} active or waiting download and removes its partial files.",
+		"cancelAllConfirmDescription_other": "This stops {{count}} active or waiting downloads and removes their partial files.",
+		"cancelAllConfirmTitle": "Cancel all downloads?",
 		"cancelAllTitle": "Cancel all active and pending downloads",
 		"choice": {
 			"all": "All videos",
@@ -443,6 +458,7 @@
 				"watchLater": "This link is a video in your Watch later list. Download just the video, or the whole list?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Clear failed and cancelled",
 		"clearTitle": "Clear completed downloads",
 		"empty": "Queued downloads will appear here",
 		"emptyDescription": "Downloads you start from the URL box, from Explore, or with the global hotkey land here.",
@@ -467,6 +483,8 @@
 		"globalActionsLabel": "All items",
 		"inspector": {
 			"added": "Added",
+			"alreadyDownloaded": "Already downloaded",
+			"alreadyDownloadedDescription": "A file with this name was already in the folder, so Creelbox left it untouched.",
 			"copied": "Copied",
 			"copyLink": "Copy link",
 			"copyLogs": "Copy diagnostic log",
@@ -489,6 +507,7 @@
 			"progress": "Progress",
 			"remove": "Remove",
 			"retryNow": "Retry Now",
+			"saveUnderAnotherName": "Save under another name",
 			"savingTo": "Saving to",
 			"source": "Source",
 			"sponsorBlock": "SponsorBlock",
@@ -498,6 +517,7 @@
 		},
 		"inspectorToggle": "Show or hide the details panel",
 		"item": {
+			"alreadyDownloaded": "Already downloaded",
 			"audioKept": "Sound not removed",
 			"audioKeptSubtitlesFailed": "Sound not removed · some subtitles failed",
 			"cancel": "Cancel",
@@ -528,7 +548,8 @@
 			"subtitleLanguagesMissing": "No subtitles in {{languages}}",
 			"waitingForSite": "Waits for {{site}} until {{time}}",
 			"waitingHint": "{{site}} is rate-limiting this connection. Creelbox fetches this link's details after {{time}}, so the limit can clear.",
-			"waitingHintDownload": "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
+			"waitingHintDownload": "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear.",
+			"waitingHintSignedIn": "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
 		},
 		"listOffer": {
 			"dismiss": "Dismiss",
@@ -940,6 +961,17 @@
 		"stepper": {
 			"decrease": "Fewer: {{label}}",
 			"increase": "More: {{label}}"
+		},
+		"tools": {
+			"heading": "Tools",
+			"resetDefault": "Reset to default",
+			"source": {
+				"custom": "Custom path",
+				"env": "Environment override",
+				"managed": "Managed by Creelbox",
+				"system": "System",
+				"unknown": "Not yet checked"
+			}
 		}
 	},
 	"share": {
@@ -977,7 +1009,9 @@
 		"verifyFirstCheck": "First check of this version — this one is slow. Usually about a minute.",
 		"verifying": "Checking {{binary}}…",
 		"warmup": "Preparing downloads…",
-		"warmupFailedNoDiag": "Setup failed. Open the setup log for details."
+		"warmupFailedNoDiag": "Setup failed. Open the setup log for details.",
+		"warmupOpenSettings": "Settings",
+		"warmupTryAgain": "Try again"
 	},
 	"status": {
 		"audioKept": "Video saved with its sound — the audio could not be removed",
@@ -1553,6 +1587,7 @@
 				"resetDisabledHint": "This profile already uses built-in settings",
 				"resetHint": "Restore the built-in profile settings",
 				"save": "Save profile",
+				"saveDisabledHint": "Fix the highlighted fields before saving",
 				"setOverride": "Set profile override",
 				"setOverrideShort": "Set override",
 				"useGlobalDefault": "Use global default",
@@ -1567,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Up to 128K",
 				"192": "Up to 192K",
+				"256": "Up to 256K",
 				"320": "Up to 320K",
 				"best": "Best quality"
 			},
@@ -1588,6 +1624,12 @@
 			"dialogDescription": "One reusable setup for Quick Download, Bulk URLs, and playlists.",
 			"dialogTitle": "Download Profile",
 			"dialogTitleNamed": "Edit profile — {{profileName}}",
+			"discard": {
+				"description": "You have unsaved changes to this profile. Do you want to keep editing or discard them?",
+				"discard": "Discard changes",
+				"keepEditing": "Keep editing",
+				"title": "Discard unsaved changes?"
+			},
 			"error": {
 				"changeGlobalDestination": "Could not change global destination.",
 				"folderPicker": "Could not open folder picker. Enter a path manually.",
@@ -1907,9 +1949,11 @@
 				"profileHelp": "For a browser that isn't listed, like Floorp, Helium or Falkon, pick the one it's built on (Firefox or Chromium) and choose its profile folder. If you don't see the folder, type its path in the folder dialog.",
 				"profileHiddenLinux": "Profile folders are hidden: press Ctrl+H in the folder dialog to show them.",
 				"profileLabel": "Profile folder (optional)",
+				"profileLinuxSnapFlatpakHint": "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it.",
 				"profilePlaceholder": "The browser's default profile",
 				"recommended": "Recommended",
 				"risk": "Risk: a cookies.txt contains every logged-in session for that browser — keep it private.",
+				"safariFullDiskAccess": "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access.",
 				"signInStoppedWorking": "{{site}} stopped working with your sign-in",
 				"signInStoppedWorkingDetail": "Downloads from {{site}} now run signed out. Sign in to {{site}} again in <explore>Explore</explore>, and Creelbox will use it.",
 				"sourceBrowser": "Browser",
@@ -1960,6 +2004,8 @@
 				"pullsTitle": "Active & recent pulls",
 				"quickProfiles": "Quick profiles — 1-click switch",
 				"ready": "YouTube & 2,000+ sites ready",
+				"skipped_one": "{{count}} skipped",
+				"skipped_other": "{{count}} skipped",
 				"smartDisabledHint": "Batch mode stays on while multiple links are in the box.",
 				"subtitle": "Paste a single video, playlist, or multiple URLs — Creelbox adapts automatically.",
 				"switchProfile": "Switch profile",
@@ -2010,7 +2056,8 @@
 				"reset": "Reset to default",
 				"test": "Test",
 				"toggle": "Enable global hotkey",
-				"toggleDescriptionDetail": "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
+				"toggleDescriptionDetail": "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video.",
+				"waylandWaiting": "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
 			},
 			"interactiveDownload": "Interactive Download",
 			"interactiveDownloadAsks": "Interactive Download…",
@@ -2048,6 +2095,7 @@
 					"custom": "Custom",
 					"off": "Off"
 				},
+				"rangeError": "Enter a number between {{min}} and {{max}} seconds.",
 				"summary": "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files.",
 				"tooltip": "These waits happen inside each download. How many downloads run at the same time is set separately, under Downloads at once.",
 				"tooltips": {
@@ -2178,8 +2226,9 @@
 				"pinAria": "Pin {{profileName}} to the URL screen",
 				"pinnedFull": "The URL screen shows {{count}} at a time. Pin more and they wait for a free slot.",
 				"previewOnUrl": "Preview on URL screen",
-				"remove": "Remove",
+				"removeNamed": "Remove {{profileName}}",
 				"reset": "Reset",
+				"resetNamed": "Reset {{profileName}}",
 				"resetOrder": "Reset order",
 				"savesTo": "Saves to",
 				"searchLabel": "Search profiles",

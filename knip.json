@@ -13,6 +13,6 @@
 	"ignore": ["src/renderer/src/components/ui/**"],
 	"ignoreExportsUsedInFile": {"interface": true, "type": true},
 	"ignoreDependencies": ["@fontsource/inter", "@fontsource/inter-tight", "@fontsource/jetbrains-mono", "@fontsource/noto-sans-khmer", "@iconify-json/logos", "@iconify-json/simple-icons", "shadcn", "tw-animate-css", "tailwindcss", "@svgr/plugin-jsx"],
-	"ignoreBinaries": ["msgmerge", "taskkill", "ditto", "robocopy", "hdiutil", "terminal-notifier", "shellcheck"],
+	"ignoreBinaries": ["msgmerge", "taskkill", "ditto", "robocopy", "hdiutil", "terminal-notifier", "shellcheck", "where"],
 	"ignoreUnresolved": ["~icons/.*"]
 }

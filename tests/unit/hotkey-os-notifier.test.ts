@@ -2,8 +2,38 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import {afterEach, describe, expect, it} from 'vite-plus/test'
-import {balloonNotifier, createSinkNotifier} from '@main/services/hotkeyOsNotifier.js'
+import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
+
+interface MockNotificationInstance {
+	show: ReturnType<typeof vi.fn>
+	emit(event: string, ...args: unknown[]): void
+}
+
+const {notificationInstances, isSupportedMock} = vi.hoisted(() => ({notificationInstances: [] as MockNotificationInstance[], isSupportedMock: vi.fn(() => true)}))
+
+vi.mock('electron', () => {
+	class MockNotification {
+		static isSupported = isSupportedMock
+		private readonly listeners = new Map<string, Array<(...args: unknown[]) => void>>()
+		show = vi.fn()
+		constructor() {
+			notificationInstances.push(this)
+		}
+		on(event: string, fn: (...args: unknown[]) => void): this {
+			const list = this.listeners.get(event) ?? []
+			list.push(fn)
+			this.listeners.set(event, list)
+			return this
+		}
+		emit(event: string, ...args: unknown[]): void {
+			for (const fn of this.listeners.get(event) ?? []) fn(...args)
+		}
+	}
+	return {app: {isPackaged: true}, Notification: MockNotification}
+})
+
+import log from 'electron-log/main.js'
+import {balloonNotifier, createHotkeyOsNotifier, createSinkNotifier} from '@main/services/hotkeyOsNotifier.js'
 
 // The sink notifier is the E2E assertion point for hotkey OS notifications:
 // instead of posting to the OS (undetectable in tests), every notification
@@ -60,5 +90,39 @@ describe('balloonNotifier', () => {
 		notifier.show('queued')
 
 		expect(fallbacks).toEqual(['queued'])
+	})
+
+	it('routes both portable and scoop Windows installs through the tray balloon (M-047)', () => {
+		const origPlatform = Object.getOwnPropertyDescriptor(process, 'platform')!
+		Object.defineProperty(process, 'platform', {value: 'win32', configurable: true})
+		try {
+			for (const installChannel of ['portable', 'scoop'] as const) {
+				const balloons: string[] = []
+				const notifier = createHotkeyOsNotifier({} as never, {balloonHost: {displayBalloon: body => (balloons.push(body), true)}, installChannel})
+				notifier.show(`queued-${installChannel}`)
+				expect(balloons).toEqual([`queued-${installChannel}`])
+			}
+		} finally {
+			Object.defineProperty(process, 'platform', origPlatform)
+		}
+	})
+
+	it('logs when OS notifications are unsupported or emit failed (M-242)', () => {
+		const warn = vi.spyOn(log, 'warn').mockImplementation(() => undefined)
+		notificationInstances.length = 0
+		isSupportedMock.mockReturnValueOnce(false)
+		try {
+			const notifier = createHotkeyOsNotifier({isDestroyed: () => false, show: vi.fn(), focus: vi.fn()} as never, {balloonHost: {displayBalloon: () => false}, installChannel: 'direct'})
+			notifier.show('unsupported')
+			expect(warn).toHaveBeenCalledWith(expect.stringContaining('not supported'))
+
+			isSupportedMock.mockReturnValueOnce(true)
+			notifier.show('will-fail')
+			expect(notificationInstances).toHaveLength(1)
+			notificationInstances[0].emit('failed', {}, 'permission denied')
+			expect(warn).toHaveBeenCalledWith('[hotkey] OS notification failed', {error: 'permission denied'})
+		} finally {
+			warn.mockRestore()
+		}
 	})
 })

@@ -12,9 +12,11 @@
   "electronFuses": {
     "runAsNode": true,
     "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "grantFileProtocolExtraPrivileges": true,
     "onlyLoadAppFromAsar": true,
     "enableEmbeddedAsarIntegrityValidation": true,
-    "enableCookieEncryption": true
+    "enableCookieEncryption": false
   },
   "directories": {
     "output": "dist",
@@ -29,6 +31,10 @@
     {
       "from": "build/icon.png",
       "to": "icon.png"
+    },
+    {
+      "from": "LICENSE",
+      "to": "LICENSE"
     },
     {
       "from": "THIRD_PARTY_NOTICES.txt",
@@ -48,7 +54,8 @@
     "artifactName": "${productName}-win-${arch}-Setup.${ext}"
   },
   "portable": {
-    "artifactName": "${productName}-win-${arch}-Portable.${ext}"
+    "artifactName": "${productName}-win-${arch}-Portable.${ext}",
+    "unpackDirName": true
   },
   "dmg": {
     "background": "build/dmg-background.png",

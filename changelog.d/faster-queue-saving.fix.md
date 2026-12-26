@@ -1,0 +1,1 @@
+Queue changes are now saved asynchronously and atomically without blocking the app, with automatic retries when another program briefly locks the queue file. Rapid metadata updates are grouped together (up to 1 second), while adding, removing, pausing, cancelling, finishing and quitting still save immediately.

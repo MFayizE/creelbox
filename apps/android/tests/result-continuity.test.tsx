@@ -1,5 +1,5 @@
 import {waitFor} from '@testing-library/react'
-import {beforeEach, describe, expect, it, vi} from 'vite-plus/test'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import type {QueueItem} from '@shared/types.js'
 
 // The native engine, faked at the plugin boundary. It outlives the page: installing the bridge again is a new page.
@@ -67,7 +67,11 @@ async function queued(): Promise<QueueItem[]> {
 const statuses = async (): Promise<string[]> => (await queued()).map(item => item.status)
 const started = (): string[] => engine.startDownload.mock.calls.map(([options]) => (options as {jobId: string}).jobId)
 const acked = (): string[] => engine.ackResult.mock.calls.map(([options]) => (options as {jobId: string}).jobId)
-const stored = (): string[] => (JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]') as QueueItem[]).map(item => item.status)
+const stored = (): string[] => {
+	const raw: unknown = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
+	const items = Array.isArray(raw) ? raw : ((raw as {items?: unknown[]}).items ?? [])
+	return (items as QueueItem[]).map(item => item.status)
+}
 const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 30))
 const emit = (name: string, event: unknown): void => native.listeners.get(name)?.forEach(listener => listener(event))
 
@@ -309,5 +313,114 @@ describe('the download service', () => {
 		emit('fgsRefused', {message: 'startForegroundService() not allowed'})
 		const log = await window.appApi.queue.cmd.getLog({itemId: 'one'})
 		expect(log.ok && log.data.join('\n')).toMatch(/startForegroundService\(\) not allowed/)
+	})
+})
+
+describe('the native side is told that a result is stored', () => {
+	const FAILED = {ok: false, code: 'ytdlp', message: 'failed', finishedAt: FINISHED_AT}
+
+	/** The page's storage takes nothing more, until the returned function is called. */
+	function storageIsFull(): () => void {
+		vi.spyOn(console, 'error').mockImplementation(() => undefined)
+		const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new DOMException('exceeded the quota', 'QuotaExceededError')
+		})
+		return () => spy.mockRestore()
+	}
+
+	afterEach(async () => {
+		vi.restoreAllMocks()
+		// Leaves nothing unsaved behind for the next test.
+		await window.appApi.queue.cmd.clearCompleted()
+		await window.appApi.queue.cmd.add([row('last')])
+	})
+
+	it('only after the queue was written with it', async () => {
+		const storedAtAck: string[][] = []
+		engine.ackResult.mockImplementation(() => {
+			storedAtAck.push(stored())
+			return Promise.resolve()
+		})
+		openPage([row('one', 'running'), row('two', 'error')], {results: [{...SAVED, jobId: 'one', finishedAt: FINISHED_AT}]})
+		await waitFor(() => expect(storedAtAck).toEqual([['done', 'error']]))
+	})
+
+	it('not while it cannot be written, and then at the next start', async () => {
+		localStorage.setItem(QUEUE_KEY, JSON.stringify([row('one', 'running')]))
+		engine.getPendingResults.mockResolvedValue({activeRuns: [], results: [{...SAVED, jobId: 'one', finishedAt: FINISHED_AT}]})
+		const storageHasRoom = storageIsFull()
+		installAndroidBridge()
+		await waitFor(async () => expect(await statuses()).toEqual(['done']))
+		await settle()
+		expect(acked()).toEqual([])
+		expect(stored()).toEqual(['running'])
+
+		storageHasRoom()
+		installAndroidBridge()
+		await waitFor(() => expect(acked()).toEqual(['one']))
+		expect(stored()).toEqual(['done'])
+	})
+
+	it('not when a download ends on the open page and cannot be written', async () => {
+		const finish = heldDownloads()
+		openPage([row('one')])
+		await waitFor(() => expect(started()).toEqual(['one']))
+		storageIsFull()
+		finish.get('one')?.(SAVED)
+		await waitFor(async () => expect(await statuses()).toEqual(['done']))
+		await settle()
+		expect(acked()).toEqual([])
+	})
+
+	it('not when a download of an earlier page ends and cannot be written', async () => {
+		openPage([row('one', 'running')], {activeRuns: [{jobId: 'one'}]})
+		await settle()
+		storageIsFull()
+		emit('downloadFinished', {...SAVED, jobId: 'one', finishedAt: FINISHED_AT})
+		await waitFor(async () => expect(await statuses()).toEqual(['done']))
+		await settle()
+		expect(acked()).toEqual([])
+	})
+
+	it('once for a row the user cleared, so that it does not come back at every start', async () => {
+		openPage([row('one', 'done')], {results: [{...SAVED, jobId: 'one', finishedAt: FINISHED_AT}]})
+		await waitFor(() => expect(acked()).toEqual(['one']))
+		engine.ackResult.mockClear()
+		await window.appApi.queue.cmd.clearCompleted()
+		installAndroidBridge()
+		await waitFor(() => expect(acked()).toEqual(['one']))
+		expect(await queued()).toEqual([])
+	})
+
+	it('not for a row whose removal is not stored yet, since that row comes back', async () => {
+		openPage([row('one', 'done')], {activeRuns: [{jobId: 'one'}]})
+		await settle()
+		storageIsFull()
+		await window.appApi.queue.cmd.clearCompleted()
+		emit('downloadFinished', {...SAVED, jobId: 'one', finishedAt: FINISHED_AT})
+		await settle()
+		expect(await queued()).toEqual([])
+		expect(acked()).toEqual([])
+	})
+
+	it('not while the stored queue cannot be read: its row may still be there', async () => {
+		localStorage.setItem(QUEUE_KEY, '{not json')
+		engine.getPendingResults.mockResolvedValue({activeRuns: [], results: [{...FAILED, jobId: 'one'}]})
+		installAndroidBridge()
+		await settle()
+		expect(acked()).toEqual([])
+	})
+})
+
+describe('clearing finished rows', () => {
+	it('removes saved ones only, also from the storage, and stops nothing', async () => {
+		const others = ['error', 'cancelled', 'needs-choice', 'paused-active', 'paused-held'] as const
+		openPage([row('saved-1', 'done'), ...others.map(status => row(status, status)), row('busy', 'running'), row('saved-2', 'done'), row('waiting')], {activeRuns: [{jobId: 'busy'}]})
+		await settle()
+		await window.appApi.queue.cmd.clearCompleted()
+		const left = [...others, 'running', 'pending']
+		expect(await statuses()).toEqual(left)
+		expect(stored()).toEqual(left)
+		expect(engine.cancelJob).not.toHaveBeenCalled()
 	})
 })

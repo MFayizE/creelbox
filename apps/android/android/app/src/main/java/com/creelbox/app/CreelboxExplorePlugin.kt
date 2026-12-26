@@ -11,7 +11,6 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -79,6 +78,7 @@ class CreelboxExplorePlugin : Plugin() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun createTab(id: String, initialUrl: String?): ExploreTab {
         val wv = WebView(context)
+        ExploreProfile.applyTo(wv)
         val settings = wv.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
@@ -88,8 +88,9 @@ class CreelboxExplorePlugin : Plugin() {
         settings.builtInZoomControls = true
         settings.displayZoomControls = false
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-        CookieManager.getInstance().setAcceptCookie(true)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
+        val cookies = ExploreProfile.cookieManager()
+        cookies.setAcceptCookie(true)
+        cookies.setAcceptThirdPartyCookies(wv, true)
 
         val tab = ExploreTab(
             id = id,
@@ -100,6 +101,9 @@ class CreelboxExplorePlugin : Plugin() {
         )
 
         wv.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                !ExploreUrlPolicy.isAllowedScheme(request.url.toString())
+
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 if (adBlockEnabled && isAdOrTracker(request.url)) {
                     adBlockCount.incrementAndGet()
@@ -246,7 +250,7 @@ class CreelboxExplorePlugin : Plugin() {
     private fun buildViewStateJson(tab: ExploreTab): JSObject {
         val atHome = tab.atHome
         val cookies = try {
-            CookieManager.getInstance().getCookie("https://www.youtube.com") ?: ""
+            ExploreProfile.cookieManager().getCookie("https://www.youtube.com") ?: ""
         } catch (_: Exception) {
             ""
         }
@@ -435,7 +439,10 @@ class CreelboxExplorePlugin : Plugin() {
         activity.runOnUiThread {
             val tab = ensureActiveTab()
             if (tab.atHome) {
-                notifyListeners("detectedLinks", JSObject().apply { put("items", JSArray()) })
+                notifyListeners("detectedLinks", JSObject().apply {
+                    put("tabId", activeTabId)
+                    put("items", JSArray())
+                })
             } else {
                 runLinkScan(tab.webView)
             }
@@ -538,7 +545,10 @@ class CreelboxExplorePlugin : Plugin() {
                         put("site", obj.optString("site", ""))
                     })
                 }
-                notifyListeners("detectedLinks", JSObject().apply { put("items", outArr) })
+                notifyListeners("detectedLinks", JSObject().apply {
+                    put("tabId", activeTabId)
+                    put("items", outArr)
+                })
             } catch (_: Exception) {
             }
         }
@@ -556,17 +566,53 @@ class CreelboxExplorePlugin : Plugin() {
         }
     }
 
+    override fun handleOnPause() {
+        activity.runOnUiThread {
+            for (tab in tabs.values) {
+                tab.webView.onPause()
+            }
+        }
+        super.handleOnPause()
+    }
+
+    override fun handleOnResume() {
+        super.handleOnResume()
+        activity.runOnUiThread {
+            tabs[activeTabId]?.webView?.onResume()
+        }
+    }
+
     @PluginMethod
     fun signOut(call: PluginCall) {
         activity.runOnUiThread {
             try {
-                CookieManager.getInstance().removeAllCookies(null)
-                CookieManager.getInstance().flush()
+                for (tab in tabs.values) {
+                    tab.webView.apply {
+                        clearCache(true)
+                        clearHistory()
+                        clearFormData()
+                    }
+                }
+                try {
+                    ExploreProfile.webStorage().deleteAllData()
+                } catch (e: Exception) {
+                    Log.w(TAG, "signOut webStorage clear failed", e)
+                }
+                val cookies = ExploreProfile.cookieManager()
+                cookies.removeAllCookies { _ ->
+                    try {
+                        cookies.flush()
+                    } catch (e: Exception) {
+                        Log.w(TAG, "signOut cookie flush failed", e)
+                    }
+                    publishState()
+                    call.resolve()
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "signOut cookie clear failed", e)
+                publishState()
+                call.resolve()
             }
-            publishState()
-            call.resolve()
         }
     }
 

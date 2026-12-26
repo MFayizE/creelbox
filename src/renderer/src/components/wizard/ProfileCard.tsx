@@ -72,7 +72,7 @@ export function ProfileCardLabel({profile, origin, hidden, size = 'row', partTes
 					<Icon />
 				</IconTile>
 			) : (
-				<Icon className="shrink-0 text-primary" aria-hidden />
+				<Icon className="shrink-0 text-selected-foreground" aria-hidden />
 			)}
 			<span className="min-w-0 flex-1" data-testid={part('summary')}>
 				<span className={cn('flex min-w-0 items-center', SIZES[size].gap)} data-testid={part('title-row')}>
@@ -122,7 +122,7 @@ function ProfilePick({profile, origin, hidden, size, current, pickable, onPick, 
 				data-testid={testId}
 			>
 				<ProfileCardLabel profile={profile} origin={origin} hidden={hidden} size={size} partTestId={partTestId} />
-				<Check className={cn('shrink-0 text-primary transition-opacity duration-150', current ? 'opacity-100' : 'opacity-0')} aria-hidden data-testid={partTestId ? `${partTestId}-check` : undefined} />
+				<Check className={cn('shrink-0 text-selected-foreground transition-opacity duration-150', current ? 'opacity-100' : 'opacity-0')} aria-hidden data-testid={partTestId ? `${partTestId}-check` : undefined} />
 			</Button>
 		</Hint>
 	)

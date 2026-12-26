@@ -6,7 +6,7 @@
 *                                     @MFayizE
 
 # Release, signing, and publishing paths — these push to external package
-# repositories and carry WINGET_TOKEN.
+# repositories and hold scoped release-signing secrets.
 /.github/workflows/                   @MFayizE
 /scripts/release.sh                   @MFayizE
 /electron-builder.json5               @MFayizE

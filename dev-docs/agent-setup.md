@@ -4,7 +4,7 @@ How to run Creelbox with any coding agent without the repo depending on one.
 
 | Lives in | Role |
 | --- | --- |
-| `AGENTS.md` | Operating rules for every agent (`CLAUDE.md` is a symlink to it) |
+| `AGENTS.md` | Operating rules for every agent (`CLAUDE.md` imports it with the line `@AGENTS.md`) |
 | `.agents/skills/`, `skills-lock.json` | Project-owned skills (tracked) and third-party skills (restored) |
 | `.agents/mcp.json` | MCP servers, declared once |
 | `scripts/agents-sync.ts` | Generates the per-tool adapters below |
@@ -17,7 +17,7 @@ How to run Creelbox with any coding agent without the repo depending on one.
 
    | Shared source | Claude Code | Codex | OpenCode |
    | --- | --- | --- | --- |
-   | `AGENTS.md` | `CLAUDE.md` symlink (tracked) | read natively | read natively |
+   | `AGENTS.md` | `CLAUDE.md` (tracked), which imports it | read natively | read natively |
    | `.agents/skills/*` | links in `.claude/skills/` | read natively | read natively |
    | `.agents/mcp.json` | `.mcp.json` | `.codex/config.toml` | `opencode.jsonc` |
    | `.internal/AGENTS.md` (untracked) | `CLAUDE.local.md` symlink | copied into `developer_instructions` in `.codex/config.toml` | `instructions` in `opencode.jsonc` |

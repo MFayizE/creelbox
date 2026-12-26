@@ -334,21 +334,23 @@ export class BinaryManager {
 		await this.probeVerdicts.forget(stalePath)
 	}
 
+	private readonly invalidateListeners = new Set<() => void>()
+
+	onInvalidateResolved(listener: () => void): () => void {
+		this.invalidateListeners.add(listener)
+		return () => {
+			this.invalidateListeners.delete(listener)
+		}
+	}
+
 	invalidateResolved(): void {
 		this.resolved = {}
 		this.lastDiagnostics = {}
-		// A force-check must not be answered by a resolution that started before it
-		// was asked for. Dropping the entries makes the next caller open a fresh
-		// run; the old one ends on its own once its own callers withdraw.
 		this.ytDlpRun.reset()
 		this.ffmpegPairRun.reset()
-		// The runtime binary index a failed fetch fell back to would otherwise stay
-		// chosen for the session, and "check again" would never reach the network.
 		this.runtimeBinaryIndex.invalidate()
-		// Reached from WarmupService.run({force: true}) — the repair panel's "check
-		// again". Dropping the memo is what makes that button able to notice a
-		// binary the OS started blocking after we recorded it as good.
 		void this.probeVerdicts.clear()
+		for (const listener of this.invalidateListeners) listener()
 	}
 
 	getYtDlpPath(): string {

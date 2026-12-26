@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react'
+import {useEffect, useRef, type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {AlertTriangle, ChevronDown, FileSearch, FolderOpen, PackagePlus, RefreshCw, RotateCcw, ScrollText, Wrench, X} from 'lucide-react'
 import type {BinaryOverrides, DependencyDiagnostic, DependencyId} from '@shared/types.js'
@@ -170,6 +170,10 @@ export function RepairPanel({diagnostics, blocking}: Props): ReactNode {
 	const packageInstall = useAppStore(s => s.packageInstall)
 	const manager = packageManagerHere()
 	const groups = repairGroups(diagnostics, blocking)
+	const headingRef = useRef<HTMLParagraphElement>(null)
+	useEffect(() => {
+		headingRef.current?.focus({preventScroll: true})
+	}, [])
 
 	async function chooseExecutable(id: DependencyId): Promise<void> {
 		const result = await window.appApi.dialog.chooseExecutable(id)
@@ -180,7 +184,7 @@ export function RepairPanel({diagnostics, blocking}: Props): ReactNode {
 	return (
 		<div className="mt-5 w-full text-start text-sm" data-testid="repair-panel">
 			<div role="alert">
-				<p className="flex items-center gap-2 font-medium text-warning">
+				<p ref={headingRef} tabIndex={-1} className="flex items-center gap-2 font-medium text-warning outline-none" data-testid="repair-heading">
 					<AlertTriangle size={16} aria-hidden /> {t('repair.title')}
 				</p>
 				<CauseSummary groups={groups} stopped={warmupStopped} />

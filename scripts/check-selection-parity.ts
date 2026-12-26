@@ -41,7 +41,9 @@ import {probeSourceResult} from '../src/renderer/src/dev/probeSources/index.js'
 import {resolveOutputContainer} from '../src/renderer/src/store/wizard/resolveContainer.js'
 import {PROBE_SOURCES} from '../src/renderer/src/dev/probeSources/sources.js'
 
-const YT_DLP = {version: '2026.08.19', sha256: '1fa6733c37ea6fb51c99ad8fe785e7b7e5f3246c9b980230329d4fb72ed8d4d6'}
+import {YT_DLP_PIN} from '../src/main/services/binary/YtDlpPin.js'
+
+const YT_DLP = YT_DLP_PIN.zipapp
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CACHE_DIR = path.join(ROOT, 'node_modules/.cache/creelbox-selection-parity')

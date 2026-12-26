@@ -12,13 +12,18 @@ vi.mock('@main/installChannel', () => ({detectInstallChannel: vi.fn().mockReturn
 
 vi.mock('@main/services/binary/HomebrewRepair.js', () => ({canMoveUnderHomebrew: vi.fn().mockResolvedValue(false), upgradeCreelboxWithHomebrew: vi.fn(), installCreelboxWithHomebrew: vi.fn()}))
 
+vi.mock('@main/services/updater/appImageWritable.js', () => ({canSelfUpdateAppImage: vi.fn().mockResolvedValue(true)}))
+
 vi.mock('@main/services/updater/MacSelfUpdater.js', () => ({canSelfUpdateMacBundle: vi.fn().mockResolvedValue(false), installMacZipUpdate: vi.fn().mockResolvedValue(undefined)}))
 
 import {app, ipcMain} from 'electron'
+import {detectInstallChannel} from '@main/installChannel.js'
 import {canMoveUnderHomebrew, installCreelboxWithHomebrew} from '@main/services/binary/HomebrewRepair.js'
+import {canSelfUpdateAppImage} from '@main/services/updater/appImageWritable.js'
 import {canSelfUpdateMacBundle, installMacZipUpdate} from '@main/services/updater/MacSelfUpdater.js'
 import {autoUpdater} from 'electron-updater'
 import {registerUpdaterHandlers, UPDATE_RECHECK_INTERVAL_MS} from '@main/ipc/registerUpdaterHandlers.js'
+import {setTrustedIpcSender} from '@main/ipc/utils.js'
 import {IPC_CHANNELS} from '@shared/ipc.js'
 import log from 'electron-log/main.js'
 
@@ -26,7 +31,14 @@ type EventName = 'update-available' | 'update-not-available' | 'download-progres
 type HandlerMap = Partial<Record<EventName, (...args: unknown[]) => void>>
 
 function makeWindow(isDestroyed = false) {
-	return {isDestroyed: vi.fn().mockReturnValue(isDestroyed), webContents: {send: vi.fn()}} as unknown as Electron.BrowserWindow
+	const mainFrame = {url: 'file:///app/index.html'}
+	const webContents = {send: vi.fn(), mainFrame}
+	setTrustedIpcSender(webContents as unknown as Electron.WebContents)
+	return {isDestroyed: vi.fn().mockReturnValue(isDestroyed), webContents} as unknown as Electron.BrowserWindow
+}
+
+function trustedEventFor(win: Electron.BrowserWindow) {
+	return {sender: win.webContents, senderFrame: (win.webContents as unknown as {mainFrame: unknown}).mainFrame}
 }
 
 function captureUpdaterHandlers(): HandlerMap {
@@ -147,6 +159,23 @@ describe('registerUpdaterHandlers', () => {
 		expect(vi.mocked(autoUpdater).forceDevUpdateConfig).not.toBe(true)
 	})
 
+	// electron-updater deletes and replaces the file $APPIMAGE names.
+	it.each([
+		['tarball', undefined],
+		['flatpak', undefined],
+		['appimage', '/opt/Some.AppImage']
+	] as const)('leaves electron-updater only our own $APPIMAGE: %s', (channel, expected) => {
+		vi.mocked(detectInstallChannel).mockReturnValueOnce(channel)
+		vi.stubEnv('APPIMAGE', '/opt/Some.AppImage')
+		try {
+			registerUpdaterHandlers(makeWindow(), noQuitGate)
+			expect(process.env.APPIMAGE).toBe(expected)
+		} finally {
+			vi.unstubAllEnvs()
+			vi.mocked(autoUpdater).forceDevUpdateConfig = false
+		}
+	})
+
 	it('reads releases from GitHub by default', () => {
 		registerUpdaterHandlers(makeWindow(), noQuitGate)
 		expect(autoUpdater.setFeedURL).toHaveBeenCalledWith({provider: 'github', owner: 'MFayizE', repo: 'Creelbox', channel: 'latest'})
@@ -247,59 +276,60 @@ describe('registerUpdaterHandlers', () => {
 	})
 
 	it('updater:install handler calls downloadUpdate()', async () => {
-		let installHandler: (() => Promise<unknown>) | null = null
+		let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 		vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
 			if (name === IPC_CHANNELS.updaterInstall) installHandler = fn
 		})
 		captureUpdaterHandlers()
-		registerUpdaterHandlers(makeWindow(), noQuitGate)
+		const win = makeWindow()
+		registerUpdaterHandlers(win, noQuitGate)
 
 		expect(installHandler).not.toBeNull()
-		// The handler returns a Promise that resolves only when update-downloaded
-		// (or error) fires, so kick it off without awaiting and assert the
-		// download was started.
-		void installHandler!()
+		void installHandler!(trustedEventFor(win))
 		await Promise.resolve()
 		expect(autoUpdater.downloadUpdate).toHaveBeenCalledOnce()
 	})
 
 	it('updater:install resolves with ok:true when update-downloaded fires', async () => {
-		let installHandler: (() => Promise<unknown>) | null = null
+		let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 		vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
 			if (name === IPC_CHANNELS.updaterInstall) installHandler = fn
 		})
 		const handlers = captureUpdaterHandlers()
-		registerUpdaterHandlers(makeWindow(), noQuitGate)
+		const win = makeWindow()
+		registerUpdaterHandlers(win, noQuitGate)
 
-		const promise = installHandler!()
+		const promise = installHandler!(trustedEventFor(win))
 		handlers['update-downloaded']!()
 		await expect(promise).resolves.toEqual({ok: true})
 	})
 
 	it('updater:install resolves with ok:false when error fires mid-download', async () => {
-		let installHandler: (() => Promise<unknown>) | null = null
+		let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 		vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
 			if (name === IPC_CHANNELS.updaterInstall) installHandler = fn
 		})
 		const handlers = captureUpdaterHandlers()
 		vi.spyOn(console, 'error').mockImplementation(() => undefined)
-		registerUpdaterHandlers(makeWindow(), noQuitGate)
+		const win = makeWindow()
+		registerUpdaterHandlers(win, noQuitGate)
 
-		const promise = installHandler!()
+		const promise = installHandler!(trustedEventFor(win))
 		handlers.error!(new Error('checksum mismatch'))
 		await expect(promise).resolves.toEqual({ok: false, error: 'checksum mismatch'})
 	})
 
 	it('updater:install resolves with ok:false when downloadUpdate rejects', async () => {
-		let installHandler: (() => Promise<unknown>) | null = null
+		let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 		vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
 			if (name === IPC_CHANNELS.updaterInstall) installHandler = fn
 		})
 		captureUpdaterHandlers()
 		vi.mocked(autoUpdater.downloadUpdate).mockRejectedValueOnce(new Error('no network'))
-		registerUpdaterHandlers(makeWindow(), noQuitGate)
+		const win = makeWindow()
+		registerUpdaterHandlers(win, noQuitGate)
 
-		await expect(installHandler!()).resolves.toEqual({ok: false, error: 'no network'})
+		await expect(installHandler!(trustedEventFor(win))).resolves.toEqual({ok: false, error: 'no network'})
 	})
 
 	it('updater:install rejects with ok:false on non-installable channels', async () => {
@@ -312,16 +342,19 @@ describe('registerUpdaterHandlers', () => {
 				return {default: {autoUpdater: au}, autoUpdater: au}
 			})
 			const {registerUpdaterHandlers: register} = await import('@main/ipc/registerUpdaterHandlers.js')
+			const {setTrustedIpcSender: setScopedTrusted} = await import('@main/ipc/utils.js')
 			const {autoUpdater: scopedAutoUpdater} = await import('electron-updater')
 			const {ipcMain: scopedIpcMain} = await import('electron')
 
-			let installHandler: (() => Promise<unknown>) | null = null
+			let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 			vi.mocked(scopedIpcMain.handle).mockImplementation((name: string, fn: any) => {
 				if (name === IPC_CHANNELS.updaterInstall) installHandler = fn
 			})
-			register(makeWindow(), noQuitGate)
+			const win = makeWindow()
+			setScopedTrusted(win.webContents)
+			register(win, noQuitGate)
 
-			const result = await installHandler!()
+			const result = await installHandler!(trustedEventFor(win))
 			expect(result).toMatchObject({ok: false})
 			expect(scopedAutoUpdater.downloadUpdate).not.toHaveBeenCalled()
 
@@ -334,7 +367,7 @@ describe('registerUpdaterHandlers', () => {
 
 	describe('direct install on a Mac with Homebrew', () => {
 		async function announceUpdate(): Promise<{install: () => Promise<unknown>; win: Electron.BrowserWindow}> {
-			let installHandler: (() => Promise<unknown>) | null = null
+			let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 			vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
 				if (name === IPC_CHANNELS.updaterInstall) installHandler = fn
 			})
@@ -342,7 +375,7 @@ describe('registerUpdaterHandlers', () => {
 			const win = makeWindow()
 			registerUpdaterHandlers(win, noQuitGate)
 			await fireUpdateAvailable(handlers, {version: '2.0.0'})
-			return {install: installHandler!, win}
+			return {install: () => installHandler!(trustedEventFor(win)), win}
 		}
 
 		it('tells the renderer Homebrew is available, so it can offer the switch', async () => {
@@ -428,10 +461,11 @@ describe('registerUpdaterHandlers', () => {
 			const upgradeCreelboxWithHomebrew = vi.fn(upgrade)
 			vi.doMock('@main/services/binary/HomebrewRepair.js', () => ({upgradeCreelboxWithHomebrew, canMoveUnderHomebrew: vi.fn().mockResolvedValue(false), installCreelboxWithHomebrew: vi.fn()}))
 			const {registerUpdaterHandlers: register} = await import('@main/ipc/registerUpdaterHandlers.js')
+			const {setTrustedIpcSender: setScopedTrusted} = await import('@main/ipc/utils.js')
 			const {autoUpdater: scopedAutoUpdater} = await import('electron-updater')
 			const {app: scopedApp, ipcMain: scopedIpcMain} = await import('electron')
 
-			let installHandler: (() => Promise<unknown>) | null = null
+			let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 			vi.mocked(scopedIpcMain.handle).mockImplementation((name: string, fn: any) => {
 				if (name === IPC_CHANNELS.updaterInstall) installHandler = fn
 			})
@@ -440,10 +474,12 @@ describe('registerUpdaterHandlers', () => {
 				handlers[event as EventName] = fn
 				return scopedAutoUpdater
 			})
-			register(makeWindow(), noQuitGate)
+			const win = makeWindow()
+			setScopedTrusted(win.webContents)
+			register(win, noQuitGate)
 			// The banner only exists once an update was announced; install acts on that version.
 			await fireUpdateAvailable(handlers, {version: '2.0.0'})
-			return {install: installHandler!, upgradeCreelboxWithHomebrew, scopedApp, scopedAutoUpdater}
+			return {install: () => installHandler!(trustedEventFor(win)), upgradeCreelboxWithHomebrew, scopedApp, scopedAutoUpdater}
 		}
 
 		afterEach(() => {
@@ -560,16 +596,17 @@ describe('registerUpdaterHandlers', () => {
 	// failed download: a re-check mid-download could settle the install as failed
 	// while the download carries on and restarts the app anyway.
 	it('skips the periodic check while an install is downloading, and resumes after it fails', async () => {
-		let installHandler: (() => Promise<unknown>) | null = null
+		let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 		vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
 			if (name === IPC_CHANNELS.updaterInstall) installHandler = fn
 		})
 		const handlers = captureUpdaterHandlers()
-		registerUpdaterHandlers(makeWindow(), noQuitGate)
+		const win = makeWindow()
+		registerUpdaterHandlers(win, noQuitGate)
 		vi.advanceTimersByTime(5_000)
 		expect(autoUpdater.checkForUpdates).toHaveBeenCalledTimes(1)
 
-		const install = installHandler!()
+		const install = installHandler!(trustedEventFor(win))
 		vi.advanceTimersByTime(UPDATE_RECHECK_INTERVAL_MS)
 		expect(autoUpdater.checkForUpdates).toHaveBeenCalledTimes(1)
 
@@ -674,7 +711,7 @@ describe('progress, manual check, and macOS self-update', () => {
 	})
 
 	it('manual updater:check resets notifiedVersion so a dismissed update re-announces', async () => {
-		const registered: Record<string, () => Promise<unknown>> = {}
+		const registered: Record<string, (event?: unknown) => Promise<unknown>> = {}
 		vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
 			registered[name] = fn
 		})
@@ -690,7 +727,7 @@ describe('progress, manual check, and macOS self-update', () => {
 			return null
 		})
 
-		const nextState = await registered[IPC_CHANNELS.updaterCheck]()
+		const nextState = await registered[IPC_CHANNELS.updaterCheck](trustedEventFor(win))
 		expect(nextState).toEqual({kind: 'available', info: expect.objectContaining({version: '2.0.0'})})
 		expect(vi.mocked(win.webContents.send).mock.calls.filter(([ch]) => ch === IPC_CHANNELS.updaterAvailable)).toHaveLength(2)
 	})
@@ -700,7 +737,7 @@ describe('progress, manual check, and macOS self-update', () => {
 		Object.defineProperty(process, 'platform', {value: 'darwin', configurable: true})
 		vi.mocked(canSelfUpdateMacBundle).mockResolvedValueOnce(true)
 		try {
-			const registered: Record<string, () => Promise<unknown>> = {}
+			const registered: Record<string, (event?: unknown) => Promise<unknown>> = {}
 			vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
 				registered[name] = fn
 			})
@@ -711,13 +748,89 @@ describe('progress, manual check, and macOS self-update', () => {
 			await fireUpdateAvailable(handlers, {version: '2.0.0', files: [{url: 'Creelbox-mac-arm64.zip', sha512: 'abc'}]})
 			expect(win.webContents.send).toHaveBeenCalledWith(IPC_CHANNELS.updaterAvailable, expect.objectContaining({macSelfUpdateAvailable: true}))
 
-			await expect(registered[IPC_CHANNELS.updaterInstall]()).resolves.toEqual({ok: true})
+			await expect(registered[IPC_CHANNELS.updaterInstall](trustedEventFor(win))).resolves.toEqual({ok: true})
 			expect(installMacZipUpdate).toHaveBeenCalledOnce()
 			expect(noQuitGate.prepareForExit).toHaveBeenCalledOnce()
 			expect(app.relaunch).toHaveBeenCalledOnce()
 			expect(app.quit).toHaveBeenCalledOnce()
 		} finally {
 			Object.defineProperty(process, 'platform', {value: origPlatform, configurable: true})
+		}
+	})
+
+	it('updater:check waits for an async update-available announcement and never emits upToDate (M-045)', async () => {
+		let resolveProbe: (value: boolean) => void = () => undefined
+		let probeCalled = false
+		vi.mocked(canSelfUpdateMacBundle).mockImplementationOnce(() => {
+			probeCalled = true
+			return new Promise<boolean>(resolve => {
+				resolveProbe = resolve
+			})
+		})
+		const registered: Record<string, (event?: unknown) => Promise<unknown>> = {}
+		vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
+			registered[name] = fn
+		})
+		const handlers = captureUpdaterHandlers()
+		const win = makeWindow()
+		registerUpdaterHandlers(win, noQuitGate)
+
+		vi.mocked(autoUpdater.checkForUpdates).mockImplementationOnce(async () => {
+			handlers['update-available']!({version: '9.9.9'})
+			return undefined as never
+		})
+
+		const checkPromise = registered[IPC_CHANNELS.updaterCheck](trustedEventFor(win))
+		await vi.waitFor(() => expect(probeCalled).toBe(true))
+		resolveProbe(false)
+		const nextState = await checkPromise
+		expect(nextState).toEqual({kind: 'available', info: expect.objectContaining({version: '9.9.9'})})
+		const sentStatuses = vi
+			.mocked(win.webContents.send)
+			.mock.calls.filter(([ch]) => ch === IPC_CHANNELS.updaterStatusChanged)
+			.map(([, s]) => (s as {kind: string}).kind)
+		expect(sentStatuses).not.toContain('upToDate')
+	})
+
+	it('reports appImageSelfUpdateAvailable: false and refuses install without prepareForExit when AppImage is read-only (M-205)', async () => {
+		vi.mocked(detectInstallChannel).mockReturnValueOnce('appimage')
+		vi.mocked(canSelfUpdateAppImage).mockResolvedValueOnce(false)
+		vi.stubEnv('APPIMAGE', '/opt/Creelbox-linux-x64.AppImage')
+		try {
+			const registered: Record<string, (event?: unknown) => Promise<unknown>> = {}
+			vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
+				registered[name] = fn
+			})
+			const handlers = captureUpdaterHandlers()
+			const win = makeWindow()
+			registerUpdaterHandlers(win, noQuitGate)
+
+			await fireUpdateAvailable(handlers, {version: '2.0.0'})
+			expect(win.webContents.send).toHaveBeenCalledWith(IPC_CHANNELS.updaterAvailable, expect.objectContaining({installChannel: 'appimage', appImageSelfUpdateAvailable: false}))
+
+			await expect(registered[IPC_CHANNELS.updaterInstall](trustedEventFor(win))).resolves.toEqual({ok: false, error: expect.stringMatching(/read-only/i)})
+			expect(autoUpdater.downloadUpdate).not.toHaveBeenCalled()
+			expect(noQuitGate.prepareForExit).not.toHaveBeenCalled()
+		} finally {
+			vi.unstubAllEnvs()
+		}
+	})
+
+	it('relaunches using APPIMAGE path when AppImage install fails after prepareForExit (M-205)', async () => {
+		vi.mocked(detectInstallChannel).mockReturnValueOnce('appimage')
+		vi.stubEnv('APPIMAGE', '/home/u/.local/share/creelbox/Creelbox-linux-x64.AppImage')
+		try {
+			const handlers = captureUpdaterHandlers()
+			registerUpdaterHandlers(makeWindow(), noQuitGate)
+
+			handlers['update-downloaded']!()
+			await vi.advanceTimersByTimeAsync(0)
+			handlers.error!(new Error('EACCES'))
+
+			expect(app.relaunch).toHaveBeenCalledWith({execPath: '/home/u/.local/share/creelbox/Creelbox-linux-x64.AppImage'})
+			expect(app.quit).toHaveBeenCalledOnce()
+		} finally {
+			vi.unstubAllEnvs()
 		}
 	})
 })

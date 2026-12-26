@@ -8,7 +8,8 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import {defaultAppSettings} from '../../src/shared/constants.js'
-import {downloadFile, downloadText, parseShaLine, sha256ForFile} from '../../src/main/services/binary/BinaryDownloader.js'
+import {downloadFile, sha256ForFile} from '../../src/main/services/binary/BinaryDownloader.js'
+import {YT_DLP_PIN} from '../../src/main/services/binary/YtDlpPin.js'
 import type {ExploreCookie} from '../../src/shared/sites/types.js'
 import type {AppSettings} from '../../src/shared/types.js'
 import {FIXTURE_MEDIA_CATALOG_PATH, FIXTURE_MEDIA_FORMAT_IDS, FIXTURE_OVERLAP_PLAYLIST_ID, FIXTURE_PLAYLIST_ID, FIXTURE_REPEATED_PLAYLIST_ID, fixtureMediaContentType, fixtureMediaKind} from './fixtureMediaCatalog.js'
@@ -74,6 +75,10 @@ export interface FixtureServerBehavior {
 	// list runs out, extractions behave normally. Lets a scenario reproduce
 	// YouTube's warnings and refusals with yt-dlp's own wording.
 	extractionScript?: Record<string, readonly FixtureExtractionStep[]>
+	// Videos served as multi-segment streams for realistic retry/resume checks (M-148).
+	segmentedIds?: readonly string[]
+	// Videos whose metadata includes SponsorBlock segment markers (M-148).
+	sponsorblockIds?: readonly string[]
 }
 
 export interface FixtureExtractionStep {
@@ -98,9 +103,11 @@ export type FixtureServerRequest =
 	// cookieDomains: the domains of every cookie yt-dlp held (never values).
 	| {kind: 'probe-start'; videoId: string; at: number; activeProbeCount: number; signedIn: boolean; marker: string | null; cookieDomains: string[]; extractorArgs: FixtureParsedExtractorArgs}
 	| {kind: 'probe-end'; videoId: string; at: number; activeProbeCount: number; status: number}
-	| {kind: 'media'; videoId: string; formatId: string; method: string; at: number; status: number}
+	| {kind: 'media'; videoId: string; formatId: string; method: string; at: number; status: number; rangeStart: number}
 	| {kind: 'subtitle'; videoId: string; lang: string; track: 'manual' | 'auto'; at: number; status: number}
 	| {kind: 'thumbnail'; videoId: string; at: number; status: number}
+	| {kind: 'segment'; videoId: string; segment: string; at: number; status: number}
+	| {kind: 'sponsorblock'; videoId: string; at: number; status: number}
 
 export interface FixtureServerTelemetry {
 	requests: FixtureServerRequest[]
@@ -121,6 +128,8 @@ interface NormalizedFixtureBehavior {
 	subtitleFailureIds: Set<string>
 	subtitleSlowIds: Set<string>
 	extractionScript: Map<string, FixtureExtractionStep[]>
+	segmentedIds: Set<string>
+	sponsorblockIds: Set<string>
 }
 
 function parsedExtractorArgs(query: URLSearchParams): FixtureParsedExtractorArgs {
@@ -381,7 +390,9 @@ function normalizeBehavior(input: FixtureServerBehavior = {}): NormalizedFixture
 		mediaFormatTruncateIds: new Set(input.mediaFormatTruncateIds ?? []),
 		subtitleFailureIds: new Set(input.subtitleFailureIds ?? []),
 		subtitleSlowIds: new Set(input.subtitleSlowIds ?? []),
-		extractionScript: new Map(Object.entries(input.extractionScript ?? {}).map(([videoId, steps]) => [videoId, [...steps]]))
+		extractionScript: new Map(Object.entries(input.extractionScript ?? {}).map(([videoId, steps]) => [videoId, [...steps]])),
+		segmentedIds: new Set(input.segmentedIds ?? []),
+		sponsorblockIds: new Set(input.sponsorblockIds ?? [])
 	}
 }
 
@@ -390,7 +401,7 @@ function metadataDelayFor(behavior: NormalizedFixtureBehavior, videoId: string):
 	return behavior.metadataDelayMs[videoId] ?? 0
 }
 
-export async function startFixtureServer(initialBehavior: FixtureServerBehavior = {}): Promise<FixtureServer> {
+export async function startFixtureServer(initialBehavior: FixtureServerBehavior = {}, mediaOverride?: {muxed?: Buffer}): Promise<FixtureServer> {
 	let behavior = normalizeBehavior(initialBehavior)
 	let requests: FixtureServerRequest[] = []
 	let activeProbes = 0
@@ -503,7 +514,7 @@ export async function startFixtureServer(initialBehavior: FixtureServerBehavior 
 			case 'generated-split-audio':
 				return {body: (await splitMediaBuffers()).audio, contentType}
 			case 'generated-muxed':
-				return {body: await muxedMediaBuffer(), contentType}
+				return {body: mediaOverride?.muxed ?? (await muxedMediaBuffer()), contentType}
 		}
 	}
 
@@ -520,18 +531,21 @@ export async function startFixtureServer(initialBehavior: FixtureServerBehavior 
 				const [, videoId, formatId] = mediaMatch
 				const method = req.method ?? 'GET'
 				if (shouldFailMedia(videoId)) {
-					record({kind: 'media', videoId, formatId, method, status: 503, at: Date.now()})
+					record({kind: 'media', videoId, formatId, method, status: 503, rangeStart: 0, at: Date.now()})
 					res.writeHead(503, {'Content-Type': 'text/plain; charset=utf-8'})
 					res.end(`media failure for ${videoId}`)
 					return
 				}
 				const {body, contentType} = await bodyForMedia(formatId)
+				const range = parseRange(req.headers.range, body.length)
+				const status = range ? 206 : 200
+				const rangeStart = range?.start ?? 0
 				if (shouldTruncateMedia(videoId, formatId, method)) {
-					record({kind: 'media', videoId, formatId, method, status: 599, at: Date.now()})
+					record({kind: 'media', videoId, formatId, method, status: 599, rangeStart, at: Date.now()})
 					serveTruncatedBuffer(req, res, body, contentType)
 					return
 				}
-				record({kind: 'media', videoId, formatId, method, status: 200, at: Date.now()})
+				record({kind: 'media', videoId, formatId, method, status, rangeStart, at: Date.now()})
 				serveBuffer(req, res, body, contentType, behavior.mediaSlowIds.has(videoId) ? holdSlowMedia(videoId) : undefined)
 				return
 			}
@@ -555,6 +569,38 @@ export async function startFixtureServer(initialBehavior: FixtureServerBehavior 
 				record({kind: 'subtitle', videoId, lang, track, status: 200, at: Date.now()})
 				if (behavior.subtitleSlowIds.has(videoId)) serveBuffer(req, res, slowVtt(videoId, lang, track), 'text/vtt; charset=utf-8', holdSlowMedia(videoId))
 				else serveBuffer(req, res, vtt(videoId, lang, track), 'text/vtt; charset=utf-8')
+				return
+			}
+			const segmentMatch = /^\/segments\/([^/]+)\/(manifest\.m3u8|seg-[0-2]\.ts)$/.exec(requestUrl.pathname)
+			if (segmentMatch) {
+				const [, videoId, segment] = segmentMatch
+				if (!behavior.segmentedIds.has(videoId)) {
+					res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'})
+					res.end('not found')
+					return
+				}
+				record({kind: 'segment', videoId, segment, status: 200, at: Date.now()})
+				if (segment === 'manifest.m3u8') {
+					const manifest = ['#EXTM3U', '#EXT-X-VERSION:3', '#EXT-X-TARGETDURATION:2', '#EXTINF:2.0,', 'seg-0.ts', '#EXTINF:2.0,', 'seg-1.ts', '#EXTINF:2.0,', 'seg-2.ts', '#EXT-X-ENDLIST', ''].join('\n')
+					serveBuffer(req, res, Buffer.from(manifest, 'utf8'), 'application/vnd.apple.mpegurl; charset=utf-8')
+				} else {
+					const packet = Buffer.alloc(188, 0)
+					packet[0] = 0x47
+					serveBuffer(req, res, packet, 'video/mp2t')
+				}
+				return
+			}
+			const sponsorblockMatch = /^\/sponsorblock\/([^/]+)\/segments\.json$/.exec(requestUrl.pathname)
+			if (sponsorblockMatch) {
+				const [, videoId] = sponsorblockMatch
+				if (!behavior.sponsorblockIds.has(videoId)) {
+					res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'})
+					res.end('not found')
+					return
+				}
+				record({kind: 'sponsorblock', videoId, status: 200, at: Date.now()})
+				const payload = JSON.stringify([{category: 'sponsor', actionType: 'skip', segment: [1.0, 3.0], UUID: `fixture-sponsor-${videoId}`}])
+				serveBuffer(req, res, Buffer.from(payload, 'utf8'), 'application/json; charset=utf-8')
 				return
 			}
 			res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'})
@@ -686,21 +732,27 @@ function ytDlpAssetName(): string {
 	return 'yt-dlp_linux'
 }
 
+function pinnedYtDlpAsset(): {file: string; sha256: string} {
+	if (process.platform === 'win32') return YT_DLP_PIN.assets.win32
+	if (process.platform === 'darwin') return YT_DLP_PIN.assets.darwin
+	return process.arch === 'arm64' ? YT_DLP_PIN.assets.linuxArm64 : YT_DLP_PIN.assets.linuxX64
+}
+
 async function downloadYtDlp(destination: string): Promise<void> {
-	const asset = ytDlpAssetName()
-	const baseUrl = 'https://github.com/yt-dlp/yt-dlp/releases/latest/download'
-	const sums = await downloadText(`${baseUrl}/SHA2-256SUMS`)
-	const expectedSha = parseShaLine(sums, asset)
-	if (!expectedSha) throw new Error(`Could not find ${asset} in yt-dlp SHA2-256SUMS`)
+	const pinned = pinnedYtDlpAsset()
+	const asset = pinned.file || ytDlpAssetName()
+	const baseUrl = YT_DLP_PIN.releaseUrl
+	const expectedSha = pinned.sha256
 	await downloadFile(`${baseUrl}/${asset}`, destination)
 	const actualSha = await sha256ForFile(destination)
 	if (actualSha !== expectedSha) {
 		await fsPromises.rm(destination, {force: true})
-		throw new Error(`yt-dlp checksum mismatch. Expected ${expectedSha}, got ${actualSha}`)
+		throw new Error(`yt-dlp ${YT_DLP_PIN.version} checksum mismatch. Expected ${expectedSha}, got ${actualSha}`)
 	}
 	if (process.platform !== 'win32') {
 		await fsPromises.chmod(destination, 0o755)
 	}
+	console.log(`[fixtureHarness] downloaded pinned yt-dlp ${YT_DLP_PIN.version} (${asset})`)
 }
 
 /**
@@ -853,7 +905,10 @@ export function writeE2eSettings(userDataDir: string, outputDir: string, configu
 	// Keep unrelated product workflows from claiming the OS-level global chord.
 	settings.common.hotkeyEnabled = false
 	settings.common.analyticsEnabled = false
+	// No waits between requests and before media: an empty Custom field means the Balanced one.
 	settings.common.networkPacingPreset = 'custom'
+	settings.common.pacingSleepRequests = 0
+	settings.common.pacingSleepInterval = 0
 	settings.common.embedChapters = false
 	settings.common.embedMetadata = false
 	settings.common.embedThumbnail = false

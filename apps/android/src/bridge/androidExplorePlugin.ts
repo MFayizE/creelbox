@@ -24,7 +24,12 @@ interface CreelboxExplorePlugin {
 	addListener(eventName: 'stateChanged', listenerFunc: (state: ExploreViewState) => void): Promise<PluginListenerHandle>
 	addListener(eventName: 'tabsChanged', listenerFunc: (tabs: ExploreTabsState) => void): Promise<PluginListenerHandle>
 	addListener(eventName: 'linkAction', listenerFunc: (action: ExploreLinkAction) => void): Promise<PluginListenerHandle>
-	addListener(eventName: 'detectedLinks', listenerFunc: (payload: {items: DetectedExploreLink[]}) => void): Promise<PluginListenerHandle>
+	addListener(eventName: 'detectedLinks', listenerFunc: (payload: {tabId?: string; items: DetectedExploreLink[]}) => void): Promise<PluginListenerHandle>
+}
+
+/** Accepts a `detectedLinks` event when it omits `tabId` (legacy) or matches the active Explore tab. */
+export function shouldAcceptDetectedLinks(eventTabId: string | undefined, activeTabId: string): boolean {
+	return !eventTabId || !activeTabId || eventTabId === activeTabId
 }
 
 export const CreelboxExplore = registerPlugin<CreelboxExplorePlugin>('CreelboxExplore')

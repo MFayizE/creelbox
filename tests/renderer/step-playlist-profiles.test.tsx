@@ -636,7 +636,7 @@ describe('StepPlaylistItems remove and restore', () => {
 
 	it('removes an unchecked row via the context menu without touching the rest of the selection', async () => {
 		renderItemsStep({profiles: [ARCHIVE, PODCAST]})
-		fireEvent.click(screen.getByTestId('playlist-item-row-y'))
+		fireEvent.click(within(screen.getByTestId('playlist-item-row-y')).getByRole('checkbox'))
 		expect(useAppStore.getState().selectedPlaylistItemIds).toEqual(['x'])
 
 		fireEvent.contextMenu(screen.getByTestId('playlist-item-row-y'))
@@ -701,8 +701,8 @@ describe('StepPlaylistItems remove and restore', () => {
 
 		expect(useAppStore.getState().removedPlaylistItemIds).toEqual([])
 		expect(useAppStore.getState().selectedPlaylistItemIds.slice().sort()).toEqual(['x', 'y'])
-		expect(screen.getByTestId('playlist-item-row-x')).toHaveAttribute('aria-checked', 'true')
-		expect(screen.getByTestId('playlist-item-row-y')).toHaveAttribute('aria-checked', 'true')
+		expect(within(screen.getByTestId('playlist-item-row-x')).getByRole('checkbox')).toHaveAttribute('aria-checked', 'true')
+		expect(within(screen.getByTestId('playlist-item-row-y')).getByRole('checkbox')).toHaveAttribute('aria-checked', 'true')
 	})
 
 	it('restores a removed row unchecked when it was unchecked at the moment it was removed', async () => {
@@ -710,7 +710,7 @@ describe('StepPlaylistItems remove and restore', () => {
 		// removed id to the selection would silently check a row the user had
 		// deliberately left unchecked before removing it.
 		renderItemsStep({profiles: [ARCHIVE, PODCAST]})
-		fireEvent.click(screen.getByTestId('playlist-item-row-y'))
+		fireEvent.click(within(screen.getByTestId('playlist-item-row-y')).getByRole('checkbox'))
 		expect(useAppStore.getState().selectedPlaylistItemIds).toEqual(['x'])
 
 		fireEvent.contextMenu(screen.getByTestId('playlist-item-row-y'))
@@ -722,7 +722,7 @@ describe('StepPlaylistItems remove and restore', () => {
 		expect(useAppStore.getState().removedPlaylistItemIds).toEqual([])
 		expect(useAppStore.getState().selectedPlaylistItemIds).toEqual(['x'])
 		expect(screen.getByTestId('playlist-item-row-y')).toBeInTheDocument()
-		expect(screen.getByTestId('playlist-item-row-y')).toHaveAttribute('aria-checked', 'false')
+		expect(within(screen.getByTestId('playlist-item-row-y')).getByRole('checkbox')).toHaveAttribute('aria-checked', 'false')
 	})
 
 	it('shows the empty state and disables Continue once every item is removed', async () => {

@@ -98,20 +98,28 @@ function PinnedCard({option, name, spec, onPick, onUnpin}: {option: ProfilePicke
 	return (
 		<div
 			ref={setNodeRef}
-			{...listeners}
-			{...attributes}
 			style={{transform: CSS.Translate.toString(transform), transition}}
 			className={cn(
 				'group relative flex touch-none flex-col gap-2 rounded-deck-tile border p-3.5 text-start transition-colors',
 				option.current ? 'card-active-fill border-primary shadow-accent-soft' : 'border-border bg-secondary hover:border-border-strong',
-				isDragging ? 'z-20 cursor-grabbing outline-2 outline-offset-2 outline-primary/70' : 'cursor-grab'
+				isDragging ? 'z-20 cursor-grabbing outline-2 outline-offset-2 outline-primary/70' : ''
 			)}
 			data-testid={`pinned-profile-${option.profile.id}`}
 		>
 			<span className="flex items-center justify-between gap-1">
-				<span ref={setActivatorNodeRef} className={cn('grid size-[30px] place-items-center rounded-lg [&_svg]:size-4', option.current ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground')}>
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon-xs"
+					ref={setActivatorNodeRef}
+					{...attributes}
+					{...listeners}
+					aria-label={t('wizard.url.profile.movableProfile')}
+					data-testid={`pinned-profile-${option.profile.id}-grip`}
+					className={cn('size-[30px] cursor-grab rounded-lg [&_svg]:size-4 active:cursor-grabbing', option.current ? 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground' : 'bg-card text-muted-foreground hover:bg-card hover:text-foreground')}
+				>
 					<Icon aria-hidden />
-				</span>
+				</Button>
 				<span className="flex items-center gap-1">
 					{option.current ? <Check aria-hidden className="size-3.5 text-selected-foreground" /> : null}
 					<Button

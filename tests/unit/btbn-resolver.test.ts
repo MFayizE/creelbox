@@ -11,14 +11,15 @@ afterEach(() => {
 })
 
 describe('BtbN release resolver', () => {
-	it('tracks the 9.0 release branch, the same major/minor as the macOS release build', () => {
-		expect(BTBN_RELEASE_BRANCH).toBe('9.0')
+	it('tracks the 9.1 release branch, the same major/minor as the macOS release build', () => {
+		expect(BTBN_RELEASE_BRANCH).toBe('9.1')
+		expect(BTBN_PINNED_RELEASE_TAG).toBe('autobuild-2026-11-30-12-45')
 	})
 
 	it('recognizes release-branch gpl-shared assets for the requested platform archive', () => {
-		expect(isReleaseBranchAssetName('ffmpeg-n9.0.2-17-g2a571b6068-linux64-gpl-shared-9.0.tar.xz', 'linux64', 'tar.xz')).toBe(true)
-		expect(isReleaseBranchAssetName('ffmpeg-n9.0.1-11-ge47273f4d9-win64-gpl-shared-9.0.zip', 'win64', 'zip')).toBe(true)
-		expect(isReleaseBranchAssetName('ffmpeg-n9.0.3-linuxarm64-gpl-shared-9.0.tar.xz', 'linuxarm64', 'tar.xz')).toBe(true)
+		expect(isReleaseBranchAssetName('ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-shared-9.1.tar.xz', 'linux64', 'tar.xz')).toBe(true)
+		expect(isReleaseBranchAssetName('ffmpeg-n9.1.1-11-ge47273f4d9-win64-gpl-shared-9.1.zip', 'win64', 'zip')).toBe(true)
+		expect(isReleaseBranchAssetName('ffmpeg-n9.1.3-linuxarm64-gpl-shared-9.1.tar.xz', 'linuxarm64', 'tar.xz')).toBe(true)
 	})
 
 	it('rejects master, other release branches, lgpl, other targets and the floating name', () => {
@@ -27,23 +28,23 @@ describe('BtbN release resolver', () => {
 		expect(linux('ffmpeg-N-127032-g6ae491a26c-linux64-gpl-shared.tar.xz')).toBe(false)
 		expect(linux('ffmpeg-master-latest-linux64-gpl-shared.tar.xz')).toBe(false)
 		expect(linux('ffmpeg-n8.1.3-9-g29e619e767-linux64-gpl-shared-8.1.tar.xz')).toBe(false)
-		expect(linux('ffmpeg-n9.0.2-17-g2a571b6068-linux64-lgpl-shared-9.0.tar.xz')).toBe(false)
-		expect(linux('ffmpeg-n9.0.2-17-g2a571b6068-linuxarm64-gpl-shared-9.0.tar.xz')).toBe(false)
-		expect(linux('ffmpeg-n9.0.2-17-g2a571b6068-linux64-gpl-shared-9.0.zip')).toBe(false)
-		expect(linux('ffmpeg-n9.0-latest-linux64-gpl-shared-9.0.tar.xz')).toBe(false)
-		expect(linux('ffmpeg-n9.01.2-linux64-gpl-shared-9.0.tar.xz')).toBe(false)
+		expect(linux('ffmpeg-n9.1-7-gb19b76de55-linux64-lgpl-shared-9.1.tar.xz')).toBe(false)
+		expect(linux('ffmpeg-n9.1-7-gb19b76de55-linuxarm64-gpl-shared-9.1.tar.xz')).toBe(false)
+		expect(linux('ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-shared-9.1.zip')).toBe(false)
+		expect(linux('ffmpeg-n9.1-latest-linux64-gpl-shared-9.1.tar.xz')).toBe(false)
+		expect(linux('ffmpeg-n9.11.2-linux64-gpl-shared-9.1.tar.xz')).toBe(false)
 	})
 
 	it('picks the release-branch build out of an autobuild that also carries master and older branches', () => {
 		const resolution = selectBtbnAsset(
 			[
-				release('autobuild-2026-09-30-13-08', [
+				release('autobuild-2026-11-30-12-45', [
 					'checksums.sha256',
-					'ffmpeg-N-127021-ge0c94b2d1c-win64-gpl-shared.zip',
-					'ffmpeg-n8.1.3-9-g29e619e767-win64-gpl-shared-8.1.zip',
-					'ffmpeg-n9.0.2-17-g2a571b6068-win64-lgpl-shared-9.0.zip',
-					'ffmpeg-n9.0.2-17-g2a571b6068-win64-gpl-shared-9.0.zip',
-					'ffmpeg-n9.0.2-17-g2a571b6068-winarm64-gpl-shared-9.0.zip'
+					'ffmpeg-N-129410-g7deb6639f9-win64-gpl-shared.zip',
+					'ffmpeg-n8.1.3-1018-g945159fc5b-win64-gpl-shared-8.1.zip',
+					'ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1.zip',
+					'ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip',
+					'ffmpeg-n9.1-7-gb19b76de55-winarm64-gpl-shared-9.1.zip'
 				])
 			],
 			'win64',
@@ -51,10 +52,10 @@ describe('BtbN release resolver', () => {
 		)
 
 		expect(resolution).toEqual({
-			tagName: 'autobuild-2026-09-30-13-08',
-			assetName: 'ffmpeg-n9.0.2-17-g2a571b6068-win64-gpl-shared-9.0.zip',
-			assetUrl: 'https://example.invalid/autobuild-2026-09-30-13-08/ffmpeg-n9.0.2-17-g2a571b6068-win64-gpl-shared-9.0.zip',
-			checksumsUrl: 'https://example.invalid/autobuild-2026-09-30-13-08/checksums.sha256'
+			tagName: 'autobuild-2026-11-30-12-45',
+			assetName: 'ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip',
+			assetUrl: 'https://example.invalid/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip',
+			checksumsUrl: 'https://example.invalid/autobuild-2026-11-30-12-45/checksums.sha256'
 		})
 	})
 
@@ -66,37 +67,37 @@ describe('BtbN release resolver', () => {
 		const resolution = selectBtbnAsset(
 			[
 				release('latest', ['checksums.sha256', floatingLatestAssetName('linux64', 'tar.xz')]),
-				release('autobuild-2026-10-19-13-06', ['checksums.sha256', 'ffmpeg-n9.0.2-28-g669f5ab083-linux64-gpl-shared-9.0.tar.xz']),
-				release('autobuild-2026-09-30-13-08', ['checksums.sha256', 'ffmpeg-n9.0.2-17-g2a571b6068-linux64-gpl-shared-9.0.tar.xz'])
+				release('autobuild-2026-12-15-12-47', ['checksums.sha256', 'ffmpeg-n9.1-36-g6a99270c64-linux64-gpl-shared-9.1.tar.xz']),
+				release('autobuild-2026-11-30-12-45', ['checksums.sha256', 'ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-shared-9.1.tar.xz'])
 			],
 			'linux64',
 			'tar.xz'
 		)
 
 		expect(resolution).toEqual({
-			tagName: 'autobuild-2026-10-19-13-06',
-			assetName: 'ffmpeg-n9.0.2-28-g669f5ab083-linux64-gpl-shared-9.0.tar.xz',
-			assetUrl: 'https://example.invalid/autobuild-2026-10-19-13-06/ffmpeg-n9.0.2-28-g669f5ab083-linux64-gpl-shared-9.0.tar.xz',
-			checksumsUrl: 'https://example.invalid/autobuild-2026-10-19-13-06/checksums.sha256'
+			tagName: 'autobuild-2026-12-15-12-47',
+			assetName: 'ffmpeg-n9.1-36-g6a99270c64-linux64-gpl-shared-9.1.tar.xz',
+			assetUrl: 'https://example.invalid/autobuild-2026-12-15-12-47/ffmpeg-n9.1-36-g6a99270c64-linux64-gpl-shared-9.1.tar.xz',
+			checksumsUrl: 'https://example.invalid/autobuild-2026-12-15-12-47/checksums.sha256'
 		})
 	})
 
 	it('falls back past incomplete releases instead of trusting a half-published release', () => {
 		const resolution = selectBtbnAsset(
-			[release('autobuild-2026-10-19-13-06', ['ffmpeg-n9.0.2-28-g669f5ab083-win64-gpl-shared-9.0.zip']), release('autobuild-2026-10-18-13-01', ['checksums.sha256']), release('autobuild-2026-10-17-20-51', ['checksums.sha256', 'ffmpeg-n9.0.2-28-g669f5ab083-win64-gpl-shared-9.0.zip'])],
+			[release('autobuild-2026-12-15-12-47', ['ffmpeg-n9.1-36-g6a99270c64-win64-gpl-shared-9.1.zip']), release('autobuild-2026-12-14-12-45', ['checksums.sha256']), release('autobuild-2026-11-30-12-45', ['checksums.sha256', 'ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip'])],
 			'win64',
 			'zip'
 		)
 
-		expect(resolution?.tagName).toBe('autobuild-2026-10-17-20-51')
-		expect(resolution?.assetName).toBe('ffmpeg-n9.0.2-28-g669f5ab083-win64-gpl-shared-9.0.zip')
+		expect(resolution?.tagName).toBe('autobuild-2026-11-30-12-45')
+		expect(resolution?.assetName).toBe('ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip')
 	})
 
 	it('can intentionally resolve the floating latest release when explicitly allowed', () => {
 		const resolution = selectBtbnAsset([release('latest', ['checksums.sha256', floatingLatestAssetName('win64', 'zip')])], 'win64', 'zip', {includeFloatingLatest: true})
 
 		expect(resolution?.tagName).toBe('latest')
-		expect(resolution?.assetName).toBe('ffmpeg-n9.0-latest-win64-gpl-shared-9.0.zip')
+		expect(resolution?.assetName).toBe('ffmpeg-n9.1-latest-win64-gpl-shared-9.1.zip')
 	})
 
 	it('prints sourceable shell assignments for fetch-embedded.sh', () => {
@@ -149,7 +150,7 @@ describe('BtbN release resolver', () => {
 						tag_name: BTBN_PINNED_RELEASE_TAG,
 						assets: [
 							{name: 'checksums.sha256', browser_download_url: 'https://example.invalid/checksums.sha256'},
-							{name: 'ffmpeg-n9.0.2-17-g2a571b6068-linux64-gpl-shared-9.0.tar.xz', browser_download_url: 'https://example.invalid/archive.tar.xz'}
+							{name: 'ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-shared-9.1.tar.xz', browser_download_url: 'https://example.invalid/archive.tar.xz'}
 						]
 					})
 				)
@@ -175,7 +176,7 @@ describe('BtbN release resolver', () => {
 							tag_name: 'autobuild-2026-06-10-14-29',
 							assets: [
 								{name: 'checksums.sha256', browser_download_url: 'https://example.invalid/checksums.sha256'},
-								{name: 'ffmpeg-n9.0.2-17-g2a571b6068-linux64-gpl-shared-9.0.tar.xz', browser_download_url: 'https://example.invalid/archive.tar.xz'}
+								{name: 'ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-shared-9.1.tar.xz', browser_download_url: 'https://example.invalid/archive.tar.xz'}
 							]
 						}
 					])
@@ -197,7 +198,7 @@ describe('BtbN release resolver', () => {
 							tag_name: 'autobuild-2026-06-10-14-29',
 							assets: [
 								{name: 'checksums.sha256', browser_download_url: 'https://example.invalid/checksums.sha256'},
-								{name: 'ffmpeg-n9.0.2-17-g2a571b6068-linux64-gpl-shared-9.0.tar.xz', browser_download_url: 'https://example.invalid/archive.tar.xz'}
+								{name: 'ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-shared-9.1.tar.xz', browser_download_url: 'https://example.invalid/archive.tar.xz'}
 							]
 						}
 					])

@@ -1440,4 +1440,13 @@ describe('Explore opened to sign in on another site', () => {
 		act(() => useAppStore.setState({explorePendingAddress: VIMEO}))
 		await waitFor(() => expect(navigations()).toEqual([{kind: 'address', url: VIMEO}]))
 	})
+
+	// M-042: on the Explore start page, ExploreViewport is unmounted, so the
+	// waiting address must still be picked up by ExploreBrowser.
+	it('loads an address left while the active tab is on the Explore start page (M-042)', async () => {
+		useAppStore.setState({exploreTabs: {tabs: [{id: 'tab-1', url: '', title: '', atHome: true, muted: false}], activeTabId: 'tab-1'}, explorePendingAddress: VIMEO})
+		renderExplore()
+		await waitFor(() => expect(navigations()).toEqual([{kind: 'address', url: VIMEO}]))
+		expect(useAppStore.getState().explorePendingAddress).toBeNull()
+	})
 })

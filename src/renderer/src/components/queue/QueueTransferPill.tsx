@@ -48,7 +48,7 @@ export function QueueTransferPill(): ReactNode {
 	return (
 		<span className="inline-flex max-w-full items-center gap-2 rounded-deck-control border border-border bg-card px-2.5 py-1" data-testid="queue-transfer-pill">
 			<svg width="54" height="18" viewBox="0 0 54 18" aria-hidden className="hidden shrink-0 sm:block">
-				<polyline points={points(history)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-primary" />
+				<polyline points={points(history)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-selected-foreground" />
 			</svg>
 			<span className="min-w-16 whitespace-nowrap font-mono text-caption font-bold text-selected-foreground tabular-nums" data-testid="queue-transfer-rate">
 				{formatTransferRate(current)}

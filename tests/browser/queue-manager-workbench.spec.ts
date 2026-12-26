@@ -63,6 +63,7 @@ test('cancel all on a paused queue clears the scheduler pause state', async ({pa
 	// sheet gives them no place of their own beside the filters.
 	await page.getByTestId('queue-queue-menu').click()
 	await page.getByTestId('queue-cancel-all').click()
+	await page.getByTestId('queue-cancel-all-confirm').click()
 
 	await expect(page.getByTestId('queue-paused-banner')).toBeHidden()
 	await expect(page.getByTestId('queue-pause-all')).toBeEnabled()

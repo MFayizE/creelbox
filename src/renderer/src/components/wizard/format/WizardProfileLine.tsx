@@ -124,7 +124,7 @@ export function WizardProfileLine(): ReactNode {
 							<PopoverTrigger
 								render={
 									<Button type="button" variant="outline" size="sm" className="min-w-0 max-w-64 gap-1.5" aria-label={t('wizard.url.profile.switchAria', {profileName: nameOf(activeProfile)})} data-testid="wizard-profile-trigger">
-										<ActiveIcon className="shrink-0 text-primary" aria-hidden />
+										<ActiveIcon className="shrink-0 text-selected-foreground" aria-hidden />
 										<span className="min-w-0 truncate">{nameOf(activeProfile)}</span>
 										<ChevronDown className="shrink-0 text-muted-foreground transition-transform duration-200 group-aria-expanded/button:rotate-180" aria-hidden />
 									</Button>

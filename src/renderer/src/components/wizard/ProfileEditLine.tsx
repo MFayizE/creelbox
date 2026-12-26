@@ -120,8 +120,8 @@ function UpdateProfileDialog({open, onOpenChange}: {open: boolean; onOpenChange:
 					{rows.map(row => (
 						<div key={row.area} className="grid gap-1 border-t border-border px-3.5 py-2.5 text-sm first:border-t-0" data-testid={`profile-diff-${row.area}`}>
 							<span className="font-semibold text-foreground">{t(DIFF_LABEL_KEYS[row.area])}</span>
-							{row.before ? <span className="text-muted-foreground line-through decoration-subtle-foreground/60">{row.before}</span> : null}
-							{row.after ? <span className="text-foreground">{row.after}</span> : null}
+							{row.before ? <del className="text-muted-foreground line-through decoration-subtle-foreground/60">{row.before}</del> : null}
+							{row.after ? <ins className="text-foreground no-underline">{row.after}</ins> : null}
 						</div>
 					))}
 				</Card>
@@ -174,7 +174,7 @@ export function ProfileEditLine(): ReactNode {
 		<>
 			{changed.length > 0 ? (
 				<div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="review-changed-bar">
-					<PenLine className="size-3.5 shrink-0 text-primary" aria-hidden />
+					<PenLine className="size-3.5 shrink-0 text-selected-foreground" aria-hidden />
 					<Hint label={t('wizard.review.changed', {profile: profileName, areas})} reveal>
 						<p className="min-w-0 flex-1 truncate">
 							<span className="font-semibold text-foreground">{t('wizard.review.changedFrom', {profile: profileName})}</span> {areas}

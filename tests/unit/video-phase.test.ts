@@ -123,6 +123,60 @@ const SPONSORBLOCK_API_ERROR: YtDlpResult = {
 	stderr: 'ERROR: Preprocessing: Unable to communicate with SponsorBlock API: HTTP Error 503: Service Unavailable'
 }
 
+describe('VideoPhase — a transfer that goes silent', () => {
+	let outputDir: string
+	beforeEach(async () => {
+		outputDir = await mkdtemp(join(tmpdir(), 'creelbox-stall-'))
+		vi.useFakeTimers({toFake: ['setInterval', 'clearInterval']})
+	})
+	afterEach(async () => {
+		vi.useRealTimers()
+		await rm(outputDir, {recursive: true, force: true})
+	})
+
+	// yt-dlp says `line`, then nothing more until it is stopped.
+	function silentAfter(line: string) {
+		const ctx = makeCtx(SUCCESS, {job: {...makeJob(), outputDir}, input: {...BASE_INPUT, outputDir}})
+		const spawned = Promise.withResolvers<void>()
+		ctx.safeConsume = text => {
+			if (text.includes('Destination')) ctx.active.mediaDownloadStarted = true
+		}
+		ctx.runMock.mockImplementation((_req, signal) => {
+			signal.onSpawn(Object.assign(new EventEmitter(), {pid: undefined, exitCode: null, signalCode: null}), outputDir)
+			signal.onStdout(line)
+			spawned.resolve()
+			return new Promise(resolve => signal.abortSignal.addEventListener('abort', () => resolve({kind: 'exit-error', exitCode: -1, errorKind: 'unknown', rawError: 'Cancelled', stdout: '', stderr: ''})))
+		})
+		return {ctx, spawned: spawned.promise}
+	}
+
+	it('fails as a connection failure that a retry continues from the kept partial files', async () => {
+		const {ctx, spawned} = silentAfter('[download] Destination: a.mp4\n')
+		const outcome = VideoPhase.run(ctx)
+		await spawned
+		const tempDir = ctx.active.tempDir ?? ''
+		await writeFile(join(tempDir, 'a.mp4.part'), 'bytes')
+		vi.advanceTimersByTime(120_000)
+
+		await expect(outcome).resolves.toMatchObject({kind: 'hard-failed', error: {kind: 'network'}, resumeContext: {kind: 'media-retry', tempDir, failureKind: 'network'}})
+		await expect(access(join(tempDir, 'a.mp4.part'))).resolves.toBeUndefined()
+		expect(ctx.runMock).toHaveBeenCalledOnce()
+	})
+
+	it('leaves a silent join of the finished files alone', async () => {
+		const {ctx, spawned} = silentAfter('[download] Destination: a.mp4\n[Merger] Merging formats into "a.mkv"\n')
+		const ended = vi.fn()
+		const outcome = VideoPhase.run(ctx).then(ended)
+		await spawned
+		vi.advanceTimersByTime(60 * 60_000)
+		await Promise.resolve()
+		expect(ended).not.toHaveBeenCalled()
+		ctx.active.cancelRequested = true
+		ctx.active.controller.abort()
+		await outcome
+	})
+})
+
 describe('VideoPhase', () => {
 	it('calls ytDlp.run with kind: media', async () => {
 		const ctx = makeCtx(SUCCESS)
@@ -386,15 +440,31 @@ describe('VideoPhase', () => {
 		}
 	})
 
-	it('SponsorBlock API failure → continues without failing the downloaded media', async () => {
-		const ctx = makeCtx(SPONSORBLOCK_API_ERROR, {input: {...BASE_INPUT, job: {...BASE_JOB, sponsorBlock: {mode: 'mark', categories: ['sponsor']}}}})
+	it('SponsorBlock API failure → hard-fails when no output file exists on disk', async () => {
+		const ctx = makeCtx(SPONSORBLOCK_API_ERROR, {mediaPath: '/nonexistent/creelbox-missing-file.mp4', input: {...BASE_INPUT, job: {...BASE_JOB, sponsorBlock: {mode: 'mark', categories: ['sponsor']}}}})
 
 		const outcome = await VideoPhase.run(ctx)
 
-		expect(outcome.kind).toBe('continue')
-		expect(ctx.runMock).toHaveBeenCalledTimes(1)
-		expect(ctx.runMock.mock.calls[0][0].sponsorBlock).toEqual({mode: 'mark', categories: ['sponsor']})
-		expect(ctx.emitStatus).not.toHaveBeenCalledWith('error', expect.any(String), expect.any(Object), expect.any(Object))
+		expect(outcome.kind).toBe('hard-failed')
+		expect(ctx.emitStatus).toHaveBeenCalledWith('error', expect.any(String), expect.any(Object), expect.any(Object))
+	})
+
+	it('SponsorBlock API failure → continues without failing when a real output file exists on disk', async () => {
+		const dir = await mkdtemp(join(tmpdir(), 'cb-sb-'))
+		try {
+			const mediaPath = join(dir, 'video.mp4')
+			await writeFile(mediaPath, 'video-bytes')
+			const ctx = makeCtx(SPONSORBLOCK_API_ERROR, {mediaPath, input: {...BASE_INPUT, job: {...BASE_JOB, sponsorBlock: {mode: 'mark', categories: ['sponsor']}}}})
+
+			const outcome = await VideoPhase.run(ctx)
+
+			expect(outcome.kind).toBe('continue')
+			expect(ctx.runMock).toHaveBeenCalledTimes(1)
+			expect(ctx.runMock.mock.calls[0][0].sponsorBlock).toEqual({mode: 'mark', categories: ['sponsor']})
+			expect(ctx.emitStatus).not.toHaveBeenCalledWith('error', expect.any(String), expect.any(Object), expect.any(Object))
+		} finally {
+			await rm(dir, {recursive: true, force: true})
+		}
 	})
 
 	it('SponsorBlock API failure with mode=off → hard-fails', async () => {
@@ -675,7 +745,8 @@ describe('VideoPhase — temp dir lifecycle (real fs)', () => {
 		const partFile = join(expectedTempDir, 'video.f137.webm.part')
 		await writeFile(partFile, 'partial-bytes')
 
-		const ctx = makeRealCtx({tempDir: expectedTempDir, mediaDownloadStarted: true, mediaComponentPaths: [partFile]}, EXIT_ERROR)
+		const drmError: YtDlpResult = {kind: 'exit-error', exitCode: 1, errorKind: 'drmProtected', rawError: 'DRM protected', stdout: '', stderr: ''}
+		const ctx = makeRealCtx({tempDir: expectedTempDir, mediaDownloadStarted: true, mediaComponentPaths: [partFile]}, drmError)
 		const outcome = await VideoPhase.run(ctx)
 		await ctx.active.disposables[Symbol.asyncDispose]()
 
@@ -711,7 +782,7 @@ describe('VideoPhase — signal callbacks', () => {
 	it('onSpawn → assigns process to active and registers SIGKILL disposable (no preemptive status)', async () => {
 		const fakeProc = Object.assign(new EventEmitter(), {kill: vi.fn()})
 		const runMock = vi.fn().mockImplementation(async (_req, signal) => {
-			signal?.onSpawn?.(fakeProc as never)
+			signal?.onSpawn?.(fakeProc)
 			return SUCCESS
 		})
 		const active = makeActive()

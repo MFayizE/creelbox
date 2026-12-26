@@ -3,6 +3,7 @@ import path from 'node:path'
 import {promisify} from 'node:util'
 import log from 'electron-log/main.js'
 import {firstExecutable, whereOnPath} from './BinaryProbe.js'
+import {windowsSystemTool} from '@main/utils/systemToolPath.js'
 import {ffmpegPairOnPath, type FfmpegPairPaths} from './ffmpegPairOnPath.js'
 
 const execFileAsync = promisify(execFile)
@@ -49,7 +50,7 @@ async function savedPathDirectories(): Promise<string[]> {
 	const values = await Promise.all(
 		PATH_REGISTRY_KEYS.map(async key => {
 			try {
-				const {stdout} = await execFileAsync('reg.exe', ['query', key, '/v', 'Path'], {timeout: 10_000, windowsHide: true})
+				const {stdout} = await execFileAsync(windowsSystemTool('reg.exe'), ['query', key, '/v', 'Path'], {timeout: 10_000, windowsHide: true})
 				return /^\s*Path\s+REG_(?:EXPAND_)?SZ\s+(.*)$/im.exec(stdout)?.[1]?.trim() ?? ''
 			} catch {
 				return ''

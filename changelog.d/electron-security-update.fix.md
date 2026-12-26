@@ -1,0 +1,1 @@
+Updated Electron to 45.8.2 and Node.js to 24.24.0 for published Chromium, Node, and OpenSSL security fixes, removed obsolete fast-uri and ip-address overrides, aligned js-yaml (4.3.3) and postcss (8.5.35) overrides with their direct pins, and extended check:pins to reject direct-pin vs override mismatches.

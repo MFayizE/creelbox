@@ -14,11 +14,11 @@ afterEach(async () => {
 	await fs.rm(root, {recursive: true, force: true})
 })
 
-// A lock owned by this (live) process is never stale, so a second caller polls.
-async function holdLiveLock(cacheKey: string): Promise<void> {
+// A lock owned by another live process (ppid) is never stale, so a second caller polls.
+async function holdLiveLock(cacheKey: string, pid: number = process.ppid, createdAt: string = new Date().toISOString()): Promise<void> {
 	const lockDir = path.join(root, 'locks', cacheKey)
 	await fs.mkdir(lockDir, {recursive: true})
-	await fs.writeFile(path.join(lockDir, 'owner.json'), JSON.stringify({pid: process.pid, createdAt: new Date().toISOString()}))
+	await fs.writeFile(path.join(lockDir, 'owner.json'), JSON.stringify({pid, createdAt}))
 }
 
 describe('withArtifactLock', () => {
@@ -59,5 +59,16 @@ describe('withArtifactLock', () => {
 		} finally {
 			await fs.chmod(locks, 0o700)
 		}
+	})
+
+	it('removes a stale lock carrying this process pid when this process does not hold it (M-066)', async () => {
+		await holdLiveLock('self-pid', process.pid)
+		await expect(withArtifactLock(root, 'self-pid', undefined, 1_000, () => Promise.resolve('acquired'))).resolves.toBe('acquired')
+	})
+
+	it('removes a lock whose timestamp is older than the maximum lock age even if its pid is alive (M-066)', async () => {
+		const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+		await holdLiveLock('aged-lock', process.ppid, twoHoursAgo)
+		await expect(withArtifactLock(root, 'aged-lock', undefined, 1_000, () => Promise.resolve('reclaimed'))).resolves.toBe('reclaimed')
 	})
 })

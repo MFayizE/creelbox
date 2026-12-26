@@ -15,7 +15,7 @@ export interface BannerCopy {
 	buttonKey?: BannerButtonKey
 }
 
-export function resolveAction(channel: InstallChannel, platform: NodeJS.Platform, homebrewAvailable = false, macSelfUpdateAvailable = false): Action {
+export function resolveAction(channel: InstallChannel, platform: NodeJS.Platform, homebrewAvailable = false, macSelfUpdateAvailable = false, appImageSelfUpdateAvailable = true): Action {
 	switch (channel) {
 		case 'scoop':
 			return {kind: 'command', cmd: 'scoop update creelbox', runnable: false}
@@ -29,7 +29,7 @@ export function resolveAction(channel: InstallChannel, platform: NodeJS.Platform
 		case 'tarball':
 			return {kind: 'download'}
 		case 'appimage':
-			return {kind: 'install'}
+			return appImageSelfUpdateAvailable ? {kind: 'install'} : {kind: 'download'}
 		case 'direct':
 			if (platform !== 'darwin') return {kind: 'install'}
 			if (macSelfUpdateAvailable) return {kind: 'install'}

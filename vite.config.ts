@@ -42,7 +42,7 @@ const I18N_COMPLETE_TESTS = 'tests/i18n-complete/**'
 
 // Every gate `bun run check` runs in parallel. `quality-gate` runs packages:check
 // only after all of them pass, because the package gates rebuild shared outputs.
-const QUALITY_GATES = ['check:static', 'check:shell', 'check:tooling-parity', 'check:tooling-contract', 'knip', 'check:loc', 'check:selection-parity', 'check:filename-parity', 'check:pins', 'check:i18n', 'check:changelog', 'test']
+const QUALITY_GATES = ['check:static', 'check:shell', 'check:tooling-parity', 'check:tooling-contract', 'knip', 'check:loc', 'check:selection-parity', 'check:shared-boundary', 'check:filename-parity', 'check:pins', 'check:i18n', 'check:changelog', 'test']
 // CI runs the unit tests in shards on their own runners (`ci.yml`), so its gates
 // job sets CHECK_TESTS_SEPARATELY and the gate leaves them out; locally they run.
 const CHECK_GATES = process.env.CHECK_TESTS_SEPARATELY === '1' ? QUALITY_GATES.filter(gate => gate !== 'test') : QUALITY_GATES
@@ -55,10 +55,11 @@ const STAGED_CHECK = `bash -lc 'set -e; fmt_args=(); lint_args=(); for f in "$@"
 
 export default defineConfig({
 	test: {
+		coverage: {provider: 'v8', reporter: ['text-summary', 'lcov'], include: ['src/main/services/**', 'src/shared/**']},
 		projects: [
-			{resolve: {alias: testAlias}, test: {name: 'node', globals: true, include: ['tests/**/*.test.ts'], exclude: [...configDefaults.exclude, I18N_COMPLETE_TESTS], environment: 'node', setupFiles: ['tests/setup.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}},
+			{resolve: {alias: testAlias}, test: {name: 'node', globals: true, include: ['tests/**/*.test.ts'], exclude: [...configDefaults.exclude, I18N_COMPLETE_TESTS], environment: 'node', setupFiles: ['tests/setup.node.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}},
 			{resolve: {alias: testAlias}, test: {name: 'jsdom', globals: true, include: ['tests/**/*.test.tsx'], exclude: [...configDefaults.exclude, I18N_COMPLETE_TESTS], environment: 'jsdom', setupFiles: ['tests/setup.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}},
-			{resolve: {alias: testAlias}, test: {name: 'i18n-complete', globals: true, include: [`${I18N_COMPLETE_TESTS}/*.test.{ts,tsx}`], environment: 'node', setupFiles: ['tests/setup.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}}
+			{resolve: {alias: testAlias}, test: {name: 'i18n-complete', globals: true, include: [`${I18N_COMPLETE_TESTS}/*.test.{ts,tsx}`], environment: 'node', setupFiles: ['tests/setup.node.ts'], testTimeout: TEST_TIMEOUT_MS, hookTimeout: TEST_TIMEOUT_MS}}
 		]
 	},
 	run: {tasks: {'quality-gate': {command: 'bun run packages:check', dependsOn: CHECK_GATES, cache: false}}},

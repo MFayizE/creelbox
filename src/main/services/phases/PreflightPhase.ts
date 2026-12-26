@@ -1,6 +1,7 @@
 import {STATUS_KEY} from '@shared/schemas.js'
-import {checkDiskSpace} from '@main/utils/diskSpace.js'
+import {checkDiskSpace, directorySizeBytes} from '@main/utils/diskSpace.js'
 import {checkWritableDirectory} from '@main/utils/writableDirectory.js'
+import {QueueResumeLifecycle} from '../download/QueueResumeLifecycle.js'
 import type {LocalizedError} from '@shared/types.js'
 import type {Phase, PhaseContext, PhaseOutcome} from './types.js'
 
@@ -23,17 +24,30 @@ export function PreflightPhase(expectedBytes: number | undefined): Phase {
 			const writable = await checkWritableDirectory(job.outputDir)
 			if (!writable.ok && !(writable.code !== undefined && DISK_FULL_CODES.has(writable.code))) {
 				const error: LocalizedError = {kind: 'outputNotWritable', raw: `${job.outputDir}: ${writable.error}`}
-				ctx.emitStatus('error', STATUS_KEY.outputNotWritable, {dir: job.outputDir}, error)
-				return {kind: 'hard-failed', error}
+				const resumeContext = QueueResumeLifecycle.buildResumeContext(ctx.active, error)
+				if (resumeContext) {
+					ctx.active.resumeContext = resumeContext
+					ctx.emitStatus('error', STATUS_KEY.outputNotWritable, {dir: job.outputDir}, error, resumeContext)
+				} else {
+					ctx.emitStatus('error', STATUS_KEY.outputNotWritable, {dir: job.outputDir}, error)
+				}
+				return {kind: 'hard-failed', error, resumeContext}
 			}
-			const check = await checkDiskSpace(job.outputDir, expectedBytes)
+			const existingBytes = ctx.active.suppliedTempDir ? await directorySizeBytes(ctx.active.suppliedTempDir) : 0
+			const check = await checkDiskSpace(job.outputDir, expectedBytes, undefined, undefined, existingBytes)
 			if (!check.ok) {
 				const requiredFmt = check.requiredBytes !== undefined ? formatGB(check.requiredBytes) : '—'
 				const freeFmt = check.freeBytes !== undefined ? formatGB(check.freeBytes) : '—'
 				const raw = check.error !== undefined ? `Cannot read disk space at ${job.outputDir}: ${check.error}` : `Need ${requiredFmt} free, only ${freeFmt} available`
 				const error: LocalizedError = {kind: 'outOfDiskSpace', raw}
-				ctx.emitStatus('error', STATUS_KEY.diskSpaceInsufficient, {required: requiredFmt, free: freeFmt}, error)
-				return {kind: 'hard-failed', error}
+				const resumeContext = QueueResumeLifecycle.buildResumeContext(ctx.active, error)
+				if (resumeContext) {
+					ctx.active.resumeContext = resumeContext
+					ctx.emitStatus('error', STATUS_KEY.diskSpaceInsufficient, {required: requiredFmt, free: freeFmt}, error, resumeContext)
+				} else {
+					ctx.emitStatus('error', STATUS_KEY.diskSpaceInsufficient, {required: requiredFmt, free: freeFmt}, error)
+				}
+				return {kind: 'hard-failed', error, resumeContext}
 			}
 			return {kind: 'continue'}
 		}

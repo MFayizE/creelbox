@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vite-plus/test'
 import type {MenuItemConstructorOptions} from 'electron'
 import type {MenuAction} from '@shared/menuSchemas.js'
 import {LANGUAGE_NATIVE_NAMES, SUPPORTED_LANGS} from '@shared/i18n/index.js'
-import {buildAppMenuTemplate, type AppMenuDeps} from '@main/appMenu.js'
+import {buildAppMenuTemplate, buildWinLinuxMenuTemplate, type AppMenuDeps} from '@main/appMenu.js'
 
 function makeDeps(overrides: Partial<AppMenuDeps> = {}): AppMenuDeps & {sent: MenuAction[]} {
 	const sent: MenuAction[] = []
@@ -115,5 +115,24 @@ describe('buildAppMenuTemplate', () => {
 		find(help, '«app.logs»').click?.({} as never, undefined, {})
 		find(help, '«app.saveDiagnostics»').click?.({} as never, undefined, {})
 		expect(deps.sent).toEqual([{kind: 'logs'}, {kind: 'diagnostics'}])
+	})
+
+	it('builds a minimal Windows/Linux menu with Edit, Zoom, and Ctrl+W closing Explore tab (M-241)', () => {
+		let closed = 0
+		const template = buildWinLinuxMenuTemplate({onCloseTab: () => void closed++})
+		const view = submenuOf(template, 'View')
+		const roles = view.map(item => item.role).filter(Boolean)
+		expect(roles).toContain('resetZoom')
+		expect(roles).toContain('zoomIn')
+		expect(roles).toContain('zoomOut')
+		expect(roles).not.toContain('reload')
+		expect(roles).not.toContain('forceReload')
+		expect(roles).not.toContain('toggleDevTools')
+		expect(roles).not.toContain('close')
+
+		const closeTab = view.find(item => item.accelerator === 'CommandOrControl+W')
+		expect(closeTab).toBeDefined()
+		closeTab?.click?.({} as never, undefined, {})
+		expect(closed).toBe(1)
 	})
 })

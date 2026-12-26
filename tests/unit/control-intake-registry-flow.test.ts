@@ -8,7 +8,7 @@ import {IntakeService} from '@main/intake/IntakeService.js'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
 import type {QueueRemovalReason} from '@main/services/download/queueMutation.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {defaultAppSettings} from '@shared/constants.js'
 import {ok, type Result} from '@shared/result.js'
 import type {ProbeError, ProbeResult, QueueItem} from '@shared/types.js'
@@ -30,7 +30,7 @@ class FakeDownloadService extends EventEmitter {
 }
 
 function wired(answer: () => Promise<Result<ProbeResult, ProbeError>>) {
-	const store = {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: true})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+	const store = createFakeQueueStore({schedulerPaused: true})
 	const queue = new QueueService(store, new FakeDownloadService() as unknown as DownloadService)
 	void queue.pauseAll()
 	let id = 0

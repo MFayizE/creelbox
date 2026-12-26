@@ -87,9 +87,10 @@ export async function settleWithExploreSession<R extends SignedInRun>(ctx: Phase
 	if ((await downloadEscalation(ctx, run, flow, scope))?.escalated === true) {
 		const stopped = interruptedOutcome(active)
 		if (stopped) return {kind: 'stopped', outcome: stopped}
-		// QueueService persists the job's auth on this status, synchronously,
-		// so the item is recorded as signed in before the signed-in spawn.
+		// QueueService persists the job's auth on this status; await the write
+		// so the item is on disk as signed in before the signed-in spawn.
 		ctx.emitStatus('download', STATUS_KEY.signingInWithExplore)
+		await ctx.flushPersist?.()
 		active.input = {...active.input, auth: 'exploreSession'}
 		const escalated = await runSignedIn()
 		if (escalated) return escalated
@@ -130,6 +131,7 @@ async function settleSiteDefault<R extends SignedInRun>(ctx: PhaseContext, run: 
 	const runAnonymous = async (runAnonymously: () => Promise<R>, failure: string): Promise<SignedInFlowResult<R>> => {
 		logger.info('Download failed signed in by its site’s default; one anonymous launch', {jobId: active.job.id, site, failure})
 		ctx.emitStatus('download', STATUS_KEY.retryingWithoutSignIn)
+		await ctx.flushPersist?.()
 		continueAnonymous(active)
 		const next = await runAnonymously()
 		const stopped = interruptedOutcome(active)

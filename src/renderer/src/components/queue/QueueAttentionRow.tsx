@@ -60,14 +60,14 @@ export function DownloadErrorGuidanceRow({columnsLength, item}: {columnsLength: 
 function ProbeErrorGuidance({item}: {item: QueueItem}): ReactNode {
 	const commonSettings = useAppStore(state => state.settings?.common)
 	const exploreSignedIn = useAppStore(state => state.exploreView?.signedIn ?? null)
-	const {retryQuickDownloadRow, retryQuickDownloadRowWithCookies, openCookiesSettings, openExploreSignIn, signInWithExploreThenRetry, retryWithExploreSignIn} = useAppStore.getState()
+	const {retryRow, retryQuickDownloadRowWithCookies, openCookiesSettings, openExploreSignIn, signInWithExploreThenRetry, retryWithExploreSignIn} = useAppStore.getState()
 	const experience = placeholderErrorExperience(rowProbeError(item.error, item.auth), item.url, commonSettings, exploreSignedIn)
 	return (
 		<QuickDownloadErrorAlert
 			experience={experience}
 			message={formatLocalizedError(item.error)}
 			url={item.url}
-			onRetry={() => void retryQuickDownloadRow(item.id)}
+			onRetry={() => void retryRow(item.id)}
 			onEnableCookiesAndRetry={() => void retryQuickDownloadRowWithCookies(item.id)}
 			onOpenCookiesSettings={openCookiesSettings}
 			onSignInWithExplore={openExploreSignIn}

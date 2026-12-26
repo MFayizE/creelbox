@@ -1,0 +1,1 @@
+Tool update checks now refuse invalid signatures, oversized responses, and older rollback indexes without falling back to unsigned sources, and time out quickly when a verified local index is already available. Publishing a fork-signed runtime index awaits the offline signing key setup.

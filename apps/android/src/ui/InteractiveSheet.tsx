@@ -6,7 +6,7 @@ import {classifyEngineError, messageOf} from '../bridge/errorClassification.js'
 import {BottomSheet} from './BottomSheet.js'
 import {probeFailure} from './errorGuidance.js'
 import {formatName} from './formatName.js'
-import {formatDuration, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
+import {formatDuration, formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
 
 export interface InteractiveQueueSelection {
 	urls: string[]
@@ -27,6 +27,19 @@ interface InteractiveSheetProps {
 	renderError: (error: LocalizedError, onRetry: () => void) => ReactNode
 	onClose: () => void
 	onQueue: (selection: InteractiveQueueSelection) => void
+}
+
+export function resolveEnglishSubtitleLangs(probeResult: ProbeResult | null): string[] {
+	if (!probeResult || probeResult.kind !== 'video') return ['en']
+	const keys = [...Object.keys(probeResult.subtitles ?? {}), ...Object.keys(probeResult.automaticCaptions ?? {})]
+	if (keys.length === 0) return ['en']
+	const exact = keys.find(k => k.toLowerCase() === 'en')
+	if (exact) return [exact]
+	const regional = keys.find(k => k.toLowerCase().startsWith('en-'))
+	if (regional) return [regional]
+	const iso3 = keys.find(k => k.toLowerCase() === 'eng')
+	if (iso3) return [iso3]
+	return ['en']
 }
 
 export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt, defaultTier, defaultAudioOnly, renderError, onClose, onQueue}: InteractiveSheetProps): ReactNode {
@@ -159,12 +172,12 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 				tier,
 				audioOnly,
 				opt,
-				subtitleLangs: subs ? ['en'] : []
+				subtitleLangs: subs ? resolveEnglishSubtitleLangs(probeResult) : []
 			})
 		} else {
 			const targetUrl = scopeMode === 'video' && isMixedVideoAndPlaylistUrl(url) ? stripPlaylistParam(url) : url
 			const singleEntry = probeResult?.kind === 'video' ? [{url: targetUrl, title: probeResult.title, thumbnail: probeResult.thumbnail}] : undefined
-			onQueue({urls: [targetUrl], entries: singleEntry, tier, audioOnly, opt, subtitleLangs: subs ? ['en'] : []})
+			onQueue({urls: [targetUrl], entries: singleEntry, tier, audioOnly, opt, subtitleLangs: subs ? resolveEnglishSubtitleLangs(probeResult) : []})
 		}
 	}
 
@@ -199,11 +212,11 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 		>
 			{isMixed ? (
 				<div className="cb-chips">
-					<button type="button" className={`cb-chip${scopeMode === 'playlist' ? ' active' : ''}`} onClick={() => setScopeMode('playlist')}>
+					<button type="button" aria-pressed={scopeMode === 'playlist'} className={`cb-chip${scopeMode === 'playlist' ? ' active' : ''}`} onClick={() => setScopeMode('playlist')}>
 						<ListVideo size={14} aria-hidden />
 						<span>Entire playlist</span>
 					</button>
-					<button type="button" className={`cb-chip${scopeMode === 'video' ? ' active' : ''}`} onClick={() => setScopeMode('video')}>
+					<button type="button" aria-pressed={scopeMode === 'video'} className={`cb-chip${scopeMode === 'video' ? ' active' : ''}`} onClick={() => setScopeMode('video')}>
 						<span>This video only</span>
 					</button>
 				</div>
@@ -224,14 +237,14 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 					{/* Step navigation pills */}
 					<div className="cb-chips">
 						{isPlaylist ? (
-							<button type="button" className={`cb-chip${step === 'videos' ? ' active' : ''}`} onClick={() => setStep('videos')}>
+							<button type="button" aria-pressed={step === 'videos'} className={`cb-chip${step === 'videos' ? ' active' : ''}`} onClick={() => setStep('videos')}>
 								1. Videos ({selectedEntries.length}/{playlistEntries.length})
 							</button>
 						) : null}
-						<button type="button" className={`cb-chip${step === 'format' ? ' active' : ''}`} onClick={() => setStep('format')}>
+						<button type="button" aria-pressed={step === 'format'} className={`cb-chip${step === 'format' ? ' active' : ''}`} onClick={() => setStep('format')}>
 							{isPlaylist ? '2. Format' : '1. Format'}
 						</button>
-						<button type="button" className={`cb-chip${step === 'review' ? ' active' : ''}`} onClick={() => setStep('review')}>
+						<button type="button" aria-pressed={step === 'review'} className={`cb-chip${step === 'review' ? ' active' : ''}`} onClick={() => setStep('review')}>
 							{isPlaylist ? '3. Review' : '2. Review'}
 						</button>
 					</div>
@@ -246,9 +259,24 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 										<div style={{fontSize: '12px', color: 'var(--fg-2)'}}>
 											{selectedEntries.length} of {playlistEntries.length} selected · {probeResult.extractorKey}
 										</div>
+										{'truncated' in probeResult && probeResult.truncated === true ? (
+											<div role="status" style={{fontSize: '12px', color: 'var(--acc-fg)', fontWeight: 600, marginTop: '2px'}}>
+												{formatPlaylistTruncationNotice(playlistEntries.length, 'totalCount' in probeResult && typeof probeResult.totalCount === 'number' ? probeResult.totalCount : undefined)}
+											</div>
+										) : null}
 									</div>
 									<div style={{display: 'flex', gap: '6px', flexShrink: 0}}>
-										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => setSelectedIds(new Set(playlistEntries.map(e => e.id)))}>
+										<button
+											type="button"
+											className="cb-btn-tonal cb-btn-sm"
+											onClick={() =>
+												setSelectedIds(prev => {
+													const next = new Set(prev)
+													for (const entry of filteredEntries) next.add(entry.id)
+													return next
+												})
+											}
+										>
 											All
 										</button>
 										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => setSelectedIds(new Set())}>
@@ -267,6 +295,14 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 							</div>
 
 							<div style={{display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '340px', overflowY: 'auto', paddingRight: '2px'}}>
+								{filteredEntries.length === 0 ? (
+									<div className="cb-empty" style={{padding: '16px'}}>
+										<span style={{fontSize: '13px', color: 'var(--fg-2)'}}>No videos match &ldquo;{filterText.trim()}&rdquo;.</span>
+										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => setFilterText('')}>
+											Clear filter
+										</button>
+									</div>
+								) : null}
 								{filteredEntries.map((entry, idx) => {
 									const checked = selectedIds.has(entry.id)
 									const dur = formatDuration(entry.duration)
@@ -308,9 +344,9 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 									<div className="cb-sec-row">
 										<span>Codec</span>
 									</div>
-									<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
+									<div role="group" aria-label="Codec" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
 										<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'best' ? ' on' : ''}`} onClick={() => setOpt('best')}>
-											Best (AV1/VP9)
+											Best quality
 										</button>
 										<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'tv' ? ' on' : ''}`} onClick={() => setOpt('tv')}>
 											Smart TV H.264
@@ -322,7 +358,7 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 							<div className="cb-sec-row">
 								<span>Resolution</span>
 							</div>
-							<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
+							<div role="group" aria-label="Resolution" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
 								{(
 									[
 										['best', 'Best quality', false],

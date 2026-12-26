@@ -10,6 +10,7 @@ import {ffmpegPackageCacheKey, normalizeRuntimeExecutablePath} from '@shared/run
 import {ffmpegPackageEntrySchema} from '@shared/runtimeBinarySchemas.js'
 import type {FfmpegPackageEntry} from '@shared/types.js'
 import {abortError, ArtifactMaterializeError, downloadErrorToArtifactError, pathInside, withArtifactLock} from './ArtifactInstall.js'
+import {renameWithRetry} from './renameWithRetry.js'
 import {downloadArtifactToCache, readCachedArtifact, removeCachedArtifact, type CachedArtifactResult, type DownloadProgressCallback} from './BinaryDownloader.js'
 
 export interface FfmpegPackageMaterializeOptions {
@@ -115,7 +116,7 @@ export class FfmpegPackageMaterializer {
 				// Only reached when the directory failed validation, so nothing
 				// can be running from it.
 				await fsPromises.rm(rootDir, {recursive: true, force: true})
-				await fsPromises.rename(stageDir, rootDir)
+				await renameWithRetry(stageDir, rootDir)
 			} catch (err) {
 				if (err instanceof ArtifactMaterializeError) throw err
 				if (options.signal?.aborted) throw abortError(options.signal)

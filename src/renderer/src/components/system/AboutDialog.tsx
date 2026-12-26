@@ -12,6 +12,11 @@ import appIcon from '../../assets/App-icon-HQ.png'
 
 const GITHUB_URL = 'https://github.com/MFayizE/creelbox'
 const NOTICES_URL = 'https://github.com/MFayizE/creelbox/blob/main/THIRD_PARTY_NOTICES.txt'
+const LICENSE_URL = 'https://github.com/MFayizE/creelbox/blob/main/LICENSE'
+
+function sourceTagUrl(): string {
+	return `${GITHUB_URL}/tree/v${window.appVersion}`
+}
 
 function openExternalUrl(url: string): void {
 	void window.appApi.shell.openExternal(url)
@@ -60,10 +65,20 @@ export function AboutDialog(): ReactNode {
 
 				<div className="flex flex-col items-center gap-2 text-xs text-muted-foreground">
 					<span>{t('about.licenseLine')}</span>
-					<Button type="button" variant="link" size="inline" onClick={() => openExternalUrl(NOTICES_URL)} className="text-muted-foreground underline hover:text-foreground" data-testid="about-link-notices">
-						{t('about.thirdPartyNotices')}
-						<ExternalLink className="size-3" aria-hidden />
-					</Button>
+					<div className="flex flex-wrap items-center justify-center gap-3">
+						<Button type="button" variant="link" size="inline" onClick={() => openExternalUrl(LICENSE_URL)} className="text-muted-foreground underline hover:text-foreground" data-testid="about-link-license">
+							{t('about.licenseLink')}
+							<ExternalLink className="size-3" aria-hidden />
+						</Button>
+						<Button type="button" variant="link" size="inline" onClick={() => openExternalUrl(NOTICES_URL)} className="text-muted-foreground underline hover:text-foreground" data-testid="about-link-notices">
+							{t('about.thirdPartyNotices')}
+							<ExternalLink className="size-3" aria-hidden />
+						</Button>
+						<Button type="button" variant="link" size="inline" onClick={() => openExternalUrl(sourceTagUrl())} className="text-muted-foreground underline hover:text-foreground" data-testid="about-link-source">
+							{t('about.sourceCodeLink', {version: window.appVersion})}
+							<ExternalLink className="size-3" aria-hidden />
+						</Button>
+					</div>
 				</div>
 			</DialogContent>
 		</Dialog>

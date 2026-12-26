@@ -44,11 +44,7 @@ describe('workflow concurrency', () => {
 		expect(group).toBe(`\${{ github.workflow }}-\${{ github.event_name }}-\${{ github.ref }}${PER_COMMIT_GROUP_SUFFIX}`)
 	})
 
-	it('leaves the publish workflows serialized and never cancelled', () => {
-		// The npm and runtime-binary publish workflows targeted accounts this fork
-		// does not own and were removed, so no workflow here is exempt.
-		for (const file of [] as string[]) {
-			expect(workflowConcurrency(file)?.['cancel-in-progress']).toBe(false)
-		}
+	it('leaves the publish workflows serialized and never cancelled (M-315)', () => {
+		expect(workflowConcurrency('release.yml')).toEqual({group: 'release', 'cancel-in-progress': false})
 	})
 })

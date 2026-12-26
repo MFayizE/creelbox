@@ -136,7 +136,7 @@ export function ProfilePickerMenu({align = 'end', onClose, onPickProfile, onEdit
 			// Preserve the measured grid while the menu animates closed.
 			keepMounted
 			sideOffset={10}
-			className={cn(SURFACE, WIDTH[panel.layout], 'max-h-[calc(100vh-6rem)] overflow-y-auto before:absolute before:-top-2 before:size-4 before:rotate-45 before:border-s before:border-t before:border-border-strong before:bg-popover', align === 'end' ? 'before:right-8' : 'before:left-8')}
+			className={cn(SURFACE, WIDTH[panel.layout], 'max-h-[calc(100vh-6rem)] overflow-y-auto before:absolute before:-top-2 before:size-4 before:rotate-45 before:border-s before:border-t before:border-border-strong before:bg-popover', align === 'end' ? 'before:end-8' : 'before:start-8')}
 			data-testid={`${panel.testIdPrefix}-profile-menu`}
 		>
 			<ProfilePickerPanel {...panel} titleId={titleId} descriptionId={descriptionId} onPickProfile={closing(onPickProfile)} onEditProfile={closing(onEditProfile)} onNewProfile={closing(onNewProfile)} onManageProfiles={onManageProfiles ? closing(onManageProfiles) : undefined} />

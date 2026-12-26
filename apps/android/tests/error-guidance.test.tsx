@@ -168,11 +168,13 @@ describe('what kind of failure it is', () => {
 	it.each([
 		['cancelled', {status: 'cancelled', error: null}],
 		['timeout', {status: 'paused-active', error: null}],
-		['item_changed', {status: 'error', error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}}]
+		['item_changed', {status: 'error', error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}}],
+		['outOfDiskSpace', {status: 'error', error: {kind: 'outOfDiskSpace', raw: 'Not enough free space on this phone.'}}],
+		['low_storage', {status: 'error', error: {kind: 'outOfDiskSpace', raw: 'Not enough free space on this phone.'}}]
 	])('a download that ended with %s keeps its own outcome', async (code, expected) => {
 		installAndroidBridge()
 		// The text alone would name another reason.
-		engine.startDownload.mockResolvedValue({ok: false, code, message: 'HTTP Error 429'})
+		engine.startDownload.mockResolvedValue({ok: false, code, message: code === 'outOfDiskSpace' || code === 'low_storage' ? 'Not enough free space on this phone.' : 'HTTP Error 429'})
 		await window.appApi.queue.cmd.add([row('one')])
 		await waitFor(async () => {
 			const res = await window.appApi.queue.cmd.getSnapshot()
@@ -292,6 +294,17 @@ describe('what the user is told', () => {
 		fireEvent.click(await screen.findByRole('button', {name: /Downloads/i}))
 		fireEvent.click(await screen.findByRole('button', {name: /Open details for clip/i}))
 		expect((await screen.findByRole('alert')).textContent).toBe(SOURCE_ITEM_MISSING_MESSAGE)
+	})
+
+	it('a low-storage failure shows calm human copy without leaking internal paths', async () => {
+		localStorage.setItem(QUEUE_KEY, JSON.stringify([row('clip', {status: 'error', finishedAt: '2026-12-01T00:00:00.000Z', error: {kind: 'outOfDiskSpace', raw: 'No space left at /data/user/0/com.creelbox.app/files/staging/clip'}})]))
+		installAndroidBridge()
+		render(<AndroidApp />)
+		fireEvent.click(await screen.findByRole('button', {name: /Downloads/i}))
+		fireEvent.click(await screen.findByRole('button', {name: /Open details for clip/i}))
+		const notice = await screen.findByRole('alert')
+		expect(notice.textContent).toMatch(/not enough free space/i)
+		expect(notice.textContent).not.toContain('/data/user/0')
 	})
 
 	it('a shared playlist that cannot be read says so, and can be tried again', async () => {

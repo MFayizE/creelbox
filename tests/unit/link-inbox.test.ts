@@ -154,7 +154,7 @@ describe('LinkInbox with a delivery waiting on the clipboard', () => {
 		const inbox = new LinkInbox(fakeLog())
 		const sent: string[] = []
 		const pendingReads: (() => void)[] = []
-		const window: LinkWindow = {isDestroyed: () => false, isMinimized: () => false, isVisible: () => true, restore: vi.fn(), show: vi.fn(), focus: vi.fn(), sendLink: url => sent.push(url)}
+		const window: LinkWindow = {isDestroyed: () => false, isMinimized: () => false, restore: vi.fn(), show: vi.fn(), focus: vi.fn(), sendLink: url => sent.push(url)}
 		const clipboard = {ignoreCurrentClipboard: () => new Promise<void>(resolve => pendingReads.push(resolve))}
 		inbox.attach({deliver: createLinkDelivery({window, clipboard, headless: false})})
 		inbox.rendererReady()
@@ -209,7 +209,7 @@ describe('LinkInbox with a delivery waiting on the clipboard', () => {
 		let destroyed = false
 		let release!: () => void
 		const sendLink = vi.fn()
-		const window: LinkWindow = {isDestroyed: () => destroyed, isMinimized: () => false, isVisible: () => true, restore: vi.fn(), show: vi.fn(), focus: vi.fn(), sendLink}
+		const window: LinkWindow = {isDestroyed: () => destroyed, isMinimized: () => false, restore: vi.fn(), show: vi.fn(), focus: vi.fn(), sendLink}
 		inbox.attach({deliver: createLinkDelivery({window, clipboard: {ignoreCurrentClipboard: () => new Promise<void>(resolve => (release = resolve))}, headless: false})})
 		inbox.rendererReady()
 		inbox.receive(buildCreelboxLink(FIRST), 'open-url')
@@ -223,13 +223,13 @@ describe('LinkInbox with a delivery waiting on the clipboard', () => {
 })
 
 describe('createLinkDelivery', () => {
-	function fakeWindow(state: {visible?: boolean; minimized?: boolean; destroyed?: boolean} = {}): LinkWindow & {calls: string[]} {
+	function fakeWindow(state: {minimized?: boolean; destroyed?: boolean} = {}): LinkWindow & {calls: string[]} {
 		const calls: string[] = []
-		return {calls, isDestroyed: () => state.destroyed ?? false, isMinimized: () => state.minimized ?? false, isVisible: () => state.visible ?? true, restore: () => calls.push('restore'), show: () => calls.push('show'), focus: () => calls.push('focus'), sendLink: url => calls.push(`send ${url}`)}
+		return {calls, isDestroyed: () => state.destroyed ?? false, isMinimized: () => state.minimized ?? false, restore: () => calls.push('restore'), show: () => calls.push('show'), focus: () => calls.push('focus'), sendLink: url => calls.push(`send ${url}`)}
 	}
 
 	it('marks the clipboard seen before the window comes forward, then sends the link', async () => {
-		const window = fakeWindow({minimized: true, visible: false})
+		const window = fakeWindow({minimized: true})
 		const clipboard = {
 			ignoreCurrentClipboard: vi.fn(() => {
 				window.calls.push('ignore clipboard')
@@ -240,10 +240,10 @@ describe('createLinkDelivery', () => {
 		expect(window.calls).toEqual(['ignore clipboard', 'restore', 'show', 'focus', `send ${FIRST}`])
 	})
 
-	it('never shows a headless window', async () => {
-		const window = fakeWindow({visible: false})
+	it('never shows or focuses a headless window', async () => {
+		const window = fakeWindow()
 		await createLinkDelivery({window, clipboard: {ignoreCurrentClipboard: () => Promise.resolve()}, headless: true})(FIRST, () => true)
-		expect(window.calls).toEqual(['focus', `send ${FIRST}`])
+		expect(window.calls).toEqual([`send ${FIRST}`])
 	})
 
 	it('does nothing once the window is gone', async () => {

@@ -29,6 +29,8 @@ describe('initialize', () => {
 		for (let before = -1; before !== writes.length;) {
 			before = writes.length
 			await Promise.all(writes)
+			await Promise.resolve()
+			await Promise.resolve()
 		}
 	}
 

@@ -49,6 +49,7 @@ export class TrayManager {
 		this.tray = new Tray(icon)
 		this.tray.setToolTip(mainT(this.languageRef.current, 'tray.tooltip'))
 		this.tray.on('click', () => this.toggleWindow())
+		this.tray.on('balloon-click', () => this.showWindow())
 
 		this.queueService.on('updated', this.onQueueUpdated)
 		this.queueService.on('added', this.onQueueAdded)
@@ -57,14 +58,26 @@ export class TrayManager {
 		this.rebuildMenu()
 	}
 
+	showWindow(): void {
+		if (this.mainWindow.isDestroyed()) return
+		if (this.mainWindow.isMinimized?.()) this.mainWindow.restore()
+		this.mainWindow.show()
+		this.mainWindow.focus()
+	}
+
 	toggleWindow(): void {
 		if (this.mainWindow.isDestroyed()) return
 		if (this.mainWindow.isVisible()) {
 			this.mainWindow.hide()
 		} else {
-			this.mainWindow.show()
-			this.mainWindow.focus()
+			this.showWindow()
 		}
+	}
+
+	refreshLanguage(): void {
+		if (!this.tray || this.tray.isDestroyed()) return
+		this.tray.setToolTip(mainT(this.languageRef.current, 'tray.tooltip'))
+		this.rebuildMenu()
 	}
 
 	// The "Download from clipboard" tray item only appears while the global
@@ -124,7 +137,7 @@ export class TrayManager {
 
 		const {hotkeyTrigger} = this
 		const hotkeyItem = hotkeyTrigger && this.hotkeyUsable ? {label: mainT(lang, 'tray.menu.downloadFromClipboard'), click: () => void hotkeyTrigger.handleTrigger()} : null
-		const menu = Menu.buildFromTemplate([{label: statusLabel, enabled: false}, {type: 'separator'}, ...(hotkeyItem ? [hotkeyItem] : []), {label: mainT(lang, 'tray.menu.open'), click: () => this.toggleWindow()}, {type: 'separator'}, {label: mainT(lang, 'tray.menu.quit'), click: () => this.onQuit()}])
+		const menu = Menu.buildFromTemplate([{label: statusLabel, enabled: false}, {type: 'separator'}, ...(hotkeyItem ? [hotkeyItem] : []), {label: mainT(lang, 'tray.menu.open'), click: () => this.showWindow()}, {type: 'separator'}, {label: mainT(lang, 'tray.menu.quit'), click: () => this.onQuit()}])
 		this.tray.setContextMenu(menu)
 	}
 }

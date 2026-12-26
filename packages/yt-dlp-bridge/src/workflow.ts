@@ -26,7 +26,9 @@ export interface NetworkPacing {
 export interface DownloadRetryPolicy {
 	retries: number
 	fragmentRetries: number
-	retrySleep: string
+	// One `--retry-sleep` value per kind of retry: `http` waits between retries
+	// of a direct file, `fragment` between those of a stream in pieces.
+	retrySleep: string | readonly string[]
 	// Seconds. yt-dlp's own default is 20s per connect, which is what makes an
 	// unreachable host expensive; setting it explicitly keeps the worst-case
 	// stall a property of this policy rather than of the yt-dlp version.
@@ -193,12 +195,16 @@ export const DEFAULT_PLAYLIST_PROBE_LIMIT = 100
 // yt-dlp's own default when `--socket-timeout` is not passed. Named so the
 // planner never has to encode a bare number for a policy that omits it.
 export const DEFAULT_SOCKET_TIMEOUT_SECONDS = 20
-export const DEFAULT_DOWNLOAD_RETRY_POLICY: DownloadRetryPolicy = {retries: 20, fragmentRetries: 20, retrySleep: 'fragment:exp=1:20', socketTimeout: DEFAULT_SOCKET_TIMEOUT_SECONDS}
+export const DEFAULT_DOWNLOAD_RETRY_POLICY: DownloadRetryPolicy = {retries: 20, fragmentRetries: 20, retrySleep: ['fragment:exp=1:20', 'http:exp=1:20'], socketTimeout: DEFAULT_SOCKET_TIMEOUT_SECONDS}
 // Budget for an attempt that replays a `--load-info-json` plan. Those format
 // URLs were minted at probe time and are pinned to one CDN edge host, so if the
 // host is unreachable every retry fails identically — the retries buy nothing
 // and the caller's re-extraction fallback is the only recovery that can work.
-// Fail fast into it: 4 connect attempts x 15s = ~60s, against 21 x 20s = ~7min.
+// Fail fast into it: 7 connect attempts and the waits between them (1 + 2 + 4 +
+// 8 + 16 + 20s) take ~50s when the host refuses and ~2.5min when it stays
+// silent, against ~5.5min and ~12.5min with the default budget. Six retries
+// and not fewer: a connection that is gone for some seconds, as when a VPN or a
+// router reconnects, must not end a transfer that has no fallback any more.
 //
 // Only the connect-level levers are cut. Fragment retries keep the default
 // budget because they are what carries a run that is already moving bytes: the
@@ -207,7 +213,7 @@ export const DEFAULT_DOWNLOAD_RETRY_POLICY: DownloadRetryPolicy = {retries: 20, 
 // resilient as before. A progressive (non-fragmented) transfer that dies mid-
 // stream still spends the reduced `retries`, and recovers through `--continue`
 // on the next attempt rather than through this budget.
-export const INFO_JSON_DOWNLOAD_RETRY_POLICY: DownloadRetryPolicy = {retries: 3, fragmentRetries: DEFAULT_DOWNLOAD_RETRY_POLICY.fragmentRetries, retrySleep: DEFAULT_DOWNLOAD_RETRY_POLICY.retrySleep, socketTimeout: 15}
+export const INFO_JSON_DOWNLOAD_RETRY_POLICY: DownloadRetryPolicy = {retries: 6, fragmentRetries: DEFAULT_DOWNLOAD_RETRY_POLICY.fragmentRetries, retrySleep: DEFAULT_DOWNLOAD_RETRY_POLICY.retrySleep, socketTimeout: 15}
 export const DEFAULT_SLEEP_SUBTITLES_SECONDS = 3
 export const EMBED_SUBTITLE_CONTAINER_EXT = 'mkv'
 
@@ -349,8 +355,7 @@ function planCallerMediaWorkflow(input: CallerMediaWorkflowInput, options: Workf
 			String(retryPolicy.retries),
 			'--fragment-retries',
 			String(retryPolicy.fragmentRetries),
-			'--retry-sleep',
-			retryPolicy.retrySleep,
+			...[retryPolicy.retrySleep].flat().flatMap(value => ['--retry-sleep', value]),
 			'--socket-timeout',
 			String(retryPolicy.socketTimeout ?? DEFAULT_SOCKET_TIMEOUT_SECONDS),
 			'--abort-on-unavailable-fragments'

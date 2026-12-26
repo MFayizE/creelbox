@@ -41,6 +41,35 @@ function subtitleSummary(item: QueueItem, none: string): string {
 	return names.length === 0 ? none : names.join(', ')
 }
 
+function withDisambiguatedTemplate(template: string): string {
+	const match = / \((\d+)\)$/.exec(template)
+	if (match) return `${template.slice(0, match.index)} (${Number(match[1]) + 1})`
+	return `${template} (2)`
+}
+
+function copyWithNewName(item: QueueItem): QueueItem | null {
+	if (item.job.kind === 'unresolved' || !('filenameTemplate' in item.job) || typeof item.job.filenameTemplate !== 'string') return null
+	const filenameTemplate = withDisambiguatedTemplate(item.job.filenameTemplate)
+	return {
+		...item,
+		id: crypto.randomUUID(),
+		status: 'pending',
+		progressPercent: 0,
+		progressDetail: null,
+		lastStatus: null,
+		error: null,
+		addedAt: new Date().toISOString(),
+		finishedAt: null,
+		tempDir: undefined,
+		lastJobId: undefined,
+		resumeContext: undefined,
+		retryCount: 0,
+		retryAt: undefined,
+		artifacts: [],
+		job: {...item.job, filenameTemplate}
+	}
+}
+
 function sponsorBlockSummary(item: QueueItem, off: string): string | null {
 	if (item.job.kind === 'unresolved' || !('sponsorBlock' in item.job) || !item.job.sponsorBlock) return null
 	const block = item.job.sponsorBlock
@@ -61,7 +90,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 		onTabChange?.(next)
 	}
 	const openItemFolder = useAppStore(state => state.openItemFolder)
-	const retryQueueItem = useAppStore(state => state.retryQueueItem)
+	const retryRow = useAppStore(state => state.retryRow)
 	const speedBps = useAppStore(useShallow(state => (item ? (selectItemTransfer(state, item.id)?.speedBps ?? 0) : 0)))
 	const {copied, markCopied} = useCopyFeedback(COPIED_MS)
 
@@ -98,7 +127,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 					{/* A failed download leads with the answer to it; anything else
 					    leads with where it was saved. */}
 					{item.status === 'error' ? (
-						<Button type="button" variant="glow" size="default" className="flex-1 font-bold" onClick={() => void retryQueueItem(item.id)} data-testid="queue-inspector-retry">
+						<Button type="button" variant="glow" size="default" className="flex-1 font-bold" onClick={() => void retryRow(item.id)} data-testid="queue-inspector-retry">
 							<RotateCcw aria-hidden />
 							{t('queue.item.retry')}
 						</Button>
@@ -162,12 +191,33 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 					<p className="m-0 text-caption font-bold text-destructive uppercase">{t('queue.inspector.errorTitle')}</p>
 					<p className="m-0 text-sm leading-snug text-foreground">{formatLocalizedError(item.error) || t('queue.item.defaultError')}</p>
 					<span className="flex flex-wrap items-center gap-2">
-						<Button type="button" variant="glow" size="sm" onClick={() => void retryQueueItem(item.id)} data-testid="queue-inspector-error-retry">
+						<Button type="button" variant="glow" size="sm" onClick={() => void retryRow(item.id)} data-testid="queue-inspector-error-retry">
 							<RotateCcw aria-hidden />
 							{t('queue.inspector.retryNow')}
 						</Button>
 						<Button type="button" variant="outline" size="sm" onClick={() => setTab('logs')} data-testid="queue-inspector-inspect-logs">
 							{t('queue.inspector.inspectLogs')}
+						</Button>
+					</span>
+				</div>
+			) : null}
+
+			{tab === 'details' && item.status === 'done' && item.lastStatus?.params?.alreadyDownloaded === 1 ? (
+				<div className="mb-3.5 flex flex-col gap-2 rounded-deck-control border border-warning/35 bg-warning/10 p-3" data-testid="queue-inspector-already-downloaded">
+					<p className="m-0 text-caption font-bold text-warning uppercase">{t('queue.inspector.alreadyDownloaded')}</p>
+					<p className="m-0 text-sm leading-snug text-foreground">{t('queue.inspector.alreadyDownloadedDescription')}</p>
+					<span className="flex flex-wrap items-center gap-2">
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => {
+								const next = copyWithNewName(item)
+								if (next) void window.appApi?.queue.cmd.add([next])
+							}}
+							data-testid="queue-save-under-another-name"
+						>
+							{t('queue.inspector.saveUnderAnotherName')}
 						</Button>
 					</span>
 				</div>

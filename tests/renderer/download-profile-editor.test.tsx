@@ -303,7 +303,7 @@ describe('DownloadProfileEditor', () => {
 		fireEvent.click(await screen.findByRole('button', {name: 'Remove English'}))
 		expect(await screen.findByText('Choose at least one language, or turn subtitle downloads off.')).toBeInTheDocument()
 		expect(screen.getByTestId('profiles-editor-tab-subtitles')).toHaveAttribute('data-invalid', 'true')
-		expect(screen.getByRole('button', {name: 'Save profile'})).toBeDisabled()
+		expect(screen.getByRole('button', {name: 'Save profile'})).toHaveAttribute('aria-disabled', 'true')
 
 		fireEvent.input(screen.getByLabelText('Languages'), {target: {value: 'uk'}, inputType: 'insertText'})
 		fireEvent.click(await screen.findByTestId('profiles-editor-subtitle-language-option-uk'))
@@ -403,6 +403,32 @@ describe('DownloadProfileEditor', () => {
 		await waitFor(() => {
 			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({media: {kind: 'audio-only', audio: {format: 'wav'}}}))
 		})
+	})
+
+	it.each(['mp3', 'm4a', 'opus'] as const)('saves a %s profile left at Best quality with 320 kbps', async format => {
+		const onSave = vi.fn<(saved: DownloadProfile) => void>()
+		render(<DownloadProfileEditor initialProfile={BUILTIN_DOWNLOAD_PROFILES.find(item => item.id === 'audio-only')} open onOpenChange={() => undefined} onSave={onSave} />)
+
+		fireEvent.click(await screen.findByTestId('profiles-editor-audio-format'))
+		fireEvent.click(await screen.findByTestId(`profiles-editor-audio-format-option-${format}`))
+		expect(screen.getByTestId('profiles-editor-audio-quality')).toHaveTextContent('Best quality')
+		fireEvent.click(screen.getByRole('button', {name: 'Save profile'}))
+
+		await waitFor(() => expect(onSave).toHaveBeenCalled())
+		expect(onSave.mock.calls[0]?.[0].media).toEqual({kind: 'audio-only', audio: {format, bitrateKbps: 320}})
+	})
+
+	it('shows a stored 256 kbps and keeps it when another field is edited', async () => {
+		const stored: DownloadProfile = {...BUILTIN_DOWNLOAD_PROFILES.find(item => item.id === 'audio-only')!, id: 'custom-mp3', name: 'Music', media: {kind: 'audio-only', audio: {format: 'mp3', bitrateKbps: 256}}}
+		const onSave = vi.fn<(saved: DownloadProfile) => void>()
+		render(<DownloadProfileEditor initialProfile={stored} open onOpenChange={() => undefined} onSave={onSave} />)
+
+		expect(await screen.findByTestId('profiles-editor-audio-quality')).toHaveTextContent('Up to 256K')
+		fireEvent.change(screen.getByTestId('profiles-editor-name'), {target: {value: 'Road music'}})
+		fireEvent.click(screen.getByRole('button', {name: 'Save profile'}))
+
+		await waitFor(() => expect(onSave).toHaveBeenCalled())
+		expect(onSave.mock.calls[0]?.[0]).toMatchObject({name: 'Road music', media: {kind: 'audio-only', audio: {format: 'mp3', bitrateKbps: 256}}})
 	})
 
 	it('offers thumbnail embedding only for media that can hold cover art, and saves it', async () => {
@@ -648,7 +674,7 @@ describe('DownloadProfileEditor', () => {
 			fireEvent.click(save)
 
 			expect(onSave).toHaveBeenCalledTimes(1)
-			await waitFor(() => expect(save).toBeDisabled())
+			await waitFor(() => expect(save).toHaveAttribute('aria-disabled', 'true'))
 
 			rejectSave(new Error('write failed'))
 

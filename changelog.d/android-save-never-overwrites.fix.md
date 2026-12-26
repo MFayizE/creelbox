@@ -1,0 +1,1 @@
+On Android, saving downloads now numbers colliding filenames instead of overwriting existing files on Android 8 and 9, removes newly created partial destination files if copying fails, keeps staged downloads intact when saving media fails, maps uncommon media and subtitle container MIME types accurately, and reuses existing subfolders regardless of letter casing.

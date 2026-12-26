@@ -22,6 +22,19 @@ import {RUNTIME_BINARY_INDEX_FILE_NAME, RUNTIME_BINARY_INDEX_PUBLIC_KEY_PEM, RUN
 
 const defaultLogger = log.scope('runtime-binary-index')
 
+const MAX_RUNTIME_INDEX_BYTES = 1024 * 1024
+const MAX_RUNTIME_SIGNATURE_BYTES = 16 * 1024
+const FAST_REMOTE_INDEX_TIMEOUT_MS = 3_000
+
+type RemoteFetchResult = {kind: 'ok'; index: RuntimeBinaryIndex; raw: string; signature: string} | {kind: 'rejected'} | {kind: 'unreachable'}
+
+class RemoteIndexRejectedError extends Error {
+	constructor(message: string) {
+		super(message)
+		this.name = 'RemoteIndexRejectedError'
+	}
+}
+
 type FetchText = (url: string, signal?: AbortSignal) => Promise<string>
 type LogFields = Record<string, unknown>
 
@@ -189,8 +202,9 @@ export class RuntimeBinaryIndexService implements RuntimeBinaryIndexProvider {
 	private async loadFresh(signal?: AbortSignal): Promise<LoadedIndexes> {
 		const [previous, local] = await Promise.all([this.readLastKnownGood(), this.readLocal()])
 		if (local) return this.selectIndexes({primary: local.index, fallbacks: [previous?.index, this.bundledIndex].filter((index): index is RuntimeBinaryIndex => Boolean(index)), source: 'local'})
-		const remote = await this.fetchRemote(signal)
-		if (remote) {
+		const remoteSignal = previous ? (signal ? AbortSignal.any([signal, AbortSignal.timeout(FAST_REMOTE_INDEX_TIMEOUT_MS)]) : AbortSignal.timeout(FAST_REMOTE_INDEX_TIMEOUT_MS)) : signal
+		const remote = await this.fetchRemote(remoteSignal, previous?.index ?? null)
+		if (remote.kind === 'ok') {
 			try {
 				await this.writeLastKnownGood(remote.raw, remote.signature)
 				this.logger.info('Persisted last-known-good runtime binary index', {manifestDir: this.manifestDir, generatedAt: remote.index.generatedAt, entryCount: remote.index.entries.length})
@@ -199,11 +213,16 @@ export class RuntimeBinaryIndexService implements RuntimeBinaryIndexProvider {
 			}
 			return this.selectIndexes({primary: remote.index, fallbacks: [previous?.index, this.bundledIndex].filter((index): index is RuntimeBinaryIndex => Boolean(index)), source: 'remote'})
 		}
+		if (remote.kind === 'rejected') {
+			// Fail closed: an invalid signature, oversized body, or rollback must never drop to the unsigned source.
+			if (previous) return this.selectIndexes({primary: previous.index, fallbacks: [this.bundledIndex], source: 'last-known-good'})
+			return this.selectIndexes({primary: this.bundledIndex, fallbacks: [], source: 'bundled'})
+		}
 		// No signed index reached us. Rather than sit on the build this app
 		// shipped with until it stops working, take yt-dlp's own latest release,
 		// which is pinned to the checksums that release publishes.
 		const fallbackPrimary = previous?.index ?? this.bundledIndex
-		const upstream = await this.upstream.load(pinnedYtDlpVersion(fallbackPrimary), signal)
+		const upstream = await this.upstream.load(pinnedYtDlpVersion(fallbackPrimary), remoteSignal)
 		if (upstream) return this.selectIndexes({primary: upstream, fallbacks: [fallbackPrimary, this.bundledIndex].filter(unique), source: 'upstream'})
 		if (previous) return this.selectIndexes({primary: previous.index, fallbacks: [this.bundledIndex], source: 'last-known-good'})
 		return this.selectIndexes({primary: this.bundledIndex, fallbacks: [], source: 'bundled'})
@@ -219,18 +238,27 @@ export class RuntimeBinaryIndexService implements RuntimeBinaryIndexProvider {
 		return loaded
 	}
 
-	private async fetchRemote(signal?: AbortSignal): Promise<{index: RuntimeBinaryIndex; raw: string; signature: string} | null> {
-		if (!this.remoteIndexUrl || !this.remoteSignatureUrl) return null
+	private async fetchRemote(signal: AbortSignal | undefined, previous: RuntimeBinaryIndex | null): Promise<RemoteFetchResult> {
+		if (!this.remoteIndexUrl || !this.remoteSignatureUrl) return {kind: 'unreachable'}
 		const startedAt = Date.now()
 		try {
 			const [raw, signature] = await Promise.all([this.fetchText(this.remoteIndexUrl, signal), this.fetchText(this.remoteSignatureUrl, signal)])
-			if (!verifyRuntimeBinaryIndexSignature(raw, signature, this.publicKeyPem)) throw new Error('Runtime binary index signature verification failed')
+			if (Buffer.byteLength(raw, 'utf8') > MAX_RUNTIME_INDEX_BYTES) throw new RemoteIndexRejectedError('Runtime binary index exceeded maximum size (1 MB)')
+			if (Buffer.byteLength(signature, 'utf8') > MAX_RUNTIME_SIGNATURE_BYTES) throw new RemoteIndexRejectedError('Runtime binary index signature exceeded maximum size')
+			if (!verifyRuntimeBinaryIndexSignature(raw, signature, this.publicKeyPem)) throw new RemoteIndexRejectedError('Runtime binary index signature verification failed')
 			const index = parseSignedIndex(raw, 'remote', this.logger)
+			if (previous) {
+				const nextTime = Date.parse(index.generatedAt)
+				const prevTime = Date.parse(previous.generatedAt)
+				if (Number.isFinite(nextTime) && Number.isFinite(prevTime) && nextTime < prevTime) {
+					throw new RemoteIndexRejectedError('Runtime binary index rollback refused')
+				}
+			}
 			this.logger.info('Remote runtime binary index verified', {indexUrl: this.remoteIndexUrl, signatureUrl: this.remoteSignatureUrl, sourceRepo: repoFromGitHubUrl(this.remoteIndexUrl), generatedAt: index.generatedAt, entryCount: index.entries.length, elapsedMs: Date.now() - startedAt})
-			return {index, raw, signature}
+			return {kind: 'ok', index, raw, signature}
 		} catch (err) {
 			this.logger.warn('Remote runtime binary index unavailable', {indexUrl: this.remoteIndexUrl, signatureUrl: this.remoteSignatureUrl, sourceRepo: repoFromGitHubUrl(this.remoteIndexUrl), error: err instanceof Error ? err.message : String(err)})
-			return null
+			return err instanceof RemoteIndexRejectedError ? {kind: 'rejected'} : {kind: 'unreachable'}
 		}
 	}
 

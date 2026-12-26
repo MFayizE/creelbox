@@ -27,12 +27,12 @@ function EmptyMedia({className, variant = 'default', ...props}: React.ComponentP
 	return <div data-slot="empty-icon" data-variant={variant} className={cn(emptyMediaVariants({variant, className}))} {...props} />
 }
 
-function EmptyTitle({className, ...props}: React.ComponentProps<'div'>): ReactNode {
-	return <div data-slot="empty-title" className={cn('font-heading text-sm font-medium tracking-tight', className)} {...props} />
+function EmptyTitle({as: Tag = 'div', className, ...props}: React.ComponentProps<'div'> & {as?: 'div' | 'h1' | 'h2' | 'h3' | 'h4'}): ReactNode {
+	return <Tag data-slot="empty-title" className={cn('font-heading text-sm font-medium tracking-tight', className)} {...props} />
 }
 
 function EmptyDescription({className, ...props}: React.ComponentProps<'p'>): ReactNode {
-	return <p data-slot="empty-description" className={cn('text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary', className)} {...props} />
+	return <p data-slot="empty-description" className={cn('text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-selected-foreground', className)} {...props} />
 }
 
 function EmptyContent({className, ...props}: React.ComponentProps<'div'>): ReactNode {

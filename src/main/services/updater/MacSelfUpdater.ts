@@ -1,7 +1,7 @@
 import {execFile} from 'node:child_process'
 import {createHash, timingSafeEqual} from 'node:crypto'
 import {constants as fsConstants, createWriteStream} from 'node:fs'
-import {access, mkdtemp, readdir, rename, rm} from 'node:fs/promises'
+import {access, mkdtemp, readdir, readFile, rename, rm} from 'node:fs/promises'
 import http, {type IncomingMessage} from 'node:http'
 import https from 'node:https'
 import os from 'node:os'
@@ -22,7 +22,7 @@ const TRANSLOCATED_PREFIXES = ['/Volumes/', '/private/var/folders/', '/tmp/'] as
 
 const macUpdateFileSchema = z.object({url: z.string().min(1), sha512: z.string().min(1), size: z.number().positive().optional()})
 
-export const macUpdateInfoSchema = z.object({version: z.string().min(1), files: z.array(macUpdateFileSchema).min(1)})
+export const macUpdateInfoSchema = z.object({version: z.string().min(1), files: z.array(macUpdateFileSchema).min(1), minimumSystemVersion: z.string().min(1).optional()})
 
 export type MacUpdateFile = z.infer<typeof macUpdateFileSchema>
 
@@ -61,8 +61,50 @@ export function selectMacZipFile(files: readonly MacUpdateFile[], arch: string =
 	})
 	if (zips.length === 0) return null
 	const isArm64File = (file: MacUpdateFile): boolean => file.url.toLowerCase().includes('arm64')
-	if (arch === 'arm64') return zips.find(isArm64File) ?? zips[0] ?? null
-	return zips.find(file => !isArm64File(file)) ?? zips[0] ?? null
+	if (arch === 'arm64') return zips.find(isArm64File) ?? null
+	return zips.find(file => !isArm64File(file)) ?? null
+}
+
+/** Stages the unpacked bundle beside the target `.app` so `rename()` never crosses volumes (EXDEV). */
+export function resolveMacUpdateStagingParent(bundlePath: string): string {
+	return path.posix.dirname(bundlePath)
+}
+
+/** Extracts `LSMinimumSystemVersion` from a macOS `Info.plist` XML string, or null if absent. */
+export function parseInfoPlistMinimumSystemVersion(plistXml: string): string | null {
+	const match = /<key>\s*LSMinimumSystemVersion\s*<\/key>\s*<string>\s*([^<\s]+)\s*<\/string>/i.exec(plistXml)
+	return match?.[1] ?? null
+}
+
+function parseVersionParts(version: string): number[] | null {
+	const trimmed = version.trim()
+	if (!/^\d+(?:\.\d+)*$/.test(trimmed)) return null
+	return trimmed.split('.').map(part => Number.parseInt(part, 10))
+}
+
+/** True when `currentVersion` is at least `minimumVersion` (e.g. `13.6` >= `13.0`). */
+export function isMacOsVersionSupported(currentVersion: string, minimumVersion: string): boolean {
+	const current = parseVersionParts(currentVersion)
+	const minimum = parseVersionParts(minimumVersion)
+	if (!current || !minimum) return true
+	const length = Math.max(current.length, minimum.length)
+	for (let i = 0; i < length; i++) {
+		const a = current[i] ?? 0
+		const b = minimum[i] ?? 0
+		if (a !== b) return a > b
+	}
+	return true
+}
+
+function currentMacOsVersion(): string | null {
+	if (typeof process.getSystemVersion === 'function') {
+		const sys = process.getSystemVersion()
+		if (parseVersionParts(sys)) return sys
+	}
+	const release = os.release()
+	const major = Number.parseInt(release.split('.')[0] ?? '', 10)
+	if (Number.isFinite(major) && major >= 20) return `${major - 9}.0`
+	return null
 }
 
 /** Builds the verified HTTPS (or loopback test feed) download URL for a macOS ZIP asset. */
@@ -88,7 +130,7 @@ async function isArm64AppleSilicon(): Promise<boolean> {
 	if (process.arch === 'arm64') return true
 	if (process.platform !== 'darwin') return false
 	try {
-		const {stdout} = await execFileAsync('sysctl', ['-n', 'sysctl.proc_translated'])
+		const {stdout} = await execFileAsync('/usr/sbin/sysctl', ['-n', 'sysctl.proc_translated'])
 		return stdout.trim() === '1'
 	} catch {
 		return false
@@ -175,6 +217,7 @@ export interface MacSelfUpdateOptions {
 	feed: UpdateFeed
 	updateInfo: unknown
 	execPath?: string
+	macOsVersion?: string
 	onProgress?: (progress: UpdateProgressPayload) => void
 }
 
@@ -182,10 +225,14 @@ export interface MacSelfUpdateOptions {
  * Downloads, SHA-512 verifies, unpacks, and atomically replaces the running
  * `.app` bundle on macOS direct installs so updates complete without a browser download.
  */
-export async function installMacZipUpdate({feed, updateInfo, execPath = process.execPath, onProgress}: MacSelfUpdateOptions): Promise<void> {
+export async function installMacZipUpdate({feed, updateInfo, execPath = process.execPath, macOsVersion, onProgress}: MacSelfUpdateOptions): Promise<void> {
 	const parsed = macUpdateInfoSchema.safeParse(updateInfo)
 	if (!parsed.success) {
 		throw new Error('Release metadata did not provide macOS update files.')
+	}
+	const hostMacOs = macOsVersion ?? currentMacOsVersion()
+	if (hostMacOs && parsed.data.minimumSystemVersion && !isMacOsVersionSupported(hostMacOs, parsed.data.minimumSystemVersion)) {
+		throw new Error(`Creelbox ${parsed.data.version} requires macOS ${parsed.data.minimumSystemVersion} or later (this Mac runs ${hostMacOs}).`)
 	}
 	const bundlePath = resolveMacAppBundlePath(execPath)
 	if (!bundlePath || !(await canSelfUpdateMacBundle(execPath, 'darwin'))) {
@@ -199,7 +246,7 @@ export async function installMacZipUpdate({feed, updateInfo, execPath = process.
 	}
 
 	const zipUrl = resolveMacZipUrl(feed, parsed.data.version, zipFile.url)
-	const stagingDir = await mkdtemp(path.join(os.tmpdir(), 'creelbox-mac-update-'))
+	const stagingDir = await mkdtemp(path.join(resolveMacUpdateStagingParent(bundlePath), '.creelbox-mac-update-'))
 	const archivePath = path.join(stagingDir, 'update.zip')
 	const unpackDir = path.join(stagingDir, 'unpacked')
 	const backupPath = `${bundlePath}.bak-${Date.now()}`
@@ -208,9 +255,16 @@ export async function installMacZipUpdate({feed, updateInfo, execPath = process.
 		logger.info('Downloading macOS update bundle', {version: parsed.data.version, arch, url: zipUrl})
 		await downloadAndVerifyZip(zipUrl, archivePath, zipFile.sha512, zipFile.size, onProgress)
 
-		await execFileAsync('ditto', ['-xk', archivePath, unpackDir], {timeout: 120_000})
+		await execFileAsync('/usr/bin/ditto', ['-xk', archivePath, unpackDir], {timeout: 120_000})
 		const stagedApp = await findExtractedBundle(unpackDir, path.basename(bundlePath))
-		await execFileAsync('xattr', ['-dr', 'com.apple.quarantine', stagedApp]).catch(() => undefined)
+		if (hostMacOs) {
+			const plistXml = await readFile(path.join(stagedApp, 'Contents', 'Info.plist'), 'utf8').catch(() => '')
+			const minFromPlist = parseInfoPlistMinimumSystemVersion(plistXml)
+			if (minFromPlist && !isMacOsVersionSupported(hostMacOs, minFromPlist)) {
+				throw new Error(`Creelbox ${parsed.data.version} requires macOS ${minFromPlist} or later (this Mac runs ${hostMacOs}).`)
+			}
+		}
+		await execFileAsync('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', stagedApp]).catch(() => undefined)
 
 		await rename(bundlePath, backupPath)
 		try {

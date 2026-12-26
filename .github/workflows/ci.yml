@@ -29,6 +29,7 @@ jobs:
 
   # Every gate of `bun run check` except the unit tests, which run below.
   gates:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     env:
       CHECK_TESTS_SEPARATELY: '1'
@@ -53,6 +54,7 @@ jobs:
         run: bun run check
 
   test:
+    timeout-minutes: 20
     name: test (linux ${{ matrix.shard }})
     runs-on: ubuntu-latest
     strategy:
@@ -83,10 +85,12 @@ jobs:
   # is invisible there: path separators, CRLF checkouts, and shell shims that
   # spawn without a shell on POSIX but not on Windows. Everyone working on this
   # repo develops on macOS or Linux, so without a Windows leg those regressions
-  # reach contributors before they reach CI. Only the test suite: the rest of
-  # the gate (formatting, tooling parity, i18n catalogs, package packing) is
+  # reach contributors before they reach CI. Only the test suite and the
+  # filename parity check, which writes real files: the rest of the gate
+  # (formatting, tooling parity, i18n catalogs, package packing) is
   # platform-independent and already covered above.
   test-windows:
+    timeout-minutes: 30
     name: test (windows ${{ matrix.shard }})
     runs-on: windows-latest
     strategy:
@@ -113,9 +117,23 @@ jobs:
       - name: Test
         run: bun run test --shard=${{ matrix.shard }}
 
+      # Once, not per shard. With CI set, it fails when Python or yt-dlp is missing.
+      - name: Check filename parity
+        if: matrix.shard == '1/2'
+        run: bun run check:filename-parity
+
+      # Package-level tests on Windows (M-150).
+      - name: Run workspace package tests on Windows
+        if: matrix.shard == '1/2'
+        run: |
+          bun run errors:build
+          bun run --filter ytdlp-errors test
+          bun run --filter yt-dlp-bridge test
+
   # The required context: passes only when every part above passed, so a
   # skipped or cancelled part fails it too.
   check:
+    timeout-minutes: 15
     name: check
     if: always()
     needs: [gates, test, test-windows]

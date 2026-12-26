@@ -59,13 +59,35 @@ describe('toNetscapeJar', () => {
 		expect(jar).not.toContain('evil')
 	})
 
-	it("keeps every cookie but Google's and YouTube's account cookies in another site's jar", () => {
-		const jar = toNetscapeJar([base, {...base, domain: '.google.com', name: 'SID'}, {...base, domain: '.google.co.uk', name: 'NID'}, {...base, domain: '.vimeo.com', name: 'vuid'}, {...base, domain: '.vimeocdn.com', name: 'cdn'}], {kind: 'web', host: 'vimeo.com'})
-		expect(jar.split('\n').filter(Boolean)).toHaveLength(3)
+	it('keeps only the link host and its sister domains in a site jar (M-037, M-041, OD-013 default a)', () => {
+		const jar = toNetscapeJar([base, {...base, domain: '.google.com', name: 'SID'}, {...base, domain: '.google.co.uk', name: 'NID'}, {...base, domain: '.instagram.com', name: 'sessionid'}, {...base, domain: '.x.com', name: 'auth_token'}, {...base, domain: '.vimeo.com', name: 'vuid'}], {kind: 'web', host: 'vimeo.com'})
+		expect(jar.split('\n').filter(Boolean)).toHaveLength(2)
 		expect(jar).not.toContain('google')
 		expect(jar).not.toContain('youtube')
+		expect(jar).not.toContain('instagram')
+		expect(jar).not.toContain('auth_token')
 		expect(jar).toContain('\tvuid\t')
-		expect(jar).toContain('\tcdn\t')
+
+		// Sister domains share cookies (twitter.com ↔ x.com, instagr.am ↔ instagram.com).
+		const twitterJar = toNetscapeJar(
+			[
+				{...base, domain: '.x.com', name: 'auth_token'},
+				{...base, domain: '.vimeo.com', name: 'vuid'}
+			],
+			{kind: 'web', host: 'twitter.com'}
+		)
+		expect(twitterJar).toContain('\tauth_token\t')
+		expect(twitterJar).not.toContain('\tvuid\t')
+
+		const igJar = toNetscapeJar(
+			[
+				{...base, domain: '.instagram.com', name: 'sessionid'},
+				{...base, domain: '.x.com', name: 'auth_token'}
+			],
+			{kind: 'web', host: 'instagr.am'}
+		)
+		expect(igJar).toContain('\tsessionid\t')
+		expect(igJar).not.toContain('\tauth_token\t')
 	})
 
 	it('drops a cookie whose domain carries a control character, even one ending in the allowed domain', () => {

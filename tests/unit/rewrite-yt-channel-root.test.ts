@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {describe, expect, it} from 'vite-plus/test'
-import {rewriteYouTubeChannelRoot, isMixedYouTubeUrl} from '@shared/intake/urlIntake.js'
+import {rewriteYouTubeChannelRoot, isMixedYouTubeUrl, stripYouTubeVideosTab} from '@shared/intake/urlIntake.js'
 
 describe('rewriteYouTubeChannelRoot — appends /videos to bare channel-root URLs', () => {
 	it('rewrites /@handle → /@handle/videos', () => {
@@ -68,5 +68,21 @@ describe('isMixedYouTubeUrl — delegates to UrlIntent mixed classification', ()
 	it('returns false for malformed URL', () => {
 		expect(isMixedYouTubeUrl('not a url')).toBe(false)
 		expect(isMixedYouTubeUrl('')).toBe(false)
+	})
+})
+
+describe('stripYouTubeVideosTab — fallback for channels without a Videos tab (M-055)', () => {
+	it('strips /videos from a YouTube channel URL', () => {
+		expect(stripYouTubeVideosTab('https://www.youtube.com/@shortsOnly/videos')).toBe('https://www.youtube.com/@shortsOnly')
+		expect(stripYouTubeVideosTab('https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv/videos')).toBe('https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv')
+		expect(stripYouTubeVideosTab('https://www.youtube.com/c/CustomName/videos')).toBe('https://www.youtube.com/c/CustomName')
+		expect(stripYouTubeVideosTab('https://www.youtube.com/user/OldName/videos')).toBe('https://www.youtube.com/user/OldName')
+	})
+
+	it('returns null for non-videos-tab or non-YouTube URLs', () => {
+		expect(stripYouTubeVideosTab('https://www.youtube.com/@handle/shorts')).toBeNull()
+		expect(stripYouTubeVideosTab('https://www.youtube.com/@handle')).toBeNull()
+		expect(stripYouTubeVideosTab('https://www.youtube.com/watch?v=abc')).toBeNull()
+		expect(stripYouTubeVideosTab('https://vimeo.com/channels/foo/videos')).toBeNull()
 	})
 })

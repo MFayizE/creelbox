@@ -1,0 +1,1 @@
+Losing the connection no longer turns every waiting download into a failed one: the queue waits, tells you, and goes on by itself once the connection is back. A download that goes silent is now stopped and can be retried from where it was, and paused or failed downloads no longer keep the next one from starting.

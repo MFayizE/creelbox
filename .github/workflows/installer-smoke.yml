@@ -15,7 +15,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
+  workflow_call:
   # The pinned FFmpeg package was scanned when it was approved, so a new
   # Defender verdict can only come from Microsoft's classifier changing its mind
   # about binaries that passed before. Nothing in the repo changes to trigger
@@ -43,6 +43,7 @@ jobs:
   # Skips this suite on a change that cannot affect it; see
   # .github/actions/app-changes for what counts.
   changes:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -51,7 +52,7 @@ jobs:
     outputs:
       run: ${{ steps.changes.outputs.run }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/actions
@@ -61,15 +62,16 @@ jobs:
           scope: installer
 
   build:
+    timeout-minutes: 45
     name: Build Windows installer
     needs: changes
     if: ${{ needs.changes.outputs.run == 'true' }}
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -111,16 +113,18 @@ jobs:
         id: defender-ffmpeg
         shell: pwsh
         continue-on-error: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        env:
+          FFMPEG_DIR: ${{ steps.ffmpeg-package.outputs.dir }}
         run: >-
           ./scripts/test-binaries/scan-windows-defender.ps1
-          -Path "${{ steps.ffmpeg-package.outputs.dir }}"
+          -Path "$env:FFMPEG_DIR"
           -Require ffmpeg.exe,ffprobe.exe
       - name: Surface an advisory Defender failure on tags
         if: ${{ startsWith(github.ref, 'refs/tags/v') && (steps.defender.outcome == 'failure' || steps.defender-ffmpeg.outcome == 'failure') }}
         shell: bash
         run: |
           echo "::warning::Windows Defender flagged the packed output or the pinned FFmpeg package for ${GITHUB_REF_NAME}. The release was NOT blocked. Verify the binaries; if FFmpeg is flagged, approve a clean package (dev-docs/ffmpeg-packages.md)."
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer
           path: |
@@ -132,11 +136,12 @@ jobs:
           retention-days: 7
 
   cold-smoke:
+    timeout-minutes: 30
     name: Cold-state install
     needs: build
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: installer
           path: ./installer
@@ -264,7 +269,7 @@ jobs:
 
       - name: Upload crash dumps + analysis
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: crash-dump-cold
           path: ${{ runner.temp }}/CrashDumps/
@@ -272,7 +277,7 @@ jobs:
 
       - name: Upload runtime smoke logs
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtime-smoke-logs
           path: |
@@ -283,11 +288,12 @@ jobs:
           retention-days: 7
 
   cycle-smoke:
+    timeout-minutes: 30
     name: 1x install/uninstall cycle
     needs: build
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: installer
           path: ./installer
@@ -315,7 +321,7 @@ jobs:
 
       - name: Upload crash dumps on failure
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: crash-dump-cycle
           path: ${{ runner.temp }}/CrashDumps/
@@ -324,12 +330,13 @@ jobs:
   # The required check: passes only when the filter ran and, if the suite had
   # to run, every job above passed (see .github/actions/suite-gate).
   gate:
+    timeout-minutes: 5
     name: Windows installer gate
     needs: [changes, build, cold-smoke, cycle-smoke]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: .github/actions
@@ -340,13 +347,14 @@ jobs:
           run: ${{ needs.changes.outputs.run }}
 
   registry-latest-gate:
+    timeout-minutes: 10
     name: electron-builder dist-tag advisory
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - name: Compare installed electron-builder vs registry latest
@@ -362,36 +370,41 @@ jobs:
           fi
 
   publish-windows:
+    timeout-minutes: 15
     # Uploads Windows artifacts (Setup + Portable + blockmap + latest.yml) to
-    # the GitHub Release. Only runs on tag pushes, only after smoke is green.
-    # Creates a draft release if one doesn't exist yet (idempotent — a parallel
-    # mac/linux dist:release call may also create the draft, whichever wins is
-    # fine).
+    # the GitHub Release draft when called by release.yml on a v* tag push,
+    # only after smoke is green (M-002 step b).
     name: Publish Windows artifacts to release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_call' && startsWith(github.ref, 'refs/tags/v')
     needs: [cold-smoke, cycle-smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: installer
           path: ./dist
-      - name: Ensure draft release exists, then upload
+      - name: Record Windows build-time checksums
+        run: |
+          set -euo pipefail
+          mkdir -p checksums
+          (cd dist && sha256sum Creelbox-win-x64-Setup.exe Creelbox-win-x64-Portable.exe > ../checksums/windows.sha256)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-checksums-windows
+          path: checksums/windows.sha256
+          if-no-files-found: error
+      - name: Verify draft release and upload Windows artifacts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Create draft if missing (idempotent: ignore "already exists" error)
-          if ! gh release view "${{ github.ref_name }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release create "${{ github.ref_name }}" \
-              --repo "${{ github.repository }}" \
-              --draft \
-              --title "${{ github.ref_name }}" \
-              --notes ""
-          fi
-          # Upload all Windows artifacts; --clobber overwrites if a stale build
-          # already uploaded them. Include channel manifests (latest.yml / beta.yml).
+          set -euo pipefail
+          bash scripts/assert-draft-release.sh "${{ github.ref_name }}" "${{ github.repository }}"
           shopt -s nullglob
           ymls=(./dist/*.yml)
           if [ ${#ymls[@]} -eq 0 ]; then

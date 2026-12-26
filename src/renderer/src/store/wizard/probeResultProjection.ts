@@ -11,7 +11,7 @@ import {resolveActiveDownloadProfile} from '@shared/downloadProfiles.js'
 import {classifyBulkUrlIntent, deriveUrlIntentLabel, extractUrlIntentYouTubeVideoId, isObviousSingleUrlIntent} from '@shared/urlIntent.js'
 import type {AppState, BulkCappedList, WizardStep} from '../types.js'
 import type {BulkMetadataTarget} from './bulkMetadataHydration.js'
-import {profilePatch, snapshotPatch, wizardSnapshot} from './wizardProfileState.js'
+import {profilePatch, snapshotPatch, wizardChangedAreas, wizardSnapshot} from './wizardProfileState.js'
 import type {WizardSettingsSnapshot} from './profileApplication.js'
 import {preferredNativeAudioId} from '@shared/nativeAudioPreference.js'
 import {urlStartSeconds} from '@shared/videoPart.js'
@@ -70,7 +70,7 @@ export function projectProbeStart(state: AppState, url: string, playlistMode: Pr
 			wizardFormats: [],
 			wizardFormatSelection: EMPTY_FORMAT_SELECTION,
 			wizardSilencedAudio: null,
-			wizardFormatsDegraded: null,
+			wizardFormatsDegraded: sameRun ? state.wizardFormatsDegraded : null,
 			wizardSubtitles: {},
 			wizardAutomaticCaptions: {},
 			// The picked languages are the user's; the probe that lands keeps or
@@ -127,7 +127,8 @@ export function projectVideoProbeResult(probe: Extract<ProbeResult, {kind: 'vide
 	const keepEdits = !firstProbe && state.wizardProfile !== null
 	const profile = keepEdits && state.wizardProfile ? state.wizardProfile : resolveActiveDownloadProfile(state.settings?.profiles).profile
 	const applied = profilePatch(profile, {...state, ...probeFields})
-	const selection = keepEdits ? {...applied, ...snapshotPatch(keptSelection(wizardSnapshot(state), probe, state))} : applied
+	const refreshAutoFormat = keepEdits && state.wizardFormatsDegraded !== null && !wizardChangedAreas(state).includes('format')
+	const selection = keepEdits ? {...applied, ...snapshotPatch(keptSelection(wizardSnapshot(state), probe, state, refreshAutoFormat ? applied.wizardProfileBaseline : undefined))} : applied
 	return {
 		wizardStep: 'formats',
 		wizardMode: 'single',
@@ -164,7 +165,14 @@ export function projectVideoProbeResult(probe: Extract<ProbeResult, {kind: 'vide
 // The user's picks, checked one by one against the new probe: the media kind
 // stays, a stream the probe no longer offers is replaced by the closest valid
 // one, and only subtitle languages it still has are kept.
-function keptSelection(kept: WizardSettingsSnapshot, probe: Extract<ProbeResult, {kind: 'video'}>, state: AppState): WizardSettingsSnapshot {
+// When `refreshedFormat` is given (retry after a degraded probe with no manual
+// format edit), the fresh probe's profile pick replaces the degraded one.
+function keptSelection(kept: WizardSettingsSnapshot, probe: Extract<ProbeResult, {kind: 'video'}>, state: AppState, refreshedFormat?: WizardSettingsSnapshot | null): WizardSettingsSnapshot {
+	const tracks = {...probe.subtitles, ...probe.automaticCaptions}
+	const subtitleLanguages = kept.subtitleLanguages.filter(lang => lang in tracks)
+	if (refreshedFormat) {
+		return {...kept, mediaKind: refreshedFormat.mediaKind, videoFormatId: refreshedFormat.videoFormatId, audioSelection: refreshedFormat.audioSelection, fileType: refreshedFormat.fileType, subtitleLanguages}
+	}
 	const offered = (id: string): FormatOption | undefined => probe.formats.find(f => f.formatId === id)
 	const videos = probe.formats.filter(f => !f.isAudioOnly)
 	const audios = probe.formats.filter(f => f.isAudioOnly)
@@ -176,8 +184,7 @@ function keptSelection(kept: WizardSettingsSnapshot, probe: Extract<ProbeResult,
 	const keptAudio = kept.audioSelection
 	const stale = (keptAudio.kind === 'native' && !offered(keptAudio.formatId)) || (keptAudio.kind === 'extract' && (audios.length > 0 || (keptAudio.formatId !== undefined && !offered(keptAudio.formatId))))
 	const audioSelection: AudioSelection = video && !video.isVideoOnly ? {kind: 'none'} : stale ? replacementAudio : kept.audioSelection
-	const tracks = {...probe.subtitles, ...probe.automaticCaptions}
-	return {...kept, mediaKind, videoFormatId: video?.formatId ?? '', audioSelection, subtitleLanguages: kept.subtitleLanguages.filter(lang => lang in tracks)}
+	return {...kept, mediaKind, videoFormatId: video?.formatId ?? '', audioSelection, subtitleLanguages}
 }
 
 function visiblePlaylistProbeLimit(state: Pick<AppState, 'playlistScope' | 'settings'>): number {
@@ -270,9 +277,9 @@ export function projectBulkStart(urls: readonly string[], state: AppState, seeds
 		// playlist path does — ProbeService's fallback chain (title → id hint →
 		// "Untitled · #N") guarantees a non-empty one, so there is nothing to fall
 		// back to here. The URL label below is only for unseeded rows, and is only
-		// ever a placeholder: hydration must replace it before the row can be
-		// downloaded, because binding a URL label into a filename template is what
-		// names every file after the URL.
+		// ever a placeholder, flagged as one: the row can be queued before (or
+		// without) hydration, and binding a URL label into a filename template is
+		// what names every file after the URL. The flag keeps {title} open instead.
 		return {
 			id,
 			url,
@@ -287,7 +294,7 @@ export function projectBulkStart(urls: readonly string[], state: AppState, seeds
 			...(seed?.timestamp === undefined ? {} : {timestamp: seed.timestamp}),
 			...(seed?.isContainer === true ? {isContainer: true as const} : {}),
 			...(seed?.auth ? {auth: seed.auth} : {}),
-			...placeholderTitleFlag(seed?.titleIsPlaceholder)
+			...placeholderTitleFlag(seed ? seed.titleIsPlaceholder : true)
 		}
 	})
 	const seededCount = playlistItems.length - metadataTargets.length

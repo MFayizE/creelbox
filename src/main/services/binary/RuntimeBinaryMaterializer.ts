@@ -8,6 +8,7 @@ import * as yauzl from 'yauzl'
 import {normalizeRuntimeExecutablePath, runtimeBinaryCacheKey} from '@shared/runtimeBinaryManifest.js'
 import type {RuntimeBinaryManifestEntry} from '@shared/types.js'
 import {ArtifactMaterializeError, downloadErrorToArtifactError, pathInside, withArtifactLock} from './ArtifactInstall.js'
+import {renameWithRetry} from './renameWithRetry.js'
 import {copyCachedArtifactToFile, downloadArtifactToCache, sha256ForFile, type CachedArtifactResult, type DownloadProgressCallback} from './BinaryDownloader.js'
 
 export interface RuntimeBinaryMaterializeOptions {
@@ -139,7 +140,7 @@ export class RuntimeBinaryMaterializer {
 				await fsPromises.writeFile(path.join(stageDir, 'metadata.json'), `${JSON.stringify(metadata, null, 2)}\n`)
 				await fsPromises.mkdir(path.dirname(finalDir), {recursive: true})
 				await fsPromises.rm(finalDir, {recursive: true, force: true})
-				await fsPromises.rename(stageDir, finalDir)
+				await renameWithRetry(stageDir, finalDir)
 				return {executablePath: finalExecutablePath, cacheKey, metadataPath, manifest: entry}
 			} catch (err) {
 				if (err instanceof ArtifactMaterializeError) throw err

@@ -32,12 +32,13 @@ interface QueueManagerToolbarProps {
 	onSortChange: (id: QueueTableColumnId, desc: boolean) => void
 	onCancelAll: () => void
 	onClearCompleted: () => void
+	onClearFailedAndCancelled: () => void
 	autoRemoveCompleted: boolean
 	onAutoRemoveCompletedChange: (enabled: boolean) => void
 	onResetColumns: () => void
 }
 
-export function QueueManagerToolbar({t, queue, filters, columns, onFiltersChange, view, onViewChange, sort, onSortChange, onCancelAll, onClearCompleted, autoRemoveCompleted, onAutoRemoveCompletedChange, onResetColumns}: QueueManagerToolbarProps): ReactNode {
+export function QueueManagerToolbar({t, queue, filters, columns, onFiltersChange, view, onViewChange, sort, onSortChange, onCancelAll, onClearCompleted, onClearFailedAndCancelled, autoRemoveCompleted, onAutoRemoveCompletedChange, onResetColumns}: QueueManagerToolbarProps): ReactNode {
 	const counts = queueGroupCounts(queue)
 	const sites = queueSites(queue)
 
@@ -143,13 +144,18 @@ export function QueueManagerToolbar({t, queue, filters, columns, onFiltersChange
 							/>
 						</Hint>
 						<DropdownMenuContent align="end">
-							<DropdownMenuItem onClick={onCancelAll} className="text-xs" data-testid="queue-cancel-all">
-								<X aria-hidden />
-								{t('queue.cancelAllTitle')}
-							</DropdownMenuItem>
 							<DropdownMenuItem onClick={onClearCompleted} className="text-xs" data-testid="btn-clear-completed">
 								<Trash2 aria-hidden />
 								{t('queue.clearTitle')}
+							</DropdownMenuItem>
+							<DropdownMenuItem onClick={onClearFailedAndCancelled} className="text-xs" data-testid="btn-clear-failed-cancelled">
+								<Trash2 aria-hidden />
+								{t('queue.clearFailedAndCancelledTitle')}
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem onClick={onCancelAll} className="text-xs text-destructive focus:text-destructive" data-testid="queue-cancel-all">
+								<X aria-hidden />
+								{t('queue.cancelAllTitle')}
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>

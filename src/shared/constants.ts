@@ -5,7 +5,9 @@ import {DEFAULT_FILENAME_TEMPLATE} from './filenameTemplate.js'
 // Public landing site for this fork.
 // Whether this build has anywhere to send feedback. Upstream shipped a Tally
 // form per language; this fork ships none, so the entry points stay hidden.
-// Fill in the ids in the renderer's feedbackForms.ts and flip this to true.
+// Fill in the ids in the renderer's feedbackForms.ts and flip this to true. The
+// window's content security policy (src/renderer/index.html) blocks Tally's script
+// and frame, so they need a rule there as well.
 export const FEEDBACK_CONFIGURED = false
 
 export const WEBSITE_URL = 'https://mfayize.github.io/creelbox/'

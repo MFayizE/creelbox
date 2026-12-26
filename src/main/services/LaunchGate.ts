@@ -39,6 +39,8 @@ export interface SignedInLaunchOptions {
 	// The priority button or a link opened in the wizard: skips the spacing
 	// and the budget, and still counts toward the window.
 	explicit?: boolean
+	// Return `paced` immediately when all site slots are busy (background probes).
+	failFastOnLimit?: boolean
 }
 
 export interface LaunchGateOptions {
@@ -155,7 +157,7 @@ export class Launch {
 	}
 
 	// Runs `fn` once the signed-in pacing lets this launch start.
-	async runSignedIn<T>({jobKey, stop, waitBudgetMs, explicit, reservation}: SignedInLaunchOptions, fn: () => Promise<T>): Promise<SignedInOutcome<T>> {
+	async runSignedIn<T>({jobKey, stop, waitBudgetMs, explicit, reservation, failFastOnLimit}: SignedInLaunchOptions, fn: () => Promise<T>): Promise<SignedInOutcome<T>> {
 		const key = jobKey ?? `run:${randomUUID()}`
 		const waitExpired = new AbortController()
 		const waitTimer = waitBudgetMs === undefined ? undefined : setTimeout(() => waitExpired.abort(), waitBudgetMs)
@@ -168,7 +170,7 @@ export class Launch {
 					clearTimeout(waitTimer)
 					return fn()
 				},
-				{signal, explicit, reservation, ...(waitBudgetMs === undefined ? {} : {maxWaitMs: waitBudgetMs}), onWait: wait => logWait(this.site, wait.reason, wait.reason === 'signedInLimit' ? {} : {waitMs: wait.waitMs})}
+				{signal, explicit, reservation, ...(failFastOnLimit ? {failFastOnLimit} : {}), ...(waitBudgetMs === undefined ? {} : {maxWaitMs: waitBudgetMs}), onWait: wait => logWait(this.site, wait.reason, wait.reason === 'signedInLimit' ? {} : {waitMs: wait.waitMs})}
 			)
 			if ('ran' in gated) return {kind: 'ran', value: gated.ran}
 			if (gated.kind === 'cap-exceeded') return {kind: 'capReached'}

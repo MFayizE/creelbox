@@ -8,6 +8,7 @@ import {duplicateExtractorArgsBlocks, planWorkflow, withExtractorArgs, type Call
 import {redactArgs} from 'yt-dlp-bridge/redaction'
 import {createStreamTextReader} from 'yt-dlp-bridge/runner'
 import {cookiesFromBrowserArg, resolveCookies, type ResolvedCookies} from './cookiesResolver.js'
+import {COOKIES_FILE_NOT_FOUND_MESSAGE, COOKIES_FILE_UNREADABLE_MESSAGE, withPrivateCookiesFileCopy} from './cookiesFileCopy.js'
 import {nonEmpty} from '@shared/format.js'
 import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {unknownToMessage} from '@main/utils/errorFactory.js'
@@ -223,10 +224,7 @@ function heldByCooldown(): YtDlpResult {
 	return {kind: 'exit-error', exitCode: -1, errorKind: 'rateLimit', rawError: RATE_LIMIT_COOLDOWN_MESSAGE, stdout: '', stderr: '', heldBeforeLaunch: true}
 }
 
-// A run executes inside its plan's folder, which a subtitles-only job has not
-// created yet. Spawning in a missing folder fails with ENOENT, which would read
-// as a missing yt-dlp binary, so the folder is made right before the spawn (a
-// run stopped earlier leaves none behind) and a failure is the folder's.
+// Ensures the run's cwd exists before spawning so missing cwd does not report ENOENT binary.
 async function ensureRunFolder(cwd: string): Promise<YtDlpResult | null> {
 	try {
 		await mkdir(cwd, {recursive: true})
@@ -283,7 +281,14 @@ async function invokeOnce(opts: InvokeOptions, strategy: RetryStrategy): Promise
 			return exploreSessionUnavailable()
 		}
 	}
-	const cookiesArgs = cookies?.kind === 'file' ? ['--cookies', cookies.path] : cookies?.kind === 'browser' ? ['--cookies-from-browser', cookiesFromBrowserArg(cookies)] : []
+	if (cookies?.kind === 'file') {
+		if (stoppedBeforeSpawn(opts.signal)) return cancelledResult()
+		const copied = await withPrivateCookiesFileCopy(cookies.path, copyPath => spawnCollect(opts, strategy, ['--cookies', copyPath]))
+		if (copied.ok) return copied.value
+		ytDlpLog.warn('Cookies file unavailable', {reason: copied.reason, code: copied.code})
+		return {kind: 'exit-error', exitCode: -1, errorKind: 'unknown', rawError: copied.reason === 'missing' ? COOKIES_FILE_NOT_FOUND_MESSAGE : COOKIES_FILE_UNREADABLE_MESSAGE, stdout: '', stderr: '', heldBeforeLaunch: true}
+	}
+	const cookiesArgs = cookies?.kind === 'browser' ? ['--cookies-from-browser', cookiesFromBrowserArg(cookies)] : []
 	return spawnCollect(opts, strategy, cookiesArgs)
 }
 
@@ -291,7 +296,9 @@ async function spawnCollect(opts: InvokeOptions, strategy: RetryStrategy, cookie
 	let strategyExtractorArgs: ExtractorArgs = {}
 	if (strategy.kind === 'pot') {
 		if (strategy.reMint) opts.tokenService.invalidateCache()
-		const {token, visitorData, fromCache} = await opts.tokenService.getToken()
+		const signals = [opts.signal?.abortSignal, opts.signal?.pauseSignal].filter((s): s is AbortSignal => s !== undefined)
+		const tokenSignal = signals.length === 0 ? undefined : signals.length === 1 ? signals[0] : AbortSignal.any(signals)
+		const {token, visitorData, fromCache} = await opts.tokenService.getToken(tokenSignal)
 		if (!fromCache) opts.signal?.onMinting?.(strategy.reMint ? 1 : 0)
 		strategyExtractorArgs = potExtractorArgs(token, visitorData)
 	} else if (strategy.kind === 'fallback') {
@@ -301,32 +308,16 @@ async function spawnCollect(opts: InvokeOptions, strategy: RetryStrategy, cookie
 	// The strategy's keys merge into the plan's block for the same extractor.
 	const planArgs = withExtractorArgs(opts.args, strategyExtractorArgs)
 
-	const proxyArgs = opts.proxyUrl ? ['--proxy', opts.proxyUrl] : []
+	const proxyArgs: string[] = []
 	// Bandwidth cap (anti-bot lever): only applied to media downloads via the
 	// caller — never on probes (we want format JSON instantly) or subtitle
 	// sidecar pulls (tiny text, throttling adds zero anti-bot value).
 	const limitRateArgs = opts.limitRate ? ['--limit-rate', opts.limitRate] : []
-	// yt-dlp 2026+ requires a JS runtime for nsig/signature decoding on the web
-	// client. We point yt-dlp at an explicit runtime so it doesn't silently fall
-	// back to JS-free clients (where our web.gvs PoT is unused).
+	// yt-dlp 2026+ requires a JS runtime for nsig/signature decoding on the web client.
 	const jsRuntimeArgs = buildYtDlpJsRuntimeArgs(opts.jsRuntime)
-	// Pass ffmpeg's location to yt-dlp explicitly instead of relying on the PATH
-	// injection in spawnYtDlp. That PATH approach is unreliable inside the packaged
-	// Electron portable on Windows: `process.env` can expose the variable as `Path`,
-	// so `{ ...process.env }` then `env.PATH = …` writes a *second* key `PATH`
-	// holding only ffmpegDir. The child ends up with both `Path=` and `PATH=`, and
-	// yt-dlp's frozen-Python `shutil.which('ffmpeg')` reads the original `Path`
-	// (without ffmpegDir) → "Preprocessing/Postprocessing: ffmpeg not found".
+	// Pass ffmpeg explicitly: Windows env `Path` vs `PATH` breaks shutil.which injection.
 	const ffmpegLocationArgs = opts.ffmpegPath ? ['--ffmpeg-location', opts.ffmpegPath] : []
-	// Force UTF-8 on everything yt-dlp prints. Its write_string() encodes with the
-	// console codepage and *drops* what doesn't fit (`s.encode(enc, 'ignore')`), so on
-	// a non-UTF-8 Windows console a Persian or CJK title silently vanishes from the
-	// `Destination:` / `Writing video subtitles to:` lines — leaving only the ASCII
-	// that survived. ProgressParser reads those lines to learn the media and sidecar
-	// paths, so it ends up holding a filename that was never written: subtitle
-	// post-processing then ENOENTs and the cue-overlap normalization never runs.
-	// `--encoding` only reaches yt-dlp's output paths (params['encoding']); filenames
-	// on disk and file writes are unaffected.
+	// Force UTF-8 on yt-dlp output so non-ASCII titles stay intact for ProgressParser.
 	const encodingArgs = ['--encoding', 'utf-8']
 	const e2eArgs = opts.e2eMode?.ytDlpArgs({isProbe: opts.isProbe === true}) ?? []
 	const args = [...e2eArgs, ...encodingArgs, ...ffmpegLocationArgs, ...cookiesArgs, ...proxyArgs, ...limitRateArgs, ...jsRuntimeArgs, ...planArgs]
@@ -354,8 +345,10 @@ async function spawnCollect(opts: InvokeOptions, strategy: RetryStrategy, cookie
 		if (heldAfterFolder) return heldAfterFolder
 	}
 	const runtime = opts.jsRuntime
+	const proxyUrl = opts.proxyUrl
+	const transformEnv = runtime || proxyUrl ? (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => ({...(runtime ? applyJsRuntimeEnv(env, runtime) : env), ...(proxyUrl ? {HTTP_PROXY: proxyUrl, HTTPS_PROXY: proxyUrl, ALL_PROXY: proxyUrl} : {})}) : undefined
 	return new Promise<YtDlpResult>(resolve => {
-		const proc = spawnYtDlp(opts.ytDlpPath, args, opts.ffmpegPath, {e2eMode: opts.e2eMode, ...(runtime ? {transformEnv: env => applyJsRuntimeEnv(env, runtime)} : {}), ...(opts.cwd === undefined ? {} : {cwd: opts.cwd})})
+		const proc = spawnYtDlp(opts.ytDlpPath, args, opts.ffmpegPath, {e2eMode: opts.e2eMode, ...(transformEnv ? {transformEnv} : {}), ...(opts.cwd === undefined ? {} : {cwd: opts.cwd})})
 		const streams = {stdout: '', stderr: ''}
 		let settled = false
 
@@ -576,6 +569,7 @@ export interface YtDlpRunOptions {
 	// The user asked for this download now (the priority button, a link opened
 	// in the wizard): a signed-in run skips its site's spacing and budget.
 	explicit?: boolean
+	failFastOnLimit?: boolean
 	// The signed-in start the queue reserved for this job (LaunchGate): the
 	// first signed-in run uses it instead of waiting.
 	signedInReservation?: string
@@ -603,28 +597,33 @@ export class YtDlp {
 		private readonly tokenService: TokenService,
 		private readonly settingsStore: SettingsSource,
 		private readonly opts: {e2eMode?: E2eHarnessMode; sessionJars?: SessionCookieJarPort; launchGate?: LaunchGate; sessionAuth?: SessionAuthorization; anonymousPoToken?: boolean} = {}
-	) {}
+	) {
+		this.binaryManager.onInvalidateResolved?.(() => this.resetPrepared())
+	}
 
-	// Call once at job start to emit binary-setup status events.
-	// run() calls this lazily if not yet done; explicit call lets callers
-	// emit status events during the download/install progress.
+	resetPrepared(): void {
+		this._ytDlpPath = null
+		this._ffmpegPath = null
+		this._jsRuntime = null
+	}
+
 	async prepare(onStatus?: StatusReporter): Promise<void> {
-		this._ytDlpPath = await this.binaryManager.ensureYtDlp(onStatus)
-		this._ffmpegPath = await this.binaryManager.ensureFFmpeg(onStatus)
-		// ffprobe must live in the same dir as ffmpeg so spawnYtDlp's PATH
-		// injection picks up both. We don't need to track the path separately —
-		// yt-dlp's post-processors discover it via PATH.
+		const ytDlpPath = await this.binaryManager.ensureYtDlp(onStatus)
+		const ffmpegPath = await this.binaryManager.ensureFFmpeg(onStatus)
 		await this.binaryManager.ensureFFprobe(onStatus)
 		const electronNode = await probeElectronNodeRuntime()
-		if (electronNode.ok) {
-			const ytDlpSource = this.binaryManager.getLastDiagnostic?.('yt-dlp')?.source
-			this._jsRuntime = {...electronNode.runtime, allowRemoteComponents: shouldAllowRemoteEjsComponents(ytDlpSource)}
-			ytDlpLog.info('JS runtime selected', {...summarizeYtDlpJsRuntimeForLog(this._jsRuntime), ...summarizeDependencySourceForLog(ytDlpSource), env: 'ELECTRON_RUN_AS_NODE child-process only'})
-			return
+		if (!electronNode.ok) {
+			this.resetPrepared()
+			ytDlpLog.error('Electron Node runtime unavailable', {reason: electronNode.reason})
+			throw new Error(`Electron Node runtime unavailable: ${electronNode.reason}`)
 		}
-		this._jsRuntime = null
-		ytDlpLog.error('Electron Node runtime unavailable', {reason: electronNode.reason})
-		throw new Error(`Electron Node runtime unavailable: ${electronNode.reason}`)
+		const ytDlpSource = this.binaryManager.getLastDiagnostic?.('yt-dlp')?.source
+		const jsRuntime: YtDlpJsRuntime = {...electronNode.runtime, allowRemoteComponents: shouldAllowRemoteEjsComponents(ytDlpSource)}
+		// Commit all three fields atomically only after every tool check succeeds.
+		this._ytDlpPath = ytDlpPath
+		this._ffmpegPath = ffmpegPath
+		this._jsRuntime = jsRuntime
+		ytDlpLog.info('JS runtime selected', {...summarizeYtDlpJsRuntimeForLog(jsRuntime), ...summarizeDependencySourceForLog(ytDlpSource), env: 'ELECTRON_RUN_AS_NODE child-process only'})
 	}
 
 	get ffmpegPath(): string | null {
@@ -777,9 +776,9 @@ export class YtDlp {
 
 	// `waitBudgetMs` bounds only the wait for a slot; a run that got one is
 	// bounded by its own timer as usual.
-	private async runSignedIn(launch: Launch, {jobKey, explicit, signedInReservation}: YtDlpRunOptions, signal: YtDlpSignal | undefined, waitBudgetMs: number | undefined, invoke: () => Promise<YtDlpResult>): Promise<YtDlpResult> {
+	private async runSignedIn(launch: Launch, {jobKey, explicit, signedInReservation, failFastOnLimit}: YtDlpRunOptions, signal: YtDlpSignal | undefined, waitBudgetMs: number | undefined, invoke: () => Promise<YtDlpResult>): Promise<YtDlpResult> {
 		const stop = AbortSignal.any([signal?.abortSignal, signal?.pauseSignal].filter(s => s !== undefined))
-		const outcome = await launch.runSignedIn({jobKey, stop, waitBudgetMs, ...(explicit ? {explicit} : {}), ...(signedInReservation === undefined ? {} : {reservation: signedInReservation})}, invoke)
+		const outcome = await launch.runSignedIn({jobKey, stop, waitBudgetMs, ...(explicit ? {explicit} : {}), ...(failFastOnLimit ? {failFastOnLimit} : {}), ...(signedInReservation === undefined ? {} : {reservation: signedInReservation})}, invoke)
 		switch (outcome.kind) {
 			case 'ran':
 				return outcome.value

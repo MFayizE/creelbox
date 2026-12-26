@@ -31,7 +31,7 @@ function Block({className}: {className: string}): ReactNode {
 
 function MiniIcon({icon: Icon, flip, lit = false}: {icon: LucideIcon; flip?: boolean; lit?: boolean}): ReactNode {
 	return (
-		<span className={cn(buttonVariants({variant: 'outline', size: 'icon-xs'}), 'shrink-0', lit && 'border-primary/35 bg-primary/12 text-primary')}>
+		<span className={cn(buttonVariants({variant: 'outline', size: 'icon-xs'}), 'shrink-0', lit && 'border-primary/35 bg-primary/12 text-selected-foreground')}>
 			<Icon className={flip ? 'rtl:rotate-180' : undefined} />
 		</span>
 	)
@@ -120,7 +120,7 @@ export function ExplorePreview({ProfileIcon}: {ProfileIcon: LucideIcon}): ReactN
 	return (
 		<div aria-hidden inert className="pointer-events-none relative h-44 overflow-hidden rounded-xl border border-primary/20 bg-background/65 select-none mask-b-from-80% sm:h-48 @xl:h-56" data-testid="explore-preview">
 			<div className="flex items-center gap-1.5 border-b border-border/70 bg-secondary/75 px-2.5 pt-1.5">
-				<Compass className="mb-1.5 size-3.5 shrink-0 text-primary" />
+				<Compass className="mb-1.5 size-3.5 shrink-0 text-selected-foreground" />
 				<div className="flex min-w-0 items-center gap-1.5 rounded-t-md border border-b-0 border-primary/30 bg-background/85 px-2.5 py-1">
 					<span className="size-1.5 shrink-0 rounded-full bg-primary" />
 					<Block className="h-1.5 w-12 bg-foreground/30" />
@@ -138,7 +138,7 @@ export function ExplorePreview({ProfileIcon}: {ProfileIcon: LucideIcon}): ReactN
 					<MiniIcon icon={House} />
 				</div>
 				<div className="flex h-6 min-w-10 flex-1 items-center gap-1.5 rounded-full border border-border-strong/60 bg-secondary/75 px-2.5">
-					<Lock className="size-2.5 shrink-0 text-primary" />
+					<Lock className="size-2.5 shrink-0 text-selected-foreground" />
 					<Block className="h-1.5 w-20 bg-foreground/25" />
 				</div>
 				<MiniIcon icon={ShieldCheck} lit />

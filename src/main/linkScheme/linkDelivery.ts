@@ -1,10 +1,7 @@
-export interface LinkWindow {
+import {revealMainWindow, type RevealableWindow} from '@main/windowLifecycle.js'
+
+export interface LinkWindow extends RevealableWindow {
 	isDestroyed(): boolean
-	isMinimized(): boolean
-	isVisible(): boolean
-	restore(): void
-	show(): void
-	focus(): void
 	sendLink(url: string): void
 }
 
@@ -24,10 +21,7 @@ export function createLinkDelivery({window, clipboard, headless}: {window: LinkW
 		await clipboard.ignoreCurrentClipboard()
 		if (window.isDestroyed()) return true
 		if (!rendererListening()) return false
-		if (window.isMinimized()) window.restore()
-		// Hidden to the tray, the window must show; a headless E2E window never does.
-		if (!headless && !window.isVisible()) window.show()
-		window.focus()
+		revealMainWindow(window, {headless})
 		window.sendLink(url)
 		return true
 	}

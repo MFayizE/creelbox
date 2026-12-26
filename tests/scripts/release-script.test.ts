@@ -314,7 +314,7 @@ describe.skipIf(process.platform === 'win32')('release.sh stable', () => {
 		const {status, output} = f.release('stable')
 
 		expect(status).toBe(1)
-		expect(output).toContain('Push the release commit to main first')
+		expect(output).toContain('Push the commit to main first')
 	})
 
 	it('refuses a version that has no release commit', async () => {
@@ -389,14 +389,13 @@ describe.skipIf(process.platform === 'win32')('release.sh stable', () => {
 })
 
 describe.skipIf(process.platform === 'win32')('release.sh beta', () => {
-	it('tags HEAD and pushes it with the branch, without checking GitHub', async () => {
+	it('tags a pushed beta HEAD once its checks pass and pushes only the tag', async () => {
 		const f = await fixture()
 		await f.commit('release: 1.2.3-beta.1', {version: '1.2.3-beta.1'})
-		await fs.writeFile(path.join(f.clone, 'package.json'), `${JSON.stringify({name: 'fixture', version: '1.2.3-beta.2', scripts: {'check:i18n:complete': 'true'}}, null, 2)}\n`)
-		f.git(f.clone, 'commit', '--quiet', '-am', 'release: 1.2.3-beta.2')
-		const head = f.git(f.clone, 'rev-parse', 'HEAD')
+		const head = await f.commit('release: 1.2.3-beta.2', {version: '1.2.3-beta.2'})
+		await f.setCheck(head, 'completed', 'success')
 
-		const {status, output} = f.release('beta', [], {FAKE_CONTEXTS: 'not-json'})
+		const {status, output} = f.release('beta')
 
 		expect(output).toContain('pushed v1.2.3-beta.2')
 		expect(status).toBe(0)
@@ -408,7 +407,8 @@ describe.skipIf(process.platform === 'win32')('release.sh beta', () => {
 	it('drops its local tag when the push is rejected, so the beta can run again', async () => {
 		const f = await fixture()
 		await f.commit('feat: earlier work')
-		const head = await f.commit('release: 1.2.3-beta.1', {version: '1.2.3-beta.1', push: false})
+		const head = await f.commit('release: 1.2.3-beta.1', {version: '1.2.3-beta.1'})
+		await f.setCheck(head, 'completed', 'success')
 		await f.rejectPushes(true)
 
 		const rejected = f.release('beta')

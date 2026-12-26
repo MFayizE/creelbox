@@ -1,41 +1,34 @@
-export function isPurePlaylistUrl(rawUrl: string): boolean {
+import {classifyUrlIntent, isMixedUrlIntent} from '@shared/urlIntent.js'
+
+function matchesHost(host: string, domain: string): boolean {
+	return host === domain || host.endsWith(`.${domain}`)
+}
+
+function isOtherSiteCollectionUrl(rawUrl: string): boolean {
 	try {
 		const u = new URL(rawUrl.trim())
 		const host = u.hostname.toLowerCase()
 		const path = u.pathname.toLowerCase()
-		if (host.includes('youtube.com') || host === 'youtu.be') {
-			if (path === '/playlist' && u.searchParams.has('list')) return true
-			if (path.startsWith('/channel/') || path.startsWith('/@')) return path.endsWith('/playlists')
-			return false
-		}
-		if (host.includes('soundcloud.com') && path.includes('/sets/')) return true
-		if (host.includes('vimeo.com') && (path.startsWith('/album/') || path.startsWith('/showcase/'))) return true
-		if (host.includes('bandcamp.com') && path.startsWith('/album/')) return true
-		if (host.includes('twitch.tv') && path.startsWith('/collections/')) return true
-		if (host.includes('bilibili.com') && path.includes('/lists/')) return true
+		if (matchesHost(host, 'soundcloud.com') && path.includes('/sets/')) return true
+		if (matchesHost(host, 'vimeo.com') && (path.startsWith('/album/') || path.startsWith('/showcase/'))) return true
+		if (matchesHost(host, 'bandcamp.com') && path.startsWith('/album/')) return true
+		if (matchesHost(host, 'twitch.tv') && path.startsWith('/collections/')) return true
+		if (matchesHost(host, 'bilibili.com') && path.includes('/lists/')) return true
 		return false
 	} catch {
 		return false
 	}
 }
 
+export function isPurePlaylistUrl(rawUrl: string): boolean {
+	const intent = classifyUrlIntent(rawUrl.trim())
+	if (intent.kind === 'obvious-collection') return true
+	if (intent.kind !== 'unknown') return false
+	return isOtherSiteCollectionUrl(rawUrl)
+}
+
 export function isMixedVideoAndPlaylistUrl(rawUrl: string): boolean {
-	try {
-		const u = new URL(rawUrl.trim())
-		const host = u.hostname.toLowerCase()
-		if (!u.searchParams.has('list')) return false
-		const listId = u.searchParams.get('list')?.trim() ?? ''
-		if (!listId) return false
-		if (host === 'youtu.be') {
-			return u.pathname.replace(/^\/+/, '').length >= 6
-		}
-		if (host.includes('youtube.com')) {
-			return u.pathname.toLowerCase() === '/watch' && u.searchParams.has('v')
-		}
-		return false
-	} catch {
-		return false
-	}
+	return isMixedUrlIntent(classifyUrlIntent(rawUrl.trim()))
 }
 
 export function isLikelyPlaylistUrl(rawUrl: string): boolean {
@@ -54,6 +47,16 @@ export function stripPlaylistParam(rawUrl: string): string {
 	}
 }
 
+export function remainingUrlText(currentText: string, consumedUrls: readonly string[]): string {
+	const consumed = new Set(consumedUrls.map(u => u.trim()).filter(Boolean))
+	if (consumed.size === 0) return currentText
+	return currentText
+		.split(/\r?\n/)
+		.map(line => line.trim())
+		.filter(line => line.length > 0 && !consumed.has(line))
+		.join('\n')
+}
+
 export function formatDuration(seconds?: number | null): string {
 	if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return ''
 	const total = Math.round(seconds)
@@ -62,4 +65,11 @@ export function formatDuration(seconds?: number | null): string {
 	const s = total % 60
 	if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 	return `${m}:${String(s).padStart(2, '0')}`
+}
+
+export function formatPlaylistTruncationNotice(count: number, totalCount?: number): string {
+	if (typeof totalCount === 'number' && Number.isFinite(totalCount) && totalCount > count) {
+		return `Showing first ${count} of ${totalCount} videos`
+	}
+	return `Showing first ${count} videos (playlist was cut at ${count})`
 }

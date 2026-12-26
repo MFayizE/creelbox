@@ -1,8 +1,7 @@
-import {ipcMain} from 'electron'
 import log from 'electron-log/main.js'
 import {IPC_CHANNELS} from '@shared/ipc.js'
 import type {WizardStepSnapshot} from '@shared/types.js'
-import {isTrustedIpcSender} from './utils.js'
+import {handleOn} from './utils.js'
 
 const logger = log.scope('wizard')
 const MAX_STEP_LABEL_LENGTH = 64
@@ -25,9 +24,8 @@ function boundedSnapshot(snapshot: WizardStepSnapshot['snapshot']): unknown {
 }
 
 export function registerDiagnosticsHandlers(): void {
-	ipcMain.removeAllListeners(IPC_CHANNELS.diagnosticsLogWizardStep)
-	ipcMain.on(IPC_CHANNELS.diagnosticsLogWizardStep, (event, payload: unknown) => {
-		if (!isTrustedIpcSender(event) || !isWizardStepSnapshot(payload)) return
+	handleOn(IPC_CHANNELS.diagnosticsLogWizardStep, (_event, payload: unknown) => {
+		if (!isWizardStepSnapshot(payload)) return
 		logger.info('step', {transition: payload.transition, from: payload.fromStep, to: payload.toStep, snapshot: boundedSnapshot(payload.snapshot)})
 	})
 }

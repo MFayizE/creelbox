@@ -154,22 +154,36 @@ export class TokenService {
 		}
 	}
 
-	async getToken(): Promise<{token: string; visitorData: string; fromCache: boolean}> {
+	async getToken(signal?: AbortSignal, timeoutMs: number = RESET_TIMEOUT_MS): Promise<{token: string; visitorData: string; fromCache: boolean}> {
 		if (this.cache && Date.now() - this.cache.mintedAt < TTL_MS) {
 			return {token: this.cache.token, visitorData: this.cache.visitorData, fromCache: true}
 		}
+		if (signal?.aborted) throw new Error('Token mint cancelled')
+		const timeoutController = new AbortController()
+		const timer = setTimeout(() => timeoutController.abort(), timeoutMs)
+		timer.unref?.()
+		const combined = signal ? AbortSignal.any([timeoutController.signal, signal]) : timeoutController.signal
 		using _window = this.lease()
-		await this.provider.ensureReady()
-		const visitorData = await this.provider.getVisitorData()
-		if (!visitorData) {
-			warnNoVisitorData()
-			// The caller's no-token fallback takes over from here.
-			throw new Error(NO_VISITOR_DATA)
+		try {
+			await untilAborted(this.provider.ensureReady(), combined)
+			const visitorData = await untilAborted(this.provider.getVisitorData(), combined)
+			if (!visitorData) {
+				warnNoVisitorData()
+				// The caller's no-token fallback takes over from here.
+				throw new Error(NO_VISITOR_DATA)
+			}
+			logger.info('Minting PO token', {visitorDataLength: visitorData.length})
+			const token = await untilAborted(this.provider.mintToken(visitorData), combined)
+			this.cache = {token, visitorData, mintedAt: Date.now()}
+			return {token, visitorData, fromCache: false}
+		} catch (err) {
+			if (err instanceof WarmUpAborted) {
+				throw new Error(timeoutController.signal.aborted && !signal?.aborted ? 'Token mint timed out' : 'Token mint cancelled')
+			}
+			throw err
+		} finally {
+			clearTimeout(timer)
 		}
-		logger.info('Minting PO token', {visitorDataLength: visitorData.length})
-		const token = await this.provider.mintToken(visitorData)
-		this.cache = {token, visitorData, mintedAt: Date.now()}
-		return {token, visitorData, fromCache: false}
 	}
 
 	dispose(): void {

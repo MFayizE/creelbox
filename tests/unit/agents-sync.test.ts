@@ -4,6 +4,7 @@ import {join} from 'node:path'
 import {afterEach, beforeEach, describe, expect, it} from 'vite-plus/test'
 
 import {parseAgentsMcpConfig, renderMcpTargets, syncAgents} from '../../scripts/agents-sync.js'
+import {canCreateSymlinks} from '../helpers/canCreateSymlinks.js'
 
 const codegraph = {servers: {codegraph: {command: 'codegraph', args: ['serve', '--mcp']}}}
 
@@ -38,7 +39,7 @@ describe('renderMcpTargets', () => {
 	})
 })
 
-describe('syncAgents', () => {
+describe.skipIf(!canCreateSymlinks())('syncAgents', () => {
 	let root: string
 
 	beforeEach(async () => {

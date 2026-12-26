@@ -5,6 +5,7 @@ import {FileArchive, FileText, Gauge} from 'lucide-react'
 import {DEFAULT_CONCURRENT_PROBES, DEFAULTS, NORMAL_LANE_CAP, RECOMMENDED_AUTO_RETRY_ATTEMPTS, RECOMMENDED_DOWNLOAD_CONNECTIONS} from '@shared/constants.js'
 import {HDR_SETTINGS, NATIVE_AUDIO_PREFERENCES} from '@shared/schemas.js'
 import {AUTO_RETRY_ATTEMPTS_MAX, autoRetryAttemptsSchema, CONCURRENT_DOWNLOADS_MAX, concurrentDownloadsSchema, CONCURRENT_PROBES_MAX, concurrentProbesSchema, DOWNLOAD_CONNECTIONS_MAX, downloadConnectionsSchema} from '@shared/settingLimits.js'
+import {hasAnalyticsConsent} from '@shared/analyticsConsent.js'
 import {validateFilenameTemplate} from '@shared/filenameTemplate.js'
 import {formatLimitRateLabel} from '@shared/limitRate.js'
 import type {HdrSetting, NativeAudioPreference} from '@shared/types.js'
@@ -38,6 +39,7 @@ function NumericSettingRow({
 	value,
 	emptyValue,
 	placeholder,
+	min = 0,
 	max,
 	schema,
 	onCommit,
@@ -50,6 +52,7 @@ function NumericSettingRow({
 	value: number | undefined
 	emptyValue: number
 	placeholder: number
+	min?: number
 	max: number
 	schema: {safeParse: (input: unknown) => {success: boolean}}
 	onCommit: (value: number) => void
@@ -73,7 +76,7 @@ function NumericSettingRow({
 	// eleven presses, and the clamp on blur is what makes typing safe.
 	const current = value ?? emptyValue
 	function step(by: number): void {
-		const next = Math.min(max, Math.max(0, current + by))
+		const next = Math.min(max, Math.max(min, current + by))
 		if (next === current) return
 		setDraft(undefined)
 		onCommit(next)
@@ -82,14 +85,14 @@ function NumericSettingRow({
 	return (
 		<SettingRow id={id} label={label} description={description} testId={`${testId}-row`}>
 			<div className="inline-flex shrink-0 items-center overflow-hidden rounded-deck-chip border border-border-strong bg-background tabular-nums">
-				<Button type="button" variant="ghost" size="icon-sm" className="rounded-none border-e border-border bg-secondary" aria-label={t('settings.stepper.decrease', {label})} disabled={current <= 0} onClick={() => step(-1)} data-testid={`${testId}-decrease`}>
+				<Button type="button" variant="ghost" size="icon-sm" className="rounded-none border-e border-border bg-secondary" aria-label={t('settings.stepper.decrease', {label})} disabled={current <= min} onClick={() => step(-1)} data-testid={`${testId}-decrease`}>
 					−
 				</Button>
 				<div className="flex items-center gap-1.5 px-2.5">
 					<Input
 						variant="bare"
 						type="number"
-						min={0}
+						min={min}
 						max={max}
 						value={draft ?? (value ? String(value) : '')}
 						onChange={event => setDraft(event.target.value)}
@@ -174,6 +177,7 @@ export function ConcurrencyFields(): ReactNode {
 				value={common?.concurrentDownloads}
 				emptyValue={NORMAL_LANE_CAP}
 				placeholder={NORMAL_LANE_CAP}
+				min={1}
 				max={CONCURRENT_DOWNLOADS_MAX}
 				schema={concurrentDownloadsSchema}
 				onCommit={value => void setConcurrentDownloads(value)}
@@ -188,6 +192,7 @@ export function ConcurrencyFields(): ReactNode {
 				value={common?.concurrentProbes}
 				emptyValue={DEFAULT_CONCURRENT_PROBES}
 				placeholder={DEFAULT_CONCURRENT_PROBES}
+				min={1}
 				max={CONCURRENT_PROBES_MAX}
 				schema={concurrentProbesSchema}
 				onCommit={value => void setConcurrentProbes(value)}
@@ -326,10 +331,38 @@ export function HdrPreferenceField(): ReactNode {
 export function FilenameTemplateSetting(): ReactNode {
 	const {t} = useTranslation()
 	const {settings, setFilenameTemplate} = useAppStore(useShallow(state => ({settings: state.settings, setFilenameTemplate: state.setFilenameTemplate})))
-	const filenameTemplate = settings?.common?.filenameTemplate ?? DEFAULTS.filenameTemplate
-	const filenameTemplateValidation = validateFilenameTemplate(filenameTemplate)
+	const stored = settings?.common?.filenameTemplate ?? DEFAULTS.filenameTemplate
+	const [draft, setDraft] = useState<string | undefined>(undefined)
+	const value = draft ?? stored
+	const filenameTemplateValidation = validateFilenameTemplate(value)
 	const filenameTemplateError = filenameTemplateValidation.ok ? null : filenameTemplateValidation
-	return <FilenameTemplateField value={filenameTemplate} onChange={value => void setFilenameTemplate(value)} error={filenameTemplateError} label={t('filenameTemplate.label')} description={t('filenameTemplate.description')} placeholder={DEFAULTS.filenameTemplate} testId="filename-template-input" />
+
+	function commit(): void {
+		if (draft === undefined) return
+		const next = draft
+		setDraft(undefined)
+		if (next === stored) return
+		void setFilenameTemplate(next)
+	}
+
+	return (
+		<FilenameTemplateField
+			value={value}
+			onChange={next => setDraft(next)}
+			onBlur={() => commit()}
+			onKeyDown={event => {
+				if (event.key === 'Enter') {
+					event.preventDefault()
+					commit()
+				}
+			}}
+			error={filenameTemplateError}
+			label={t('filenameTemplate.label')}
+			description={t('filenameTemplate.description')}
+			placeholder={DEFAULTS.filenameTemplate}
+			testId="filename-template-input"
+		/>
+	)
 }
 
 export function AppBehaviorFields(): ReactNode {
@@ -342,7 +375,7 @@ export function AppBehaviorFields(): ReactNode {
 				<SettingSwitch id="profiles-settings-close-tray" label={t('wizard.url.closeToTray.toggle')} description={t('wizard.url.closeToTray.toggleDescription')} checked={common?.closeBehavior === 'tray'} onCheckedChange={checked => void setCloseBehavior(checked ? 'tray' : 'quit')} />
 			) : null}
 
-			<SettingSwitch id="profiles-settings-analytics" label={t('wizard.url.reports.toggle')} description={t('wizard.url.reports.toggleDescription')} checked={common?.analyticsEnabled ?? true} onCheckedChange={checked => void setAnalyticsEnabled(checked)} />
+			<SettingSwitch id="profiles-settings-analytics" label={t('wizard.url.reports.toggle')} description={t('wizard.url.reports.toggleDescription')} checked={hasAnalyticsConsent(common)} onCheckedChange={checked => void setAnalyticsEnabled(checked)} />
 
 			<Field className="gap-2">
 				<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

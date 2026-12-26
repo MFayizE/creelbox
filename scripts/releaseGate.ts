@@ -58,6 +58,29 @@ export const checkRunSchema = z.object({id: z.number(), name: z.string(), status
 export type CheckRun = z.infer<typeof checkRunSchema>
 export const checkRunsResponseSchema = z.object({check_runs: z.array(checkRunSchema)})
 
+const rulesetRuleSchema = z.object({type: z.string(), parameters: z.object({required_status_checks: z.array(z.object({context: z.string()})).optional()}).optional()})
+
+// Extracts required status check contexts from GitHub's branch rulesets API
+// (`repos/{owner}/{repo}/rules/branches/{branch}`) so rulesets work alongside
+// classic branch protection (M-321).
+export function extractRulesetCheckContexts(rules: unknown): string[] {
+	const parsed = z.array(rulesetRuleSchema).safeParse(rules)
+	if (!parsed.success) return []
+	return parsed.data.flatMap(rule => (rule.type === 'required_status_checks' ? (rule.parameters?.required_status_checks ?? []).map(item => item.context) : []))
+}
+
+export function mergeRequiredCheckContexts(classicContexts: readonly string[], rulesetContexts: readonly string[]): string[] {
+	const seen = new Set<string>()
+	const merged: string[] = []
+	for (const ctx of [...classicContexts, ...rulesetContexts]) {
+		if (!seen.has(ctx)) {
+			seen.add(ctx)
+			merged.push(ctx)
+		}
+	}
+	return merged
+}
+
 export interface CheckState {
 	context: string
 	state: 'passed' | 'pending' | 'failed'

@@ -77,20 +77,40 @@ describe('release asset names', () => {
 		])
 	})
 
-	it('keeps Electron runAsNode enabled for yt-dlp JS runtime smoke', () => {
+	it('keeps Electron runAsNode and file-protocol privileges enabled (for app.asar loadFile) and closes inspector fuse (M-211)', () => {
 		const config = read('electron-builder.json5')
 
 		expect(config).toContain('"electronFuses"')
 		expect(config).toContain('"runAsNode": true')
 		expect(config).not.toContain('"runAsNode": false')
+		expect(config).toContain('"enableNodeCliInspectArguments": false')
+		// Cold start (linux) proved Electron 45 fails loadFile('.../app.asar/out/renderer/index.html')
+		// with ERR_FILE_NOT_FOUND when grantFileProtocolExtraPrivileges is false.
+		expect(config).toContain('"grantFileProtocolExtraPrivileges": true')
 	})
 
-	it('applies Linux Electron fuses before replacing the executable with the no-sandbox wrapper', () => {
+	it('disables Electron cookie encryption to match ADR 0008 and OD-001 default (a) (M-035)', () => {
+		const config = JSON.parse(read('electron-builder.json5')) as {electronFuses?: {enableCookieEncryption?: boolean}}
+		expect(config.electronFuses?.enableCookieEncryption).toBe(false)
+	})
+
+	it('states honestly in README source how Explore cookies are used (M-194, OD-007 default (a))', () => {
+		const enReadme = read('readme-src/locales/en.mjs')
+		expect(enReadme).not.toContain('Creelbox never reads, copies, or uploads them.')
+		expect(enReadme).toContain('read and copied on this computer')
+		expect(enReadme).toContain('never sent to Creelbox')
+	})
+
+	it('applies Linux Electron fuses before replacing the executable with the conditional sandbox wrapper (M-014)', () => {
 		const afterPack = read('build/afterPack.mjs')
 
 		expect(afterPack).toContain('context.packager.addElectronFuses(context, fuseConfig)')
 		expect(afterPack).toContain('context.packager.config.electronFuses = null')
 		expect(afterPack.indexOf('context.packager.addElectronFuses(context, fuseConfig)')).toBeLessThan(afterPack.indexOf('fs.renameSync(execPath, realBin)'))
+		// Conditional fallback only when unprivileged user namespaces are unavailable.
+		expect(afterPack).toContain('unprivileged_userns_clone')
+		expect(afterPack).toContain('apparmor_restrict_unprivileged_userns')
+		expect(afterPack).toContain('CREELBOX_NO_SANDBOX=1')
 		expect(afterPack).toContain('--no-sandbox')
 	})
 
@@ -253,9 +273,13 @@ describe('release asset names', () => {
 				.map(step => /- name: (.+)/.exec(step)?.[1] ?? step.trim().split('\n')[0])
 
 		expect(stepsWithToken(installer)).toEqual([])
-		for (const workflow of [release, coldStart, nightly]) {
+		for (const workflow of [release, coldStart]) {
 			expect(stepsWithToken(workflow)).toEqual([expect.stringMatching(/^Verify startup /)])
 		}
+		// startup-nightly.yml also runs macos-e2e-core (`test:e2e:fixtures:ci`),
+		// which calls `embed:fetch:host` (same as e2e-fixtures.yml) and never builds
+		// a release artifact.
+		expect(stepsWithToken(nightly)).toEqual([expect.stringMatching(/^Verify startup /), 'Run core E2E suite on macOS (M-017, OD-034 default (a))'])
 		for (const workflow of [release, installer, coldStart]) {
 			expect(workflow).not.toMatch(/^\s+GITHUB_TOKEN:\s+\$\{\{\s*github\.token\s*\}\}/m)
 		}

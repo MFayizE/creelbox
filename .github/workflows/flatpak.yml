@@ -1,0 +1,115 @@
+name: Flatpak build
+
+# Builds the Flatpak on pull requests that touch its inputs and once a week on
+# a schedule, so Flatpak regressions surface before release day (M-159).
+# Uses no signing key and publishes nothing.
+
+on:
+  pull_request:
+    paths:
+      - 'flatpak/**'
+      - 'scripts/render-flatpak-manifest.py'
+      - 'scripts/flatpak/**'
+      - '.github/workflows/flatpak.yml'
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  BUN_VERSION: '1.4.2'
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux-tarball:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bun run dist:linux:dir
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Package Linux tarball for Flatpak check
+        run: |
+          set -euo pipefail
+          mkdir -p flatpak-source
+          tar -czf flatpak-source/Creelbox-linux-x64.tar.gz -C dist linux-unpacked
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flatpak-pr-source
+          path: flatpak-source/Creelbox-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+
+  build-flatpak:
+    timeout-minutes: 45
+    needs: build-linux-tarball
+    runs-on: ubuntu-latest
+    container:
+      # TODO(IMP-060 / M-158 / OA-15): pin by @sha256: digest from ghcr.io when online.
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08@sha256:e952c544b365d7233ff81ad24980d90683464c72db220b176534933190eeb936
+      options: --privileged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          fetch-tags: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
+        with:
+          name: flatpak-pr-source
+          path: flatpak
+      - name: Render Flatpak manifest
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          TARBALL="Creelbox-linux-x64.tar.gz"
+          HASH=$(sha256sum "flatpak/$TARBALL" | awk '{print $1}')
+          python3 scripts/render-flatpak-manifest.py \
+            --sha256 "$HASH" \
+            --archive-path "$TARBALL" \
+            --template flatpak/io.github.MFayizE.Creelbox.yml.in \
+            --output flatpak/io.github.MFayizE.Creelbox.yml \
+            --metainfo-template flatpak/io.github.MFayizE.Creelbox.metainfo.xml.in \
+            --metainfo-output flatpak/io.github.MFayizE.Creelbox.metainfo.xml
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6
+        with:
+          manifest-path: flatpak/io.github.MFayizE.Creelbox.yml
+          build-bundle: false
+          upload-artifact: false
+          cache-key: flatpak-builder-${{ hashFiles('flatpak/*.in', 'flatpak/creelbox.sh', 'flatpak/*.desktop', 'electron-builder.json5', 'package.json') }}
+
+  notify:
+    timeout-minutes: 5
+    needs: [build-linux-tarball, build-flatpak]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or comment on scheduled Flatpak failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          TITLE="Weekly Flatpak build failed"
+          ISSUE_NUMBER=$(gh issue list --repo "$REPO" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          BODY="The scheduled Flatpak build failed: ${RUN_URL}"
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "$BODY"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" --body "$BODY"
+          fi

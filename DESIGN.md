@@ -1,23 +1,27 @@
 ---
 name: Creelbox
-description: Free, open-source desktop downloader for YouTube + 2000 sites. Dark + light modes, deep-teal signal, glass panels.
+description: Free, open-source desktop downloader for YouTube + 2000 sites. One acid-lime brand (#a7ff00) on deep green ink (#071b18) in light and dark schemes (ADR 0023).
 colors:
-  brand: "#157584"
-  brand-hover: "#105e6a"
-  bg-base: "#070a12"
-  surface-glass: "#121621"
-  surface-raised: "#171c2b"
-  ink: "#f1f1f9"
-  ink-muted: "#9aa3c4"
-  ink-subtle: "#6b738f"
-  border-hairline: "#ffffff14"
-  border-glow: "#1f69ff66"
-  status-done: "#1ec87b"
-  status-paused: "#ffc042"
-  status-error: "#ff385d"
+  brand: "#a7ff00"
+  brand-hover: "hsl(81 100% 42%)"
+  bg-base: "#071b18"
+  surface-light: "#f8faf8"
+  surface-card-dark: "#0b221e"
+  surface-raised-dark: "#0f2c26"
+  ink-light: "#071b18"
+  ink-dark: "#f2faf6"
+  selected-light: "#0e3d2e"
+  subtle-fill-light: "#e7ffe9"
+  text-subtle-light: "#567067"
+  text-subtle-dark: "#84a197"
+  control-edge-light: "#6f887d"
+  control-edge-dark: "#66817a"
+  status-done: "#047857"
+  status-paused: "hsl(32, 95%, 30%)"
+  status-error: "hsl(0, 74%, 42%)"
 typography:
   display:
-    fontFamily: "Inter, sans-serif"
+    fontFamily: "Inter Tight, Inter, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 700
     lineHeight: 1.2
@@ -258,7 +262,7 @@ Glow carries meaning at two intensities: the soft edge gradient says "this is a 
 - **Style:** Glass Surface fill, gradient edge, 16px radius. The URL field is the hero input: taller (~44px), generous horizontal padding, and a leading link/clipboard icon. It does **not** show a trailing add button at rest; when text exists, the trailing affordance is clear (`X`) only.
 - **Focus:** Border shifts to brand, 3px brand ring glow. The field lights up when active, reinforcing One Voice.
 - **Placeholder:** Ink Subtle, but must still clear 4.5:1; "Paste a URL…" sits in muted, not faint.
-- **Error / Disabled:** Error draws the destructive border + low-alpha ring; disabled drops to 50% opacity, no pointer.
+- **Error / Disabled:** Error draws the destructive border + low-alpha ring; disabled drops to 50% opacity, no pointer. Contrast limits for text (4.5:1) and control edges/states (3:1, WCAG 1.4.11) are merge-blocking (`OD-032` default `(a)`); see `tests/unit/style-contract.test.ts` and `tests/browser/accessibility-known-faults.json`.
 
 ### Cards / Panels
 

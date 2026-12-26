@@ -3,21 +3,7 @@ name: Android CI
 on:
   push:
     branches: [main]
-    paths:
-      - 'apps/android/**'
-      - 'src/shared/**'
-      - 'src/renderer/**'
-      - 'package.json'
-      - 'bun.lock'
-      - '.github/workflows/android-ci.yml'
   pull_request:
-    paths:
-      - 'apps/android/**'
-      - 'src/shared/**'
-      - 'src/renderer/**'
-      - 'package.json'
-      - 'bun.lock'
-      - '.github/workflows/android-ci.yml'
   workflow_dispatch:
 
 concurrency:
@@ -32,8 +18,41 @@ permissions:
   contents: read
 
 jobs:
+  # Job-level path filtering (never workflow-level `paths:`): the required
+  # `Android gate` check must report on every PR and every push to main so
+  # non-Android PRs never deadlock waiting for a check that never started.
+  changes:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.android == 'true' }}
+    steps:
+      - if: ${{ github.event_name == 'push' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: filter
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            android:
+              - 'apps/android/**'
+              - 'src/shared/**'
+              - 'src/renderer/**'
+              - 'package.json'
+              - 'bun.lock'
+              - 'scripts/check-android-release-config.ts'
+              - '.github/workflows/android-ci.yml'
+
   android-web-smoke:
     name: Android web & smoke tests
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,7 +65,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      # Offline: the suite fakes yt-dlp, so there is nothing to install.
+      # The yt-dlp that the APK ships, for the contract tests. pip refuses a file with another hash.
+      - name: Install the pinned yt-dlp
+        run: python -m pip install --require-hashes --no-deps -r apps/android/tests/engine/requirements-contract.txt
+      # Offline from here. test_real_ytdlp_contract.py fails in CI when yt-dlp is missing.
       - name: Test the Android download engine
         run: python -m unittest discover -s apps/android/tests/engine -v
 
@@ -81,6 +103,8 @@ jobs:
 
   android-apk-smoke:
     name: Android APK build & smoke
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -138,6 +162,10 @@ jobs:
         working-directory: apps/android/android
         run: ./gradlew :app:testDebugUnitTest --no-daemon
 
+      - name: Run Android lint
+        working-directory: apps/android/android
+        run: ./gradlew :app:lintDebug --no-daemon
+
       - name: Smoke-verify APK contents & package metadata
         run: |
           APK="apps/android/android/app/build/outputs/apk/debug/app-debug.apk"
@@ -145,6 +173,7 @@ jobs:
           LISTING="$(unzip -l "$APK")"
           echo "$LISTING" | grep -q "assets/public/index.html"
           echo "$LISTING" | grep -q "lib/arm64-v8a/libqjs.so"
+          echo "$LISTING" | grep -q "lib/x86_64/libqjs.so"
           echo "$LISTING" | grep -q "assets/chaquopy/"
           AAPT2="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name aapt2 2>/dev/null | sort -V | tail -n 1 || true)"
           if [[ -n "$AAPT2" ]]; then
@@ -158,3 +187,20 @@ jobs:
           name: creelbox-android-debug-apk
           path: apps/android/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
+
+  android-gate:
+    timeout-minutes: 5
+    name: Android gate
+    if: ${{ always() }}
+    needs: [changes, android-web-smoke, android-apk-smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/actions/suite-gate
+          persist-credentials: false
+      - uses: ./.github/actions/suite-gate
+        with:
+          suite: Android CI
+          needs: ${{ toJSON(needs) }}
+          run: ${{ needs.changes.outputs.run }}

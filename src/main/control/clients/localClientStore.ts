@@ -120,14 +120,14 @@ export class FileLocalClientStore implements LocalClientStore {
 			return []
 		}
 		if (stored.file.clients.length === 0) return []
-		if (!cipher.available()) {
+		if (!(await cipher.available())) {
 			log.warn('the local clients cannot be read without secure storage', {clients: stored.file.clients.length})
 			this.unread = true
 			return []
 		}
 		const records: LocalClientRecord[] = []
 		for (const row of stored.file.clients) {
-			const plain = decrypted(cipher, row.secret)
+			const plain = await decrypted(cipher, row.secret)
 			if (plain !== null) {
 				records.push({...row, secret: plain})
 				continue
@@ -148,9 +148,9 @@ export class FileLocalClientStore implements LocalClientStore {
 	private async write(records: readonly LocalClientRecord[]): Promise<void> {
 		const {filePath, cipher} = this.options
 		if (this.unread) throw new LocalClientStoreRefusal('store_unread')
-		if (!cipher.available()) throw new LocalClientStoreRefusal('cipher_unavailable')
+		if (!(await cipher.available())) throw new LocalClientStoreRefusal('cipher_unavailable')
 		// Every secret is encrypted before anything touches the disk.
-		const known = records.map(record => ({...record, secret: encrypted(cipher, record.secret)}))
+		const known = await Promise.all(records.map(async record => ({...record, secret: await encrypted(cipher, record.secret)})))
 		const ids = new Set(records.map(record => record.clientId))
 		const file: StoredFile = {version: 1, clients: [...known, ...this.undecrypted.filter(row => !ids.has(row.clientId))]}
 		const temp = `${filePath}.${randomBytes(6).toString('hex')}.tmp`
@@ -177,18 +177,18 @@ export class FileLocalClientStore implements LocalClientStore {
 }
 
 // The secret, or null when it does not decrypt (or decrypts to nothing).
-function decrypted(cipher: SecretCipher, stored: string): string | null {
+async function decrypted(cipher: SecretCipher, stored: string): Promise<string | null> {
 	try {
-		const secret = cipher.decrypt(Buffer.from(stored, 'base64'))
+		const secret = await cipher.decrypt(Buffer.from(stored, 'base64'))
 		return secret.length > 0 ? secret : null
 	} catch {
 		return null
 	}
 }
 
-function encrypted(cipher: SecretCipher, secret: string): string {
+async function encrypted(cipher: SecretCipher, secret: string): Promise<string> {
 	try {
-		return cipher.encrypt(secret).toString('base64')
+		return (await cipher.encrypt(secret)).toString('base64')
 	} catch (error) {
 		throw new LocalClientStoreRefusal('encrypt_failed', {cause: error})
 	}

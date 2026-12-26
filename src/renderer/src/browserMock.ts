@@ -1,6 +1,7 @@
 import type {AppApi} from '@shared/api.js'
 import type {AppSettings, DependencyDiagnostic, DependencyId, ProbeProgressEvent, ProgressEvent, QueueActionSkippedItem, QueueItem, QueueOutputTargetChangeItemResult, QueueSchedulerEventPayload, QueueSnapshotPayload, StatusEvent, UpdateAvailablePayload, WarmUpOutput, WarmupProgressEvent} from '@shared/types.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
+import {selectClearCompletedIds, selectClearFailedAndCancelledIds, selectPauseTarget, selectResumeTarget} from '@shared/queueCommandTargets.js'
 import {looksLikeUrl, mockPlaylistItemCount, mockProbeErrorKind, shouldMockPlaylistProbe} from './dev/browserMockUrls.js'
 import {admitAgainstLive, canApplyQueueActionToItem} from '@shared/queueActions.js'
 import {illegalTransition, transition, type QueueEvent} from '@shared/queueTransition.js'
@@ -363,6 +364,16 @@ export function installBrowserMock(): void {
 			cancelWarmup: async () => {
 				/* no-op in browser */
 			},
+			getToolsInfo: () => {
+				const overrides = settings.common.binaryOverrides
+				return Promise.resolve({
+					ok: true,
+					data: {
+						ytDlp: {source: overrides?.ytDlp ? 'custom' : 'managed', version: '2026.03.17', resolvedPath: overrides?.ytDlp ?? '/mock/yt-dlp', customPath: overrides?.ytDlp ?? null},
+						ffmpeg: {source: overrides?.ffmpeg ? 'custom' : 'managed', version: 'ffmpeg 7.1', resolvedPath: overrides?.ffmpeg ?? '/mock/ffmpeg', customPath: overrides?.ffmpeg ?? null}
+					}
+				})
+			},
 			installYtDlpWithHomebrew: async () => {
 				await delay(800)
 				return {ok: true, data: {installedPath: '/opt/homebrew/bin/yt-dlp'}}
@@ -543,14 +554,15 @@ export function installBrowserMock(): void {
 				},
 				pause: ({itemId}) => {
 					const item = queueItemById.get(itemId)
-					if (item?.status === QUEUE_STATUS.running) setQueueItem({...item, status: QUEUE_STATUS.pausedActive})
-					else if (item?.status === QUEUE_STATUS.pending) setQueueItem({...item, status: QUEUE_STATUS.pausedHeld})
+					const nextStatus = selectPauseTarget(item)
+					if (item && nextStatus) setQueueItem({...item, status: nextStatus})
 					return Promise.resolve({ok: true, data: undefined} as const)
 				},
 				resume: ({itemId}) => {
 					const item = queueItemById.get(itemId)
-					if (item?.status === QUEUE_STATUS.pausedActive || item?.status === QUEUE_STATUS.pausedHeld) {
-						setQueueItem({...item, status: QUEUE_STATUS.pending})
+					const nextStatus = selectResumeTarget(item)
+					if (item && nextStatus) {
+						setQueueItem({...item, status: nextStatus})
 						maybeStartNextQueueItem()
 					}
 					return Promise.resolve({ok: true, data: undefined} as const)
@@ -570,11 +582,14 @@ export function installBrowserMock(): void {
 				},
 				retry: () => Promise.resolve({ok: true, data: undefined} as const),
 				clearCompleted: () => {
-					for (const item of [...queueItems]) {
-						if (item.status === QUEUE_STATUS.done) removeQueueItem(item.id)
-					}
+					for (const id of selectClearCompletedIds(queueItems)) removeQueueItem(id)
 					return Promise.resolve({ok: true, data: undefined} as const)
 				},
+				clearFailedAndCancelled: () => {
+					for (const id of selectClearFailedAndCancelledIds(queueItems)) removeQueueItem(id)
+					return Promise.resolve({ok: true, data: undefined} as const)
+				},
+				undoRemove: () => Promise.resolve({ok: true, data: {restored: 0}} as const),
 				remove: ({itemId}) => {
 					removeQueueItem(itemId)
 					return Promise.resolve({ok: true, data: undefined} as const)

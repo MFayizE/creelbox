@@ -253,4 +253,36 @@ describe('ProbeService — probe slots', () => {
 		expect(result.ok).toBe(true)
 		expect(run).not.toHaveBeenCalled()
 	})
+
+	it('gives back its probe slot instead of waiting inside it when signed-in pacing says the site is full (M-185)', async () => {
+		const {SignedInPacer} = await import('@main/services/SignedInPacer.js')
+		const {LaunchGate} = await import('@main/services/LaunchGate.js')
+		const pacer = new SignedInPacer({pacing: () => ({atOnce: 1, spacingMs: 0, jitterMs: 0, windowMs: 60_000, perWindow: 100, entriesPerLaunch: 50})})
+		const gate = new LaunchGate({signedIn: pacer})
+		let releaseHolder: () => void = () => undefined
+		void pacer.run('instagram', 'holder', () => new Promise<void>(resolve => (releaseHolder = resolve)))
+
+		const slots = new ProbeSlots({backgroundLimit: 1})
+		const ytDlp = {
+			run: vi.fn(async (_req: unknown, _sig: unknown, opts?: {failFastOnLimit?: boolean}) => {
+				const admitted = gate.admit('instagram')
+				if (admitted.kind !== 'go') return {kind: 'exit-error' as const, exitCode: -1, errorKind: 'rateLimit' as const, rawError: 'cooldown', stdout: '', stderr: '', heldBeforeLaunch: true as const}
+				const outcome = await admitted.launch.runSignedIn({waitBudgetMs: 5_000, failFastOnLimit: opts?.failFastOnLimit}, async () => ({kind: 'success' as const, stdout: '{}', stderr: '', usedExtractorFallback: false}))
+				if (outcome.kind === 'paced') return {kind: 'exit-error' as const, exitCode: -1, errorKind: 'unknown' as const, rawError: 'Pacing signed-in requests to this site', stdout: '', stderr: '', pacedUntil: outcome.until, heldBeforeLaunch: true as const}
+				return {kind: 'exit-error' as const, exitCode: -1, errorKind: 'unknown' as const, rawError: outcome.kind, stdout: '', stderr: '', heldBeforeLaunch: true as const}
+			})
+		}
+		const service = new ProbeService(ytDlp as never, false, undefined, {slots, exploreGate: {isReady: async () => true, siteMayStartSignedIn: async () => true} as never})
+
+		const probePromise = service.probe('https://www.instagram.com/p/abc/', {kind: 'intake', playlistMode: 'video', ownerKey: 'row-1'})
+		// Because ProbeService wires failFastOnLimit: true through LaunchGate -> SignedInPacer,
+		// the background probe immediately receives pacedUntil and releases the ProbeSlots slot.
+		await vi.waitFor(() => expect(ytDlp.run).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.objectContaining({failFastOnLimit: true})))
+		const slotFreed = await slots.run({kind: 'intake', site: 'youtube', owner: 'row-2'}, new AbortController().signal, async () => 'free-slot-acquired')
+		expect(slotFreed).toEqual({kind: 'ran', value: 'free-slot-acquired'})
+
+		service.cancelProbe('row-1')
+		await probePromise
+		releaseHolder()
+	})
 })

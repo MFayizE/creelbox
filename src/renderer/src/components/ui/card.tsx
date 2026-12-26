@@ -41,8 +41,8 @@ function CardHeader({className, ...props}: React.ComponentProps<'div'>): ReactNo
 	)
 }
 
-function CardTitle({className, ...props}: React.ComponentProps<'div'>): ReactNode {
-	return <div data-slot="card-title" className={cn('font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm', className)} {...props} />
+function CardTitle({as: Tag = 'div', className, ...props}: React.ComponentProps<'div'> & {as?: 'div' | 'h1' | 'h2' | 'h3' | 'h4'}): ReactNode {
+	return <Tag data-slot="card-title" className={cn('font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm', className)} {...props} />
 }
 
 function CardDescription({className, ...props}: React.ComponentProps<'div'>): ReactNode {

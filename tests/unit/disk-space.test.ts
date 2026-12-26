@@ -100,4 +100,19 @@ describe('checkDiskSpace', () => {
 		const r2 = await checkDiskSpace('/dir', 9999)
 		expect(r2.freeBytes).toBe(512 * 1000) // 512_000
 	})
+
+	it('subtracts existing partial bytes from expectedBytes before applying marginFactor', async () => {
+		mockStatfs(500_000_000) // 500 MB free
+		// 600 MB expected - 350 MB already on disk = 250 MB remaining × 1.5 = 375 MB required -> ok!
+		const result = await checkDiskSpace('/some/dir', 600_000_000, 1.5, 200 * 1024 * 1024, 350_000_000)
+		expect(result.ok).toBe(true)
+		expect(result.requiredBytes).toBe(375_000_000)
+	})
+
+	it('warns on FAT32 filesystems when expected size exceeds 4 GB without blocking ok (M-193)', async () => {
+		vi.mocked(statfs).mockResolvedValue({type: 0x4d44, bsize: 4096, bavail: 10_000_000} as never)
+		const result = await checkDiskSpace('/media/usb', 5 * 1024 * 1024 * 1024)
+		expect(result.ok).toBe(true)
+		expect(result.fileSystemLimitWarning).toMatch(/4\s*GB/i)
+	})
 })

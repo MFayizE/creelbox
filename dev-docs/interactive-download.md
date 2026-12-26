@@ -255,7 +255,7 @@ Each item is a test or a review checkbox for the PRs below.
     invalid input.
 11. Explore runs return to Explore on Back.
 12. Native audio preference (Dolby/DRC) honoured by the resolver.
-13. Minimum window 720×680: lists scroll, footer stays visible.
+13. Minimum window height adapts to `min(760, display workAreaHeight)` (down to 480 px) at 720 px min width so 1366×768 and 1920×1080@150% displays keep lists scrollable and the footer visible above the taskbar (`M-070`).
 14. Non-YouTube sites get the profile too (today they get bare defaults).
 
 Behaviour changes users will notice (accepted): no carry-over of the last

@@ -18,10 +18,6 @@ export function attachLinkInbox(inbox: LinkInbox, window: BrowserWindow, {clipbo
 		if (details.isMainFrame && !details.isSameDocument) inbox.rendererGone()
 	})
 	window.webContents.on('render-process-gone', () => inbox.rendererGone())
-	const deliver = createLinkDelivery({
-		window: {isDestroyed: () => window.isDestroyed(), isMinimized: () => window.isMinimized(), isVisible: () => window.isVisible(), restore: () => window.restore(), show: () => window.show(), focus: () => window.focus(), sendLink: url => window.webContents.send(IPC_CHANNELS.eventsOpenedLink, url)},
-		clipboard,
-		headless
-	})
+	const deliver = createLinkDelivery({window: {isDestroyed: () => window.isDestroyed(), isMinimized: () => window.isMinimized(), restore: () => window.restore(), show: () => window.show(), focus: () => window.focus(), sendLink: url => window.webContents.send(IPC_CHANNELS.eventsOpenedLink, url)}, clipboard, headless})
 	inbox.attach({deliver})
 }

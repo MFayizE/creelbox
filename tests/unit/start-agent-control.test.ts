@@ -401,7 +401,7 @@ describe('autoAllowsClients', () => {
 
 describe('localClientCipher', () => {
 	it('keeps secrets with the marked test cipher only in an unpackaged E2E run', () => {
-		const platform: SecretCipher = {available: () => true, encrypt: plain => Buffer.from(plain), decrypt: data => data.toString()}
+		const platform: SecretCipher = {available: () => Promise.resolve(true), encrypt: plain => Promise.resolve(Buffer.from(plain)), decrypt: data => Promise.resolve(data.toString())}
 		const platformCipher = vi.fn(() => platform)
 		expect(localClientCipher({e2eHarness: true, isPackaged: false}, platformCipher)).toBe(e2eTestSecretCipher)
 		expect(platformCipher).not.toHaveBeenCalled()

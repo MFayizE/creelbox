@@ -909,7 +909,7 @@ describe('QueueManagerTab', () => {
 	it('keeps expanded artifacts aligned with visible columns at responsive widths', () => {
 		stubViewport(840)
 		const longFileName = `${'What_is_happening_at_Meta_'.repeat(18)}[00CepY3H8k4].webm`
-		useAppStore.setState({queue: [makeItem({id: 'done', title: 'Finished video', status: 'done', artifacts: [{id: 'artifact:/downloads/long.webm', kind: 'media', path: `/downloads/${longFileName}`, fileName: longFileName, discoveredAt: '2026-06-18T10:00:00.000Z'}]})]})
+		useAppStore.setState({queue: [makeItem({id: 'done', title: 'Finished video', status: 'done', artifacts: [{id: 'artifact:/downloads/long.webm', kind: 'media', path: `/downloads/${longFileName}`, fileName: longFileName, discoveredAt: '2026-06-18T10:00:00.000Z'}]})], queueInspectorOpen: false})
 
 		render(<QueueManagerTab />)
 		const row = screen.getByTestId('queue-manager-row-done')
@@ -1175,7 +1175,20 @@ describe('QueueManagerTab', () => {
 		fireEvent.click(screen.getByTestId('queue-select-other'))
 		fireEvent.click(screen.getByTestId('queue-row-retry-broken'))
 
-		expect(actions.applyQueueSelectionAction).toHaveBeenCalledWith('retry', ['broken'])
+		expect(actions.retryQueueItem).toHaveBeenCalledWith('broken')
+		expect(actions.applyQueueSelectionAction).not.toHaveBeenCalled()
+	})
+
+	it('routes row-level Retry on a probe-failed row through retryQuickDownloadRow (M-358)', () => {
+		const retryQuickDownloadRow = vi.fn().mockResolvedValue(undefined)
+		useAppStore.setState({queue: [makeItem({id: 'probe-fail', title: 'Probe failed video', status: 'error', job: {kind: 'unresolved', extractor: '', extractorKey: ''}, probeMode: 'video'})], retryQuickDownloadRow})
+
+		render(<QueueManagerTab />)
+		fireEvent.click(screen.getByTestId('queue-row-retry-probe-fail'))
+
+		expect(retryQuickDownloadRow).toHaveBeenCalledWith('probe-fail')
+		expect(actions.retryQueueItem).not.toHaveBeenCalled()
+		expect(actions.applyQueueSelectionAction).not.toHaveBeenCalled()
 	})
 
 	it('does not change the selection when a row action is pressed', () => {

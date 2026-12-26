@@ -37,6 +37,23 @@ describe('Linux desktop identity', () => {
 		expect(builder.linux?.syncDesktopName).toBe(true)
 	})
 
+	it('the Flatpak may play sound and talk to the StatusNotifierWatcher tray service (M-071)', () => {
+		const manifest = read('flatpak/io.github.MFayizE.Creelbox.yml.in')
+		const finishArgs = /^finish-args:\n((?: {2}.*\n)+)/m
+			.exec(manifest.replaceAll('\r\n', '\n'))?.[1]
+			?.split('\n')
+			.map(line => line.trim())
+		expect(finishArgs).toContain('- --share=network')
+		expect(finishArgs).toContain('- --socket=pulseaudio')
+		expect(finishArgs).toContain('- --talk-name=org.kde.StatusNotifierWatcher')
+	})
+
+	it('keys the Flatpak builder cache on template files rather than the release tarball (M-242)', () => {
+		const releaseYml = read('.github/workflows/release.yml')
+		expect(releaseYml).not.toContain("hashFiles('flatpak/**',")
+		expect(releaseYml).toContain("hashFiles('flatpak/*.in',")
+	})
+
 	// GNOME tries StartupWMClass before anything else, so a class on the Flatpak
 	// entry claims every `creelbox` window — an AppImage or tar.gz running next to
 	// the Flatpak would show up under the Flatpak's launcher. The Flatpak window

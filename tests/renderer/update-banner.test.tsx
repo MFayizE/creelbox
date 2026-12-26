@@ -55,9 +55,11 @@ describe('resolveAction', () => {
 		expect(resolveAction('direct', 'darwin')).toEqual({kind: 'download'})
 	})
 
-	// An AppImage is the one Linux package electron-updater can replace itself.
-	it('appimage → install', () => {
+	// An AppImage is the one Linux package electron-updater can replace itself,
+	// unless its file/folder is read-only (M-205).
+	it('appimage → install when writable, download when protected (M-205)', () => {
 		expect(resolveAction('appimage', 'linux')).toEqual({kind: 'install'})
+		expect(resolveAction('appimage', 'linux', false, false, false)).toEqual({kind: 'download'})
 	})
 
 	// electron-updater is inactive outside an AppImage, so the tarball install is

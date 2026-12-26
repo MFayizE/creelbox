@@ -12,6 +12,7 @@ import {SettingsGroup} from '../settings/SettingsGroup.js'
 import {isFeedbackConfigured} from './feedbackForms.js'
 import {LanguagePicker} from './LanguagePicker.js'
 import {ThemeToggle} from './ThemeToggle.js'
+import {ToolsSettingsFields} from './ToolsSettingsFields.js'
 import {UpdateCheckControl} from './UpdateCheckControl.js'
 
 const GITHUB_ISSUES_URL = 'https://github.com/MFayizE/creelbox/issues'
@@ -88,6 +89,8 @@ export function AboutActionsFields(): ReactNode {
 					) : null}
 				</div>
 			</div>
+
+			<ToolsSettingsFields />
 
 			<SettingsGroup heading={t('settings.groups.about')} testId="about-group">
 				<Field orientation="horizontal" className="items-center justify-between gap-3" data-testid="setting-app-actions">

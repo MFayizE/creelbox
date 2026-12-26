@@ -58,7 +58,7 @@ describe('StepPlaylistItems — rows that are themselves playlists', () => {
 		// The shadcn checkbox renders a span, not a native input — disabled state
 		// surfaces as a data attribute rather than a DOM property.
 		expect(nested.querySelector('[data-slot="checkbox"]')?.hasAttribute('data-disabled')).toBe(true)
-		expect(nested.getAttribute('aria-checked')).toBe('false')
+		expect(nested.querySelector('[data-slot="checkbox"]')?.getAttribute('aria-checked')).toBe('false')
 	})
 
 	it('leaves ordinary video rows selectable and unbadged', () => {

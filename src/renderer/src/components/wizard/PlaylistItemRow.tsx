@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react'
+import {useId, type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import type {VirtualItem} from '@tanstack/react-virtual'
 import {Trash2} from 'lucide-react'
@@ -7,6 +7,7 @@ import type {BulkMetadataItemStatus} from '../../store/types.js'
 import {Badge} from '../ui/badge.js'
 import {cn} from '@renderer/lib/utils.js'
 import {Checkbox} from '../ui/checkbox.js'
+import {Label} from '../ui/label.js'
 import {ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger} from '../ui/context-menu.js'
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '../ui/select.js'
 import {formatEntryDuration} from '@renderer/lib/formatDuration.js'
@@ -70,39 +71,30 @@ function PlaylistItemSubline({entry, isBulk, bulkRowStatus}: {entry: PlaylistEnt
 
 export function PlaylistItemRow({entry, virtualRow, measureElement, checked, isAlreadyDownloaded, bulkRowStatus, removalTargets, isBulk, hasAnyThumbnail, onSelectedChange, onRemove, inlineProfileMode = false, assignedProfile = null, profileOptions = [], onAssignProfile}: PlaylistItemRowProps): ReactNode {
 	const {t} = useTranslation()
+	const checkboxId = useId()
 	const isPlaylistRow = entry.isContainer === true
 	const currentSelectValue = assignedProfile ? assignedProfile.id : BATCH_DEFAULT_OPTION
 	const batchDefaultLabel = t('wizard.playlist.inlineBatchDefault')
 
 	return (
-		<div ref={measureElement} data-index={virtualRow.index} style={{position: 'absolute', top: virtualRow.start, left: 0, right: 0}} className="pb-1.5">
+		<div ref={measureElement} data-index={virtualRow.index} style={{position: 'absolute', top: virtualRow.start, insetInlineStart: 0, insetInlineEnd: 0}} className="pb-1.5">
 			<ContextMenu>
 				<ContextMenuTrigger
 					render={
-						// react-doctor-disable-next-line react-doctor/prefer-tag-over-role
 						<div
-							role="checkbox"
-							aria-checked={checked}
-							tabIndex={0}
 							data-index={virtualRow.index}
 							data-testid={`playlist-item-row-${entry.id}`}
-							aria-disabled={isPlaylistRow}
-							className={cn('flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors', isPlaylistRow ? 'cursor-default border-border bg-secondary/50 opacity-70' : checked ? 'cursor-pointer border-accent-border bg-accent/55' : 'cursor-pointer border-border bg-secondary hover:border-border-strong')}
-							onClick={() => onSelectedChange(entry.id, !checked)}
-							onKeyDown={e => {
-								if (e.key === ' ' || e.key === 'Enter') {
-									e.preventDefault()
-									onSelectedChange(entry.id, !checked)
-								}
-							}}
+							className={cn('flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors', isPlaylistRow ? 'cursor-default border-border bg-secondary/50 opacity-70' : checked ? 'border-accent-border bg-accent/55' : 'border-border bg-secondary hover:border-border-strong')}
 						>
-							<Checkbox checked={checked} disabled={isPlaylistRow} onCheckedChange={v => onSelectedChange(entry.id, !!v)} onClick={e => e.stopPropagation()} />
-							<span className="w-5 shrink-0 text-end text-deck-micro font-medium text-subtle-foreground tabular-nums">{entry.playlistIndex}</span>
-							{hasAnyThumbnail ? <PlaylistItemThumbnail thumbnail={entry.thumbnail} /> : null}
-							<span className="min-w-0 flex-1">
-								<span className="block truncate text-deck-action font-semibold text-foreground">{entry.title}</span>
-								<PlaylistItemSubline entry={entry} isBulk={isBulk} bulkRowStatus={bulkRowStatus} />
-							</span>
+							<Checkbox id={checkboxId} checked={checked} disabled={isPlaylistRow} aria-label={entry.title} onCheckedChange={v => onSelectedChange(entry.id, !!v)} onClick={e => e.stopPropagation()} />
+							<Label htmlFor={checkboxId} className={cn('flex min-w-0 flex-1 items-center gap-2.5', isPlaylistRow ? 'cursor-default' : 'cursor-pointer')}>
+								<span className="w-5 shrink-0 text-end text-deck-micro font-medium text-subtle-foreground tabular-nums">{entry.playlistIndex}</span>
+								{hasAnyThumbnail ? <PlaylistItemThumbnail thumbnail={entry.thumbnail} /> : null}
+								<span className="min-w-0 flex-1">
+									<span className="block truncate text-deck-action font-semibold text-foreground">{entry.title}</span>
+									<PlaylistItemSubline entry={entry} isBulk={isBulk} bulkRowStatus={bulkRowStatus} />
+								</span>
+							</Label>
 							{isPlaylistRow && (
 								<Badge variant="secondary" size="sm" className="shrink-0 text-muted-foreground">
 									{t('wizard.playlist.nestedPlaylistBadge')}

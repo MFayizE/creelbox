@@ -53,7 +53,7 @@ export function ErrorNotice({error, url, means, title, onSignIn, onCookies, onRe
 			{details !== null ? (
 				<details>
 					<summary style={{fontSize: '12px', color: 'var(--fg-2)'}}>Technical details</summary>
-					<div className="cb-mono" style={{fontSize: '11.5px', marginTop: '6px', overflowWrap: 'anywhere', userSelect: 'text'}}>
+					<div className="cb-mono" style={{fontSize: '12px', marginTop: '6px', overflowWrap: 'anywhere', userSelect: 'text'}}>
 						{details}
 					</div>
 				</details>

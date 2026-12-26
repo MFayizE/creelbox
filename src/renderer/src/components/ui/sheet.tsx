@@ -18,12 +18,12 @@ function Sheet({...props}: DialogPrimitive.Root.Props): ReactNode {
 	return <DialogPrimitive.Root data-slot="sheet" {...props} />
 }
 
-function SheetContent({children, className, showCloseButton = true, ...props}: DialogPrimitive.Popup.Props & {showCloseButton?: boolean}): ReactNode {
+function SheetContent({children, className, showCloseButton = true, overlayTestId, ...props}: DialogPrimitive.Popup.Props & {showCloseButton?: boolean; overlayTestId?: string}): ReactNode {
 	const {t} = useTranslation()
 
 	return (
 		<DialogPortal>
-			<DialogOverlay />
+			<DialogOverlay data-testid={overlayTestId} />
 			<DialogPrimitive.Popup
 				data-slot="sheet-content"
 				className={cn('sheet-panel fixed inset-y-0 end-0 z-50 flex w-full max-w-[min(37.5rem,calc(100%-3rem))] flex-col border-s border-border-strong bg-card text-sm text-card-foreground outline-none transition-transform duration-200 ease-out data-closed:translate-x-full rtl:data-closed:-translate-x-full', className)}

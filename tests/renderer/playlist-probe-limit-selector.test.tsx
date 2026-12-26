@@ -173,17 +173,20 @@ describe('playlist probe limit selector alert', () => {
 		expect(api.downloads.probe).not.toHaveBeenCalled()
 	})
 
-	it('prevents Space from scrolling when a keyboard user toggles a playlist row', () => {
+	it('prevents Space from scrolling when a keyboard user toggles a playlist row', async () => {
 		installApi()
 		resetStore(50, 2)
 		const {container} = render(<StepPlaylistItems />)
-		const row = container.querySelector<HTMLElement>('[role="checkbox"][data-index="0"]')
-		expect(row).toBeTruthy()
+		const checkbox = container.querySelector<HTMLElement>('[data-slot="checkbox"]')
+		expect(checkbox).toBeTruthy()
 
 		const event = new KeyboardEvent('keydown', {key: ' ', bubbles: true, cancelable: true})
-		row!.dispatchEvent(event)
-
+		checkbox!.dispatchEvent(event)
 		expect(event.defaultPrevented).toBe(true)
+
+		// Base UI checkboxes toggle on keyup for Space.
+		checkbox!.focus()
+		fireEvent.keyUp(checkbox!, {key: ' '})
 		expect(useAppStore.getState().selectedPlaylistItemIds).toEqual(['p2'])
 	})
 

@@ -135,7 +135,7 @@ describe('embedded payload validation', () => {
 
 			expect(result.ok).toBe(false)
 			expect(result.message).toMatch(/N-125070/)
-			expect(result.message).toMatch(/9\.0\.2/)
+			expect(result.message).toMatch(/9\.1/)
 		})
 
 		it('treats a BtbN tag override as a different pin', async () => {
@@ -150,16 +150,16 @@ describe('embedded payload validation', () => {
 		})
 
 		it('names the upstream build each target is pinned to', () => {
-			expect(embeddedPinFor('darwin', 'arm64', {})).toMatch(/^martin-riedl \/download\/macos\/arm64\/\d+_9\.0\.2\/ ffmpeg=[0-9a-f]{64} ffprobe=[0-9a-f]{64}$/)
+			expect(embeddedPinFor('darwin', 'arm64', {})).toMatch(/^martin-riedl \/download\/macos\/arm64\/\d+_9\.1\/ ffmpeg=[0-9a-f]{64} ffprobe=[0-9a-f]{64}$/)
 			expect(embeddedPinFor('darwin', 'x64', {})).toMatch(/\/download\/macos\/amd64\//)
-			expect(embeddedPinFor('linux', 'x64', {})).toMatch(/^btbn autobuild-\S+ release\/9\.0$/)
+			expect(embeddedPinFor('linux', 'x64', {})).toMatch(/^btbn autobuild-\S+ release\/9\.1$/)
 			expect(embeddedPinFor('win32', 'x64', {})).toBe(embeddedPinFor('linux', 'arm64', {}))
 		})
 
 		it('hands fetch-embedded.sh the Martin Riedl pin as shell variables', () => {
 			const lines = martinRiedlShellEnv('arm64').trim().split('\n')
 			expect(lines).toHaveLength(3)
-			expect(lines[0]).toMatch(/^MARTIN_RIEDL_PATH='\/download\/macos\/arm64\/\d+_9\.0\.2\/'$/)
+			expect(lines[0]).toMatch(/^MARTIN_RIEDL_PATH='\/download\/macos\/arm64\/\d+_9\.1\/'$/)
 			expect(lines[1]).toMatch(/^MARTIN_RIEDL_FFMPEG_SHA='[0-9a-f]{64}'$/)
 			expect(lines[2]).toMatch(/^MARTIN_RIEDL_FFPROBE_SHA='[0-9a-f]{64}'$/)
 			expect(embeddedPinFor('darwin', 'arm64', {})).toContain(lines[1]?.slice('MARTIN_RIEDL_FFMPEG_SHA='.length + 1, -1))

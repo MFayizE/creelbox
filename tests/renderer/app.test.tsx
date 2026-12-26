@@ -11,7 +11,7 @@ import {BUILTIN_DOWNLOAD_PROFILES} from '@shared/downloadProfiles.js'
 const mockAppApi = buildMockAppApi()
 
 async function openProfileMenu(): Promise<void> {
-	const profileMenuTrigger = await screen.findByRole('button', {name: 'Switch download profile: Balanced 720p'})
+	const profileMenuTrigger = await screen.findByRole('button', {name: /Switch download profile: Balanced 720p/})
 	fireEvent.click(profileMenuTrigger)
 	expect(await screen.findByTestId('profiles-profile-menu')).toBeInTheDocument()
 }
@@ -60,6 +60,26 @@ describe('App renderer', () => {
 		expect(await screen.findByTestId('title-bar')).toHaveTextContent('Creelbox')
 		expect(await screen.findByRole('heading', {level: 1, name: 'URL stream deck'})).toBeInTheDocument()
 		expect(await screen.findByTestId('profiles-main-input')).toBeInTheDocument()
+	})
+
+	it('tells the user when main could not save the queue', async () => {
+		render(<App />)
+		await screen.findByTestId('profiles-main-input')
+
+		const queueNotSaved = vi.mocked(mockAppApi.queue.events.onSaveFailed)?.mock.calls[0]?.[0]
+		queueNotSaved?.()
+
+		expect(await screen.findByText("Creelbox couldn't save your download queue. Recent changes may be missing after a restart.")).toBeInTheDocument()
+	})
+
+	it('tells the user when waiting downloads are held back', async () => {
+		render(<App />)
+		await screen.findByTestId('profiles-main-input')
+
+		const startsHeld = vi.mocked(mockAppApi.queue.events.onStartsHeld)?.mock.calls[0]?.[0]
+		startsHeld?.({reason: 'connection'})
+
+		expect(await screen.findByText(/^Downloads can't connect right now\./)).toBeInTheDocument()
 	})
 
 	it('shows the action rows by name, with what each does spoken', async () => {
@@ -124,7 +144,7 @@ describe('App renderer', () => {
 		expect(screen.getByRole('button', {name: 'Edit active profile'})).toBeInTheDocument()
 		// Read-only: the profile editor changes where it saves.
 		expect(screen.queryByRole('button', {name: 'Change global destination'})).not.toBeInTheDocument()
-		const profileMenuTrigger = screen.getByRole('button', {name: 'Switch download profile: Balanced 720p'})
+		const profileMenuTrigger = screen.getByRole('button', {name: /Switch download profile: Balanced 720p/})
 		expect(profileMenuTrigger).toBeInTheDocument()
 		// aria-disabled, so its hint still opens; a click does nothing.
 		expect(quick).toHaveAttribute('aria-disabled', 'true')

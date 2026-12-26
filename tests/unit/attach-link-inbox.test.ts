@@ -20,7 +20,7 @@ const settle = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0
 
 function setup(): {inbox: LinkInbox; webContents: EventEmitter & {send: ReturnType<typeof vi.fn>}; rendererReady: () => Promise<unknown>} {
 	const webContents = Object.assign(new EventEmitter(), {send: vi.fn()})
-	const window = {isDestroyed: () => false, isMinimized: () => false, isVisible: () => true, restore: vi.fn(), show: vi.fn(), focus: vi.fn(), webContents}
+	const window = {isDestroyed: () => false, isMinimized: () => false, restore: vi.fn(), show: vi.fn(), focus: vi.fn(), webContents}
 	const inbox = new LinkInbox({info: vi.fn(), warn: vi.fn()})
 	attachLinkInbox(inbox, window as unknown as BrowserWindow, {clipboard: {ignoreCurrentClipboard: () => Promise.resolve()}, headless: false})
 	return {inbox, webContents, rendererReady: () => handlers.get(IPC_CHANNELS.linksRendererReady)!()}

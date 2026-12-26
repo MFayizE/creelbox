@@ -1,5 +1,5 @@
-import {memo, useState, type ReactNode} from 'react'
-import {ChevronRight, Download, Inbox, RotateCcw, Search, X} from 'lucide-react'
+import {memo, useEffect, useRef, useState, type ReactNode} from 'react'
+import {AlertCircle, Ban, CheckCircle2, ChevronRight, Clock, Download, Inbox, Pause, RotateCcw, Search, SlidersHorizontal, X} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
 
@@ -13,6 +13,7 @@ interface DownloadsScreenProps {
 	onPause: (itemId: string) => void
 	onResume: (itemId: string) => void
 	onRetry: (itemId: string) => void
+	onClearFinished: () => void
 	onGoToPull: () => void
 }
 
@@ -24,6 +25,27 @@ const FILTERS: readonly [QueueFilter, string][] = [
 	['done', 'Saved'],
 	['failed', 'Failed']
 ]
+
+function statusIcon(status: QueueItem['status']): ReactNode {
+	switch (status) {
+		case QUEUE_STATUS.running:
+			return <Download size={14} aria-hidden />
+		case QUEUE_STATUS.probing:
+		case QUEUE_STATUS.pending:
+			return <Clock size={14} aria-hidden />
+		case QUEUE_STATUS.needsChoice:
+			return <SlidersHorizontal size={14} aria-hidden />
+		case QUEUE_STATUS.pausedActive:
+		case QUEUE_STATUS.pausedHeld:
+			return <Pause size={14} aria-hidden />
+		case QUEUE_STATUS.done:
+			return <CheckCircle2 size={14} aria-hidden />
+		case QUEUE_STATUS.error:
+			return <AlertCircle size={14} aria-hidden />
+		case QUEUE_STATUS.cancelled:
+			return <Ban size={14} aria-hidden />
+	}
+}
 
 function statusLabel(item: QueueItem): string {
 	switch (item.status) {
@@ -58,9 +80,18 @@ function hostShort(url: string): string {
 	}
 }
 
-export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen, isOffline, onSelectItem, onPause, onResume, onRetry, onGoToPull}: DownloadsScreenProps): ReactNode {
+export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen, isOffline, onSelectItem, onPause, onResume, onRetry, onClearFinished, onGoToPull}: DownloadsScreenProps): ReactNode {
 	const [filter, setFilter] = useState<QueueFilter>('all')
 	const [query, setQuery] = useState('')
+	const searchInputRef = useRef<HTMLInputElement>(null)
+
+	useEffect(() => {
+		if (searchOpen) {
+			searchInputRef.current?.focus()
+		} else {
+			setQuery('')
+		}
+	}, [searchOpen])
 
 	const trimmed = query.trim().toLowerCase()
 	const filtered = items.filter(it => {
@@ -80,7 +111,7 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 					<span className="cb-search-ic" aria-hidden>
 						<Search size={18} />
 					</span>
-					<input className="cb-search-inp" type="search" enterKeyHint="search" aria-label="Search downloads" placeholder="Search downloads, sites, formats…" value={query} onChange={e => setQuery(e.target.value)} />
+					<input ref={searchInputRef} className="cb-search-inp" type="search" enterKeyHint="search" aria-label="Search downloads" placeholder="Search downloads, sites, formats…" value={query} onChange={e => setQuery(e.target.value)} />
 					{query ? (
 						<button type="button" className="cb-ic-btn" style={{position: 'absolute', right: '2px'}} aria-label="Clear search" onClick={() => setQuery('')}>
 							<X size={18} aria-hidden />
@@ -98,11 +129,17 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 
 			<div className="cb-chips">
 				{FILTERS.map(([key, label]) => (
-					<button key={key} type="button" className={`cb-chip${filter === key ? ' active' : ''}`} onClick={() => setFilter(key)}>
+					<button key={key} type="button" aria-pressed={filter === key} className={`cb-chip${filter === key ? ' active' : ''}`} onClick={() => setFilter(key)}>
 						{label}
 					</button>
 				))}
 			</div>
+
+			{items.some(it => it.status === QUEUE_STATUS.done) ? (
+				<button type="button" className="cb-sec-link" style={{alignSelf: 'flex-end'}} onClick={onClearFinished}>
+					Clear finished
+				</button>
+			) : null}
 
 			{filtered.length === 0 ? (
 				<div className="cb-empty">
@@ -135,12 +172,15 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 									</div>
 									<div style={{flex: 1, minWidth: 0}}>
 										<div style={{fontSize: '14.5px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{it.title}</div>
-										<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '3px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{it.progressDetail ?? it.formatLabel}</div>
+										<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '3px', overflowWrap: 'anywhere'}}>{it.progressDetail ?? it.formatLabel}</div>
 									</div>
 								</button>
 
 								<div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px'}}>
-									<span className={`cb-badge ${it.status}`}>{statusLabel(it)}</span>
+									<span className={`cb-badge ${it.status}`}>
+										{statusIcon(it.status)}
+										<span>{statusLabel(it)}</span>
+									</span>
 
 									{it.status === QUEUE_STATUS.error || it.status === QUEUE_STATUS.cancelled ? (
 										<button type="button" className="cb-btn-tonal cb-btn-sm danger" onClick={() => onRetry(it.id)}>
@@ -166,7 +206,14 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 								{it.status === QUEUE_STATUS.probing ? (
 									<div className="cb-shimmer" aria-hidden />
 								) : it.status === QUEUE_STATUS.running || it.status === QUEUE_STATUS.pausedActive ? (
-									<div className={`cb-prog${it.status === QUEUE_STATUS.pausedActive ? ' warn' : ''}${it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? ' indeterminate' : ''}`}>
+									<div
+										role="progressbar"
+										aria-label={it.title}
+										aria-valuemin={0}
+										aria-valuemax={100}
+										aria-valuenow={it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? undefined : Math.round(Math.max(0, Math.min(100, it.progressPercent)))}
+										className={`cb-prog${it.status === QUEUE_STATUS.pausedActive ? ' warn' : ''}${it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? ' indeterminate' : ''}`}
+									>
 										<span style={it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? undefined : {width: `${Math.max(2, Math.min(100, it.progressPercent))}%`}} />
 									</div>
 								) : null}

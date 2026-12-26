@@ -46,7 +46,7 @@ function extractions(fixtureServer: FixtureServer, videoId: string): ProbeStart[
 }
 
 function completedMediaFormats(fixtureServer: FixtureServer, videoId: string): string[] {
-	return fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && request.status === 200 ? [request.formatId] : []))
+	return fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206) ? [request.formatId] : []))
 }
 
 const YOUTUBE_COOKIE_DOMAIN = /(^|\.)youtube\.com$/

@@ -29,12 +29,12 @@ function fakeCipher(options: {available?: boolean; undecryptable?: string[]} = {
 	const state = {available: options.available ?? true}
 	const flip = (data: Buffer): Buffer => Buffer.from(data.map(byte => byte ^ 0xff))
 	const cipher: SecretCipher = {
-		available: () => state.available,
-		encrypt: plain => flip(Buffer.from(plain, 'utf8')),
+		available: () => Promise.resolve(state.available),
+		encrypt: plain => Promise.resolve(flip(Buffer.from(plain, 'utf8'))),
 		decrypt: data => {
 			const plain = flip(data).toString('utf8')
-			if (options.undecryptable?.includes(plain)) throw new Error('cannot decrypt')
-			return plain
+			if (options.undecryptable?.includes(plain)) return Promise.reject(new Error('cannot decrypt'))
+			return Promise.resolve(plain)
 		}
 	}
 	return {cipher, state}
@@ -70,7 +70,8 @@ describe('FileLocalClientStore', () => {
 		const text = await fs.readFile(filePath, 'utf8')
 		expect(text).not.toContain('the-plain-secret-value')
 		expect(text).not.toContain('another-plain-secret')
-		expect(JSON.parse(text)).toEqual({version: 1, clients: records.map(row => ({...row, secret: cipher.encrypt(row.secret).toString('base64')}))})
+		const expectedClients = await Promise.all(records.map(async row => ({...row, secret: (await cipher.encrypt(row.secret)).toString('base64')})))
+		expect(JSON.parse(text)).toEqual({version: 1, clients: expectedClients})
 		expect(await (await storeIn(dir, cipher)).store.load()).toEqual(records)
 		expect(await fs.readdir(dir)).toEqual([LOCAL_CLIENTS_FILE_NAME])
 	})
@@ -127,7 +128,7 @@ describe('FileLocalClientStore', () => {
 		const writer = await storeIn(dir, fakeCipher().cipher)
 		await writer.store.save([record({clientId: 'empty', secret: 'x'})])
 		const before = await fs.readFile(writer.filePath, 'utf8')
-		const emptying: SecretCipher = {available: () => true, encrypt: plain => Buffer.from(plain), decrypt: () => ''}
+		const emptying: SecretCipher = {available: () => Promise.resolve(true), encrypt: plain => Promise.resolve(Buffer.from(plain)), decrypt: () => Promise.resolve('')}
 		const reader = await storeIn(dir, emptying)
 		expect(await reader.store.load()).toEqual([])
 		await reader.store.save([])
@@ -173,13 +174,7 @@ describe('FileLocalClientStore', () => {
 
 	it('writes nothing when encrypting throws', async () => {
 		const dir = await tempDir()
-		const cipher: SecretCipher = {
-			available: () => true,
-			encrypt: () => {
-				throw new Error('keychain said no')
-			},
-			decrypt: () => ''
-		}
+		const cipher: SecretCipher = {available: () => Promise.resolve(true), encrypt: () => Promise.reject(new Error('keychain said no')), decrypt: () => Promise.resolve('')}
 		const {store} = await storeIn(dir, cipher)
 		await expect(store.save([record()])).rejects.toMatchObject({name: 'LocalClientStoreRefusal', code: 'encrypt_failed'})
 		expect(await fs.readdir(dir)).toEqual([])

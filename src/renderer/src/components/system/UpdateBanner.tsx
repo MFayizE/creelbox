@@ -21,7 +21,7 @@ interface Props {
 
 export function UpdateBanner({info, installing, installError, progress = null, onInstall, onDownload, onDismiss}: Props): ReactNode {
 	const {t} = useTranslation()
-	const action = resolveAction(info.installChannel, window.platform, info.homebrewAvailable, info.macSelfUpdateAvailable)
+	const action = resolveAction(info.installChannel, window.platform, info.homebrewAvailable, info.macSelfUpdateAvailable, info.appImageSelfUpdateAvailable)
 	const copy = resolveBannerCopy(info, window.platform)
 	const {copied, markCopied} = useCopyFeedback(2_000)
 
@@ -54,8 +54,11 @@ export function UpdateBanner({info, installing, installError, progress = null, o
 	}
 
 	return (
-		<div className="banner-slide-in relative flex h-9 shrink-0 items-center justify-between gap-3 border-b border-border bg-primary/12 px-4" data-testid="update-banner">
-			<span className="min-w-0 flex-1 text-sm text-foreground/80 truncate" data-testid="update-banner-message">
+		<div
+			className={installError ? 'banner-slide-in relative flex min-h-9 shrink-0 items-center justify-between gap-3 border-b border-border bg-primary/12 px-4 py-1.5' : 'banner-slide-in relative flex h-9 shrink-0 items-center justify-between gap-3 border-b border-border bg-primary/12 px-4'}
+			data-testid="update-banner"
+		>
+			<span role={installError ? 'alert' : undefined} className={installError ? 'min-w-0 flex-1 break-words text-sm text-foreground/80' : 'min-w-0 flex-1 truncate text-sm text-foreground/80'} data-testid="update-banner-message">
 				{installError ? (
 					<span className="text-destructive font-medium">
 						{t('update.installFailed')}: {installError}

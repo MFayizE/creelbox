@@ -72,9 +72,14 @@ export class QueueAutoRetry {
 		this.timers.delete(itemId)
 	}
 
-	clearAll(): void {
+	// Also takes the planned time off the rows: a stored one is armed again at the
+	// next launch, and the row would promise a retry that never comes.
+	clearAll(items: readonly QueueItem[]): void {
 		for (const timer of this.timers.values()) clearTimeout(timer)
 		this.timers.clear()
+		for (const item of items) {
+			if (item.retryAt) this.deps.patch(item.id, 'autoRetry:cancelAll', prev => ({...prev, retryAt: undefined}))
+		}
 	}
 
 	// Clears a scheduled retry and hands the item back its full budget. Used

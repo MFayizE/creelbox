@@ -182,7 +182,7 @@ test('profile scenarios render their seeded browser-mock states', async ({page})
 	await expect(page.getByTestId('profiles-editor-dialog')).toBeVisible()
 
 	await openScenario(page, 'profiles-bulk')
-	await expect(page.getByTestId('deck-mode-batch')).toHaveAttribute('aria-selected', 'true')
+	await expect(page.getByTestId('deck-mode-batch')).toHaveAttribute('aria-pressed', 'true')
 
 	// Settings opens at the global hotkey, which another app owns.
 	await openScenario(page, 'hotkey-conflict')
@@ -341,7 +341,7 @@ test('screenshots - bulk stress workbench state across viewports', async ({page}
 		await openScenario(page, 'bulk-stress')
 		await expect(page.getByTestId('step-playlist-items')).toBeVisible({timeout: 6_000})
 		await expect(page.getByTestId('bulk-metadata-status')).toContainText('/50')
-		await expect(page.locator('[role="checkbox"][data-index="0"]')).toBeVisible()
+		await expect(page.locator('[data-testid^="playlist-item-row-"][data-index="0"]')).toBeVisible()
 		await expect(page.getByText('Fetching details').first()).toBeVisible()
 		await expect(page.getByText('Waiting').first()).toBeVisible()
 		await expect(page.getByText('Details unavailable').first()).toBeVisible()
@@ -350,7 +350,7 @@ test('screenshots - bulk stress workbench state across viewports', async ({page}
 		await scroller.evaluate(element => {
 			element.scrollTop = element.scrollHeight
 		})
-		await expect(page.locator('[role="checkbox"][data-index="49"]')).toBeVisible()
+		await expect(page.locator('[data-testid^="playlist-item-row-"][data-index="49"]')).toBeVisible()
 
 		await waitForSplashToLeave(page)
 		await page.screenshot({path: `tests/browser/screenshots/scenario-bulk-stress-${viewport.width}.png`, fullPage: false})

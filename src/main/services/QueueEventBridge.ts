@@ -1,6 +1,7 @@
 import type {BrowserWindow} from 'electron'
 import {IPC_CHANNELS} from '@shared/ipc.js'
 import type {QueueItem, QueueSchedulerEventPayload} from '@shared/types.js'
+import type {QueueStartsHeldEventPayload} from '@shared/queueHoldSchemas.js'
 import type {QueueService} from './QueueService.js'
 
 export class QueueEventBridge {
@@ -8,6 +9,8 @@ export class QueueEventBridge {
 	private onUpdated?: (e: {item: QueueItem}) => void
 	private onRemoved?: (e: {itemId: string}) => void
 	private onScheduler?: (e: QueueSchedulerEventPayload) => void
+	private readonly onSaveFailed = (): void => this.send(IPC_CHANNELS.queueEventSaveFailed)
+	private readonly onStartsHeld = (e: QueueStartsHeldEventPayload): void => this.send(IPC_CHANNELS.queueEventStartsHeld, e)
 
 	constructor(
 		private readonly queueService: QueueService,
@@ -20,6 +23,8 @@ export class QueueEventBridge {
 		if (this.onUpdated) this.queueService.off('updated', this.onUpdated)
 		if (this.onRemoved) this.queueService.off('removed', this.onRemoved)
 		if (this.onScheduler) this.queueService.off('scheduler', this.onScheduler)
+		this.queueService.off('save-failed', this.onSaveFailed)
+		this.queueService.off('starts-held', this.onStartsHeld)
 
 		this.send(IPC_CHANNELS.queueEventSnapshot, this.queueService.snapshotPayload())
 
@@ -32,6 +37,8 @@ export class QueueEventBridge {
 		this.queueService.on('updated', this.onUpdated)
 		this.queueService.on('removed', this.onRemoved)
 		this.queueService.on('scheduler', this.onScheduler)
+		this.queueService.on('save-failed', this.onSaveFailed)
+		this.queueService.on('starts-held', this.onStartsHeld)
 	}
 
 	detach(): void {
@@ -39,13 +46,15 @@ export class QueueEventBridge {
 		if (this.onUpdated) this.queueService.off('updated', this.onUpdated)
 		if (this.onRemoved) this.queueService.off('removed', this.onRemoved)
 		if (this.onScheduler) this.queueService.off('scheduler', this.onScheduler)
+		this.queueService.off('save-failed', this.onSaveFailed)
+		this.queueService.off('starts-held', this.onStartsHeld)
 		this.onAdded = undefined
 		this.onUpdated = undefined
 		this.onRemoved = undefined
 		this.onScheduler = undefined
 	}
 
-	private send(channel: string, payload: unknown): void {
+	private send(channel: string, payload?: unknown): void {
 		if (this.window.isDestroyed()) return
 		this.window.webContents.send(channel, payload)
 	}

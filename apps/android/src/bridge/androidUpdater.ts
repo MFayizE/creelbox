@@ -40,11 +40,11 @@ function parseReleaseAssets(raw: unknown): ReleaseAsset[] {
 	return out
 }
 
-function pickApkAsset(assets: readonly ReleaseAsset[], abi: string): ReleaseAsset | null {
+export function pickApkAsset(assets: readonly ReleaseAsset[], abi: string): ReleaseAsset | null {
 	const apks = assets.filter(asset => asset.name.toLowerCase().endsWith('.apk'))
 	if (apks.length === 0) return null
 	const abiLower = abi.toLowerCase()
-	return apks.find(a => a.name.toLowerCase().includes(abiLower)) ?? apks.find(a => a.name.toLowerCase().includes('universal')) ?? apks[0]
+	return apks.find(a => a.name.toLowerCase().includes(abiLower)) ?? apks.find(a => a.name.toLowerCase().includes('universal')) ?? null
 }
 
 export function createNativeAndroidUpdater(currentVersion: string): AppApi['updater'] {

@@ -1,4 +1,4 @@
-import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 
 // The native engine, faked at the plugin boundary, so the bridge's own queue runs.
@@ -63,14 +63,14 @@ describe('the engine is told what the video is for', () => {
 	})
 
 	it.each([
-		['1080p', /Best \(AV1\/VP9\)/i, 'best-picture'],
+		['1080p', /Best quality/i, 'best-picture'],
 		['best', /Smart TV H\.264/i, 'smart-tv']
 	])('the choice in Interactive wins over the %s profile', async (profile, choice, goal) => {
 		await open(profile)
 		fireEvent.click(screen.getByRole('button', {name: /Interactive/i}))
 		await screen.findByText('Video 2')
 		fireEvent.click(screen.getByRole('button', {name: /Format \(2\)/i}))
-		fireEvent.click(screen.getByRole('button', {name: choice}))
+		fireEvent.click(within(screen.getByRole('group', {name: 'Codec'})).getByRole('button', {name: choice}))
 		fireEvent.click(screen.getByRole('button', {name: /^Review$/i}))
 		fireEvent.click(screen.getByRole('button', {name: /Queue 2 Videos/i}))
 		expect(await askedGoals(2)).toEqual([goal, goal])

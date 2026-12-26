@@ -3,6 +3,7 @@ import {existsSync} from 'node:fs'
 import path from 'node:path'
 import {killProcessTree, SPAWN_AS_PROCESS_GROUP, type KillableProcess, type RunnerLogger} from 'yt-dlp-bridge/runner'
 import type {E2eHarnessMode} from '@main/e2eHarness.js'
+import {registerActiveChildGroup, unregisterActiveChildGroup} from './processRegistry.js'
 
 // Linux: BtbN's shared ffmpeg build expects libav*.so.* siblings in
 // the executable's own directory (or LD_LIBRARY_PATH). The binary has
@@ -44,7 +45,7 @@ export interface YtDlpSpawnOptions {
 
 export function spawnYtDlp(binaryPath: string, args: string[], ffmpegPath: string | null, opts: YtDlpSpawnOptions = {}): ChildProcessWithoutNullStreams {
 	const env = envWithFfmpegPaths(ffmpegPath, {e2eMode: opts.e2eMode})
-	return trackClose(spawn(binaryPath, args, {env: opts.transformEnv ? opts.transformEnv(env) : env, ...(opts.cwd === undefined ? {} : {cwd: opts.cwd}), shell: false, windowsHide: true, detached: SPAWN_AS_PROCESS_GROUP}))
+	return trackClose(spawn(binaryPath, args, {env: opts.transformEnv ? opts.transformEnv(env) : env, ...(opts.cwd === undefined ? {} : {cwd: opts.cwd}), shell: false, windowsHide: true, detached: SPAWN_AS_PROCESS_GROUP}), binaryPath)
 }
 
 export function spawnFFmpeg(binaryPath: string, args: string[]): ChildProcessWithoutNullStreams {
@@ -56,7 +57,8 @@ export function spawnFFmpeg(binaryPath: string, args: string[]): ChildProcessWit
 			// kill reaches any subprocesses ffmpeg might fork (rare but possible with
 			// hardware-accelerated codecs that fan out to vendor helpers).
 			detached: SPAWN_AS_PROCESS_GROUP
-		})
+		}),
+		binaryPath
 	)
 }
 
@@ -95,7 +97,16 @@ export function terminateProcessTree(proc: KillableProcess & Pick<ChildProcess, 
 // so; a leader's exit code does not, since a descendant may outlive it.
 const closedChildren = new WeakSet<object>()
 
-function trackClose(proc: ChildProcessWithoutNullStreams): ChildProcessWithoutNullStreams {
+function trackClose(proc: ChildProcessWithoutNullStreams, execPath?: string): ChildProcessWithoutNullStreams {
+	if (SPAWN_AS_PROCESS_GROUP && proc.pid != null && execPath) {
+		const pid = proc.pid
+		void registerActiveChildGroup(pid, execPath)
+		proc.once('close', () => {
+			closedChildren.add(proc)
+			unregisterActiveChildGroup(pid)
+		})
+		return proc
+	}
 	proc.once('close', () => closedChildren.add(proc))
 	return proc
 }

@@ -7,6 +7,7 @@ import path from 'node:path'
 import {EventEmitter} from 'node:events'
 import {QueueService} from '@main/services/QueueService.js'
 import {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {QueueResumeLifecycle} from '@main/services/download/QueueResumeLifecycle.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
 import type {QueueArtifactEvent, QueueResumeContext, StatusEvent, ProgressEvent} from '@shared/types.js'
@@ -22,8 +23,11 @@ class FakeDownloadService extends EventEmitter {
 	resume = vi.fn()
 }
 
-function fakeStore(): QueueStore {
-	return {load: vi.fn().mockResolvedValue({ok: true, data: {items: [], schedulerPaused: false}}), save: vi.fn().mockResolvedValue({ok: true, data: undefined})} as unknown as QueueStore
+function fakeStore() {
+	const store = createFakeQueueStore()
+	vi.spyOn(store, 'load')
+	vi.spyOn(store, 'save')
+	return store
 }
 
 function makeService() {
@@ -148,21 +152,24 @@ describe('QueueService — downloadService listener path', () => {
 		expect(item.progressPercent).toBe(67)
 	})
 
-	it('does not rewrite queue.json on progress updates', () => {
+	it('does not rewrite queue.json on progress updates', async () => {
 		const ds = new FakeDownloadService()
 		const store = fakeStore()
 		const qs = new QueueService(store, ds as unknown as DownloadService)
 		qs.add([makeItem({id: 'q-progress-persist', status: 'running', lastJobId: 'job-progress-persist'})])
+		await qs.flushSaves()
 		vi.mocked(store.save).mockClear()
 
 		ds.emit('progress', progressEvent('job-progress-persist', 40))
 		ds.emit('progress', progressEvent('job-progress-persist', 60))
 		qs.flushPendingProgressForTests()
+		await qs.flushSaves()
 
 		expect(qs.snapshot()[0]?.progressPercent).toBeCloseTo(60, 1)
 		expect(store.save).not.toHaveBeenCalled()
 
 		ds.emit('status', doneStatus('job-progress-persist'))
+		await qs.flushSaves()
 		expect(store.save).toHaveBeenCalledTimes(1)
 	})
 
@@ -715,7 +722,7 @@ describe('QueueService — bulk persist coalescing', () => {
 		await fs.mkdir(tempDir, {recursive: true})
 		await fs.writeFile(path.join(tempDir, 'video.part'), 'partial')
 		const pending = makeItem({id: 'pending-resume', outputDir, status: 'pending', resumeContext: {...RESUME_CONTEXT, tempDir}})
-		const store: QueueStore = {load: vi.fn().mockResolvedValue(ok({items: [pending], schedulerPaused: true})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+		const store = createFakeQueueStore({initialItems: [pending], schedulerPaused: true})
 		const ds = new FakeDownloadService()
 		ds.cancel.mockResolvedValue(ok({cancelled: false}))
 		const qs = new QueueService(store, ds as unknown as DownloadService)
@@ -729,6 +736,29 @@ describe('QueueService — bulk persist coalescing', () => {
 		await fs.rm(outputDir, {recursive: true, force: true})
 	})
 
+	it.each(['cancel', 'remove', 'cancelAll'] as const)('%s cleans a paused row tempDir even without resumeContext after restart', async action => {
+		const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), `creelbox-paused-${action}-`))
+		const tempDir = path.join(outputDir, '.creelbox-temp', 'job1abcd')
+		await fs.mkdir(tempDir, {recursive: true})
+		await fs.writeFile(path.join(tempDir, 'video.part'), 'partial')
+		const paused = makeItem({id: 'paused-item', outputDir, status: 'paused-active', tempDir, lastJobId: undefined})
+		const store = createFakeQueueStore({initialItems: [paused], schedulerPaused: true})
+		const ds = new FakeDownloadService()
+		ds.cancel.mockResolvedValue(ok({cancelled: false}))
+		const qs = new QueueService(store, ds as unknown as DownloadService)
+		await qs.init()
+
+		const result = action === 'cancel' ? await qs.cancel('paused-item') : action === 'remove' ? await qs.remove('paused-item') : await qs.cancel(null)
+
+		expect(result.ok).toBe(true)
+		if (action === 'remove') {
+			await expect(fs.access(tempDir)).resolves.toBeUndefined()
+			await qs.flushPendingCleanups()
+		}
+		await expect(fs.access(tempDir)).rejects.toThrow()
+		await fs.rm(outputDir, {recursive: true, force: true})
+	})
+
 	it('clearCompleted persists once regardless of item count', async () => {
 		const store = fakeStore()
 		const saveSpy = vi.mocked(store.save)
@@ -736,9 +766,11 @@ describe('QueueService — bulk persist coalescing', () => {
 		const qs = new QueueService(store, ds as unknown as DownloadService)
 		const items = Array.from({length: 30}, (_, i) => makeItem({id: `q-${i}`, status: 'done'}))
 		qs.add(items)
+		await qs.flushSaves()
 		const baselineCalls = saveSpy.mock.calls.length
 
 		await qs.clearCompleted()
+		await qs.flushSaves()
 
 		expect(saveSpy.mock.calls.length - baselineCalls).toBe(1)
 		expect(qs.snapshot()).toHaveLength(0)
@@ -750,9 +782,11 @@ describe('QueueService — bulk persist coalescing', () => {
 		const ds = new FakeDownloadService()
 		const qs = new QueueService(store, ds as unknown as DownloadService)
 		qs.add([makeItem({id: 'q-1', status: 'pending'})])
+		await qs.flushSaves()
 		const baselineCalls = saveSpy.mock.calls.length
 
 		await qs.clearCompleted()
+		await qs.flushSaves()
 
 		expect(saveSpy.mock.calls.length - baselineCalls).toBe(1)
 	})
@@ -768,6 +802,8 @@ describe('QueueService — bulk persist coalescing', () => {
 		const result = await qs.remove('remove-resume')
 
 		expect(result.ok).toBe(true)
+		await expect(fs.access(tempDir)).resolves.toBeUndefined()
+		await qs.flushPendingCleanups()
 		await expect(fs.access(tempDir)).rejects.toThrow()
 		await fs.rm(outputDir, {recursive: true, force: true})
 	})
@@ -799,7 +835,7 @@ describe('QueueService — bulk persist coalescing', () => {
 		}
 	})
 
-	it('clearCompleted cleans preserved resume temp dirs on failed items', async () => {
+	it('clearCompleted keeps failed items and clearFailedAndCancelled cleans their preserved resume temp dirs', async () => {
 		const {qs} = makeService()
 		const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-resume-clear-'))
 		const tempDir = path.join(outputDir, '.creelbox-temp', 'clear-resume')
@@ -807,11 +843,42 @@ describe('QueueService — bulk persist coalescing', () => {
 		await fs.writeFile(path.join(tempDir, 'video.part'), 'partial')
 		qs.add([makeItem({id: 'clear-resume', outputDir, status: 'error', error: {kind: 'network', raw: 'fail'}, resumeContext: {...RESUME_CONTEXT, tempDir}})])
 
-		const result = await qs.clearCompleted()
+		const doneResult = await qs.clearCompleted()
+		expect(doneResult.ok).toBe(true)
+		expect(qs.snapshot()).toHaveLength(1)
+		await expect(fs.access(tempDir)).resolves.toBeUndefined()
 
+		const result = await qs.clearFailedAndCancelled()
 		expect(result.ok).toBe(true)
 		expect(qs.snapshot()).toHaveLength(0)
+		// Preserved during Undo window until flushed or expired
+		await expect(fs.access(tempDir)).resolves.toBeUndefined()
+		await qs.flushPendingCleanups()
 		await expect(fs.access(tempDir)).rejects.toThrow()
+		await fs.rm(outputDir, {recursive: true, force: true})
+	})
+
+	it('undoRemove restores cleared rows at their original index and cancels deferred temp-dir cleanup', async () => {
+		const {qs} = makeService()
+		const outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-undo-'))
+		const tempDir = path.join(outputDir, '.creelbox-temp', 'u-row')
+		await fs.mkdir(tempDir, {recursive: true})
+		await fs.writeFile(path.join(tempDir, 'video.part'), 'partial')
+		qs.add([makeItem({id: 'stay-0', status: 'done'}), makeItem({id: 'u-row', outputDir, status: 'paused-active', tempDir}), makeItem({id: 'stay-2', status: 'done'})])
+
+		const removed = await qs.remove('u-row')
+		expect(removed.ok).toBe(true)
+		expect(qs.snapshot().map(i => i.id)).toEqual(['stay-0', 'stay-2'])
+		await expect(fs.access(tempDir)).resolves.toBeUndefined()
+
+		const undoId = removed.ok ? removed.data.undoId : undefined
+		expect(undoId).toBeTruthy()
+		const restored = qs.undoRemove(undoId!)
+		expect(restored.ok && restored.data.restored).toBe(1)
+		expect(qs.snapshot().map(i => i.id)).toEqual(['stay-0', 'u-row', 'stay-2'])
+
+		await qs.flushPendingCleanups()
+		await expect(fs.access(tempDir)).resolves.toBeUndefined()
 		await fs.rm(outputDir, {recursive: true, force: true})
 	})
 })

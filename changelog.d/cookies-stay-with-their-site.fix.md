@@ -1,0 +1,1 @@
+Downloads using Explore or a cookies file now keep cookies strictly to the link's site and its sister domains, never modify your original cookies file, report a missing cookies file clearly, open waiting "Sign in in Explore" links even from the Explore start page, and return every open Explore tab home when you sign out.

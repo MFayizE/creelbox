@@ -7,7 +7,8 @@ import os from 'node:os'
 import path from 'node:path'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {ok} from '@shared/result.js'
 import {makeItem} from '../shared/fixtures.js'
 
@@ -18,8 +19,11 @@ class FakeDownloadService extends EventEmitter {
 	resume = vi.fn()
 }
 
-function fakeStore(): QueueStore {
-	return {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+function fakeStore() {
+	const store = createFakeQueueStore()
+	vi.spyOn(store, 'load')
+	vi.spyOn(store, 'save')
+	return store
 }
 
 function makeService() {
@@ -309,9 +313,8 @@ describe('QueueService — priority lane', () => {
 		ds.start.mockResolvedValueOnce({ok: false, error: {code: 'download', message: 'boom'}}).mockResolvedValue(jobResult('job-2'))
 		qs.add([makeItem({id: 'a', status: 'pending'}), makeItem({id: 'b', status: 'pending'})])
 		await vi.waitFor(() => expect(qs.snapshot().find(i => i.id === 'a')?.status).toBe('error'))
-		// After a fails, b is a normal-lane pending — armSleepWindow was called on
-		// the failure so b must wait for the inter-job sleep to elapse.
-		expect(qs.snapshot().find(i => i.id === 'b')?.status).toBe('pending')
+		// a gave its slot back: b starts, with no other event to wake the queue.
+		await vi.waitFor(() => expect(qs.snapshot().find(i => i.id === 'b')?.status).toBe('running'))
 	})
 })
 
@@ -412,7 +415,7 @@ describe('QueueService — boot-time scheduling', () => {
 		ds.start.mockImplementation(() => Promise.resolve(jobResult(`job-${++jobNo}`)))
 
 		const persisted = [makeItem({id: 'p1', status: 'pending', lane: 'priority'}), makeItem({id: 'p2', status: 'pending', lane: 'priority'}), makeItem({id: 'p3', status: 'pending', lane: 'priority'})]
-		const store: QueueStore = {load: vi.fn().mockResolvedValue(ok({items: persisted, schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+		const store = createFakeQueueStore({initialItems: persisted, schedulerPaused: false})
 
 		const qs = new QueueService(store, ds as unknown as DownloadService, 1, 2)
 		await qs.init()
@@ -428,7 +431,7 @@ describe('QueueService — boot-time scheduling', () => {
 		ds.start.mockResolvedValue(jobResult())
 
 		const persisted = [makeItem({id: 'a', status: 'paused-active', lane: 'normal', tempDir: '/tmp/x', lastJobId: 'old-job'}), makeItem({id: 'b', status: 'pending', lane: 'normal'}), makeItem({id: 'c', status: 'pending', lane: 'normal'})]
-		const store: QueueStore = {load: vi.fn().mockResolvedValue(ok({items: persisted, schedulerPaused: true})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+		const store = createFakeQueueStore({initialItems: persisted, schedulerPaused: true})
 
 		const qs = new QueueService(store, ds as unknown as DownloadService)
 		await qs.init()
@@ -589,9 +592,101 @@ describe('QueueService — retry preserves lane', () => {
 		await vi.waitFor(() => expect(qs.snapshot()[0].status).toBe('error'))
 
 		expect(ds.start).toHaveBeenCalledOnce()
-		expect(qs.snapshot()[0].resumeContext).toEqual(resumeContext)
+		// Same partial files, now under the error the row shows.
+		expect(qs.snapshot()[0].resumeContext).toEqual({...resumeContext, failureKind: 'unknown'})
 		await expect(fs.access(tempDir)).resolves.toBeUndefined()
 		await fs.rm(tempDir, {recursive: true, force: true})
+	})
+})
+
+// The fakes above accept any row. These run on the real store, so a row it
+// refuses shows up as a queue that did not survive the restart.
+describe('QueueService — a retry survives a restart with the rest of the queue', () => {
+	const RESUME = {kind: 'media-retry' as const, reason: 'media-transfer' as const, failureKind: 'network' as const}
+	let userData: string
+	let partial: string
+
+	beforeEach(async () => {
+		userData = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-queue-restart-'))
+		partial = path.join(userData, 'partial')
+		await fs.mkdir(partial)
+	})
+
+	afterEach(async () => {
+		await fs.rm(userData, {recursive: true, force: true})
+	})
+
+	function realService() {
+		const ds = new FakeDownloadService()
+		return {ds, qs: new QueueService(new QueueStore(userData), ds as unknown as DownloadService)}
+	}
+
+	async function rowsAfterRestart(qs: QueueService) {
+		await qs.flushSaves()
+		const loaded = await new QueueStore(userData).load()
+		if (!loaded.ok) throw new Error(loaded.error.message)
+		return loaded.data.items
+	}
+
+	function failedRow() {
+		return makeItem({id: 'retried', status: 'error', error: {kind: 'network', raw: 'read reset'}, resumeContext: {...RESUME, tempDir: partial}})
+	}
+
+	it('when the retry is paused while it waits', async () => {
+		const {qs, ds} = realService()
+		ds.start.mockResolvedValue(jobResult('job-0'))
+		qs.add([makeItem({id: 'busy', status: 'pending'}), failedRow()])
+		await vi.waitFor(() => expect(qs.snapshot()[0].status).toBe('running'))
+
+		await qs.retry('retried')
+		expect((await qs.pause('retried')).ok).toBe(true)
+		qs.add([makeItem({id: 'added-later', status: 'paused-held'})])
+		ds.emit('status', doneEvent('job-0'))
+
+		const rows = await rowsAfterRestart(qs)
+		expect(rows.map(row => [row.id, row.status])).toEqual([
+			['busy', 'done'],
+			['retried', 'paused-held'],
+			['added-later', 'paused-held']
+		])
+		expect(rows[1]?.resumeContext).toEqual({...RESUME, tempDir: partial})
+	})
+
+	it('when the retry is paused while it starts', async () => {
+		const {qs, ds} = realService()
+		let started: (value: ReturnType<typeof jobResult>) => void = () => undefined
+		ds.start.mockReturnValueOnce(new Promise(resolve => (started = resolve)))
+		ds.pause.mockResolvedValue(ok({paused: true, tempDir: partial}))
+		qs.add([failedRow()])
+		await qs.retry('retried')
+		await vi.waitFor(() => expect(ds.start).toHaveBeenCalledOnce())
+		await qs.pause('retried')
+		started(jobResult('job-1'))
+		await vi.waitFor(() => expect(qs.snapshot()[0].status).toBe('paused-active'))
+		qs.add([makeItem({id: 'added-later', status: 'paused-held'})])
+
+		const rows = await rowsAfterRestart(qs)
+		expect(rows.map(row => [row.id, row.status])).toEqual([
+			['retried', 'paused-active'],
+			['added-later', 'paused-held']
+		])
+		expect(rows[0]).toMatchObject({tempDir: partial, resumeContext: {...RESUME, tempDir: partial}})
+	})
+
+	it('when the retry fails to start', async () => {
+		const {qs, ds} = realService()
+		ds.start.mockResolvedValue({ok: false, error: {code: 'download', message: 'preflight failed'}})
+		qs.add([failedRow()])
+		await qs.retry('retried')
+		await vi.waitFor(() => expect(qs.snapshot()[0].status).toBe('error'))
+		qs.add([makeItem({id: 'added-later', status: 'paused-held'})])
+
+		const rows = await rowsAfterRestart(qs)
+		expect(rows.map(row => [row.id, row.status])).toEqual([
+			['retried', 'error'],
+			['added-later', 'paused-held']
+		])
+		expect(rows[0]?.resumeContext).toEqual({...RESUME, tempDir: partial, failureKind: 'unknown'})
 	})
 })
 

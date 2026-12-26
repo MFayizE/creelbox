@@ -25,6 +25,8 @@ export interface QueueJobSpawnDeps {
 	// Ends the row's spawn. Called in the same tick as the commit that settles the
 	// row, so the scheduler never counts a running row and its spawn together.
 	settled: () => void
+	// The start itself came to nothing (not a refused request): yt-dlp may not run at all.
+	startFailed: (item: QueueItem) => void
 	startIdentity: (item: QueueItem) => StartIdentity
 }
 
@@ -56,7 +58,10 @@ export async function spawnQueueJob(deps: QueueJobSpawnDeps, item: QueueItem, te
 		...(probeInfoJsonPath ? {probeInfoJsonPath, ...(item.probeInfoJsonRef?.formatsWithheld ? {probeFormatsWithheld: true} : {})} : {})
 	})
 	if (!result.ok) {
-		deps.commitEvent(item.id, {kind: 'failed', error: {kind: 'unknown', raw: result.error.message}, resumeContext: item.resumeContext})
+		// The partial files outlive a failed start; the context names the row's new error, as the row schema requires.
+		const error = {kind: 'unknown', raw: result.error.message} as const
+		if (result.error.code !== 'validation' && deps.findItem(item.id)?.status === item.status) deps.startFailed(item)
+		deps.commitEvent(item.id, {kind: 'failed', error, resumeContext: item.resumeContext && {...item.resumeContext, failureKind: error.kind}})
 		deps.settled()
 		return fail(result.error)
 	}
@@ -86,6 +91,7 @@ async function resumeParkedJob(deps: QueueJobSpawnDeps, item: QueueItem, jobId: 
 		return ok(undefined)
 	}
 	if (!resumed.ok) {
+		deps.startFailed(item)
 		deps.commitEvent(item.id, {kind: 'failed', error: {kind: 'unknown', raw: resumed.error.message}})
 		deps.settled()
 		return fail(resumed.error)

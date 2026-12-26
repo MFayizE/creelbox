@@ -1,0 +1,162 @@
+Creelbox — Third-party software notices
+======================================
+
+NOTICE (Origin & Modifications)
+-------------------------------
+Creelbox is licensed under the GNU General Public License v3.0 or later
+(GPL-3.0-or-later). See LICENSE in the repository root and packaged with
+each release for the full GPLv3 text.
+
+Creelbox is derived from the GPLv3 project Arroxy by Antonio Orionus,
+starting from commit 6df64a06 (2026-11-07), and has been modified since
+that date. It is independent of and not endorsed by the original author.
+
+Historical MIT notice (for Arroxy commits prior to fb0a59a07):
+  Copyright (c) 2026 Antonio Orionus
+
+-----------------------------------------------------------------------
+Scope of this file
+-----------------------------------------------------------------------
+Tools 1 and 2 are invoked as separate subprocesses; their licenses do not
+propagate to Creelbox's source code. Libraries 3 to 5 are the Explore
+ad-blocker packages listed explicitly below. Additional bundled npm
+runtime dependencies — including React, zod, i18next, bundled fonts, and
+@url-sanitize/clearurls (whose ruleset is licensed under LGPL-3.0-only) —
+are also shipped; full automated npm notice generation is tracked under
+scripts/check-licences.ts (M-165 step b).
+
+-----------------------------------------------------------------------
+1. FFmpeg + FFprobe (https://ffmpeg.org/)
+-----------------------------------------------------------------------
+License: GNU General Public License version 3 (GPLv3)
+
+FFmpeg is not included in Creelbox's installer. On first launch Creelbox
+downloads an approved FFmpeg package for your platform from
+https://github.com/MFayizE/creelbox-runtime-binaries/releases, falling
+back to the upstream mirror it was copied from, and keeps it across
+Creelbox updates.
+
+These FFmpeg builds are configured with `--enable-gpl` and include
+GPL-licensed components (libx264, libx265, etc.). Each package contains
+its own NOTICE.txt, and the release it is published in lists the exact
+upstream build and where its corresponding source code is available.
+
+Upstream builds:
+  - Windows + Linux: https://github.com/BtbN/FFmpeg-Builds (gpl-shared variants)
+  - macOS:           https://ffmpeg.martin-riedl.de/
+
+Full GPLv3 license text: https://www.gnu.org/licenses/gpl-3.0.txt
+
+-----------------------------------------------------------------------
+2. yt-dlp (https://github.com/yt-dlp/yt-dlp)
+-----------------------------------------------------------------------
+License: The Unlicense (public domain dedication)
+
+yt-dlp is downloaded at runtime from https://github.com/yt-dlp/yt-dlp
+(stable channel) or https://github.com/yt-dlp/yt-dlp-nightly-builds
+(nightly channel). On desktop it is not bundled with Creelbox's
+installer. On Android it is bundled via Chaquopy (yt-dlp and yt-dlp-ejs).
+
+Full Unlicense text: https://unlicense.org/
+
+-----------------------------------------------------------------------
+3. Ghostery adblocker (https://github.com/ghostery/adblocker)
+-----------------------------------------------------------------------
+License: Mozilla Public License 2.0 (MPL-2.0)
+
+Used by the optional Explore ad blocker, bundled unmodified:
+  - @ghostery/adblocker, @ghostery/adblocker-electron,
+    @ghostery/adblocker-extended-selectors
+  - @ghostery/adblocker-electron-preload and @ghostery/adblocker-content,
+    which ship as a preload script that also runs inside Explore pages
+    while the ad blocker is on
+  - @ghostery/url-parser (https://github.com/ghostery/url-parser)
+
+Source code is available at:
+  - https://github.com/ghostery/adblocker
+  - https://github.com/ghostery/url-parser
+
+Full MPL-2.0 license text: https://mozilla.org/MPL/2.0/
+
+-----------------------------------------------------------------------
+4. remusao packages (https://github.com/remusao/mono)
+-----------------------------------------------------------------------
+License: Mozilla Public License 2.0 (MPL-2.0)
+
+Dependencies of the Ghostery adblocker, bundled unmodified:
+@remusao/guess-url-type, @remusao/small, @remusao/smaz,
+@remusao/smaz-compress, @remusao/smaz-decompress, @remusao/trie.
+
+Source code is available at:
+  - https://github.com/remusao/mono
+
+Full MPL-2.0 license text: https://mozilla.org/MPL/2.0/
+
+-----------------------------------------------------------------------
+5. tldts (https://github.com/remusao/tldts)
+-----------------------------------------------------------------------
+License: MIT
+
+Dependencies of the Ghostery adblocker, bundled unmodified:
+tldts-experimental and tldts-core.
+
+Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+-----------------------------------------------------------------------
+6. Direct runtime npm packages (generated from installed metadata)
+-----------------------------------------------------------------------
+Npm runtime packages (generated):
+
+- @base-ui/react@1.9.0 (MIT)
+- @counterscale/tracker@3.4.1 (MIT)
+- @dnd-kit/core@6.3.1 (MIT)
+- @dnd-kit/sortable@10.0.0 (MIT)
+- @dnd-kit/utilities@3.2.2 (MIT)
+- @fontsource/inter@5.3.2 (OFL-1.1)
+- @fontsource/inter-tight@5.3.1 (OFL-1.1)
+- @fontsource/jetbrains-mono@5.3.1 (OFL-1.1)
+- @fontsource/noto-sans-khmer@5.3.1 (OFL-1.1)
+- @ghostery/adblocker-electron@2.20.3 (MPL-2.0)
+- @tanstack/react-table@9.3.1 (MIT)
+- @tanstack/react-virtual@3.15.1 (MIT)
+- @url-sanitize/clearurls@2.4.12 (MIT AND LGPL-3.0-only)
+- @url-sanitize/core@2.4.12 (MIT)
+- cacache@21.0.2 (ISC)
+- class-variance-authority@0.7.1 (Apache-2.0)
+- clsx@2.1.1 (MIT)
+- electron-context-menu@5.1.0 (MIT)
+- electron-log@5.4.4 (MIT)
+- electron-store@12.0.0 (MIT)
+- electron-updater@6.8.11 (MIT)
+- electron-window-state@5.0.3 (MIT)
+- entities@8.1.0 (BSD-2-Clause)
+- i18next@27.2.13 (MIT)
+- iso-639-2@3.0.2 (MIT)
+- lucide-react@1.93.0 (ISC)
+- make-fetch-happen@16.0.2 (ISC)
+- marked@18.4.2 (MIT)
+- pretty-bytes@7.2.0 (MIT)
+- react@19.3.1 (MIT)
+- react-dom@19.3.1 (MIT)
+- react-i18next@18.0.3 (MIT)
+- semver@7.8.6 (ISC)
+- sonner@2.0.8 (MIT)
+- tailwind-merge@3.7.3 (MIT)
+- tar-stream@3.3.0 (MIT)
+- tldts@7.6.9 (MIT)
+- tw-animate-css@1.5.0 (MIT)
+- yauzl@3.4.0 (MIT)
+- zod@4.6.7 (MIT)
+- zustand@5.1.0 (MIT)

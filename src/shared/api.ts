@@ -1,4 +1,5 @@
 import type {Result} from './result.js'
+import type {QueueStartsHeldEventPayload} from './queueHoldSchemas.js'
 import type {SupportedLang} from './i18n/types.js'
 import type {
 	AppError,
@@ -79,10 +80,23 @@ export interface LocalClientsApi {
 	onChanged(listener: (snapshot: LocalClientsSnapshot) => void): () => void
 }
 
+export interface ToolStatus {
+	source: 'managed' | 'system' | 'custom' | 'env' | 'unknown'
+	version: string | null
+	resolvedPath: string | null
+	customPath: string | null
+}
+
+export interface ToolsInfo {
+	ytDlp: ToolStatus
+	ffmpeg: ToolStatus
+}
+
 export interface AppApi {
 	app: {
 		warmUp(input?: {force?: boolean}): Promise<Result<WarmUpOutput>>
 		cancelWarmup(): Promise<void>
+		getToolsInfo?(): Promise<Result<ToolsInfo>>
 		installYtDlpWithHomebrew(): Promise<Result<{installedPath: string}>>
 		installYtDlpWithWinget(): Promise<Result<{installedPath: string}>>
 		installFfmpegWithHomebrew(): Promise<Result<{ffmpegPath: string; ffprobePath: string}>>
@@ -99,7 +113,7 @@ export interface AppApi {
 		pause(input?: PauseDownloadInput): Promise<Result<PauseDownloadOutput>>
 		resume(input: {jobId: string}): Promise<Result<{resumed: boolean; job?: DownloadJob}>>
 	}
-	settings: {get(): Promise<Result<AppSettings>>; update(input: SettingsPatch): Promise<Result<AppSettings>>}
+	settings: {get(): Promise<Result<AppSettings>>; update(input: SettingsPatch): Promise<Result<AppSettings>>; onChanged?(listener: (settings: AppSettings) => void): () => void}
 	hotkey: {getState(): Promise<Result<HotkeyState>>; testPress(): Promise<Result<void>>; rendererReady(): Promise<Result<void>>}
 	// The renderer listens for creelbox:// links (onOpenedLink); main holds them until then.
 	links: {rendererReady(): Promise<Result<void>>}
@@ -130,8 +144,10 @@ export interface AppApi {
 			// What the row's current run has said so far, oldest line first. Empty
 			// for a row that has not run in this session: the log is not persisted.
 			getLog(input: {itemId: string}): Promise<Result<string[]>>
-			clearCompleted(): Promise<Result<void>>
-			remove(input: {itemId: string}): Promise<Result<void>>
+			clearCompleted(): Promise<Result<{undoId?: string; count: number} | void>>
+			clearFailedAndCancelled?(): Promise<Result<{undoId?: string; count: number} | void>>
+			remove(input: {itemId: string}): Promise<Result<{undoId?: string; count: number} | void>>
+			undoRemove?(input: {undoId: string}): Promise<Result<{restored: number}>>
 			// Atomic probe-stage swap: replaces a live placeholder (probing or
 			// needs-choice) with the prepared items, or refuses (enqueueing
 			// nothing) once it is gone. See QueueProbeLifecycle.
@@ -153,6 +169,10 @@ export interface AppApi {
 			// stopped reporting is absent, so a reading never freezes. See
 			// QueueTransferBridge.
 			onTransfer(listener: (event: QueueTransferEventPayload) => void): () => void
+			// Desktop only: the Android bridge keeps its queue elsewhere.
+			onSaveFailed?(listener: () => void): () => void
+			// Desktop only, for the same reason.
+			onStartsHeld?(listener: (event: QueueStartsHeldEventPayload) => void): () => void
 		}
 	}
 	// Link intake runs in main. `requestId` names each call; the outcomes it

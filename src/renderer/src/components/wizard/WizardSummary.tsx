@@ -189,13 +189,13 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 
 			<footer className="flex shrink-0 flex-col gap-2 border-t border-border bg-secondary/75 p-4">
 				{isBatch ? (
-					<Button type="button" variant="glow" className="w-full justify-center font-extrabold" disabled={batchQueueDisabled} onClick={() => void addToQueue()} data-testid="blueprint-queue-now">
+					<Button type="button" variant="outline" className="w-full justify-center font-extrabold" disabled={batchQueueDisabled} onClick={() => void addToQueue()} data-testid="blueprint-queue-now">
 						<Download className="size-4" aria-hidden />
 						<span>{t('wizard.blueprint.queueNowCount', {count: selectedCount})}</span>
 					</Button>
 				) : (
 					<Hint label={singleBlockerHint ? t(singleBlockerHint) : undefined}>
-						<Button type="button" variant="glow" className="w-full justify-center font-extrabold" disabled={singleQueueDisabled} focusableWhenDisabled onClick={() => void addAndDownloadImmediately()} data-testid="blueprint-queue-now">
+						<Button type="button" variant="outline" className="w-full justify-center font-extrabold" disabled={singleQueueDisabled} focusableWhenDisabled onClick={() => void addAndDownloadImmediately()} data-testid="blueprint-queue-now">
 							<Download className="size-4" aria-hidden />
 							<span>{t('wizard.blueprint.downloadNow')}</span>
 						</Button>

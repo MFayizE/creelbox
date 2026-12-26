@@ -7,12 +7,10 @@ function TooltipProvider({delay = 0, ...props}: TooltipPrimitive.Provider.Props)
 	return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />
 }
 
-// A tooltip closes once the pointer leaves its trigger, and its popup lets the
-// pointer through (see TooltipContent): crossing it on the way to the control
-// beneath never catches the pointer or selects its text. A tooltip with an
-// action in it opts back in with `disableHoverablePopup={false}` and
-// `pointer-events-auto select-text` on its content.
-function Tooltip({disableHoverablePopup = true, ...props}: TooltipPrimitive.Root.Props): ReactNode {
+// A tooltip stays open when the pointer moves onto its popup so long hints can
+// be read or selected (M-291). Dense table/chip hints that should ignore the
+// pointer opt out with `disableHoverablePopup` and `pointer-events-none`.
+function Tooltip({disableHoverablePopup = false, ...props}: TooltipPrimitive.Root.Props): ReactNode {
 	return <TooltipPrimitive.Root data-slot="tooltip" disableHoverablePopup={disableHoverablePopup} {...props} />
 }
 
@@ -38,7 +36,7 @@ function TooltipContent({
 				<TooltipPrimitive.Popup
 					data-slot="tooltip-content"
 					className={cn(
-						'pointer-events-none z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center select-none gap-1.5 rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 has-data-[slot=kbd]:pe-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+						'pointer-events-auto z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center select-text gap-1.5 rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 has-data-[slot=kbd]:pe-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-start-2 data-[side=inline-start]:slide-in-from-end-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
 						className
 					)}
 					{...props}

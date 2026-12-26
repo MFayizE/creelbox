@@ -16,6 +16,7 @@
 
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
+import {windowsSystemTool} from '@main/utils/systemToolPath.js'
 
 const execFileAsync = promisify(execFile)
 
@@ -29,7 +30,7 @@ export function createTempDirHider(deps: TempDirHiderDeps): (tempDirRoot: string
 	return async (tempDirRoot: string): Promise<void> => {
 		if (!isWindows) return
 		try {
-			await deps.run('attrib', ['+h', tempDirRoot])
+			await deps.run(windowsSystemTool('attrib.exe'), ['+h', tempDirRoot])
 		} catch {
 			// Cosmetic; the download does not care.
 		}

@@ -27,3 +27,21 @@ export function rewriteYouTubeChannelRoot(url: string): string {
 		return url
 	}
 }
+
+// Inverse of rewriteYouTubeChannelRoot for the single fallback when a channel
+// has no Videos tab (e.g. Shorts-only channels, M-055 / OD-018 default a).
+export function stripYouTubeVideosTab(url: string): string | null {
+	try {
+		const u = new URL(url)
+		const host = u.hostname.toLowerCase()
+		if (host !== 'youtube.com' && !host.endsWith('.youtube.com')) return null
+		const segments = u.pathname.split('/').filter(Boolean)
+		if (segments.length === 0 || segments[segments.length - 1].toLowerCase() !== 'videos') return null
+		const isChannelVideos = (segments[0].startsWith('@') && segments.length === 2) || ((segments[0] === 'channel' || segments[0] === 'c' || segments[0] === 'user') && segments.length === 3)
+		if (!isChannelVideos) return null
+		u.pathname = `/${segments.slice(0, -1).join('/')}`
+		return u.toString()
+	} catch {
+		return null
+	}
+}

@@ -52,6 +52,7 @@ jobs:
   # tests/scripts/ffmpeg-remux-matrix-workflow.test.ts fails when a new import
   # of the matrix falls outside it.
   changes:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -61,7 +62,7 @@ jobs:
     steps:
       # Pull requests read the changed files from the API; pushes diff with git.
       - if: ${{ github.event_name == 'push' }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -82,8 +83,10 @@ jobs:
               - src/main/services/binary/BinaryProbe.ts
               - src/main/services/binary/FfmpegPackageMaterializer.ts
               - src/main/services/binary/FfmpegPackagePins.ts
+              - src/main/services/binary/renameWithRetry.ts
               - src/main/services/subtitleEmbedArgs.ts
               - src/main/utils/process.ts
+              - src/main/utils/processRegistry.ts
               - src/shared/runtimeBinaryManifest.ts
               - src/shared/runtimeBinarySchemas.ts
               - tests/fixtures/ffmpeg-remux/**
@@ -91,16 +94,17 @@ jobs:
   # One job per pin, so a pin added without a runner fails here instead of
   # going untested.
   targets:
+    timeout-minutes: 5
     needs: changes
     if: ${{ needs.changes.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.targets.outputs.matrix }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -119,10 +123,10 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -160,7 +164,7 @@ jobs:
 
       - name: Upload matrix reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ffmpeg-remux-matrix-${{ matrix.target }}
           path: ${{ runner.temp }}/remux-matrix-*
@@ -184,10 +188,10 @@ jobs:
       BAD_URL: https://ffmpeg.martin-riedl.de/download/macos/arm64/1781693612_N-125070-gd69e8d0a95/ffmpeg.zip
       BAD_SHA256: 901de66570758a415e768bbbf23e535ab0524892061cc6b70505196df24a8d9d
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -236,6 +240,7 @@ jobs:
   # if the matrix had to run, every matrix job passed. A skipped matrix after a
   # failed `changes` or `targets` job fails it.
   gate:
+    timeout-minutes: 5
     name: FFmpeg remux gate
     needs: [changes, targets, matrix, known-bad-control]
     if: ${{ always() }}

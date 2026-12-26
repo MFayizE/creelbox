@@ -64,19 +64,14 @@ REMOTE=$(git rev-parse "origin/$BRANCH" 2>/dev/null || echo '')
 if [[ -n "$REMOTE" && "$LOCAL" != "$REMOTE" ]]; then
   AHEAD=$(git rev-list --count "origin/$BRANCH..HEAD")
   BEHIND=$(git rev-list --count "HEAD..origin/$BRANCH")
-  if [[ "$MODE" == "stable" ]]; then
-    # The tag goes on a commit already on origin/main, so local may lag behind
-    # it, but must not hold the release commit unpushed.
-    if (( AHEAD > 0 )); then
-      echo "ERR: local main is $AHEAD commit(s) ahead of origin/main. Push the release commit to main first;" >&2
-      echo "     a stable release pushes only its tag." >&2
-      exit 1
-    fi
-  elif (( BEHIND > 0 )); then
+  if (( AHEAD > 0 )); then
+    echo "ERR: local $BRANCH is $AHEAD commit(s) ahead of origin/$BRANCH. Push the commit to $BRANCH first;" >&2
+    echo "     a $MODE release pushes only its tag." >&2
+    exit 1
+  fi
+  if [[ "$MODE" == "beta" && "$BEHIND" -gt 0 ]]; then
     echo "ERR: local '$BRANCH' is $BEHIND commit(s) behind origin/$BRANCH. Pull first." >&2
     exit 1
-  elif (( AHEAD > 0 )); then
-    echo "Note: local '$BRANCH' is $AHEAD commit(s) ahead of origin/$BRANCH — they will be pushed with the tag."
   fi
 elif [[ -z "$REMOTE" && "$MODE" == "stable" ]]; then
   echo "ERR: could not resolve origin/main; stable releases must be cut from remote-tracked main." >&2
@@ -110,7 +105,7 @@ TAG="v$VERSION"
 # 5. tag must not already exist locally or on remote
 if [[ "$VERIFY_ONLY" == false ]]; then
   if git rev-parse "$TAG" >/dev/null 2>&1; then
-    echo "ERR: tag '$TAG' already exists locally. Bump package.json version or delete the tag." >&2
+    echo "ERR: tag '$TAG' already exists locally. Bump package.json version; never reuse or delete a published tag." >&2
     exit 1
   fi
   if git ls-remote --exit-code --tags origin "$TAG" >/dev/null 2>&1; then
@@ -119,7 +114,7 @@ if [[ "$VERIFY_ONLY" == false ]]; then
   fi
 fi
 
-# 6. stable releases tag the release commit once its release-gate checks passed
+# 6. verify release commit (stable) and required checks on every tag (M-318)
 TARGET="$LOCAL"
 if [[ "$MODE" == "stable" ]]; then
   TARGET=$(bun "$SCRIPT_DIR/release-gate.ts" release-commit --version "$VERSION" --ref "origin/$BRANCH")
@@ -129,11 +124,11 @@ if [[ "$MODE" == "stable" ]]; then
   # into this version's CHANGELOG.md section. Judged on that commit's tree,
   # not the checkout, which may be behind or carry later fragments.
   bun "$SCRIPT_DIR/changelog.ts" verify-release "$VERSION" "$TARGET"
-  # --verify-only looks once; a real release waits for checks still running.
-  TIMEOUT="${RELEASE_CHECKS_TIMEOUT_MINUTES:-60}"
-  if [[ "$VERIFY_ONLY" == true ]]; then TIMEOUT=0; fi
-  bun "$SCRIPT_DIR/release-gate.ts" checks --commit "$TARGET" --timeout-minutes "$TIMEOUT"
 fi
+# --verify-only looks once; a real release (stable or beta) waits for checks still running.
+TIMEOUT="${RELEASE_CHECKS_TIMEOUT_MINUTES:-60}"
+if [[ "$VERIFY_ONLY" == true ]]; then TIMEOUT=0; fi
+bun "$SCRIPT_DIR/release-gate.ts" checks --commit "$TARGET" --timeout-minutes "$TIMEOUT"
 
 # 6b. every locale translated in the commit being tagged: PRs change English
 #     only (ADR 0017), and the release starts with the translation sync PR.
@@ -163,19 +158,14 @@ fi
 echo "Tagging $TAG (annotated) on $(git rev-parse --short "$TARGET")…"
 git tag -a "$TAG" "$TARGET" -m "release $VERSION"
 
-# Push exactly this tag (and, for a beta, the branch). --follow-tags would also
-# push every stale annotated local tag reachable from main, and GitHub creates
-# no tag events at all when a push carries more than three tags, so the release
-# workflow would never start. A rejected push drops the local tag again, or the
-# next run would refuse at step 5, but only once origin confirms it has no such
-# tag: a push can report failure after origin took it.
-if [[ "$MODE" == "stable" ]]; then
-  echo "Pushing tag…"
-  PUSH=(git push origin "refs/tags/$TAG")
-else
-  echo "Pushing branch + tag…"
-  PUSH=(git push --atomic origin "HEAD:refs/heads/$BRANCH" "refs/tags/$TAG")
-fi
+# Push only this tag for both stable and beta (M-321). --follow-tags would
+# also push every stale annotated local tag reachable from main, and GitHub
+# creates no tag events at all when a push carries more than three tags, so the
+# release workflow would never start. A rejected push drops the local tag again,
+# or the next run would refuse at step 5, but only once origin confirms it has
+# no such tag: a push can report failure after origin took it.
+echo "Pushing tag…"
+PUSH=(git push origin "refs/tags/$TAG")
 if ! "${PUSH[@]}"; then
   ON_ORIGIN=0
   git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1 || ON_ORIGIN=$?

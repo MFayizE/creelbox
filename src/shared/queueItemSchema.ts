@@ -4,7 +4,7 @@
 
 import {z} from 'zod'
 import {intakeOriginSchema, pinnedDownloadProfileSchema} from './intake/intakeSchemas.js'
-import {QUEUE_STATUS, jobAuthSchema, probePlaylistModeSchema, quickProbeTakeSchema, queueArtifactKindSchema, queueChoiceSchema, queueItemStatusSchema, queueLaneSchema, statusKeySchema, webUrlSchema, ytDlpErrorKindSchema} from './schemas.js'
+import {QUEUE_STATUS, jobAuthSchema, probePlaylistModeSchema, quickProbeTakeSchema, queueArtifactKindSchema, queueChoiceSchema, queueItemStatusSchema, queueLaneSchema, statusKeySchema, webUrlSchema, ytDlpErrorKindSchema, type QueueItemStatus} from './schemas.js'
 import {authBasisSchema} from './signInSchemas.js'
 import {preparedJobSchema} from './preparedJob.js'
 import {sourceItemSchema} from './sourceItem.js'
@@ -17,8 +17,13 @@ const localizedErrorSchemaShape = z.object({kind: ytDlpErrorKindSchema, raw: z.s
 const statusSnapshotSchema = z.object({key: statusKeySchema, params: z.record(z.string(), z.union([z.string(), z.number()])).optional()})
 
 const queueResumeContextSchema = z.object({kind: z.literal('media-retry'), tempDir: z.string().min(1), reason: z.enum(['media-transfer', 'postprocess']), failureKind: ytDlpErrorKindSchema})
+const signedInWaitSchema = z.object({site: z.string().min(1), reason: z.enum(['signedInLimit', 'signedInSpacing', 'signedInBudget']), until: z.number()})
 const probeInfoJsonRefSchema = z.object({id: z.string().min(1), createdAt: z.string().min(1), videoId: z.string().min(1).optional(), formatsWithheld: z.literal(true).optional(), auth: jobAuthSchema.optional(), authBasis: authBasisSchema.optional()})
 const queueArtifactSchema = z.object({id: z.string().min(1), kind: queueArtifactKindSchema, path: z.string().min(1), fileName: z.string().min(1), sizeBytes: z.number().int().nonnegative().optional(), discoveredAt: z.string().min(1), missing: z.boolean().optional(), internal: z.boolean().optional()})
+
+// A failed download carries its resume context into the retry, and a pause of
+// that retry keeps it: the partial files must still be found when it resumes.
+const RESUME_CONTEXT_STATUSES: ReadonlySet<QueueItemStatus> = new Set([QUEUE_STATUS.error, QUEUE_STATUS.pending, QUEUE_STATUS.pausedHeld, QUEUE_STATUS.pausedActive])
 
 export const queueItemSchema = z
 	.object({
@@ -61,6 +66,7 @@ export const queueItemSchema = z
 		// stranding the item in error.
 		retryCount: z.number().int().min(0).default(0),
 		retryAt: z.string().optional(),
+		signedInWait: signedInWaitSchema.optional(),
 		probeInfoJsonRef: probeInfoJsonRefSchema.optional(),
 		// Sticky once escalated: the job keeps the Explore session for every run.
 		auth: jobAuthSchema.optional(),
@@ -119,8 +125,8 @@ export const queueItemSchema = z
 		}
 		if (!item.resumeContext) return
 
-		if (item.status !== QUEUE_STATUS.error && item.status !== QUEUE_STATUS.pending) {
-			ctx.addIssue({code: 'custom', path: ['resumeContext'], message: 'resumeContext is only valid on error or pending queue items'})
+		if (!RESUME_CONTEXT_STATUSES.has(item.status)) {
+			ctx.addIssue({code: 'custom', path: ['resumeContext'], message: 'resumeContext is only valid on error, pending or paused queue items'})
 		}
 		if (item.status === QUEUE_STATUS.error && item.error == null) {
 			ctx.addIssue({code: 'custom', path: ['resumeContext'], message: 'resumeContext on an error item requires an error payload'})

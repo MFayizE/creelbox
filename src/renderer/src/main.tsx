@@ -2,6 +2,7 @@ import 'electron-log/renderer.js'
 import React, {Suspense} from 'react'
 import {createRoot} from 'react-dom/client'
 import {App} from './App.js'
+import {ErrorBoundary} from './components/shared/ErrorBoundary.js'
 import {initI18n, isRtl} from '@shared/i18n/index.js'
 import {ensureAppBridge, renderBridgeFailure} from './bootstrapBridge.js'
 import {loadKhmerFontIfNeeded} from './khmerFont.js'
@@ -40,11 +41,18 @@ async function bootstrap(): Promise<void> {
 		throw new Error('Renderer root element was not found')
 	}
 
+	const forcedTheme = document.documentElement.dataset.bootSplashTheme
+	const prefersDark = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)').matches : true
+	const initialDark = forcedTheme === 'dark' ? true : forcedTheme === 'light' ? false : prefersDark
+	document.documentElement.classList.toggle('dark', initialDark)
+
 	createRoot(rootElement).render(
 		<React.StrictMode>
-			<Suspense fallback={null}>
-				<App />
-			</Suspense>
+			<ErrorBoundary scope="app" onSaveDiagnostics={() => void window.appApi.logs.saveDiagnostics()}>
+				<Suspense fallback={null}>
+					<App />
+				</Suspense>
+			</ErrorBoundary>
 		</React.StrictMode>
 	)
 }

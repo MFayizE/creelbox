@@ -257,6 +257,34 @@ describe('event listeners — strip Electron event wrapper', () => {
 		expect(ipc.removeListener).toHaveBeenCalledWith(IPC_CHANNELS.queueEventTransfer, expect.any(Function))
 	})
 
+	it('queue.events.onSaveFailed: listener is called without the IPC event, and unsubscribes', () => {
+		const api = createPreloadApi(ipc.ipcRenderer)
+		const listener = vi.fn()
+		const unsubscribe = api.queue.events.onSaveFailed?.(listener)
+
+		const [channel, wrapped] = ipc.on.mock.calls[0] as [string, (e: unknown) => void]
+		expect(channel).toBe('queue:event:saveFailed')
+		wrapped({sender: 'ipc'})
+		expect(listener.mock.calls).toEqual([[]])
+
+		unsubscribe?.()
+		expect(ipc.removeListener).toHaveBeenCalledWith('queue:event:saveFailed', wrapped)
+	})
+
+	it('queue.events.onStartsHeld: listener receives the reason, and unsubscribes', () => {
+		const api = createPreloadApi(ipc.ipcRenderer)
+		const listener = vi.fn()
+		const unsubscribe = api.queue.events.onStartsHeld?.(listener)
+
+		const [channel, wrapped] = ipc.on.mock.calls[0] as [string, (e: unknown, event: unknown) => void]
+		expect(channel).toBe('queue:event:startsHeld')
+		wrapped({sender: 'ipc'}, {reason: 'connection'})
+		expect(listener.mock.calls).toEqual([[{reason: 'connection'}]])
+
+		unsubscribe?.()
+		expect(ipc.removeListener).toHaveBeenCalledWith('queue:event:startsHeld', wrapped)
+	})
+
 	it('window.onMaximizedChange: listener receives boolean', () => {
 		const api = createPreloadApi(ipc.ipcRenderer)
 		const listener = vi.fn()

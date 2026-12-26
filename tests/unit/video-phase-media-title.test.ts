@@ -34,10 +34,15 @@ afterEach(async () => {
 
 // A yt-dlp stand-in that writes the info-json into the run's temp folder, as
 // `--write-info-json -o infojson:<temp>/_creelbox` does, then ends with `result`.
-function makeCtx(infoJson: string | null, result: YtDlpResult = SUCCESS, job: ResolvedStartDownloadInput['job'] = JOB): PhaseContext {
-	const run = vi.fn(async (req: YtDlpRequest) => {
+function makeCtx(infoJson: string | null, result: YtDlpResult = SUCCESS, job: ResolvedStartDownloadInput['job'] = JOB, mediaFile?: string): PhaseContext {
+	const run = vi.fn(async (req: YtDlpRequest, _signal: AbortSignal, options?: {finalPathFile?: string}) => {
 		if (req.kind !== 'media' || !req.output.tempDirectory) throw new Error('unexpected yt-dlp run')
 		if (infoJson !== null) await writeFile(join(req.output.tempDirectory, '_creelbox.info.json'), infoJson)
+		if (mediaFile !== undefined) {
+			const mediaPath = join(outputDir, mediaFile)
+			await writeFile(mediaPath, 'video-bytes')
+			if (options?.finalPathFile) await writeFile(options.finalPathFile, `${mediaPath}\n`)
+		}
 		return result
 	})
 	const controller = new AbortController()
@@ -80,7 +85,7 @@ describe('VideoPhase — media title', () => {
 	})
 
 	it('keeps the title when the media landed but the SponsorBlock lookup failed', async () => {
-		const ctx = makeCtx(JSON.stringify({id: 'abc', title: 'Real Title'}), SPONSORBLOCK_API_FAILURE, {...JOB, sponsorBlock: {mode: 'mark', categories: ['sponsor']}})
+		const ctx = makeCtx(JSON.stringify({id: 'abc', title: 'Real Title'}), SPONSORBLOCK_API_FAILURE, {...JOB, sponsorBlock: {mode: 'mark', categories: ['sponsor']}}, 'Real Title [abc].mp4')
 
 		expect(await VideoPhase.run(ctx)).toEqual({kind: 'continue'})
 

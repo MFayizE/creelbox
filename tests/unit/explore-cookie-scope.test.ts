@@ -39,8 +39,17 @@ describe('inExploreCookieScope', () => {
 		expect(inExploreCookieScope(cookie(domain), {kind: 'web', host: 'vimeo.com'})).toBe(false)
 	})
 
-	it.each(['.vimeo.com', 'vimeo.com', '.vimeocdn.com', '.x.com', 'api.example.org', '.googleusercontent.com', '.notgoogle.com'])('keeps the cookie on %s in the web scope', domain => {
+	it.each(['.vimeo.com', 'vimeo.com', 'player.vimeo.com'])('keeps same-site cookie on %s in the vimeo.com web scope (M-037)', domain => {
 		expect(inExploreCookieScope(cookie(domain), {kind: 'web', host: 'vimeo.com'})).toBe(true)
+	})
+
+	it.each(['.vimeocdn.com', '.x.com', 'api.example.org', '.googleusercontent.com', '.notgoogle.com'])('leaves unrelated-site cookie on %s out of the vimeo.com web scope (M-037)', domain => {
+		expect(inExploreCookieScope(cookie(domain), {kind: 'web', host: 'vimeo.com'})).toBe(false)
+	})
+
+	it('includes sister-domain cookies for twitter.com/x.com and instagr.am/instagram.com (M-041)', () => {
+		expect(inExploreCookieScope(cookie('.x.com'), {kind: 'web', host: 'twitter.com'})).toBe(true)
+		expect(inExploreCookieScope(cookie('.instagram.com'), {kind: 'web', host: 'instagr.am'})).toBe(true)
 	})
 })
 

@@ -1,0 +1,8 @@
+{
+	"entries": [
+		{"rule": "color-contrast", "finding": "M-095", "theme": "light", "reason": "Light-theme destructive/warning badge contrast tracked in IMP-052."},
+		{"rule": "color-contrast", "finding": "M-278", "theme": "light", "reason": "Subtle grey text on non-card surfaces tracked in IMP-052."},
+		{"rule": "heading-order", "finding": "M-289", "reason": "Step/screen heading hierarchy tracked in IMP-053."},
+		{"rule": "page-has-heading-one", "finding": "M-289", "reason": "Missing level-1 heading per screen tracked in IMP-053."}
+	]
+}

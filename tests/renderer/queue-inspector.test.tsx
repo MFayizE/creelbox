@@ -27,6 +27,20 @@ describe('Queue inspector', () => {
 		expect(retryQueueItem).toHaveBeenCalledWith('bad')
 	})
 
+	it.each(['queue-inspector-retry', 'queue-inspector-error-retry'])('checks the link again from %s when the check itself failed', testId => {
+		const retryQueueItem = vi.fn(async (_itemId: string) => {})
+		useAppStore.setState({retryQueueItem})
+		window.appApi = buildMockAppApi()
+		const item = makeItem({id: 'unchecked', status: 'error', job: {kind: 'unresolved', extractor: '', extractorKey: ''}, probeMode: 'video'})
+		useAppStore.setState({queue: [item]})
+
+		render(<QueueInspector item={item} />)
+		fireEvent.click(screen.getByTestId(testId))
+
+		expect(window.appApi.intake.retry).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({itemId: 'unchecked'}))
+		expect(retryQueueItem).not.toHaveBeenCalled()
+	})
+
 	it('leads the footer with retry on a failed row, and the folder otherwise', () => {
 		const {unmount} = render(<QueueInspector item={makeItem({id: 'bad', title: 'Broken', status: 'error'})} />)
 		expect(screen.getByTestId('queue-inspector-retry')).toBeInTheDocument()
@@ -101,6 +115,36 @@ describe('Queue inspector', () => {
 		fireEvent.click(screen.getByTestId('queue-inspector-tab-files'))
 
 		expect(screen.getByTestId('queue-inspector-files')).toHaveTextContent('Spring.mp4')
+	})
+
+	it('shows an already-downloaded notice with Save under another name', () => {
+		const add = vi.fn().mockResolvedValue({ok: true, data: {ids: ['dup'], skippedAlreadyQueued: 0}})
+		const api = buildMockAppApi()
+		api.queue.cmd.add = add
+		window.appApi = api
+		const item = makeItem({
+			id: 'done-dup',
+			title: 'Existing',
+			status: 'done',
+			lastStatus: {key: 'complete', params: {alreadyDownloaded: 1}},
+			job: {
+				kind: 'ranged-format',
+				extractor: 'youtube',
+				extractorKey: 'Youtube',
+				intent: {kind: 'video-audio', goal: 'best-picture', tier: '1080', fileType: 'auto', audio: {native: {kind: 'default'}}},
+				filenameTemplate: 'Existing [abc]',
+				sponsorBlock: {mode: 'off'},
+				embed: {chapters: false, metadata: false, thumbnail: false, description: false, thumbnailSidecar: false}
+			}
+		})
+
+		render(<QueueInspector item={item} />)
+
+		expect(screen.getByTestId('queue-inspector-already-downloaded')).toHaveTextContent('Already downloaded')
+		fireEvent.click(screen.getByTestId('queue-save-under-another-name'))
+		expect(add).toHaveBeenCalledTimes(1)
+		const added = add.mock.calls[0]?.[0]?.[0]
+		expect(added?.job?.filenameTemplate).toBe('Existing [abc] (2)')
 	})
 
 	it('says a row has no files rather than showing an empty list', () => {

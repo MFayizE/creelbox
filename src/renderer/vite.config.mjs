@@ -4,6 +4,7 @@ import {defineConfig} from 'vite-plus'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import Icons from 'unplugin-icons/vite'
+import {devServerCspPlugin} from './devServerCsp.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -16,5 +17,5 @@ export default defineConfig({
 			{find: /^ytdlp-errors$/, replacement: path.resolve(__dirname, '../../packages/ytdlp-errors/src/index.ts')}
 		]
 	},
-	plugins: [react(), tailwindcss(), Icons({compiler: 'jsx', jsx: 'react'})]
+	plugins: [react(), tailwindcss(), Icons({compiler: 'jsx', jsx: 'react'}), devServerCspPlugin()]
 })

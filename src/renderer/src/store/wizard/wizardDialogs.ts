@@ -5,6 +5,7 @@
 
 import type {GetState, SetState, WizardDialogsSlice} from '../types.js'
 import {replaceHash} from '@renderer/lib/navigation.js'
+import {endActiveWizardProbe} from './probeOrchestrator.js'
 
 // Every home destination -- Settings included -- exists only on the home
 // screen, so reaching one from a wizard step first leaves that step and drops
@@ -33,16 +34,19 @@ export function createWizardDialogsSlice(set: SetState, _get: GetState): WizardD
 		// What the navigation rail calls. The rail is on screen on every step, so
 		// a destination has to work from inside the wizard too, not only from home.
 		openHomeTab: tab => {
+			endActiveWizardProbe()
 			replaceHash(tab)
 			set({...LEAVE_WIZARD_FOR_HOME, advancedAutoOpen: false})
 		},
 
 		openSettings: () => {
+			endActiveWizardProbe()
 			replaceHash('settings')
 			set({...LEAVE_WIZARD_FOR_HOME, advancedAutoOpen: false})
 		},
 
 		openAdvancedSettings: target => {
+			endActiveWizardProbe()
 			replaceHash('settings')
 			set({...LEAVE_WIZARD_FOR_HOME, advancedAutoOpen: true, advancedAutoTarget: target})
 		},

@@ -55,7 +55,9 @@ export function ProfilesManageTab({activeProfile, onEdit, onMove, onPick, onRemo
 	const pinnedIds = useMemo(() => new Set(pinned.map(option => option.profile.id)), [pinned])
 	const pinnedOrder = pinned.map(option => option.profile.id)
 	const destinationOf = useProfileDestinations()
-	const waiting = Math.max((profilesPrefs?.pinned?.length ?? 0) - pinned.length, 0)
+	const visibleIds = useMemo(() => new Set(profiles.filter(profile => profile.enabled).map(profile => profile.id)), [profiles])
+	const validPinCount = (profilesPrefs?.pinned ?? []).filter(id => visibleIds.has(id)).length
+	const waiting = Math.max(validPinCount - pinned.length, 0)
 	const counts = profileFilterCounts(profiles, pinnedIds)
 	const sortable = filter === 'all' && query.trim() === ''
 	const suppressClickRef = useRef(false)
@@ -212,7 +214,7 @@ function ManagedProfileCard({t, profile, active, profilesPrefs, canToggleOff, pi
 			data-disabled-profile={!profile.enabled || undefined}
 			className={cn(
 				'relative flex flex-col gap-3 rounded-2xl border-[1.5px] p-[14px_16px] transition-all',
-				active ? 'card-active-fill border-primary shadow-accent-soft' : 'border-border bg-card hover:border-border-strong',
+				active ? 'card-active-fill border-accent-border shadow-accent-soft' : 'border-border bg-card hover:border-border-strong',
 				!profile.enabled && 'opacity-60 hover:opacity-95',
 				list && 'flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 md:flex-row md:flex-nowrap',
 				isDragging && 'z-20 cursor-grabbing outline-2 outline-offset-2 outline-primary/70'
@@ -302,13 +304,13 @@ function ManagedProfileCard({t, profile, active, profilesPrefs, canToggleOff, pi
 						<PenLine data-icon="inline-start" />
 						{t('wizard.url.profile.edit')}
 					</Button>
-					{canRemove ? (
+					{canRemove && (!isCustom || canToggleOff) ? (
 						<Button
 							type="button"
 							variant="outline"
 							size="icon-sm"
 							onClick={() => onRemove(profile)}
-							aria-label={isCustom ? t('wizard.url.profile.remove') : t('wizard.url.profile.reset')}
+							aria-label={t(isCustom ? 'wizard.url.profile.removeNamed' : 'wizard.url.profile.resetNamed', {profileName: name})}
 							className={cn(isCustom && 'hover:border-destructive hover:text-destructive')}
 							data-testid={`profiles-manage-card-${profile.id}-remove`}
 						>

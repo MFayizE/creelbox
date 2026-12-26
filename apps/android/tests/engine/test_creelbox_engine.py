@@ -489,8 +489,10 @@ class DownloadWholeLink(EngineTest):
                 yield item(taken)
 
         FakeYoutubeDL.pages[POST] = playlist(long_post())
-        self.assertEqual(len(self.download()["entries"]), 200)
-        self.assertEqual(taken, 200)
+        res = self.download()
+        self.assertEqual(len(res["entries"]), 200)
+        self.assertIs(res.get("truncated"), True)
+        self.assertEqual(taken, 201)
 
     def test_an_ordinary_playlist_still_downloads_its_first_video(self) -> None:
         url = "https://site.test/list"
@@ -1121,6 +1123,62 @@ class FileNames(EngineTest):
         for title in ("", " . ", "\ud83d"):
             with self.subTest(title=title):
                 self.assertRegex(self.names(title, "one", [PROGRESSIVE])[0], r"^(Creelbox Video|\?|_) \[one\]\.mp4$")
+
+
+class ResilienceAndFreeSpace(EngineTest):
+    def test_download_uses_exponential_retry_backoff(self) -> None:
+        FakeYoutubeDL.pages[WATCH] = video("retry-ok", webpage_url=WATCH, formats=[PROGRESSIVE])
+        result = self.download(WATCH)
+        self.assertTrue(result["ok"], result)
+        params = FakeYoutubeDL.calls[0]["params"]
+        self.assertGreaterEqual(params["retries"], 8)
+        self.assertGreaterEqual(params["fragment_retries"], 8)
+        sleeps = params.get("retry_sleep_functions")
+        self.assertIsInstance(sleeps, dict)
+        for key in ("http", "fragment", "file_access"):
+            self.assertIn(key, sleeps)
+            fn = sleeps[key]
+            self.assertLess(fn(1), fn(3))
+            self.assertLessEqual(fn(20), 30.0)
+
+    def test_preflight_free_space_blocks_adaptive_download_before_fetching_bytes(self) -> None:
+        fmts = [
+            {"format_id": "v1", "url": "https://cdn.test/v", "ext": "mp4", "vcodec": "avc1", "acodec": "none", "protocol": "https", "height": 1080, "filesize": 100 * 1024 * 1024},
+            {"format_id": "a1", "url": "https://cdn.test/a", "ext": "m4a", "vcodec": "none", "acodec": "mp4a", "protocol": "https", "abr": 128, "filesize": 20 * 1024 * 1024},
+        ]
+        FakeYoutubeDL.pages[WATCH] = video("big", webpage_url=WATCH, formats=fmts)
+        # 2 * 120 MiB + 32 MiB margin = 272 MiB needed; only 200 MiB free.
+        usage = types.SimpleNamespace(total=1024**3, used=0, free=200 * 1024 * 1024)
+        with mock.patch("shutil.disk_usage", return_value=usage):
+            result = self.download(WATCH)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["code"], "outOfDiskSpace")
+        self.assertNotIn(self.out_dir, result["message"])
+        # Only inspect ran; no download call started.
+        self.assertEqual([call["kind"] for call in FakeYoutubeDL.calls], ["inspect"])
+
+    def test_preflight_free_space_subtracts_existing_partial_bytes(self) -> None:
+        fmts = [
+            {"format_id": "v1", "url": "https://cdn.test/v", "ext": "mp4", "vcodec": "avc1", "acodec": "none", "protocol": "https", "height": 1080, "filesize": 100 * 1024 * 1024},
+            {"format_id": "a1", "url": "https://cdn.test/a", "ext": "m4a", "vcodec": "none", "acodec": "mp4a", "protocol": "https", "abr": 128, "filesize": 20 * 1024 * 1024},
+        ]
+        FakeYoutubeDL.pages[WATCH] = video("resume-big", webpage_url=WATCH, formats=fmts)
+        # First write matching resume.json and 90 MiB partial track_video.mp4.part
+        source = {
+            "url": WATCH,
+            "item": [None, None],
+            "id": "resume-big",
+            "tracks": [["v1", "mp4", "avc1", "none", 100 * 1024 * 1024], ["a1", "m4a", "none", "mp4a", 20 * 1024 * 1024]],
+        }
+        with open(os.path.join(self.out_dir, "resume.json"), "w", encoding="utf-8") as fh:
+            json.dump(source, fh)
+        with open(os.path.join(self.out_dir, "track_video.mp4.part"), "wb") as fh:
+            fh.truncate(90 * 1024 * 1024)
+        # 2 * 120 MiB - 90 MiB + 32 MiB margin = 182 MiB needed; 200 MiB free passes!
+        usage = types.SimpleNamespace(total=1024**3, used=0, free=200 * 1024 * 1024)
+        with mock.patch("shutil.disk_usage", return_value=usage):
+            result = self.download(WATCH)
+        self.assertTrue(result["ok"], result)
 
 
 if __name__ == "__main__":

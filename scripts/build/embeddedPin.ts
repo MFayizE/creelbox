@@ -6,8 +6,8 @@ import {BTBN_PINNED_RELEASE_TAG, BTBN_RELEASE_BRANCH, nonBlank} from './btbnReso
 // amd64 snapshots stopped updating), so the approved build and its SHA-256s
 // are pinned here. Bump together with the FFmpeg package pins.
 const MARTIN_RIEDL_PINS = {
-	arm64: {path: '/download/macos/arm64/1789931890_9.0.2/', ffmpegSha: 'c8ed4c4e6978a03c485edbfe4e0a5dc2380f8a30bba5150531b31b094492d924', ffprobeSha: 'fcbe839537485eaee7a7a8bc5cbc0f90d53617e80943e8a5b2e31cb851197ea6'},
-	x64: {path: '/download/macos/amd64/1789931006_9.0.2/', ffmpegSha: '7c6b4125b191cbf773832dc51f424cf2b6bb7da43007d1e066f95909e47cacd4', ffprobeSha: '2322438ed2f6319a691291b247d09c69dcaa3a982460d1f269a7e1af335cfdfd'}
+	arm64: {path: '/download/macos/arm64/1795207104_9.1/', ffmpegSha: '1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1', ffprobeSha: '6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd'},
+	x64: {path: '/download/macos/amd64/1795212433_9.1/', ffmpegSha: '35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e', ffprobeSha: '41ca7b7cba7992e33f1da3f1bf54db8ec103a4d387b1bfac3162062e8b1074ad'}
 } as const
 
 type PinPlatform = 'win32' | 'darwin' | 'linux'

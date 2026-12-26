@@ -2,6 +2,7 @@ import {useMemo, type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {videoCodecFilterSchema, type VideoCodecFilter} from '@shared/schemas.js'
 import type {FormatSelectionView, VideoFormatRow, VideoLine} from '../../../store/formatSelectionView.js'
+import {Button} from '../../ui/button.js'
 import {ToggleGroup, ToggleGroupItem} from '../../ui/toggle-group.js'
 import {SectionLabel} from '../../shared/SectionLabel.js'
 import {Hint} from '../../shared/Hint.js'
@@ -61,9 +62,9 @@ export function VideoColumn({view, selectedVideoFormatId, onSelect, onFilter}: V
 					cells: {
 						resolution: row.hint ? (
 							<Hint label={row.hint}>
-								<span className="inline-flex cursor-help">
+								<Button type="button" variant="ghost" size="inline" className="cursor-help text-start font-normal hover:bg-transparent">
 									<FormatLineName name={line.name} alias={line.alias} />
-								</span>
+								</Button>
 							</Hint>
 						) : (
 							<FormatLineName name={line.name} alias={line.alias} />
@@ -81,9 +82,9 @@ export function VideoColumn({view, selectedVideoFormatId, onSelect, onFilter}: V
 								{row.hasAudio && view.mixedAudio ? <span>{t('wizard.formats.withAudio')}</span> : null}
 								{row.isProfilePick ? (
 									<Hint label={profileLabel}>
-										<span className="inline-flex cursor-help items-center">
+										<Button type="button" variant="ghost" size="inline" aria-label={profileLabel} className="cursor-help hover:bg-transparent">
 											<ProfileDot className="transition profile-why:scale-150 profile-why:ring-4 profile-why:ring-primary/40" />
-										</span>
+										</Button>
 									</Hint>
 								) : null}
 							</span>

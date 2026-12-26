@@ -1,7 +1,7 @@
 import {Capacitor, registerPlugin, type PluginListenerHandle} from '@capacitor/core'
 import type {VideoGoal} from '@shared/schemas.js'
 import {withSourceItems} from '@shared/sourceItem.js'
-import type {FormatOption, PlaylistEntry, PlaylistProbeResult, ProbeResult, SubtitleMap, VideoChapter, VideoProbeResult} from '@shared/types.js'
+import type {FormatOption, PlaylistEntry, PlaylistProbeResult, SubtitleMap, VideoChapter, VideoProbeResult} from '@shared/types.js'
 
 export interface NativeWarmUpResult {
 	ok: boolean
@@ -39,6 +39,9 @@ export interface NativeDownloadResult {
 	fileSize?: number
 	muxed?: boolean
 	height?: number
+	fellBack?: boolean
+	subtitlesFailed?: boolean
+	subtitleCount?: number
 	/** With `code: 'multi_item'`: the link is a post, and these are its items. Read with `parseNativeEntries`. */
 	entries?: unknown
 	webpageUrl?: string
@@ -60,6 +63,7 @@ export interface NativeDownloadRequest {
 	cookieFile?: string
 	subtitleLangs?: string
 	includeAutoSubs?: boolean
+	wifiOnly?: boolean
 	itemIndex?: number
 	itemId?: string
 }
@@ -79,6 +83,7 @@ export interface CreelboxEnginePlugin {
 	getDeviceAbi(): Promise<{abi: string}>
 	getTempCacheStats(): Promise<{bytes: number; mb: number}>
 	clearTempCache(): Promise<{ok: boolean; message?: string}>
+	pruneOrphanStaging?(options: {activeJobIds: string[]}): Promise<{removed: number}>
 	/** Whether an imported cookies file is still there. Backups leave it out. */
 	hasCookieFile(options: {path: string}): Promise<{exists: boolean}>
 	/** Deletes an imported cookies file, and nothing else. `ok` when it is gone, also when it was before. */
@@ -231,7 +236,12 @@ export function parseNativeEntries(raw: unknown, fallbackUrl: string): PlaylistE
 	return withSourceItems(entries)
 }
 
-export type ParsedNativeProbe = {ok: true; data: ProbeResult} | {ok: false; code: string; message: string}
+export interface AndroidPlaylistProbeResult extends PlaylistProbeResult {
+	truncated?: boolean
+	totalCount?: number
+}
+
+export type ParsedNativeProbe = {ok: true; data: VideoProbeResult | AndroidPlaylistProbeResult} | {ok: false; code: string; message: string}
 
 export function parseNativeProbeJson(rawJson: string, fallbackUrl: string): ParsedNativeProbe {
 	let parsed: unknown
@@ -246,13 +256,30 @@ export function parseNativeProbeJson(rawJson: string, fallbackUrl: string): Pars
 		return {ok: false, code: asString(obj.code, 'ytdlp'), message: asString(obj.message, 'Failed to inspect link.')}
 	}
 
+	if (obj.kind !== 'video' && obj.kind !== 'playlist') {
+		return {ok: false, code: 'parse', message: 'Invalid probe response: missing kind.'}
+	}
+
 	const extractor = asString(obj.extractor, 'generic')
 	const extractorKey = asString(obj.extractorKey, extractor)
 	const webpageUrl = asString(obj.webpageUrl, fallbackUrl)
 
 	if (obj.kind === 'playlist') {
 		const entries = parseNativeEntries(obj.entries, webpageUrl)
-		const playlist: PlaylistProbeResult = {kind: 'playlist', extractor, extractorKey, webpageUrl, isAudioOnlySource: false, isMultiVideo: obj.isMultiVideo === true, playlistId: asString(obj.playlistId, 'playlist'), playlistTitle: asString(obj.playlistTitle, 'Playlist'), entries}
+		const totalCount = asOptionalNumber(obj.totalCount)
+		const playlist: AndroidPlaylistProbeResult = {
+			kind: 'playlist',
+			extractor,
+			extractorKey,
+			webpageUrl,
+			isAudioOnlySource: false,
+			isMultiVideo: obj.isMultiVideo === true,
+			playlistId: asString(obj.playlistId, 'playlist'),
+			playlistTitle: asString(obj.playlistTitle, 'Playlist'),
+			entries,
+			...(obj.truncated === true ? {truncated: true} : {}),
+			...(totalCount !== undefined ? {totalCount} : {})
+		}
 		return {ok: true, data: playlist}
 	}
 

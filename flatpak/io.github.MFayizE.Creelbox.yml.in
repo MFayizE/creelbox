@@ -12,10 +12,16 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
+  # Sound for videos in Explore. It also covers recording (there is no
+  # playback-only permission); ExploreSessionService refuses the microphone.
+  - --socket=pulseaudio
   - --filesystem=xdg-download
   - --filesystem=xdg-videos
   - --filesystem=xdg-music
   - --talk-name=org.freedesktop.Notifications
+  # Tray icon on Linux desktops (KDE, GNOME with AppIndicator extension);
+  # scoped to this single service name rather than a wildcard (M-071).
+  - --talk-name=org.kde.StatusNotifierWatcher
   # yt-dlp reads the key that Chromium-based browsers encrypt their cookies with
   # from the Secret Service. No browser folder is granted here: the sandbox
   # reaches a profile only through a folder the user picks in the file chooser
@@ -31,7 +37,8 @@ modules:
       - install -Dm644 ${FLATPAK_ID}.metainfo.xml share/metainfo/${FLATPAK_ID}.metainfo.xml
       - install -Dm755 creelbox.sh bin/creelbox.sh
       - install -Dm644 LICENSE share/licenses/${FLATPAK_ID}/LICENSE
-      - rm -rf icons ${FLATPAK_ID}.desktop ${FLATPAK_ID}.metainfo.xml creelbox.sh LICENSE
+      - install -Dm644 THIRD_PARTY_NOTICES.txt share/licenses/${FLATPAK_ID}/THIRD_PARTY_NOTICES.txt
+      - rm -rf icons ${FLATPAK_ID}.desktop ${FLATPAK_ID}.metainfo.xml creelbox.sh LICENSE THIRD_PARTY_NOTICES.txt
       - cp -r * ${FLATPAK_DEST}
     sources:
       - type: archive
@@ -50,3 +57,5 @@ modules:
         dest: icons
       - type: file
         path: ../LICENSE
+      - type: file
+        path: ../THIRD_PARTY_NOTICES.txt

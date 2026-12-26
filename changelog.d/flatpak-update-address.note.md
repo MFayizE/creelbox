@@ -1,0 +1,1 @@
+Flatpak updates now publish to a dedicated MFayizE/creelbox-flatpak GitHub Pages repository so website deploys can no longer overwrite the OSTree repository; existing Flatpak installs can migrate to https://mfayize.github.io/creelbox-flatpak/io.github.MFayizE.Creelbox.flatpakref with a one-time remote update or reinstall.

@@ -12,6 +12,10 @@ export const DropAudioPhase: Phase = {
 	async run(ctx: PhaseContext): Promise<PhaseOutcome> {
 		const {active, ytDlp} = ctx
 		const {job} = active
+		if (active.alreadyDownloaded) {
+			logger.info('drop-audio skipped — file already existed on disk', {jobId: job.id, mediaPath: active.mediaPath})
+			return {kind: 'continue'}
+		}
 		const ffmpegPath = ytDlp.ffmpegPath
 		if (!ffmpegPath || !active.mediaPath) {
 			logger.warn('drop-audio skipped — no ffmpeg or no media file', {jobId: job.id, mediaPath: active.mediaPath})

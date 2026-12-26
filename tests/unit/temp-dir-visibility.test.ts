@@ -8,7 +8,7 @@ describe('createTempDirHider', () => {
 	it('marks the given root hidden', async () => {
 		const run = vi.fn().mockResolvedValue(undefined)
 		await createTempDirHider({platform: 'win32', run})(WIN_ROOT)
-		expect(run).toHaveBeenCalledWith('attrib', ['+h', WIN_ROOT])
+		expect(run).toHaveBeenCalledWith(expect.stringMatching(/System32[\\/]attrib\.exe$/i), ['+h', WIN_ROOT])
 	})
 
 	it('does nothing off Windows, where the dot prefix already hides it', async () => {

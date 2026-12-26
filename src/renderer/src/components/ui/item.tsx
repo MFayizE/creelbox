@@ -42,7 +42,7 @@ function ItemTitle({className, ...props}: React.ComponentProps<'div'>): ReactNod
 }
 
 function ItemDescription({className, ...props}: React.ComponentProps<'p'>): ReactNode {
-	return <p data-slot="item-description" className={cn('line-clamp-2 text-start text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary', className)} {...props} />
+	return <p data-slot="item-description" className={cn('line-clamp-2 text-start text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-selected-foreground', className)} {...props} />
 }
 
 function ItemActions({className, ...props}: React.ComponentProps<'div'>): ReactNode {

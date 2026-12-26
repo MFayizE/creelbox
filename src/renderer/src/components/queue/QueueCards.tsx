@@ -9,6 +9,7 @@ import {cn} from '@renderer/lib/utils.js'
 import {formatLocalizedError, useAppStore} from '../../store/useAppStore.js'
 import {selectItemTransfer} from '../../store/queueTransfers.js'
 import {Progress} from '../ui/progress.js'
+import {Button} from '../ui/button.js'
 import {QUEUE_PROGRESS_TRACK_TONE} from './queueManagerActions.js'
 import {QueueRowActions, QueueRowCheckbox} from './queueSelectionContext.js'
 import {QueueRowThumbnail} from './QueueRowThumbnail.js'
@@ -27,7 +28,7 @@ const CardProgress = memo(function CardProgress({item}: {item: QueueItem}): Reac
 					{speedBps > 0 ? <span className="text-subtle-foreground">{formatTransferRate(speedBps)}</span> : null}
 				</div>
 			)}
-			<Progress value={item.progressPercent} className={cn('gap-0 [&_[data-slot=progress-track]]:h-[5px] [&_[data-slot=progress-track]]:bg-foreground/12', QUEUE_PROGRESS_TRACK_TONE[item.status])} />
+			<Progress value={item.progressPercent} aria-label={item.title} className={cn('gap-0 [&_[data-slot=progress-track]]:h-[5px] [&_[data-slot=progress-track]]:bg-foreground/12', QUEUE_PROGRESS_TRACK_TONE[item.status])} />
 		</div>
 	)
 })
@@ -57,7 +58,7 @@ export function QueueCards({items, selectedIds, onSelectRow, emptyLabel, emptyDe
 	}
 
 	return (
-		<div ref={scrollRef} role="listbox" aria-multiselectable aria-label={t('queue.view.cards')} className="min-h-0 flex-1 overflow-y-auto rounded-deck-tile border border-border bg-card p-2.5 sm:p-3" data-testid="queue-cards">
+		<div ref={scrollRef} role="list" aria-label={t('queue.view.cards')} className="min-h-0 flex-1 overflow-y-auto rounded-deck-tile border border-border bg-card p-2.5 sm:p-3" data-testid="queue-cards">
 			<div className="relative w-full" style={{height: `${virtualizer.getTotalSize()}px`}}>
 				{virtualizer.getVirtualItems().map(virtualRow => {
 					const item = items[virtualRow.index]
@@ -66,25 +67,13 @@ export function QueueCards({items, selectedIds, onSelectRow, emptyLabel, emptyDe
 					const fileCount = visibleQueueArtifacts(item.artifacts).length
 					const errorLine = item.status === 'error' ? formatLocalizedError(item.error) || t('queue.item.defaultError') : ''
 					return (
-						<div key={item.id} ref={virtualizer.measureElement} data-index={virtualRow.index} className="absolute top-0 left-0 w-full pb-2" style={{transform: `translateY(${virtualRow.start}px)`}}>
-							{/* A row, not a button: it holds buttons of its own, and one
-							    interactive element may not sit inside another. Click and
-							    Enter or Space pick it, as they do in the table. */}
+						<div key={item.id} ref={virtualizer.measureElement} data-index={virtualRow.index} className="absolute top-0 start-0 w-full pb-2" style={{transform: `translateY(${virtualRow.start}px)`}}>
+							{/* A listitem rather than an option or button: it holds checkboxes
+							    and action buttons that must remain reachable to screen readers (M-115). */}
 							<div
-								role="option"
-								aria-selected={selectedIds.has(item.id)}
-								tabIndex={0}
-								onClick={() => onSelectRow(item.id)}
-								onKeyDown={event => {
-									if (event.target !== event.currentTarget) return
-									if (event.key !== 'Enter' && event.key !== ' ') return
-									event.preventDefault()
-									onSelectRow(item.id)
-								}}
-								className={cn(
-									'flex w-full cursor-pointer flex-col gap-2.5 rounded-deck-tile border bg-secondary px-3 py-2.5 text-start transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:flex-row sm:items-center sm:gap-3 sm:px-3.5 sm:py-3',
-									selectedIds.has(item.id) ? 'border-accent-border bg-accent' : 'border-border hover:border-border-strong'
-								)}
+								role="listitem"
+								data-selected={selectedIds.has(item.id) || undefined}
+								className={cn('flex w-full flex-col gap-2.5 rounded-deck-tile border bg-secondary px-3 py-2.5 text-start transition-colors sm:flex-row sm:items-center sm:gap-3 sm:px-3.5 sm:py-3', selectedIds.has(item.id) ? 'border-accent-border bg-accent' : 'border-border hover:border-border-strong')}
 								data-testid={`queue-card-${item.id}`}
 								data-status={item.status}
 							>
@@ -95,7 +84,9 @@ export function QueueCards({items, selectedIds, onSelectRow, emptyLabel, emptyDe
 									<QueueRowThumbnail item={item} />
 									<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 										<div className="flex min-w-0 flex-wrap items-center justify-between gap-1.5">
-											<span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{item.title}</span>
+											<Button type="button" variant="ghost" size="inline" onClick={() => onSelectRow(item.id)} className="min-w-0 flex-1 justify-start truncate text-start text-sm font-semibold text-foreground hover:bg-transparent">
+												{item.title}
+											</Button>
 											<QueueStatusBadge item={item} />
 										</div>
 										<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-subtle-foreground">

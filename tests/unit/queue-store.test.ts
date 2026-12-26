@@ -1,7 +1,19 @@
+import {readFileSync} from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import {describe, expect, it} from 'vite-plus/test'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
+
+let renameInterceptor: ((from: string, to: string, realRename: typeof fs.rename) => Promise<void>) | null = null
+vi.mock('node:fs/promises', async importOriginal => {
+	const actual = await importOriginal<typeof import('node:fs/promises')>()
+	const wrappedRename: typeof actual.rename = async (oldPath, newPath) => {
+		if (renameInterceptor) return renameInterceptor(String(oldPath), String(newPath), actual.rename)
+		return actual.rename(oldPath, newPath)
+	}
+	return {...actual, rename: wrappedRename, default: {...actual, rename: wrappedRename}}
+})
+import log from 'electron-log/main.js'
 import {QueueStore} from '@main/stores/QueueStore.js'
 import {makeItem} from '../shared/fixtures.js'
 import type {QueueItem} from '@shared/types.js'
@@ -115,6 +127,19 @@ describe('QueueStore', () => {
 		const loaded = await loadOk(store)
 		expect(loaded).toHaveLength(1)
 		expect(loaded[0].id).toBe('keep')
+	})
+
+	it('serializes concurrent saves so the latest snapshot always wins on disk', async () => {
+		const [store] = await tempStore()
+		const first = [makeItem({id: 's1', status: 'pending'})]
+		const second = [makeItem({id: 's2', status: 'done', progressPercent: 100, finishedAt: '2026-01-01T00:00:00.000Z'})]
+		const p1 = store.save(first)
+		const p2 = store.save(second)
+		const [r1, r2] = await Promise.all([p1, p2])
+		expect(r1.ok).toBe(true)
+		expect(r2.ok).toBe(true)
+		const loaded = await loadOk(store)
+		expect(loaded.map(item => item.id)).toEqual(['s2'])
 	})
 
 	it('overwrites previous save on subsequent saves', async () => {
@@ -464,5 +489,186 @@ describe('QueueStore — items of a post', () => {
 		const loaded = await loadOk(store)
 		expect(loaded).toHaveLength(11)
 		expect(loaded.every(item => !('sourceItem' in item))).toBe(true)
+	})
+})
+
+describe('QueueStore.save — a row the schema refuses costs only itself', () => {
+	const SECRET_URL = 'https://someone:hunter2@example.com/watch?token=SECRETTOKEN'
+	const SECRET_DIR = '/home/someone/private/.creelbox-temp/partial'
+	let userData: string
+
+	beforeEach(async () => {
+		userData = await fs.mkdtemp(path.join(os.tmpdir(), 'queue-store-save-'))
+		vi.mocked(log.error).mockClear()
+	})
+
+	afterEach(async () => {
+		await fs.rm(userData, {recursive: true, force: true})
+	})
+
+	function goodRow(id: string, overrides: Partial<QueueItem> = {}): QueueItem {
+		return makeItem({id, status: 'paused-held', ...overrides})
+	}
+
+	// The error and the resume context name different failures.
+	function refusedRow(id: string): QueueItem {
+		const row = makeItem({id, status: 'error', url: SECRET_URL, outputDir: SECRET_DIR, error: {kind: 'unknown', raw: `failed for ${SECRET_URL}`}})
+		return {...row, resumeContext: {kind: 'media-retry', tempDir: SECRET_DIR, reason: 'media-transfer', failureKind: 'network'}}
+	}
+
+	async function savedRows(): Promise<QueueItem[]> {
+		return loadOk(new QueueStore(userData))
+	}
+
+	it('saves the other rows, in order, and says the save was incomplete', async () => {
+		const result = await new QueueStore(userData).save([goodRow('first'), refusedRow('bad'), goodRow('last')], true)
+
+		expect((await savedRows()).map(row => row.id)).toEqual(['first', 'last'])
+		expect(result.ok).toBe(false)
+		const reloaded = await new QueueStore(userData).load()
+		expect(reloaded.ok && reloaded.data.schedulerPaused).toBe(true)
+	})
+
+	it('keeps the form of the row the file already held, in its place', async () => {
+		const store = new QueueStore(userData)
+		await store.save([goodRow('first', {title: 'old'}), goodRow('bad', {title: 'last good form'}), goodRow('last')])
+
+		const result = await store.save([goodRow('first', {title: 'new'}), refusedRow('bad'), goodRow('last')])
+
+		expect((await savedRows()).map(row => [row.id, row.status, row.title])).toEqual([
+			['first', 'paused-held', 'new'],
+			['bad', 'paused-held', 'last good form'],
+			['last', 'paused-held', 'last']
+		])
+		expect(result.ok).toBe(false)
+	})
+
+	it('finds the last good form in the file of an earlier run, older shapes included', async () => {
+		const {resumeContext: _none, ...saved} = goodRow('bad', {title: 'from an earlier run'})
+		await fs.writeFile(path.join(userData, 'queue.json'), JSON.stringify({items: [{...saved, status: 'paused', downloadJobId: 'gone'}]}), 'utf-8')
+
+		await new QueueStore(userData).save([refusedRow('bad'), goodRow('new')])
+
+		expect((await savedRows()).map(row => [row.id, row.status, row.title])).toEqual([
+			['bad', 'paused-held', 'from an earlier run'],
+			['new', 'paused-held', 'new']
+		])
+	})
+
+	it('does not bring back a row that left the queue', async () => {
+		const store = new QueueStore(userData)
+		await store.save([goodRow('removed'), goodRow('kept')])
+		await store.save([goodRow('kept'), refusedRow('bad')])
+
+		expect((await savedRows()).map(row => row.id)).toEqual(['kept'])
+	})
+
+	it('logs the refused field once per fault, without the values of the row', async () => {
+		const store = new QueueStore(userData)
+		await store.save([refusedRow('bad')])
+		await store.save([refusedRow('bad'), goodRow('other')])
+
+		expect(log.error).toHaveBeenCalledOnce()
+		expect(vi.mocked(log.error).mock.calls[0]?.[1]).toEqual({itemId: 'bad', issues: [{field: 'resumeContext.failureKind', code: 'custom'}], savedForm: 'none'})
+		expect(JSON.stringify(vi.mocked(log.error).mock.calls)).not.toMatch(/example\.com|SECRETTOKEN|hunter2|someone/)
+
+		await store.save([goodRow('bad')])
+		await store.save([refusedRow('bad')])
+		expect(log.error).toHaveBeenCalledTimes(2)
+		expect(vi.mocked(log.error).mock.calls[1]?.[1]).toMatchObject({itemId: 'bad', savedForm: 'previous'})
+	})
+
+	// Writes are async and non-blocking (IMP-026); awaiting the save guarantees the file is on disk.
+	it('writes the file atomically and completes when awaited', async () => {
+		const saving = new QueueStore(userData).save([goodRow('a')])
+		await saving
+		const onDisk = JSON.parse(readFileSync(path.join(userData, 'queue.json'), 'utf-8')) as {items: QueueItem[]}
+		expect(onDisk.items.map(row => row.id)).toEqual(['a'])
+	})
+
+	it('retries transient EBUSY/EPERM rename locks asynchronously without blocking the event loop', async () => {
+		let attempts = 0
+		renameInterceptor = async (oldPath, newPath, realRename) => {
+			attempts++
+			if (attempts <= 2) {
+				const err = new Error('busy') as NodeJS.ErrnoException
+				err.code = attempts === 1 ? 'EBUSY' : 'EPERM'
+				throw err
+			}
+			return realRename(oldPath, newPath)
+		}
+		try {
+			const store = new QueueStore(userData)
+			let timerFired = false
+			const timer = new Promise<void>(resolve =>
+				setTimeout(() => {
+					timerFired = true
+					resolve()
+				}, 5)
+			)
+			const savePromise = store.save([goodRow('retried')])
+			await timer
+			expect(timerFired).toBe(true)
+			const result = await savePromise
+			expect(result).toEqual({ok: true, data: undefined})
+			expect(attempts).toBe(3)
+			expect((await savedRows()).map(row => row.id)).toEqual(['retried'])
+		} finally {
+			renameInterceptor = null
+		}
+	})
+
+	it('removes temp files and returns failure when a rename lock persists', async () => {
+		renameInterceptor = async () => {
+			const err = new Error('locked') as NodeJS.ErrnoException
+			err.code = 'EBUSY'
+			throw err
+		}
+		try {
+			const store = new QueueStore(userData)
+			const result = await store.save([goodRow('locked')])
+			expect(result.ok).toBe(false)
+			if (!result.ok) expect(result.error.message).toMatch(/could not be written \(EBUSY\)/)
+			const entries = await fs.readdir(userData)
+			expect(entries.filter(name => name.endsWith('.tmp'))).toEqual([])
+		} finally {
+			renameInterceptor = null
+		}
+	})
+
+	it('reports a whole save, and leaves cancelled rows out without calling that a failure', async () => {
+		const result = await new QueueStore(userData).save([goodRow('a'), makeItem({id: 'gone', status: 'cancelled'})])
+
+		expect(result).toEqual({ok: true, data: undefined})
+		expect(log.error).not.toHaveBeenCalled()
+	})
+
+	it('reports a file it could not write, without the path, and saves again once it can', async () => {
+		const store = new QueueStore(userData)
+		// A file where the folder belongs: nothing can be written in it.
+		await fs.rm(userData, {recursive: true, force: true})
+		await fs.writeFile(userData, '')
+
+		const failed = await store.save([goodRow('a')])
+		expect(failed).toMatchObject({ok: false, error: {message: expect.stringMatching(/could not be written \([A-Z]+\)/) as string}})
+		expect(JSON.stringify(failed)).not.toContain(path.basename(userData))
+
+		await fs.rm(userData)
+		expect((await store.save([goodRow('a')])).ok).toBe(true)
+		expect((await savedRows()).map(row => row.id)).toEqual(['a'])
+	})
+})
+
+describe('QueueStore populated round-trip (M-143)', () => {
+	it('preserves populated queue items with optional metadata fields on reload', async () => {
+		const [store, dir] = await tempStore()
+		const item = {...makeItem({id: 'roundtrip-1', status: 'error', error: {kind: 'unknown', raw: 'network reset'}, finishedAt: '2026-12-25T00:00:00.000Z'}), tempDir: path.join(dir, '.creelbox-temp', 'roundtrip-1')}
+		const saved = await store.save([item])
+		expect(saved.ok).toBe(true)
+		const reloaded = await loadOk(store)
+		expect(reloaded[0]?.id).toBe('roundtrip-1')
+		expect(reloaded[0]?.tempDir).toBe(item.tempDir)
+		expect(reloaded[0]?.error).toEqual({kind: 'unknown', raw: 'network reset'})
+		expect(reloaded[0]?.finishedAt).toBe('2026-12-25T00:00:00.000Z')
 	})
 })

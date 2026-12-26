@@ -1,4 +1,5 @@
 import type {QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
+import type {QueueStartsHeldEventPayload} from '@shared/queueHoldSchemas.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 interface QueueProjectionState {
 	queue: QueueItem[]
@@ -21,7 +22,9 @@ export interface QueueProjectionResult {
 // A snapshot re-hydrates the queue, so any rate read before it is from the
 // window's previous life: dropped, and the transfer feed fills it again.
 export function projectQueueSnapshot(snapshot: QueueSnapshotPayload): Partial<QueueProjectionState> {
-	return {queue: snapshot.items, schedulerPaused: snapshot.schedulerPaused, queueTransfers: {}}
+	const deduped = new Map<string, QueueItem>()
+	for (const item of snapshot.items) deduped.set(item.id, item)
+	return {queue: [...deduped.values()], schedulerPaused: snapshot.schedulerPaused, queueTransfers: {}}
 }
 
 export function applyQueueProjectionBatch(state: QueueProjectionState, batch: QueueProjectionBatch): QueueProjectionResult {
@@ -51,6 +54,8 @@ export function applyQueueProjectionBatch(state: QueueProjectionState, batch: Qu
 	if (adds.length > 0) {
 		next = [...next]
 		for (const {items, atIdx} of adds) {
+			const incomingIds = new Set(items.map(item => item.id))
+			next = next.filter(item => !incomingIds.has(item.id))
 			const idx = Math.min(atIdx, next.length)
 			next.splice(idx, 0, ...items)
 		}
@@ -68,6 +73,8 @@ export interface QueueProjectionBindings {
 	onRemoved(listener: (event: {itemId: string}) => void): () => void
 	onScheduler(listener: (event: QueueSchedulerEventPayload) => void): () => void
 	onTransfer(listener: (event: QueueTransferEventPayload) => void): () => void
+	onSaveFailed?(listener: () => void): () => void
+	onStartsHeld?(listener: (event: QueueStartsHeldEventPayload) => void): () => void
 }
 
 export interface BindQueueProjectionInput<State extends QueueProjectionState> {
@@ -77,9 +84,11 @@ export interface BindQueueProjectionInput<State extends QueueProjectionState> {
 	schedule: (callback: () => void) => void
 	readSuccessfulDownloadCount: () => number
 	onDoneIncrements: (doneIncrements: number, previousSuccessfulDownloadCount: number) => void
+	onSaveFailed?: () => void
+	onStartsHeld?: (event: QueueStartsHeldEventPayload) => void
 }
 
-export function bindQueueProjection<State extends QueueProjectionState>({events, get, set, schedule, readSuccessfulDownloadCount, onDoneIncrements}: BindQueueProjectionInput<State>): () => void {
+export function bindQueueProjection<State extends QueueProjectionState>({events, get, set, schedule, readSuccessfulDownloadCount, onDoneIncrements, onSaveFailed, onStartsHeld}: BindQueueProjectionInput<State>): () => void {
 	let active = true
 	let pendingQueueUpdates = new Map<string, QueueItem>()
 	let pendingQueueAdded: {items: QueueItem[]; atIdx: number}[] = []
@@ -131,6 +140,8 @@ export function bindQueueProjection<State extends QueueProjectionState>({events,
 		if (!active || get().schedulerPaused === paused) return
 		set(() => ({schedulerPaused: paused}) as Partial<State>)
 	})
+	const unbindSaveFailed = events.onSaveFailed?.(() => onSaveFailed?.())
+	const unbindStartsHeld = events.onStartsHeld?.(event => onStartsHeld?.(event))
 	// Events arrive in order; a remove or an add supersedes the updates queued
 	// before it for that id, so only updates after the newest add survive.
 	const unbindAdded = events.onAdded(evt => {
@@ -163,5 +174,7 @@ export function bindQueueProjection<State extends QueueProjectionState>({events,
 		unbindRemoved()
 		unbindScheduler()
 		unbindTransfer()
+		unbindSaveFailed?.()
+		unbindStartsHeld?.()
 	}
 }

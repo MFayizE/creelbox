@@ -5,7 +5,8 @@ import {IncompleteCookiesConfigDialog} from './IncompleteCookiesConfigDialog.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {useTranslation} from 'react-i18next'
 import {Plus} from 'lucide-react'
-import {downloadProfileRefFor} from '@shared/downloadProfiles.js'
+import {downloadProfileRefFor, isBuiltinDownloadProfileId} from '@shared/downloadProfiles.js'
+import {notify} from '@renderer/lib/notify.js'
 import type {DownloadProfile} from '@shared/types.js'
 import {cn} from '@renderer/lib/utils.js'
 import {useDownloadHomeView, type DownloadHomeView} from '../../store/downloadHomeView.js'
@@ -15,6 +16,7 @@ import {UrlStreamDeck} from './UrlStreamDeck.js'
 import {QueueTopActions} from '../queue/QueueTopActions.js'
 import {QueueTransferPill} from '../queue/QueueTransferPill.js'
 import {ExploreTabStrip} from '../explore/ExploreTabStrip.js'
+import {ErrorBoundary} from '../shared/ErrorBoundary.js'
 import {resolveExploreTabsState, sendExploreTabCommand} from '../explore/exploreTabs.js'
 import {isProfilesTab, selectProfilesTab, useProfilesTabRoute, useQueueTabSummary, type ProfilesTab} from './homeTabRoute.js'
 import {useCopiedLinkIntake} from './downloadHomeIntake.js'
@@ -39,7 +41,7 @@ const FILLS_HEIGHT: ReadonlySet<ProfilesTab> = new Set<ProfilesTab>(['download',
 export function DownloadProfilesHome(): ReactNode {
 	const {t} = useTranslation()
 	const view = useDownloadHomeView()
-	const {activeProfile, cookiesConfigDialogIssue, dismissCookiesConfigDialog, moveDownloadProfile, openCookiesSettings, profiles, profilesPrefs, removeDownloadProfile, setActiveDownloadProfile, setDownloadProfileEnabled, setWizardUrl} = view
+	const {activeProfile, cookiesConfigDialogIssue, dismissCookiesConfigDialog, moveDownloadProfile, openCookiesSettings, profiles, profilesPrefs, removeDownloadProfile, saveDownloadProfile, setActiveDownloadProfile, setDownloadProfileEnabled, setWizardUrl} = view
 	const initialBrowserMockScenario = browserMockScenarioId()
 	const {activeTab, exploreEnabled, compact} = useProfilesTabRoute()
 	const {queueCount} = useQueueTabSummary()
@@ -115,44 +117,60 @@ export function DownloadProfilesHome(): ReactNode {
 						)}
 					>
 						<TabsContent value="download" className="flex min-h-0 flex-1 flex-col">
-							<DownloadTabPanel view={view} onEditProfile={openEditor} onManageProfiles={manageProfiles} offeredLink={offeredLink} onOfferedLink={setOfferedLink} onOpenQueue={() => selectProfilesTab('queue')} />
+							<ErrorBoundary scope="tab" key="download" onSaveDiagnostics={() => void window.appApi.logs.saveDiagnostics()}>
+								<DownloadTabPanel view={view} onEditProfile={openEditor} onManageProfiles={manageProfiles} offeredLink={offeredLink} onOfferedLink={setOfferedLink} onOpenQueue={() => selectProfilesTab('queue')} />
+							</ErrorBoundary>
 						</TabsContent>
 
 						{exploreEnabled ? (
 							<TabsContent value="explore" className="flex min-h-0 flex-col">
-								<Suspense fallback={null}>
-									<ActiveExploreTab onEditProfile={openEditor} onNewProfile={() => openEditor(null)} onManageProfiles={manageProfiles} />
-								</Suspense>
+								<ErrorBoundary scope="tab" key="explore" onSaveDiagnostics={() => void window.appApi.logs.saveDiagnostics()}>
+									<Suspense fallback={null}>
+										<ActiveExploreTab onEditProfile={openEditor} onNewProfile={() => openEditor(null)} onManageProfiles={manageProfiles} />
+									</Suspense>
+								</ErrorBoundary>
 							</TabsContent>
 						) : null}
 
 						<TabsContent value="queue" className="flex min-h-0 flex-col">
-							<Suspense fallback={null}>
-								<ActiveQueueManagerTab />
-							</Suspense>
+							<ErrorBoundary scope="tab" key="queue" onSaveDiagnostics={() => void window.appApi.logs.saveDiagnostics()}>
+								<Suspense fallback={null}>
+									<ActiveQueueManagerTab />
+								</Suspense>
+							</ErrorBoundary>
 						</TabsContent>
 
 						<TabsContent value="profiles">
-							<Suspense fallback={null}>
-								<ActiveProfilesManageTab
-									onReorderPinned={pins.reorder}
-									onPreviewUrl={() => selectProfilesTab('download')}
-									activeProfile={activeProfile}
-									onEdit={openEditor}
-									onMove={(id, targetId) => void moveDownloadProfile(id, targetId)}
-									onPick={activateProfile}
-									onRemove={profile => void removeDownloadProfile(profile.id)}
-									onToggleEnabled={(id, enabled) => void setDownloadProfileEnabled(id, enabled)}
-									onTogglePinned={pins.toggle}
-									profiles={profiles}
-									profilesPrefs={profilesPrefs}
-								/>
-							</Suspense>
+							<ErrorBoundary scope="tab" key="profiles" onSaveDiagnostics={() => void window.appApi.logs.saveDiagnostics()}>
+								<Suspense fallback={null}>
+									<ActiveProfilesManageTab
+										onReorderPinned={pins.reorder}
+										onPreviewUrl={() => selectProfilesTab('download')}
+										activeProfile={activeProfile}
+										onEdit={openEditor}
+										onMove={(id, targetId) => void moveDownloadProfile(id, targetId)}
+										onPick={activateProfile}
+										onRemove={profile => {
+											const wasActive = activeProfile.id === profile.id
+											const isCustom = !isBuiltinDownloadProfileId(profile.id)
+											void removeDownloadProfile(profile.id).then(ok => {
+												if (ok && isCustom) notify.profileDeleted(() => void saveDownloadProfile(profile, wasActive))
+											})
+										}}
+										onToggleEnabled={(id, enabled) => void setDownloadProfileEnabled(id, enabled)}
+										onTogglePinned={pins.toggle}
+										profiles={profiles}
+										profilesPrefs={profilesPrefs}
+									/>
+								</Suspense>
+							</ErrorBoundary>
 						</TabsContent>
 						<TabsContent value="settings" className="flex min-h-0 flex-col">
-							<Suspense fallback={null}>
-								<ActiveSettingsTab />
-							</Suspense>
+							<ErrorBoundary scope="tab" key="settings" onSaveDiagnostics={() => void window.appApi.logs.saveDiagnostics()}>
+								<Suspense fallback={null}>
+									<ActiveSettingsTab />
+								</Suspense>
+							</ErrorBoundary>
 						</TabsContent>
 					</div>
 				</Tabs>

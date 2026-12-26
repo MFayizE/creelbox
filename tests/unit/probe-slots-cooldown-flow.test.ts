@@ -11,10 +11,9 @@ import {SiteRequestState} from '@main/services/SiteRequestState.js'
 import {RATE_LIMIT_COOLDOWN_MESSAGE, type YtDlpRequest, type YtDlpResult} from '@main/services/YtDlp.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
 import type {PlaylistManifestStore} from '@main/stores/PlaylistManifestStore.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import type {SettingsStore} from '@main/stores/SettingsStore.js'
 import {defaultAppSettings} from '@shared/constants.js'
-import {ok} from '@shared/result.js'
 import {requestSiteFor} from '@shared/sites/index.js'
 
 vi.mock('electron-log/main.js', () => {
@@ -80,7 +79,7 @@ function wired() {
 	const {ytDlp, spawned, answer} = gatedYtDlp(siteRequests)
 	const slots = new ProbeSlots({backgroundLimit: 2, cooldown: siteRequests})
 	const probeService = new ProbeService(ytDlp, false, undefined, {slots})
-	const store = {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: true})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+	const store = createFakeQueueStore({schedulerPaused: true})
 	const queueService = new QueueService(store, Object.assign(new EventEmitter(), {start: vi.fn(), cancel: vi.fn(), pause: vi.fn(), resume: vi.fn()}) as unknown as DownloadService)
 	void queueService.pauseAll()
 	const settings = defaultAppSettings('/downloads')

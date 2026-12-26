@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 import Icons from 'unplugin-icons/vite'
 import type {Plugin, PluginOption} from 'vite'
 import {EXPLORE_ADBLOCK_PRELOAD_FILE} from './src/main/services/explore/exploreAdBlockPreload.js'
+import {devServerCspPlugin} from './src/renderer/devServerCsp.js'
 
 const require = createRequire(import.meta.url)
 const {version} = require('./package.json') as {version: string}
@@ -147,7 +148,7 @@ export default defineConfig(() => {
 		renderer: {
 			server: {host: '127.0.0.1', port: rendererDevServerPort, strictPort: true},
 			resolve: {alias: [{find: '@renderer', replacement: path.resolve('src/renderer/src')}, {find: '@shared', replacement: path.resolve('src/shared')}, ...WORKSPACE_PACKAGE_ALIASES]},
-			plugins: [react(), tailwindcss(), Icons({compiler: 'jsx', jsx: 'react'}) as PluginOption]
+			plugins: [react(), tailwindcss(), Icons({compiler: 'jsx', jsx: 'react'}) as PluginOption, devServerCspPlugin()]
 		}
 	}
 })

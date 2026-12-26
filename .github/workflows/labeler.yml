@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   label:
+    timeout-minutes: 5
     if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     # issues: write lets the action create a configured label that does not

@@ -7,7 +7,7 @@ import {LaunchGate} from '@main/services/LaunchGate.js'
 import {SiteRequestState} from '@main/services/SiteRequestState.js'
 import {SignedInPacer} from '@main/services/SignedInPacer.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {ok} from '@shared/result.js'
 import type {QueueItem} from '@shared/types.js'
 import {makeItem} from '../shared/fixtures.js'
@@ -26,8 +26,8 @@ class FakeDownloadService extends EventEmitter {
 	setMaxConcurrent = vi.fn()
 }
 
-function fakeStore(items: QueueItem[] = []): QueueStore {
-	return {load: vi.fn().mockResolvedValue(ok({items, schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+function fakeStore(items: QueueItem[] = []) {
+	return createFakeQueueStore({initialItems: items})
 }
 
 let jobCounter = 0
@@ -178,5 +178,45 @@ describe('QueueService — signed-in pacing before the lane', () => {
 		await vi.advanceTimersByTimeAsync(0)
 
 		expect(ds.start.mock.calls[0]?.[0]).not.toHaveProperty('explicit')
+	})
+
+	it('publishes signedInWait on a row held > 15s and clears it once admitted (M-031)', async () => {
+		const longSpacing = 30_000
+		const pacer = new SignedInPacer({pacing: () => ({atOnce: 1, spacingMs: longSpacing, jitterMs: 0, windowMs: 60 * 60_000, perWindow: 1000, entriesPerLaunch: 50})})
+		const gate = new LaunchGate({cooldowns: new SiteRequestState({random: () => 1}), signedIn: pacer})
+		const ds = new FakeDownloadService()
+		ds.start.mockImplementation(async () => jobResult())
+		const qs = new QueueService(fakeStore(), ds as unknown as DownloadService, 4, 4, undefined, undefined, gate)
+		await pacer.run('instagram', 'earlier', () => Promise.resolve())
+
+		qs.add([signedIn('a')])
+		await vi.advanceTimersByTimeAsync(0)
+
+		const held = qs.snapshot().find(i => i.id === 'a')
+		expect(held?.signedInWait).toMatchObject({site: 'instagram', reason: 'signedInSpacing', until: expect.any(Number)})
+
+		await vi.advanceTimersByTimeAsync(longSpacing)
+		const running = qs.snapshot().find(i => i.id === 'a')
+		expect(running?.status).toBe('running')
+		expect(running?.signedInWait).toBeUndefined()
+	})
+
+	it('wakes held rows when wakeScheduler() is called (M-188)', async () => {
+		const pacer = new SignedInPacer({pacing: () => ({atOnce: 1, spacingMs: SPACING_MS, jitterMs: 0, windowMs: 60 * 60_000, perWindow: 1000, entriesPerLaunch: 50})})
+		let decision: StartDecision = {site: 'instagram', auth: 'exploreSession', basis: 'siteDefault'}
+		const gate = new LaunchGate({cooldowns: new SiteRequestState({random: () => 1}), signedIn: pacer})
+		const ds = new FakeDownloadService()
+		ds.start.mockImplementation(async () => jobResult())
+		const qs = new QueueService(fakeStore(), ds as unknown as DownloadService, 4, 4, undefined, undefined, gate, {decide: () => decision})
+		await pacer.run('instagram', 'earlier', () => Promise.resolve())
+
+		qs.add([makeItem({id: 'a', status: 'pending', url: 'https://www.instagram.com/reel/a'})])
+		await vi.advanceTimersByTimeAsync(0)
+		expect(startedIds(ds)).toEqual([])
+
+		decision = {site: 'instagram', auth: 'anonymous', reason: 'notExploreMode'}
+		qs.wakeScheduler()
+		await vi.advanceTimersByTimeAsync(0)
+		expect(startedIds(ds)).toEqual(['a'])
 	})
 })

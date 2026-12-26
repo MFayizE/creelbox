@@ -67,7 +67,7 @@ export function errorGuidance(error: LocalizedError, url: string | null, means: 
 	}
 	if (error.kind === 'loginRequired') return {message: 'This site takes only a user name and password, which Creelbox can’t send.', details: raw, signInAddress: null, cookies: false, retry: false}
 	const known = MESSAGES[error.kind]
-	return {message: known ?? raw.replace(/^ERROR:\s*/, ''), details: known ? raw : null, signInAddress: null, cookies: false, retry}
+	return {message: known ?? raw.replace(/^ERROR:\s*/, ''), details: known && error.kind !== 'outOfDiskSpace' ? raw : null, signInAddress: null, cookies: false, retry}
 }
 
 /** The reason a link check failed, or null when the user stopped it. */

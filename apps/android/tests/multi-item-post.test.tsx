@@ -209,7 +209,9 @@ describe('pulling a post without choosing', () => {
 		for (const item of items) expect(item).toMatchObject({url: POST, job: post.job, outputDir: 'Movies', formatLabel: 'Data saver', lane: 'priority', error: null})
 		expect(engine.startDownload.mock.calls[1]?.[0]).toMatchObject({jobId: 'post', itemIndex: 1, itemId: 'media-1', maxHeight: 480})
 		expect((added.mock.calls.at(-1)?.[0] as {items: QueueItem[]}).items.map(item => item.title)).toEqual(['Video 1', 'Video 2', 'Video 3'])
-		expect((JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]') as QueueItem[]).map(item => item.sourceItem?.id)).toEqual(['media-1', 'media-2', 'media-3', undefined])
+		const storedRaw: unknown = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? '[]')
+		const storedItems = (Array.isArray(storedRaw) ? storedRaw : ((storedRaw as {items?: unknown[]}).items ?? [])) as QueueItem[]
+		expect(storedItems.map(item => item.sourceItem?.id)).toEqual(['media-1', 'media-2', 'media-3', undefined])
 	})
 
 	it('leaves out the items that are already live', async () => {
@@ -323,5 +325,26 @@ describe('the queue saved on the phone', () => {
 		expect(rows[0]?.sourceItem).toEqual(ITEMS[0])
 		expect(rows.slice(1).every(item => !('sourceItem' in item))).toBe(true)
 		expect(rows[1]).toEqual(row('bad-0', {status: 'done'}))
+	})
+})
+
+describe('IMP-029 / M-015 — shared link rules and collection refusal on Android', () => {
+	it('treats YouTube channels, playlists, searches, and browse containers identically to desktop', async () => {
+		const {isPurePlaylistUrl, isMixedVideoAndPlaylistUrl, isLikelyPlaylistUrl} = await import('../src/ui/playlistUtils.js')
+		for (const url of ['https://www.youtube.com/@creator', 'https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv', 'https://www.youtube.com/playlist?list=PLabc', 'https://www.youtube.com/results?search_query=music', 'https://music.youtube.com/browse/MPREb_123']) {
+			expect(isPurePlaylistUrl(url), url).toBe(true)
+			expect(isLikelyPlaylistUrl(url), url).toBe(true)
+			expect(isMixedVideoAndPlaylistUrl(url), url).toBe(false)
+		}
+		expect(isMixedVideoAndPlaylistUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc')).toBe(true)
+		expect(isPurePlaylistUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe(false)
+	})
+
+	it('refuses a bare YouTube channel link in queue.cmd.add', async () => {
+		installAndroidBridge()
+		const res = await window.appApi.queue.cmd.add([row('chan', {url: 'https://www.youtube.com/@creator'})])
+		expect(res.ok).toBe(false)
+		if (!res.ok) expect(res.error.code).toBe('validation')
+		expect(await queued()).toEqual([])
 	})
 })

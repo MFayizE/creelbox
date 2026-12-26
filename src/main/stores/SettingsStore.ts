@@ -8,6 +8,8 @@ import type {SettingsPatch} from '@shared/api.js'
 import {BUILTIN_DOWNLOAD_PROFILES, DEFAULT_DOWNLOAD_PROFILE_REF, isBuiltinDownloadProfileId, withRunnableSubtitleMode} from '@shared/downloadProfiles.js'
 import {appSettingsSchema, customDownloadProfileSchema, downloadProfileRefSchema, downloadProfileSchema} from '@shared/schemas.js'
 import {isShippedBuiltinProfileName} from './shippedBuiltinProfileNames.js'
+import {decryptStoredProxyUrl, encryptProxyUrlForStorage, resolveIncomingProxyUrl} from './proxySecretStorage.js'
+import {backupCorruptSettingsFile, parseSectionByField} from './settingsSectionRecovery.js'
 
 export type {SettingsPatch}
 
@@ -168,17 +170,23 @@ function normalizeCommon(value: unknown): unknown {
 
 function parsePersistedSettings(raw: Record<string, unknown>, defaults: AppSettings): PersistedSettingsLoad {
 	const candidate = isLegacyShape(raw) ? migrateFlatToNested(raw, defaults) : currentShape(raw, defaults)
-	const common = appSettingsSchema.shape.common.safeParse(normalizeCommon(candidate.common))
-	const playlist = appSettingsSchema.shape.playlist.safeParse(candidate.playlist)
+	const common = parseSectionByField(appSettingsSchema.shape.common, normalizeCommon(candidate.common), defaults.common)
+	const playlist = parseSectionByField(appSettingsSchema.shape.playlist, candidate.playlist, defaults.playlist)
 	// Profiles are normalized entry by entry rather than section-parsed: a single
 	// unreadable profile must not take the whole bucket and the active selection
 	// with it. `normalizePersistedProfiles` always yields a valid value, so there
 	// is no profiles branch in `invalidSections`.
 	const profiles = normalizePersistedProfiles(candidate.profiles, asRecord(candidate.common)?.builtinProfileNamesMigrated !== true)
 	const invalidSections: SettingsSection[] = []
-	if (!common.success) invalidSections.push('common')
-	if (!playlist.success) invalidSections.push('playlist')
-	const settings: AppSettings = {common: {...(common.success ? common.data : defaults.common), builtinProfileNamesMigrated: true}, playlist: playlist.success ? playlist.data : defaults.playlist, profiles}
+	if (common.invalidFields.length > 0) {
+		invalidSections.push('common')
+		logger.warn('Recovered common settings after dropping invalid fields', {fields: common.invalidFields})
+	}
+	if (playlist.invalidFields.length > 0) {
+		invalidSections.push('playlist')
+		logger.warn('Recovered playlist settings after dropping invalid fields', {fields: playlist.invalidFields})
+	}
+	const settings: AppSettings = {common: {...common.data, builtinProfileNamesMigrated: true}, playlist: playlist.data, profiles}
 	return {settings, shouldPersist: stableJson(raw) !== stableJson(rawSettings(settings)), invalidSections}
 }
 
@@ -264,10 +272,10 @@ function parseEnabledOverrides(value: unknown): Record<string, boolean> {
 	return out
 }
 
-function parseProfileOrder(value: unknown): string[] | undefined {
+function parseProfileIds(value: unknown, field: 'order' | 'pinned'): string[] | undefined {
 	if (value === undefined) return undefined
 	if (!Array.isArray(value)) {
-		logger.warn('Discarded download profile order that is not an array', {type: typeof value})
+		logger.warn('Discarded download profile ids that are not an array', {field, type: typeof value})
 		return undefined
 	}
 	return value.filter((id): id is string => typeof id === 'string')
@@ -296,8 +304,9 @@ function normalizePersistedProfiles(source: unknown, dropShippedNames: boolean):
 	const custom = parseProfileList(record?.custom, 'custom', customDownloadProfileSchema).map(withRunnableSubtitleMode)
 	const overrides = parseProfileList(record?.overrides, 'overrides', downloadProfileSchema).map(withRunnableSubtitleMode)
 	const prefs: DownloadProfilesPrefs = {active: persistedActiveRef(record?.active, custom), custom, overrides: dropShippedNames ? overrides.map(withoutShippedName) : overrides, enabledOverrides: parseEnabledOverrides(record?.enabledOverrides)}
-	const order = parseProfileOrder(record?.order)
-	return order ? {...prefs, order} : prefs
+	const order = parseProfileIds(record?.order, 'order')
+	const pinned = parseProfileIds(record?.pinned, 'pinned')
+	return {...prefs, ...(order ? {order} : {}), ...(pinned ? {pinned} : {})}
 }
 
 // Profiles saved before goals and file types carry `codec` and `tiers` in their
@@ -378,8 +387,11 @@ export class SettingsStore {
 		this.store = new Store<Record<string, unknown>>({name: 'settings', cwd: userDataPath, defaults: rawSettings(defaults), clearInvalidConfig: true})
 		this.defaults = defaults
 		const loaded = parsePersistedSettings(this.store.store, this.defaults)
-		this.settings = savedBeforeHdrPreference(priorSettings) ? {...loaded.settings, common: {...loaded.settings.common, hdrPreference: 'hdr'}} : loaded.settings
-		for (const section of loaded.invalidSections) logger.warn('Invalid persisted settings section; using defaults', {section})
+		const decryptedProxy = decryptStoredProxyUrl(loaded.settings.common.proxyUrl)
+		const withProxy = decryptedProxy === loaded.settings.common.proxyUrl ? loaded.settings : {...loaded.settings, common: {...loaded.settings.common, proxyUrl: decryptedProxy}}
+		this.settings = savedBeforeHdrPreference(priorSettings) ? {...withProxy, common: {...withProxy.common, hdrPreference: 'hdr'}} : withProxy
+		if (loaded.invalidSections.length > 0) backupCorruptSettingsFile(userDataPath)
+		for (const section of loaded.invalidSections) logger.warn('Invalid persisted settings section; recovered valid fields', {section})
 		if (loaded.shouldPersist || this.settings !== loaded.settings) {
 			this.backUpLegacyProfiles(userDataPath, priorSettings)
 			this.persist()
@@ -406,7 +418,12 @@ export class SettingsStore {
 	}
 
 	private persist(): void {
-		this.store.store = rawSettings(this.settings)
+		const raw = rawSettings(this.settings)
+		const common = isRecord(raw.common) ? raw.common : null
+		if (common && typeof common.proxyUrl === 'string') {
+			raw.common = {...common, proxyUrl: encryptProxyUrlForStorage(common.proxyUrl)}
+		}
+		this.store.store = raw
 	}
 
 	// Startup snapshot of the settings that shape a download but never appear in
@@ -440,7 +457,8 @@ export class SettingsStore {
 	}
 
 	async update(patch: SettingsPatch): Promise<AppSettings> {
-		const parsed = appSettingsSchema.safeParse(deepMerge(this.settings, patch, this.defaults))
+		const resolvedPatch = patch.common?.proxyUrl !== undefined ? {...patch, common: {...patch.common, proxyUrl: resolveIncomingProxyUrl(patch.common.proxyUrl, this.settings.common.proxyUrl)}} : patch
+		const parsed = appSettingsSchema.safeParse(deepMerge(this.settings, resolvedPatch, this.defaults))
 		if (!parsed.success) {
 			logger.error('Settings update failed validation; keeping previous settings', {issue: parsed.error.issues[0]?.message ?? 'schema mismatch'})
 			await Promise.resolve()

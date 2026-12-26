@@ -27,9 +27,35 @@ export interface NativeDownloads {
 const text = (value: unknown): string | undefined => (typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined)
 const count = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined)
 
+const EXTENSION_MIME_TYPES: Record<string, string> = {
+	mp4: 'video/mp4',
+	m4v: 'video/mp4',
+	mov: 'video/quicktime',
+	mkv: 'video/x-matroska',
+	webm: 'video/webm',
+	m4a: 'audio/mp4',
+	mp3: 'audio/mpeg',
+	opus: 'audio/opus',
+	flac: 'audio/flac',
+	ogg: 'audio/ogg',
+	wav: 'audio/wav',
+	aac: 'audio/aac',
+	srt: 'application/x-subrip',
+	vtt: 'text/vtt'
+}
+
+export function inferMimeTypeFromPath(targetPath: string): string {
+	const cleaned = targetPath.split('?')[0]?.split('#')[0] ?? targetPath
+	const fileName = cleaned.slice(cleaned.lastIndexOf('/') + 1)
+	const dot = fileName.lastIndexOf('.')
+	if (dot <= 0 || dot === fileName.length - 1) return '*/*'
+	const ext = fileName.slice(dot + 1).toLowerCase()
+	return EXTENSION_MIME_TYPES[ext] ?? '*/*'
+}
+
 export function parseFinishedDownload(raw: unknown): FinishedDownload | null {
 	if (typeof raw !== 'object' || raw === null) return null
-	const {jobId, runId, ok, finishedAt, code, message, savedUri, savedPath, filename, title, thumbnail, fileSize, entries, webpageUrl, playlistTitle} = raw as Record<string, unknown>
+	const {jobId, runId, ok, finishedAt, code, message, savedUri, savedPath, filename, title, thumbnail, mimeType, fileSize, fellBack, subtitlesFailed, subtitleCount, height, entries, webpageUrl, playlistTitle} = raw as Record<string, unknown>
 	const id = text(jobId)
 	if (!id || typeof ok !== 'boolean') return null
 	return {
@@ -44,7 +70,12 @@ export function parseFinishedDownload(raw: unknown): FinishedDownload | null {
 		filename: text(filename),
 		title: text(title),
 		thumbnail: text(thumbnail),
+		mimeType: text(mimeType),
 		fileSize: count(fileSize),
+		fellBack: fellBack === true ? true : undefined,
+		subtitlesFailed: subtitlesFailed === true ? true : undefined,
+		subtitleCount: count(subtitleCount),
+		height: count(height),
 		entries,
 		webpageUrl: text(webpageUrl),
 		playlistTitle: text(playlistTitle)
@@ -124,15 +155,19 @@ function rowWithResult(row: QueueItem, result: FinishedDownload, folder: string)
 		if (result.code === 'paused') return {...row, status: QUEUE_STATUS.pausedActive, progressDetail: null}
 		if (result.code === 'cancelled') return {...ended, status: QUEUE_STATUS.cancelled}
 		if (result.code === 'item_changed') return {...ended, status: QUEUE_STATUS.error, error: {kind: 'unknown', raw: SOURCE_ITEM_MISSING_MESSAGE, sourceItemMissing: true}}
+		if (result.code === 'outOfDiskSpace' || result.code === 'low_storage') return {...ended, status: QUEUE_STATUS.error, error: {kind: 'outOfDiskSpace', raw: result.message ?? 'Not enough free space on this phone.'}}
 		return {...ended, status: QUEUE_STATUS.error, error: classifyEngineError(result.message ?? 'Download failed')}
 	}
+	const notices: string[] = []
+	if (result.fellBack) notices.push('Saved to Downloads (selected folder was unavailable)')
+	if (result.subtitlesFailed) notices.push('Subtitles could not be saved')
 	return {
 		...row,
 		title: text(result.title) ?? row.title,
 		thumbnail: text(result.thumbnail) ?? row.thumbnail,
 		status: QUEUE_STATUS.done,
 		progressPercent: 100,
-		progressDetail: null,
+		progressDetail: notices.length > 0 ? notices.join(' · ') : null,
 		lastStatus: {key: STATUS_KEY.complete},
 		error: null,
 		finishedAt: at,

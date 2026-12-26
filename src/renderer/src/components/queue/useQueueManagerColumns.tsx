@@ -31,7 +31,7 @@ import {cooldownEndLabel, siteLabel, useRunningCooldowns} from '../shared/useRun
 interface SiteWait {
 	site: string
 	time: string
-	hint: 'queue.item.waitingHint' | 'queue.item.waitingHintDownload'
+	hint: 'queue.item.waitingHint' | 'queue.item.waitingHintDownload' | 'queue.item.waitingHintSignedIn'
 }
 
 function waitingFor(item: QueueItem, heldProbes: readonly HeldProbe[], cooldowns: readonly SiteCooldown[], schedulerPaused: boolean): SiteWait | null {
@@ -40,7 +40,11 @@ function waitingFor(item: QueueItem, heldProbes: readonly HeldProbe[], cooldowns
 		return cooldown ? {site: siteLabel(cooldown.site), time: cooldownEndLabel(cooldown, i18next.language), hint} : null
 	}
 	if (item.status === QUEUE_STATUS.probing) return waits(heldProbes.find(probe => probe.owner === item.id)?.site, 'queue.item.waitingHint')
-	if (item.status === QUEUE_STATUS.pending && !schedulerPaused) return waits(requestSiteFor(item.url), 'queue.item.waitingHintDownload')
+	if (item.status === QUEUE_STATUS.pending && !schedulerPaused) {
+		const cooldown = waits(requestSiteFor(item.url), 'queue.item.waitingHintDownload')
+		if (cooldown) return cooldown
+		if (item.signedInWait) return {site: siteLabel(item.signedInWait.site), time: cooldownEndLabel({site: item.signedInWait.site, until: new Date(item.signedInWait.until).toISOString(), evidence: 'rateLimited'}, i18next.language), hint: 'queue.item.waitingHintSignedIn'}
+	}
 	return null
 }
 
@@ -96,7 +100,9 @@ const DONE_NOTICES: Partial<Record<StatusKey, DoneNotice>> = {
 }
 
 function doneNotice(item: QueueItem): DoneNotice | undefined {
-	return item.status === 'done' && item.lastStatus ? DONE_NOTICES[item.lastStatus.key] : undefined
+	if (item.status !== 'done') return undefined
+	if (item.lastStatus?.params?.alreadyDownloaded === 1) return {testId: 'queue-already-downloaded-warning', label: (_item, t) => t('queue.item.alreadyDownloaded')}
+	return item.lastStatus ? DONE_NOTICES[item.lastStatus.key] : undefined
 }
 
 // A notice about the video itself (kept sound, limited quality) carries the

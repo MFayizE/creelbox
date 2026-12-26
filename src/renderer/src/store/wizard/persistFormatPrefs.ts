@@ -4,6 +4,7 @@
 // set of edits is an explicit "Save as profile".
 
 import type {GetState, SetState} from '../types.js'
+import {enqueueSettingsUpdate} from '../systemSlice.js'
 
 export async function persistFormatPrefs(set: SetState, get: GetState): Promise<void> {
 	const {settings, wizardMode, playlistSelection} = get()
@@ -23,6 +24,5 @@ export async function persistFormatPrefs(set: SetState, get: GetState): Promise<
 		lastSubfolder: get().wizardSubfolderName.trim()
 	}
 	const playlist = {...(playlistSelection ? {lastPlaylistSelection: playlistSelection} : {})}
-	const result = await window.appApi.settings.update({common, playlist})
-	if (result.ok) set({settings: result.data})
+	await enqueueSettingsUpdate(set, 'formatPrefs', {common, playlist})
 }

@@ -1,22 +1,22 @@
+import {defaultAppSettings} from '@shared/constants.js'
 import {fail, ok, type Result} from '@shared/result.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
 import {admitAgainstLive, canApplyQueueActionToItem} from '@shared/queueActions.js'
-import {illegalTransition, transition, type QueueEvent} from '@shared/queueTransition.js'
+import {isCollectionUrl} from '@shared/urlIntent.js'
 import type {AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
 import type {AppApi, SettingsPatch} from '@shared/api.js'
-import {installBrowserMock} from '@renderer/browserMock.js'
-import {createIntakeMock} from '@renderer/dev/intakeMock.js'
+import {createNativeWarmUpOutput, createUnavailableExploreApi, type AndroidAppApi} from './androidAppApi.js'
 import type {SharedIntentPayload} from './insetsPlugin.js'
 import {CreelboxEngine, isNativeAndroidEngineAvailable, parseNativeProbeJson, type NativeDownloadProgressEvent, type NativeDownloadResult} from './androidEnginePlugin.js'
 import {cookieFileIsGone, cookieFileOf, downloadRequest} from './downloadRequest.js'
-import {acknowledgeResult, formatSizeMb, isOtherRun, newRunId, parseFinishedDownload, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterResult, rowWithProgress, type FinishedDownload} from './downloadResults.js'
+import {acknowledgeResult, formatSizeMb, inferMimeTypeFromPath, isOtherRun, newRunId, parseFinishedDownload, readNativeDownloads, releaseDownloadService, rowAfterAppStop, rowAfterResult, rowWithProgress, type FinishedDownload} from './downloadResults.js'
 import {noteEngineStart} from './engineUpdate.js'
 import {classifyEngineError, messageOf, probeErrorFor} from './errorClassification.js'
 import {IncomingLinks} from './incomingLinks.js'
 import {currentNetworkBlock, watchNetwork} from './networkWatch.js'
 import {rowsForPost} from './postRows.js'
 import {heldByTimeLimit, heldForNetwork, heldForStorage, isHeldFor, nextPending, pausedByUser, released, withValidHold, type AndroidQueueRow} from './queueHolds.js'
-import {readPersistedQueue, savePersistedQueue} from './queueStorage.js'
+import {flushPersistedQueue, onQueueSaveFailed, readPersistedQueue, savePersistedQueue, schedulePersistedQueue} from './queueStorage.js'
 import {folderLabel, readPersistedSafFolder, savePersistedSafFolder, type PersistedSafFolder} from './savePreferences.js'
 import {storageRefusal} from './storageAccess.js'
 import {createNativeExploreApi, isNativeAndroidExploreAvailable} from './androidExplorePlugin.js'
@@ -48,8 +48,9 @@ function savePersistedSettings(settings: AppSettings): void {
 	}
 }
 
-function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
-	const queueItems: AndroidQueueRow[] = readPersistedQueue()
+function createNativeAndroidApi(): AndroidAppApi {
+	const storedRows = readPersistedQueue()
+	const queueItems: AndroidQueueRow[] = storedRows ?? []
 	const queueItemById = new Map<string, AndroidQueueRow>(queueItems.map(item => [item.id, item]))
 	const jobLogsById = new Map<string, string[]>()
 	const appendJobLog = (jobId: string, line: string): void => {
@@ -89,7 +90,8 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		const nextItem = withValidHold(row)
 		queueItems[idx] = nextItem
 		queueItemById.set(nextItem.id, nextItem)
-		savePersistedQueue(queueItems, immediatePersist)
+		if (immediatePersist) savePersistedQueue(queueItems)
+		else schedulePersistedQueue(queueItems)
 		emitUpdated(nextItem)
 	}
 	const removeQueueItem = (itemId: string): void => {
@@ -128,13 +130,6 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		swapQueueItem(row.id, [{...first, id: row.id}, ...rest])
 	}
 	const isPlaceholder = (item: QueueItem): boolean => item.status === QUEUE_STATUS.probing || item.status === QUEUE_STATUS.needsChoice
-
-	const applyProbeStageEvent = (itemId: string, evt: QueueEvent): Promise<Result<void>> => {
-		const item = queueItemById.get(itemId)
-		if (!item || illegalTransition(item, evt)) return Promise.resolve(fail({code: 'validation', message: `${evt.kind} is a stale signal`}))
-		setQueueItem(transition(item, evt))
-		return Promise.resolve(ok(undefined))
-	}
 
 	// Listen to real Chaquopy yt-dlp download progress ticks
 	void CreelboxEngine.addListener('downloadProgress', (evt: NativeDownloadProgressEvent) => {
@@ -180,13 +175,35 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		if (row.lastJobId) void CreelboxEngine.cancelJob({jobId: row.id, runId: row.lastJobId, keepPartial})
 	}
 	const holdForNetwork = (detail: string): void => {
-		for (const row of queueItems) {
+		const changed: AndroidQueueRow[] = []
+		for (let i = 0; i < queueItems.length; i += 1) {
+			const row = queueItems[i]
+			if (!row) continue
 			if (row.status === QUEUE_STATUS.running) stopRun(row, true)
-			if (row.status === QUEUE_STATUS.running || row.status === QUEUE_STATUS.pending || (isHeldFor(row, 'network') && row.progressDetail !== detail)) setQueueItem(heldForNetwork(row, detail))
+			if (row.status === QUEUE_STATUS.running || row.status === QUEUE_STATUS.pending || (isHeldFor(row, 'network') && row.progressDetail !== detail)) {
+				const next = withValidHold(heldForNetwork(row, detail))
+				queueItems[i] = next
+				queueItemById.set(next.id, next)
+				changed.push(next)
+			}
 		}
+		if (changed.length === 0) return
+		savePersistedQueue(queueItems)
+		for (const next of changed) emitUpdated(next)
 	}
 	const releaseHeld = (reason: 'network' | 'storage'): void => {
-		for (const row of queueItems.filter(i => isHeldFor(i, reason))) setQueueItem(released(row))
+		const changed: AndroidQueueRow[] = []
+		for (let i = 0; i < queueItems.length; i += 1) {
+			const row = queueItems[i]
+			if (!row || !isHeldFor(row, reason)) continue
+			const next = withValidHold(released(row))
+			queueItems[i] = next
+			queueItemById.set(next.id, next)
+			changed.push(next)
+		}
+		if (changed.length === 0) return
+		savePersistedQueue(queueItems)
+		for (const next of changed) emitUpdated(next)
 	}
 	const checkNetwork = watchNetwork(block => {
 		if (block !== null) {
@@ -200,7 +217,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 	const outputLabel = (): string => safFolder?.displayName ?? 'Downloads/Creelbox'
 
 	// Stores how a run ended. Of an older run only the stored result is dropped: the row has moved on.
-	const takeResult = (result: FinishedDownload): void => {
+	const takeResult = async (result: FinishedDownload): Promise<void> => {
 		const row = queueItemById.get(result.jobId)
 		if (!row || !isOtherRun(row, result.runId)) {
 			// While there is a page, `fgsTimeout` has said so before, and the user may have moved on since.
@@ -211,10 +228,21 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			} else {
 				const next = rowAfterResult(row, result, folderLabel(outputLabel(), row?.subfolder))
 				if (next && result.ok) appendJobLog(next.id, `Saved ${next.artifacts[0]?.fileName} (${formatSizeMb(result.fileSize) || 'complete'}) -> ${next.outputDir}`)
-				if (next) setQueueItem(next)
+				if (next?.status === QUEUE_STATUS.error && next.error?.kind === 'network' && row) {
+					const block = await currentNetworkBlock()
+					const latest = queueItemById.get(result.jobId)
+					if (block !== null && latest && !isOtherRun(latest, result.runId) && latest.status === QUEUE_STATUS.running) {
+						setQueueItem(heldForNetwork({...latest, error: null, finishedAt: null}, block))
+					} else if (latest && !isOtherRun(latest, result.runId) && latest.status === QUEUE_STATUS.running) {
+						setQueueItem(next)
+					}
+				} else if (next) {
+					setQueueItem(next)
+				}
 			}
 		}
-		void acknowledgeResult(result)
+		// The native copy is the only one until the queue is stored. Without a row the user removed it, unless the stored rows could not be read.
+		if ((row || storedRows) && flushPersistedQueue()) void acknowledgeResult(result)
 	}
 
 	let reconciled = false
@@ -222,7 +250,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 	const catchUp = async (): Promise<void> => {
 		const {activeRuns, results} = await readNativeDownloads()
 		if (queueItems.some(row => isHeldFor(row, 'time-limit'))) pauseForTimeLimit()
-		for (const result of results) takeResult(result)
+		for (const result of results) await takeResult(result)
 		for (const {jobId, runId} of activeRuns) if (!results.some(result => result.jobId === jobId && result.runId === runId)) adoptedRuns.set(jobId, runId)
 		activeItemId = [...adoptedRuns.keys()][0] ?? null
 		for (const row of queueItems.filter(i => i.status === QUEUE_STATUS.running && !adoptedRuns.has(i.id))) setQueueItem(rowAfterAppStop(row))
@@ -242,9 +270,10 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			adoptedRuns.delete(result.jobId)
 			delete activeTransfer[result.jobId]
 			emitTransfer()
-			takeResult(result)
 			activeItemId = [...adoptedRuns.keys()][0] ?? null
-			maybeStartNext()
+			void takeResult(result).then(() => {
+				maybeStartNext()
+			})
 		})
 	})
 	const caughtUp = catchUp()
@@ -299,7 +328,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			}
 			holdsDownloadService = true
 			const res = await CreelboxEngine.startDownload(downloadRequest(current, {runId, treeUri: safFolder?.treeUri, cookieFile: cookieFileOf(cachedSettings)}))
-			takeResult({...res, jobId: item.id, runId, finishedAt: Date.now()})
+			await takeResult({...res, jobId: item.id, runId, finishedAt: Date.now()})
 		} catch (error) {
 			const latest = queueItemById.get(item.id)
 			if (latest?.status === QUEUE_STATUS.running && latest.lastJobId === runId) {
@@ -330,16 +359,14 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 	let cachedSettings: AppSettings | null = null
 	const getAndroidSettings = async (): Promise<Result<AppSettings>> => {
 		if (cachedSettings) return ok(cachedSettings)
-		const baseRes = await baseApi.settings.get()
-		if (!baseRes.ok) return baseRes
+		const defaults = defaultAppSettings('Downloads/Creelbox')
 		const persisted = readPersistedSettings()
 		const persistedDir = persisted?.common?.defaultOutputDir
 		const defaultDir = safFolder?.displayName ?? (persistedDir && persistedDir.length > 0 ? persistedDir : 'Downloads/Creelbox')
-		const common = {...baseRes.data.common, ...(persisted?.common ?? {}), defaultOutputDir: defaultDir}
-		cachedSettings = {...baseRes.data, common: (await cookieFileIsGone(common)) ? {...common, cookiesMode: 'off', cookiesPath: ''} : common, playlist: {...baseRes.data.playlist, ...(persisted?.playlist ?? {})}, profiles: {...baseRes.data.profiles, ...(persisted?.profiles ?? {})}}
+		const common = {...defaults.common, ...(persisted?.common ?? {}), defaultOutputDir: defaultDir}
+		cachedSettings = {...defaults, common: (await cookieFileIsGone(common)) ? {...common, cookiesMode: 'off', cookiesPath: ''} : common, playlist: {...defaults.playlist, ...(persisted?.playlist ?? {})}, profiles: {...defaults.profiles, ...(persisted?.profiles ?? {})}}
 		return ok(cachedSettings)
 	}
-	// Prime cachedSettings eagerly so synchronous IntakeMockDeps.settings() always has Android defaults.
 	void getAndroidSettings()
 
 	const updateAndroidSettings = async (patch: SettingsPatch): Promise<Result<AppSettings>> => {
@@ -357,6 +384,7 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		return true
 	}
 	const cancelRow = (row: AndroidQueueRow): void => {
+		const wasTimeLimitHeld = isHeldFor(row, 'time-limit')
 		if (isPlaceholder(row)) {
 			void CreelboxEngine.cancelJob({jobId: row.id})
 			removeQueueItem(row.id)
@@ -364,10 +392,16 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		}
 		stopRun(row)
 		setQueueItem({...row, status: QUEUE_STATUS.cancelled, progressDetail: null, finishedAt: new Date().toISOString()})
+		if (wasTimeLimitHeld) {
+			liftTimeLimit()
+			maybeStartNext()
+		}
 	}
 
 	const queueCmd: AppApi['queue']['cmd'] = {
 		add: toAdd => {
+			const collection = toAdd.find(item => item.job.kind !== 'unresolved' && isCollectionUrl(item.url))
+			if (collection) return Promise.resolve(fail({code: 'validation', message: `Collection links must be checked as a list first: ${collection.url}`}))
 			const admission = admitAgainstLive(toAdd, queueItems)
 			if (!admission.ok) return Promise.resolve(fail({code: 'conflict', message: `Already queued: ${admission.duplicate.url}`}))
 			const items = admission.admitted
@@ -500,40 +534,19 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		changeOutputTarget: () => Promise.resolve(ok({outputDir: 'Downloads/Creelbox', items: [], skipped: []}))
 	}
 
-	const intakeNative = createIntakeMock({
-		probe: input => probeNative(input),
-		add: items => queueCmd.add(items),
-		replaceProbing: input => queueCmd.replaceProbing(input),
-		items: () => queueItems,
-		transition: applyProbeStageEvent,
-		settings: () => {
-			if (!cachedSettings) throw new Error('Android settings not yet initialized')
-			return cachedSettings
-		},
-		clearListOffer: (itemId: string) => {
-			const item = queueItemById.get(itemId)
-			if (item?.listOffer) setQueueItem({...item, listOffer: undefined})
-		}
-	})
-
 	return {
-		...baseApi,
 		app: {
-			...baseApi.app,
-			warmUp: async input => {
+			warmUp: async () => {
 				try {
 					const info = await CreelboxEngine.warmUp()
 					noteEngineStart(info)
-					const baseWarmup = await baseApi.app.warmUp(input)
-					if (!baseWarmup.ok) return baseWarmup
-					return ok({...baseWarmup.data, dependencies: {...baseWarmup.data.dependencies, 'yt-dlp': {...baseWarmup.data.dependencies['yt-dlp'], state: 'runnable' as const, resolvedPath: `chaquopy:yt-dlp@${info.ytDlpVersion}`, versionOutput: info.ytDlpVersion}}})
-				} catch {
-					return baseApi.app.warmUp(input)
+					return ok(createNativeWarmUpOutput(info.ytDlpVersion))
+				} catch (error) {
+					return fail({code: 'unknown', message: messageOf(error)})
 				}
 			}
 		},
 		downloads: {
-			...baseApi.downloads,
 			probe: probeNative,
 			probeCancel: () => {
 				if (activeProbeJobId) void CreelboxEngine.cancelJob({jobId: activeProbeJobId})
@@ -550,8 +563,14 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			}
 		},
 		settings: {get: getAndroidSettings, update: updateAndroidSettings},
-		intake: intakeNative,
-		explore: isNativeAndroidExploreAvailable() ? createNativeExploreApi() : baseApi.explore,
+		explore: isNativeAndroidExploreAvailable() ? createNativeExploreApi() : createUnavailableExploreApi(),
+		events: {onOpenedLink: callback => incomingLinks.listen(callback)},
+		links: {
+			rendererReady: () => {
+				incomingLinks.flush()
+				return Promise.resolve(ok(undefined))
+			}
+		},
 		queue: {
 			cmd: queueCmd,
 			events: {
@@ -578,11 +597,11 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 				onTransfer: listener => {
 					transferListeners.add(listener)
 					return () => transferListeners.delete(listener)
-				}
+				},
+				onSaveFailed: onQueueSaveFailed
 			}
 		},
 		dialog: {
-			...baseApi.dialog,
 			chooseFolder: async () => {
 				const picked = await CreelboxEngine.chooseFolder()
 				if (picked.cancelled || !picked.treeUri) {
@@ -605,7 +624,6 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 			}
 		},
 		logs: {
-			...baseApi.logs,
 			saveDiagnostics: async () => {
 				// These always go to Downloads, whatever folder is chosen.
 				if ((await storageRefusal(undefined)) !== null) return fail({code: 'unknown', message: 'Allow storage access for Creelbox to save diagnostics to Downloads.'})
@@ -619,10 +637,9 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 		},
 		updater: createNativeAndroidUpdater(window.appVersion),
 		shell: {
-			...baseApi.shell,
 			openFolder: async (targetPath?: string) => {
 				if (targetPath && /^(content|file):\/\//.test(targetPath)) {
-					const res = await CreelboxEngine.openSavedUri({uri: targetPath})
+					const res = await CreelboxEngine.openSavedUri({uri: targetPath, mimeType: inferMimeTypeFromPath(targetPath)})
 					return ok({opened: res.opened})
 				}
 				const res = await CreelboxEngine.openDownloadsFolder({treeUri: safFolder?.treeUri})
@@ -636,33 +653,30 @@ function createNativeAndroidOverrides(baseApi: AppApi): AppApi {
 	}
 }
 
-export function installAndroidBridge(): void {
+export function installAndroidBridge(): () => void {
+	if (!isNativeAndroidEngineAvailable()) {
+		throw new Error('Creelbox native engine plugin (CreelboxEngine) is unavailable on this device.')
+	}
+
+	const prevPlatformAttr = document.documentElement.dataset.platform
+	const prevPlatform = window.platform
+	const prevAppVersion = window.appVersion
+	const prevRuntimeInfo = window.runtimeInfo
+	const prevAppApi = window.appApi
+
 	document.documentElement.dataset.platform = 'android'
-
-	installBrowserMock()
-
 	window.platform = 'android'
 	window.appVersion = typeof __CREELBOX_ANDROID_VERSION__ === 'string' ? __CREELBOX_ANDROID_VERSION__ : '1.0.0'
 	window.runtimeInfo = {arch: 'arm64', osVersion: navigator.userAgent, installChannel: null, systemLanguage: navigator.language || 'en'}
 
-	const baseApi = window.appApi
-	const bridgedApi = isNativeAndroidEngineAvailable() ? createNativeAndroidOverrides(baseApi) : baseApi
+	window.appApi = createNativeAndroidApi() as unknown as AppApi
 
-	window.appApi = {
-		...bridgedApi,
-		events: {...bridgedApi.events, onOpenedLink: callback => incomingLinks.listen(callback)},
-		links: {
-			rendererReady: () => {
-				incomingLinks.flush()
-				return Promise.resolve(ok(undefined))
-			}
-		},
-		shell: {
-			...bridgedApi.shell,
-			openExternal: (url: string) => {
-				const opened = window.open(url, '_blank', 'noopener,noreferrer') !== null
-				return Promise.resolve(ok({opened}))
-			}
-		}
+	return () => {
+		if (prevPlatformAttr === undefined) delete document.documentElement.dataset.platform
+		else document.documentElement.dataset.platform = prevPlatformAttr
+		window.platform = prevPlatform
+		window.appVersion = prevAppVersion
+		window.runtimeInfo = prevRuntimeInfo
+		window.appApi = prevAppApi
 	}
 }

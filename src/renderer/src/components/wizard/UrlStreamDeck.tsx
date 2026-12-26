@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode} from 'react'
+import {useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode} from 'react'
 import type {TFunction} from 'i18next'
 import {useTranslation} from 'react-i18next'
 import {Check, ChevronDown, ClipboardPaste, Download, Link2, PenLine, Wand2, X} from 'lucide-react'
@@ -14,7 +14,8 @@ import {Button} from '../ui/button.js'
 import {Textarea} from '../ui/textarea.js'
 import {Popover, PopoverTrigger} from '../ui/popover.js'
 import {Hint} from '../shared/Hint.js'
-import {previewFilenameTemplate, renderFilenameTemplate, templateSite, type TemplateMetadata, DEFAULT_FILENAME_TEMPLATE} from '@shared/filenameTemplate.js'
+import {previewFilenameTemplate, renderFilenameTemplate, templateSite, type TemplateMetadata} from '@shared/filenameTemplate.js'
+import {resolveFilenameTemplate} from '@shared/downloadProfiles.js'
 import {buildBulkUrlPreview} from './bulkUrlPreview.js'
 import {pinnedProfileOptions} from './pinnedProfiles.js'
 import {profileSpecLabel} from './profileSpecLabel.js'
@@ -92,7 +93,8 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 
 	// Where the deck morphs: one line is a link, more than one is a batch. The
 	// text decides, so nothing has to be switched by hand.
-	const preview = useMemo(() => buildBulkUrlPreview(wizardUrl), [wizardUrl])
+	const deferredWizardUrl = useDeferredValue(wizardUrl)
+	const preview = useMemo(() => buildBulkUrlPreview(deferredWizardUrl), [deferredWizardUrl])
 	const lines = wizardUrl.split('\n').filter(line => line.trim().length > 0)
 	// More than one link, however they were separated -- lines, commas, spaces.
 	// The deck follows what was pasted, and the tabs can also ask for a shape:
@@ -215,10 +217,10 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 		void submitUrl()
 	}
 
-	// The file this link would land as, once the link has been read: the
-	// profile's own template, bound to what came back, so the name on screen is
-	// the name on disk rather than a sample.
-	const activeTemplate = activeProfile.filename.kind === 'custom' ? activeProfile.filename.template : DEFAULT_FILENAME_TEMPLATE
+	// The file this link would land as, once the link has been read: profile
+	// override, else the global filename template setting, else the built-in default.
+	const globalFilenameTemplate = useAppStore(state => state.settings?.common?.filenameTemplate)
+	const activeTemplate = resolveFilenameTemplate(activeProfile, globalFilenameTemplate)
 	const outputFilename = useMemo(() => {
 		const probe = urlPeek.status === 'ready' ? urlPeek.video : null
 		if (!probe) return null
@@ -255,7 +257,7 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 							{deckGuidance({activeProfileName: profileName, hasInput, inputType, t})}
 						</p>
 					</div>
-					<div className="inline-flex w-fit shrink-0 gap-[2px] rounded-deck-control border border-border bg-card p-[3px]" role="tablist" aria-label={t('wizard.url.deck.modeLabel')} data-testid="deck-modes">
+					<div className="inline-flex w-fit shrink-0 gap-[2px] rounded-deck-control border border-border bg-card p-[3px]" role="group" aria-label={t('wizard.url.deck.modeLabel')} data-testid="deck-modes">
 						<Hint label={multiLinkDetected ? t('wizard.url.deck.smartDisabledHint') : undefined}>
 							<ModeTab
 								active={!batch}
@@ -271,7 +273,7 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 					</div>
 				</header>
 
-				<div className="stream-deck-card overflow-hidden rounded-deck-card border border-border-strong bg-card transition-colors focus-within:border-primary" data-testid="deck-composer">
+				<div className="stream-deck-card overflow-hidden rounded-deck-card border border-border-strong bg-card transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50" data-testid="deck-composer">
 					<div className="flex items-start gap-3 px-3.5 pb-3 pt-4 sm:px-[18px]">
 						<span className="mt-px grid size-[38px] shrink-0 place-items-center rounded-deck-control bg-accent text-selected">
 							<Link2 aria-hidden className="size-[18px]" />
@@ -324,12 +326,11 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 													type="button"
 													variant="ghost"
 													className="inline-flex items-center gap-2 rounded-deck-control border border-border-strong bg-card px-[11px] py-[7px] text-deck-action font-bold transition-colors hover:border-primary"
-													aria-label={t('wizard.url.profile.switchAria', {profileName})}
+													aria-label={`${t('wizard.url.profile.switchAria', {profileName})} ${profileSpecLabel(activeProfile, t)}`.trim()}
 													data-testid="profiles-active-profile-trigger"
 												>
 													<ActiveProfileIcon profile={activeProfile} />
-													<span className="max-w-44 shrink-0 truncate">{profileName}</span>
-													<span className="hidden shrink-0 text-deck-micro font-medium text-subtle-foreground @xl:inline">{profileSpecLabel(activeProfile, t)}</span>
+													<span className="max-w-44 shrink-0 truncate">{profileName}</span> <span className="hidden shrink-0 text-deck-micro font-medium text-subtle-foreground @xl:inline">{profileSpecLabel(activeProfile, t)}</span>
 													<ChevronDown aria-hidden className="size-3.5 text-subtle-foreground" />
 												</Button>
 											}
@@ -455,8 +456,7 @@ function ModeTab({active, disabled = false, label, onSelect, testId}: {active: b
 			type="button"
 			variant="ghost"
 			size="sm"
-			role="tab"
-			aria-selected={active}
+			aria-pressed={active}
 			aria-disabled={disabled || undefined}
 			onClick={onSelect}
 			className={cn('rounded-deck-inner px-3 py-1.5 text-deck-meta font-semibold transition-colors', active ? 'bg-popover text-selected' : 'text-muted-foreground', disabled && 'opacity-50')}

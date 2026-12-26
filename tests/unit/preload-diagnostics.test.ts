@@ -1,4 +1,6 @@
 import {EventEmitter} from 'node:events'
+import fs from 'node:fs'
+import path from 'node:path'
 import {describe, expect, it, vi} from 'vite-plus/test'
 
 import {registerPreloadDiagnostics} from '@main/preloadDiagnostics.js'
@@ -46,11 +48,11 @@ describe('preload diagnostics', () => {
 		const preloadPath = '/app/out/preload/index.cjs'
 
 		registerPreloadDiagnostics({webContents} as never, preloadPath, logger, {fileExists: () => true})
-		webContents.emit('console-message', {}, 2, 'renderer warning', 10, 'file:///renderer.js')
-		webContents.emit('console-message', {}, 3, 'renderer error', 11, 'file:///renderer.js')
+		webContents.emit('console-message', {level: 'warning', message: 'renderer warning', lineNumber: 10, sourceId: 'file:///renderer.js'})
+		webContents.emit('console-message', {level: 'error', message: 'renderer error', lineNumber: 11, sourceId: 'file:///renderer.js'})
 
-		expect(logger.warn).toHaveBeenCalledWith('Renderer startup console warning', {level: 2, message: 'renderer warning', line: 10, sourceId: 'file:///renderer.js'})
-		expect(logger.error).toHaveBeenCalledWith('Renderer startup console error', {level: 3, message: 'renderer error', line: 11, sourceId: 'file:///renderer.js'})
+		expect(logger.warn).toHaveBeenCalledWith('Renderer startup console warning', {level: 'warning', message: 'renderer warning', lineNumber: 10, sourceId: 'file:///renderer.js'})
+		expect(logger.error).toHaveBeenCalledWith('Renderer startup console error', {level: 'error', message: 'renderer error', lineNumber: 11, sourceId: 'file:///renderer.js'})
 	})
 
 	it('downgrades the Chromium sandbox-bundle bootstrap retry to info', () => {
@@ -59,11 +61,11 @@ describe('preload diagnostics', () => {
 		const preloadPath = '/app/out/preload/index.cjs'
 
 		registerPreloadDiagnostics({webContents} as never, preloadPath, logger, {fileExists: () => true})
-		webContents.emit('console-message', {}, 3, 'Electron sandboxed_renderer.bundle.js script failed to run', 2, 'node:electron/js2c/sandbox_bundle')
-		webContents.emit('console-message', {}, 3, "TypeError: Cannot destructure property 'preloadScripts' of 'binding.startupData' as it is null.", 2, 'node:electron/js2c/sandbox_bundle')
+		webContents.emit('console-message', {level: 'error', message: 'Electron sandboxed_renderer.bundle.js script failed to run', lineNumber: 2, sourceId: 'node:electron/js2c/sandbox_bundle'})
+		webContents.emit('console-message', {level: 'error', message: "TypeError: Cannot destructure property 'preloadScripts' of 'binding.startupData' as it is null.", lineNumber: 2, sourceId: 'node:electron/js2c/sandbox_bundle'})
 
 		expect(logger.error).not.toHaveBeenCalled()
-		expect(logger.info).toHaveBeenCalledWith('Renderer sandbox bootstrap retry', {level: 3, message: 'Electron sandboxed_renderer.bundle.js script failed to run', line: 2, sourceId: 'node:electron/js2c/sandbox_bundle'})
+		expect(logger.info).toHaveBeenCalledWith('Renderer sandbox bootstrap retry', {level: 'error', message: 'Electron sandboxed_renderer.bundle.js script failed to run', lineNumber: 2, sourceId: 'node:electron/js2c/sandbox_bundle'})
 	})
 
 	it('still logs a renderer error from an app source', () => {
@@ -72,9 +74,9 @@ describe('preload diagnostics', () => {
 		const preloadPath = '/app/out/preload/index.cjs'
 
 		registerPreloadDiagnostics({webContents} as never, preloadPath, logger, {fileExists: () => true})
-		webContents.emit('console-message', {}, 3, 'TypeError: preloadScripts is null', 42, 'file:///app/out/renderer/index.js')
+		webContents.emit('console-message', {level: 'error', message: 'TypeError: preloadScripts is null', lineNumber: 42, sourceId: 'file:///app/out/renderer/index.js'})
 
-		expect(logger.error).toHaveBeenCalledWith('Renderer startup console error', {level: 3, message: 'TypeError: preloadScripts is null', line: 42, sourceId: 'file:///app/out/renderer/index.js'})
+		expect(logger.error).toHaveBeenCalledWith('Renderer startup console error', {level: 'error', message: 'TypeError: preloadScripts is null', lineNumber: 42, sourceId: 'file:///app/out/renderer/index.js'})
 	})
 
 	it('logs successful bridge probe details', async () => {
@@ -103,5 +105,12 @@ describe('preload diagnostics', () => {
 
 		expect(webContents.executeJavaScript).toHaveBeenCalledWith(expect.stringContaining('appApiKeys'))
 		expect(logger.error).toHaveBeenCalledWith('Preload bridge missing after renderer load', {preloadPath, bridge: {hasAppApi: false, hasPlatform: false, appVersion: null, appApiKeys: []}})
+	})
+
+	it('avoids Electron 46/47 removed sync safeStorage and 5-arg console-message APIs (M-171)', () => {
+		const secretCipherSrc = fs.readFileSync(path.resolve(import.meta.dirname, '../../src/main/control/clients/secretCipher.ts'), 'utf8')
+		const preloadDiagSrc = fs.readFileSync(path.resolve(import.meta.dirname, '../../src/main/preloadDiagnostics.ts'), 'utf8')
+		expect(secretCipherSrc).not.toMatch(/\b(?:isEncryptionAvailable|encryptString|decryptString)\s*\(/)
+		expect(preloadDiagSrc).not.toMatch(/onConsoleMessage\s*=\s*\([^)]*,[^)]*,[^)]*,[^)]*,/)
 	})
 })

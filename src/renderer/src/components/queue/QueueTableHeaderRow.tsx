@@ -97,8 +97,10 @@ export function QueueTableHeaderRow({t, headers, renderedColumnIds, columnWidths
 						const header = headers.find(candidate => candidate.column.id === columnId)
 						if (!header) return null
 						const right = renderedColumnIds[index + 1]
+						const sorted = header.column.getIsSorted()
+						const ariaSort = header.column.getCanSort() ? (sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none') : undefined
 						return (
-							<SortableHeaderCell key={header.id} t={t} columnId={columnId} label={columnLabel(columnId)} widthPercent={percents[columnId] ?? 0} className={columnClassName(columnId)} suppressClickRef={suppressClickRef}>
+							<SortableHeaderCell key={header.id} t={t} columnId={columnId} label={columnLabel(columnId)} widthPercent={percents[columnId] ?? 0} className={columnClassName(columnId)} ariaSort={ariaSort} suppressClickRef={suppressClickRef}>
 								{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
 								{right ? (
 									<ColumnResizeHandle
@@ -121,7 +123,25 @@ export function QueueTableHeaderRow({t, headers, renderedColumnIds, columnWidths
 	)
 }
 
-function SortableHeaderCell({t, columnId, label, widthPercent, className, suppressClickRef, children}: {t: TFunction; columnId: QueueTableColumnId; label: string; widthPercent: number; className: string; suppressClickRef: RefObject<boolean>; children: ReactNode}): ReactNode {
+function SortableHeaderCell({
+	t,
+	columnId,
+	label,
+	widthPercent,
+	className,
+	ariaSort,
+	suppressClickRef,
+	children
+}: {
+	t: TFunction
+	columnId: QueueTableColumnId
+	label: string
+	widthPercent: number
+	className: string
+	ariaSort?: 'ascending' | 'descending' | 'none'
+	suppressClickRef: RefObject<boolean>
+	children: ReactNode
+}): ReactNode {
 	const {attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging} = useSortable({id: columnId, attributes: {role: 'columnheader', roleDescription: t('queue.table.movableColumn')}})
 	// The header is also the keyboard activator: without one, Space or Enter on
 	// its sort button would pick the column up instead of sorting.
@@ -146,6 +166,7 @@ function SortableHeaderCell({t, columnId, label, widthPercent, className, suppre
 			className={cn('group/head relative cursor-grab px-3 text-caption font-bold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset', isDragging && 'z-20 cursor-grabbing bg-card shadow-md', className)}
 			// Named explicitly: from content, the name would also take in the resize handle's label.
 			aria-label={label}
+			aria-sort={ariaSort}
 			data-column-id={columnId}
 		>
 			{children}
@@ -187,7 +208,7 @@ function ColumnResizeHandle({label, widthPercent, onPreview, onCommit, onCancel}
 			aria-valuemax={100}
 			aria-valuenow={Math.round(widthPercent)}
 			tabIndex={0}
-			className="absolute inset-y-0 -end-1 z-10 flex w-2 cursor-col-resize touch-none justify-center select-none after:h-full after:w-px after:bg-transparent after:transition-colors group-hover/head:after:bg-border hover:after:bg-primary focus-visible:outline-none focus-visible:after:bg-primary"
+			className="absolute inset-y-0 -end-1 z-10 flex w-2 cursor-col-resize touch-none justify-center select-none after:h-full after:w-px after:bg-transparent after:transition-colors group-hover/head:after:bg-border hover:after:bg-ring focus-visible:outline-none focus-visible:after:w-0.5 focus-visible:after:bg-ring"
 			onPointerDown={event => {
 				if (event.button !== 0) return
 				// Keeps the header from starting a column move.

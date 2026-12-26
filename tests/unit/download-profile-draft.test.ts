@@ -134,6 +134,28 @@ describe('DownloadProfileDraft', () => {
 		expect(profile.media).toEqual({kind: 'audio-only', audio: {format: 'wav'}})
 	})
 
+	it.each(['mp3', 'm4a', 'opus'] as const)('saves Best quality for %s as the highest bitrate', audioFormat => {
+		let draft = createDownloadProfileDraft(null, NEW_PROFILE)
+		draft = updateDownloadProfileDraft(draft, {type: 'set-media-mode', mediaMode: 'audio-only'})
+		draft = updateDownloadProfileDraft(draft, {type: 'set-audio-format', audioFormat})
+
+		expect(draft.audioQuality).toBe('best')
+		expect(downloadProfileFromDraft(draft, NOW, () => 'new-id').media).toEqual({kind: 'audio-only', audio: {format: audioFormat, bitrateKbps: 320}})
+	})
+
+	it('keeps the source audio without a bitrate for the Best format', () => {
+		const draft = updateDownloadProfileDraft(createDownloadProfileDraft(null, NEW_PROFILE), {type: 'set-media-mode', mediaMode: 'audio-only'})
+		expect(downloadProfileFromDraft(draft, NOW, () => 'new-id').media).toEqual({kind: 'audio-only', audio: {format: 'best'}})
+	})
+
+	it.each([128, 192, 256, 320] as const)('keeps a stored %d kbps through an edit', bitrateKbps => {
+		const stored: DownloadProfile = {...BUILTIN_DOWNLOAD_PROFILES.find(profile => profile.id === 'audio-only')!, id: 'custom-mp3', name: 'Music', media: {kind: 'audio-only', audio: {format: 'mp3', bitrateKbps}}}
+		const draft = createDownloadProfileDraft(stored, NEW_PROFILE)
+
+		expect(draft.audioQuality).toBe(String(bitrateKbps))
+		expect(downloadProfileFromDraft(draft, NOW, () => 'new-id').media).toEqual(stored.media)
+	})
+
 	it('tracks the default subfolder name until the user edits it', () => {
 		let draft = createDownloadProfileDraft(null, NEW_PROFILE)
 

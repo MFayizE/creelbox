@@ -4,9 +4,10 @@ What happens after `bun run release:stable` (or, on an explicit request for a be
 
 | Lives in | What |
 | --- | --- |
-| `.github/workflows/release.yml` | Tag-triggered build, publish, package-manager bumps |
-| `.github/workflows/release_to_winget.yml` | Winget PR on the `released` event |
-| `scripts/release.sh`, `scripts/release-gate.ts` | Tag guards: branch, clean tree, version, the release commit and its required checks |
+| `.github/workflows/release.yml` | Tag-triggered build (calls `installer-smoke.yml` for Windows), checksum verification, SBOM, publish, package-manager bumps |
+| `.github/workflows/flatpak.yml` | PR and weekly Flatpak build check (no signing key, no publish) |
+| `scripts/release.sh`, `scripts/release-gate.ts` | Tag guards: branch, clean tree, version, required checks (rulesets + classic protection) for stable and beta tags |
+| `scripts/publish-channel.ts`, `scripts/generate-sbom.ts` | Idempotent no-downgrade channel guard and CycloneDX 1.5 SBOM generator |
 
 ## Which commit a stable release tags
 
@@ -16,22 +17,23 @@ That needs a finished run on every `main` commit, so the CI workflows (`ci.yml`,
 
 ## Job graph
 
-`.github/workflows/release.yml`: `verify-version` → `quality-gate` (`bun run check`) → `prepare-release` → `build` matrix (linux + mac on `ubuntu-latest`/`macos-latest`); `fetch-flatpak-source` downloads the Linux tarball from the draft release after `build` (it alone holds the write token; drafts are invisible to a read-only one), then `build-flatpak` (read-only: builds, signs the Flatpak repo with `scripts/flatpak/publish-repo.sh`, builds the bundle), then `upload-flatpak`; `publish-release` waits for `upload-flatpak`, polls for Windows assets, generates `SHA256SUMS`, then un-drafts the release. Stable tags also run `publish-scoop`, `publish-homebrew` and `publish-flatpak-repo` (GitHub Pages deploy) after `publish-release`. Read the YAML for step-level detail.
+`.github/workflows/release.yml`: `verify-version` → `quality-gate` (`bun run check`) → `prepare-release` → `build` matrix (linux + mac on `ubuntu-latest`/`macos-latest`), `build-windows` (reusable call to `.github/workflows/installer-smoke.yml`, which builds, smoke-tests, records checksums, and uploads to the draft), and `build-android`; `fetch-flatpak-source` downloads the Linux tarball from the draft release after `build` (it alone holds the write token; drafts are invisible to a read-only one), then `build-flatpak` (read-only: builds, signs the Flatpak repo with `scripts/flatpak/publish-repo.sh`, builds the bundle, records checksum), then `upload-flatpak`; `publish-release` waits for `build`, `build-windows`, `build-android`, `upload-flatpak`, and `startup-gate`, verifies downloaded assets against build-time SHA-256 artifacts, generates `SHA256SUMS` and `creelbox.cdx.json` (CycloneDX 1.5 SBOM), un-drafts the release, and verifies `.immutable == true`. Stable tags also run `publish-scoop`, `publish-homebrew` (both guarded by `scripts/publish-channel.ts` so re-runs are idempotent and downgrades are refused), and `publish-flatpak-repo` (GitHub Pages deploy, skipping push when unchanged) after `publish-release`. Read the YAML for step-level detail.
 
-Windows is built separately via a dedicated Windows Installer workflow (smoke-testable before publish); `publish-release` polls up to 15min until the Windows Setup + Portable `.exe` artifacts appear before generating `SHA256SUMS` and un-drafting the release.
+Windows is built via `.github/workflows/installer-smoke.yml`, called directly by `release.yml` as the `build-windows` reusable job (`M-002` step b). Only `release.yml` triggers on `v*` tags.
 
 Creelbox uses GitHub immutable releases for release asset integrity and the GitHub release asset verification UI. The workflow finishes all mutable release work while the release is still a draft, then publishes/undrafts as the last step. `actions/attest` is intentionally not used for release assets; immutable releases create release attestations for the published assets, while workflow provenance attestations are a separate SLSA/build-chain concern. Keep `SHA256SUMS` for package-manager hashes and offline verification; keep updater metadata (`latest*.yml`) and blockmaps outside the checksum contract.
 
-This fork does not publish to winget, and has no `release_to_winget.yml`. Upstream's workflow bumped `AntonioOrionus.Creelbox`, a package identifier under its author's publisher namespace: this fork cannot push to it, and should not. Publishing here would mean a one-time `komac new` under this fork's own publisher identifier first, then a workflow of its own; the third-party action it would use takes a `WINGET_TOKEN`, so pin it to a full commit SHA.
+This fork does not publish to winget, and has no `release_to_winget.yml` (WinGet is not planned; `OD-010` default `(a)`).
 
-## Required GitHub repo secret
+## Required GitHub repo secrets (scoped to `release-signing` environment)
 
 | Secret                    | Used by            | Scope                                                        |
 | ------------------------- | ------------------ | ------------------------------------------------------------ |
-| `WINGET_TOKEN`            | all 3 publish jobs | classic PAT, `public_repo` + `workflow`                      |
+| `SCOOP_REPO_TOKEN`        | `publish-scoop`    | fine-grained PAT, `contents: write` on `MFayizE/scoop-bucket` only (90-day expiry) |
+| `HOMEBREW_REPO_TOKEN`     | `publish-homebrew` | fine-grained PAT, `contents: write` on `MFayizE/homebrew-creelbox` only (90-day expiry) |
 | `FLATPAK_GPG_PRIVATE_KEY` | `build-flatpak`    | signs the Flatpak repo; must match `flatpak/repo-signing-key.asc` |
 
-Despite the name, this single token authenticates Scoop, Homebrew, **and** Winget pushes (needs `public_repo` to push to external bucket/tap repos and to fork `microsoft/winget-pkgs`). Rotate every 90 days.
+Each publish job uses its own fine-grained token scoped strictly to its destination repository (`M-160`). Rotate every 90 days and revoke any legacy classic `WINGET_TOKEN` (`OA-10` / `OA-11`). All signing and channel-publish jobs run inside the protected `release-signing` GitHub Environment (`OD-035` default `(a)`).
 
 ## Winget, if this fork ever wants it
 
@@ -63,11 +65,11 @@ Only when the maintainer explicitly asks for a beta; releases normally go stable
 - electron-builder marks the GitHub Release `prerelease: true` automatically (semver `-` suffix triggers it).
 - electron-updater queries `/releases/latest` (excludes pre-releases) → existing user installs do **not** auto-update.
 - `release.yml` `publish-scoop`/`publish-homebrew` jobs guard `if: !contains(github.ref_name, '-')` so beta tags don't bump public package managers.
-- Winget skipped automatically — `release_to_winget.yml` triggers on `released` event which excludes pre-releases by GitHub API design.
+- `scripts/release.sh` checks required status checks (rulesets + classic branch protection) for both stable and beta tags and pushes only the tag (`M-318`, `M-321`).
 - Manually download the artifact from the GitHub Release page to validate.
 - When ready: bump to plain semver (`v0.4.0`), tag annotated, push.
 
-**NSIS installer:** pin `electron-builder ≥ 26.9.0` (26.8.x has a `multiUser.nsh:35` buffer over-read on cold-heap). Drop `build/installer.nsh`. Any future custom NSIS `Page custom` callback must open with `${If} ${Silent} \n Abort \n ${EndIf}`. Note: the registry `latest` dist-tag is broken `26.8.1`; pin from `next` channel — `bun update --latest` silently downgrades.
+**NSIS installer & Portable:** pin `electron-builder ≥ 26.9.0` (26.8.x has a `multiUser.nsh:35` buffer over-read on cold-heap). `build/installer.nsh` records the `--winget` marker, asks a running Creelbox to close gracefully via `customCheckAppRunning` before force-closing (so `quitGate` saves the queue and stops child tools), and offers an opt-in default-No prompt on real uninstalls to delete `$APPDATA\creelbox`. `electron-builder.json5` sets `portable.unpackDirName: true` so a second portable/Scoop launch unpacks into its own directory without deleting files of a running instance, and `portableUnpackCleanup.ts` sweeps stale crashed unpack directories on startup. Any future custom NSIS `Page custom` callback must open with `${If} ${Silent} \n Abort \n ${EndIf}`. Note: the registry `latest` dist-tag is broken `26.8.1`; pin from `next` channel — `bun update --latest` silently downgrades.
 
 ## Download size: what was measured and deferred
 

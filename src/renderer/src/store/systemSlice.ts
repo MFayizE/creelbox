@@ -1,7 +1,8 @@
 import type {AppSettings, DependencyDiagnostic, DependencyId, DownloadProfile, DownloadProfileRef, HotkeyRegistrationStatus, HotkeyState} from '@shared/types.js'
+import type {Result} from '@shared/result.js'
 import type {SettingsPatch} from '@shared/api.js'
 import {DEFAULTS} from '@shared/constants.js'
-import {DEFAULT_DOWNLOAD_PROFILES_PREFS, moveDownloadProfile as moveProfileInPrefs, normalizeDownloadProfilesPrefs, removeDownloadProfileFromPrefs, saveDownloadProfileToPrefs, setDownloadProfileEnabled as setProfileEnabledInPrefs} from '@shared/downloadProfiles.js'
+import {allDownloadProfiles, DEFAULT_DOWNLOAD_PROFILES_PREFS, moveDownloadProfile as moveProfileInPrefs, normalizeDownloadProfilesPrefs, removeDownloadProfileFromPrefs, saveDownloadProfileToPrefs, setDownloadProfileEnabled as setProfileEnabledInPrefs} from '@shared/downloadProfiles.js'
 import {i18next, isRtl} from '@shared/i18n/index.js'
 import {loadKhmerFontIfNeeded} from '../khmerFont.js'
 import {systemLanguage} from '../systemLanguage.js'
@@ -11,6 +12,7 @@ import {bindCopiedLinks, bindOpenedLinks} from './wizard/copiedLinkIntake.js'
 import {bindIntakeEvents} from './quickDownload/quickDownloadPipeline.js'
 import {quickDownloadToasts} from './quickDownload/quickDownloadToasts.js'
 import {notify} from '../lib/notify.js'
+import {markSettingsSaved} from './settingsSavePulse.js'
 import {EMPTY_WARMUP_DOWNLOADS, trackWarmupDownloads} from './warmupDownloads.js'
 import {recordStartupPick, takeStartupPicks, watchStartupPicks} from './startupPicks.js'
 
@@ -22,6 +24,7 @@ let unbindOpenedLinks: (() => void) | null = null
 let unbindHotkeyOutcome: (() => void) | null = null
 let unbindProbeProgress: (() => void) | null = null
 let unbindExploreView: (() => void) | null = null
+let unbindSettingsChanged: (() => void) | null = null
 let unbindExploreTabs: (() => void) | null = null
 let unbindExplorePointer: (() => void) | null = null
 let exploreViewBinding = 0
@@ -85,41 +88,51 @@ function optimisticSettings(previous: AppSettings, patch: SettingsPatch): AppSet
 	return {...previous, common: patch.common ? {...previous.common, ...patch.common} : previous.common, playlist: patch.playlist ? {...previous.playlist, ...patch.playlist} : previous.playlist, profiles: patch.profiles ? {...previous.profiles, ...patch.profiles} : previous.profiles}
 }
 
-// Rollback target after a failed write. Restoring a snapshot taken before the
-// patch is what made overlapping writes unsound; main is the only thing that
-// knows what actually landed. Optimistic patches still queued behind this one
-// re-assert themselves when their own write returns.
+// Rollback target after a failed write comes from main, never a stale snapshot.
 async function restoreCanonicalSettings(set: SetState): Promise<void> {
 	const canonical = await window.appApi.settings.get()
 	if (canonical.ok) set({settings: canonical.data})
 }
 
-// The optimistic patch is applied by the caller, synchronously: the UI has to
-// see it in the tick it acted, before this ever reaches the queue.
-// Resolves true when main accepted the write, so a caller can gate follow-up
-// work (e.g. a warmup repair) on it.
+// The queue serializes settings writes so overlapping mutations never overwrite each other.
+let inFlightSettingsWrites = 0
+
 async function writeSettings(set: SetState, label: string, patch: SettingsPatch): Promise<boolean> {
 	let error: unknown
+	inFlightSettingsWrites += 1
 	try {
 		const result = await window.appApi.settings.update(patch)
 		if (result.ok) {
 			set({settings: result.data})
+			markSettingsSaved()
 			return true
 		}
 		error = result.error
 	} catch (err) {
-		// main's handler turns thrown errors into a fail Result, so a rejection is
-		// the IPC transport itself — still roll the optimistic patch back.
 		error = err
+	} finally {
+		inFlightSettingsWrites -= 1
 	}
 	try {
 		await restoreCanonicalSettings(set)
 	} catch {
-		// Keep the write failure as the reported error.
+		/* keep write error */
 	}
 	notify.settingsSaveFailed(label, error)
 	return false
 }
+
+export const enqueueSettingsUpdate = (set: SetState, label: string, patch: SettingsPatch): Promise<boolean> => queueSettingsWrite(() => writeSettings(set, label, patch))
+
+export const queueRawSettingsPatch = (patch: SettingsPatch): Promise<Result<AppSettings>> =>
+	queueSettingsWrite(async () => {
+		inFlightSettingsWrites += 1
+		try {
+			return await window.appApi.settings.update(patch)
+		} finally {
+			inFlightSettingsWrites -= 1
+		}
+	})
 
 function applyOptimistic(get: GetState, set: SetState, patch: SettingsPatch): void {
 	const previous = get().settings
@@ -140,7 +153,8 @@ function hotkeyStatusFor(settings: AppSettings | null, state: HotkeyState): Hotk
 	const common = settings?.common
 	if (!common?.hotkeyEnabled) return 'off'
 	const accelerator = common.hotkeyAccelerator ?? DEFAULTS.hotkeyAccelerator
-	return state.registered && state.accelerator === accelerator ? 'registered' : 'conflict'
+	if (!state.registered || state.accelerator !== accelerator) return 'conflict'
+	return state.waitingForPress ? 'waiting' : 'registered'
 }
 
 async function refreshHotkeyRegistration(get: GetState, set: SetState): Promise<void> {
@@ -176,9 +190,10 @@ function applyHotkeyPatchAsync(get: GetState, set: SetState, label: string, patc
 	})
 }
 
-function applyProfilesPatchAsync(get: GetState, set: SetState, label: string, profiles: AppSettings['profiles']): Promise<boolean> {
-	applyOptimistic(get, set, {profiles})
-	return queueSettingsWrite(() => writeSettings(set, label, {profiles}))
+function applyProfilesMutationAsync(get: GetState, set: SetState, label: string, mutate: (current: AppSettings['profiles']) => AppSettings['profiles']): Promise<boolean> {
+	const next = mutate(currentProfiles(get().settings))
+	applyOptimistic(get, set, {profiles: next})
+	return queueSettingsWrite(() => writeSettings(set, label, {profiles: next}))
 }
 
 function currentProfiles(settings: AppSettings | null): AppSettings['profiles'] {
@@ -266,7 +281,9 @@ export function createSystemSlice(set: SetState, get: GetState): SystemSlice {
 				set,
 				schedule: callback => requestAnimationFrame(callback),
 				readSuccessfulDownloadCount: () => get().settings?.common?.successfulDownloadCount ?? 0,
-				onDoneIncrements: (doneIncrements, prevMilestoneCount) => handleCompletedDownloadMilestones(doneIncrements, prevMilestoneCount, get, set)
+				onDoneIncrements: (doneIncrements, prevMilestoneCount) => handleCompletedDownloadMilestones(doneIncrements, prevMilestoneCount, get, set),
+				onSaveFailed: () => notify.queueSaveFailed(),
+				onStartsHeld: ({reason}) => notify.queueStartsHeld(reason)
 			})
 
 			// The warmup-progress listener stays bound for the lifetime of the
@@ -303,6 +320,12 @@ export function createSystemSlice(set: SetState, get: GetState): SystemSlice {
 			unbindOpenedLinks = bindOpenedLinks(set)
 
 			get().bindExploreView()
+			unbindSettingsChanged?.()
+			unbindSettingsChanged =
+				window.appApi.settings.onChanged?.(next => {
+					if (inFlightSettingsWrites > 0) return
+					set({settings: next})
+				}) ?? null
 			get().bindSiteCooldowns()
 
 			unbindProbeProgress?.()
@@ -349,21 +372,18 @@ export function createSystemSlice(set: SetState, get: GetState): SystemSlice {
 			if (snapshotResult.ok) {
 				set(projectQueueSnapshot(snapshotResult.data))
 			}
-			// warmUp() itself turns its own failures into a `fail` Result rather than
-			// rejecting, but the IPC transport in front of it is not this store's to
-			// trust blindly. A rejection here has nowhere else to land: `initialized`
-			// would never become true, and the startup splash — dismissed only by
-			// `initialized` — would stay up with no error and no way out.
+			// Check transport rejection so startup splash never stays stuck.
 			let warmupDiagnostics: Record<DependencyId, DependencyDiagnostic> | null = null
 			let warmupBlocking: DependencyId[] = []
 			let warmupStopped = false
 			try {
 				const warmUpResult = await warmUpPromise
 				warmupDiagnostics = warmUpResult.ok ? warmUpResult.data.dependencies : null
-				warmupBlocking = warmUpResult.ok ? warmUpResult.data.blockingFailures : []
+				warmupBlocking = warmUpResult.ok ? warmUpResult.data.blockingFailures : ['yt-dlp']
 				warmupStopped = warmUpResult.ok && warmUpResult.data.cancelled
 				if (!warmUpResult.ok) notify.warmupFailed('warm-up failed', warmUpResult.error)
 			} catch (err) {
+				warmupBlocking = ['yt-dlp']
 				notify.warmupFailed('warm-up threw', err)
 			}
 
@@ -667,25 +687,19 @@ export function createSystemSlice(set: SetState, get: GetState): SystemSlice {
 			await applyCommonPatchAsync(get, set, 'analyticsEnabled', {analyticsEnabled: enabled})
 		},
 
-		setActiveDownloadProfile: (ref: DownloadProfileRef) => {
-			const profiles = {...currentProfiles(get().settings), active: ref}
-			return applyProfilesPatchAsync(get, set, 'downloadProfile.active', profiles)
-		},
+		setActiveDownloadProfile: (ref: DownloadProfileRef) =>
+			applyProfilesMutationAsync(get, set, 'downloadProfile.active', current => {
+				const target = allDownloadProfiles(current).find(profile => profile.id === ref.id)
+				const activated = {...current, active: ref}
+				return target && !target.enabled ? setProfileEnabledInPrefs(activated, ref.id, true) : activated
+			}),
 
-		saveDownloadProfile: async (profile: DownloadProfile, activate = true) => {
-			const previous = currentProfiles(get().settings)
-			const profiles = saveDownloadProfileToPrefs(previous, profile, activate)
-			return applyProfilesPatchAsync(get, set, 'downloadProfile.save', profiles)
-		},
+		saveDownloadProfile: async (profile: DownloadProfile, activate = true) => applyProfilesMutationAsync(get, set, 'downloadProfile.save', current => saveDownloadProfileToPrefs(current, profile, activate)),
 
-		removeDownloadProfile: async (id: string) => {
-			const profiles = removeDownloadProfileFromPrefs(currentProfiles(get().settings), id)
-			return applyProfilesPatchAsync(get, set, 'downloadProfile.remove', profiles)
-		},
+		removeDownloadProfile: async (id: string) => applyProfilesMutationAsync(get, set, 'downloadProfile.remove', current => removeDownloadProfileFromPrefs(current, id)),
 
 		setDownloadProfileEnabled: async (id: string, enabled: boolean) => {
-			const profiles = setProfileEnabledInPrefs(currentProfiles(get().settings), id, enabled)
-			await applyProfilesPatchAsync(get, set, 'downloadProfile.enabled', profiles)
+			await applyProfilesMutationAsync(get, set, 'downloadProfile.enabled', current => setProfileEnabledInPrefs(current, id, enabled))
 		},
 
 		// Nothing can start from the clipboard unless the clipboard is being
@@ -698,18 +712,17 @@ export function createSystemSlice(set: SetState, get: GetState): SystemSlice {
 		},
 
 		setPinnedDownloadProfiles: async (pinned: string[]) => {
-			await applyProfilesPatchAsync(get, set, 'downloadProfile.pinned', {...currentProfiles(get().settings), pinned})
+			await applyProfilesMutationAsync(get, set, 'downloadProfile.pinned', current => ({...current, pinned}))
 		},
 
 		// Clearing the order is what restores the default one: built-ins first,
 		// in their own order, then custom profiles.
 		resetDownloadProfileOrder: async () => {
-			await applyProfilesPatchAsync(get, set, 'downloadProfile.order', {...currentProfiles(get().settings), order: []})
+			await applyProfilesMutationAsync(get, set, 'downloadProfile.order', current => ({...current, order: []}))
 		},
 
 		moveDownloadProfile: async (id: string, targetId: string) => {
-			const profiles = moveProfileInPrefs(currentProfiles(get().settings), id, targetId)
-			await applyProfilesPatchAsync(get, set, 'downloadProfile.order', profiles)
+			await applyProfilesMutationAsync(get, set, 'downloadProfile.order', current => moveProfileInPrefs(current, id, targetId))
 		},
 
 		openShareDialog: () => {

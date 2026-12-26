@@ -30,8 +30,10 @@ export function copyProfilePreservingMtime(from: string, to: string): void {
 		// OR-combined); 8+ is failure. A spawn failure reports no numeric status
 		// (robocopy never ran) and must rethrow — an unpopulated directory must
 		// not pose as a prepared profile.
+		// DAT is data, attributes and timestamps. /COPYALL adds the auditing
+		// information, which only an administrator may read.
 		try {
-			execFileSync('robocopy', [from, to, '/E', '/COPYALL', '/NFL', '/NDL', '/NJH', '/NJS'])
+			execFileSync('robocopy', [from, to, '/E', '/COPY:DAT', '/DCOPY:DAT', '/NFL', '/NDL', '/NJH', '/NJS'])
 		} catch (err) {
 			const status = (err as {status?: number}).status
 			if (typeof status !== 'number' || status >= 8) throw err

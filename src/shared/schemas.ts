@@ -380,9 +380,9 @@ export type HotkeyTriggerPayload = z.infer<typeof hotkeyTriggerSchema>
 
 // Registration state, pulled by the settings UI (register() returns false when
 // another app owns the chord).
-export const hotkeyStateSchema = z.object({accelerator: z.string().nullable(), registered: z.boolean()})
+export const hotkeyStateSchema = z.object({accelerator: z.string().nullable(), registered: z.boolean(), waitingForPress: z.boolean().optional()})
 export type HotkeyState = z.infer<typeof hotkeyStateSchema>
-export const hotkeyRegistrationStatusSchema = z.enum(['off', 'pending', 'registered', 'conflict'])
+export const hotkeyRegistrationStatusSchema = z.enum(['off', 'pending', 'registered', 'waiting', 'conflict'])
 export type HotkeyRegistrationStatus = z.infer<typeof hotkeyRegistrationStatusSchema>
 
 export const wizardModeSchema = z.enum(['single', 'playlist', 'bulk'])
@@ -582,7 +582,7 @@ export const statusKeySchema = z.enum(Object.values(STATUS_KEY) as [StatusKey, .
 
 // Zoom bounds — kept here so the schema constraint and the renderer clamp share one source.
 export const ZOOM_MIN = 0.7
-export const ZOOM_MAX = 1.5
+export const ZOOM_MAX = 2
 export const ZOOM_STEP = 0.05
 
 // Permissive http(s) URL schema. Multi-site support means we can't pre-filter

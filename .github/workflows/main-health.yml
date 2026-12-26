@@ -14,7 +14,7 @@ name: Main Health
 # contract"; tests/scripts/main-health.test.ts holds them together.
 on:
   workflow_run:
-    workflows: [CI, FFmpeg Remux Matrix, E2E Fixtures, E2E Cold Start, Windows Installer, Dev Smoke]
+    workflows: [CI, FFmpeg Remux Matrix, E2E Fixtures, E2E Cold Start, Windows Installer, Dev Smoke, Android CI]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -47,10 +47,10 @@ jobs:
       issues: write
     steps:
       # workflow_run checks out the default branch, never the triggering commit.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       # No `bun install`: the script imports only node: built-ins, so a push that

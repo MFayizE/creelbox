@@ -176,6 +176,14 @@ export function App(): ReactNode {
 
 	const colorScheme = useDocumentColorScheme(uiTheme)
 	useNativeMenuActions(setFeedbackDialogOpen)
+	// Apply interface size on the document root so portaled dialogs, menus,
+	// tooltips, and toasts scale alongside the main workspace (M-112).
+	useEffect(() => {
+		document.documentElement.style.zoom = uiZoom === 1 ? '' : String(uiZoom)
+		return () => {
+			document.documentElement.style.zoom = ''
+		}
+	}, [uiZoom])
 	// Gated exactly as the footer's feedback button was: with no form to send to,
 	// there is nothing for the nudge to ask.
 	const nudgeReady = useFeedbackNudge()
@@ -183,15 +191,17 @@ export function App(): ReactNode {
 
 	if (UiKit && isUiKitStage()) return <UiKitStage kit={UiKit} />
 
+	const zoomedRootStyle = uiZoom === 1 ? undefined : {width: `${100 / uiZoom}vw`, height: `${100 / uiZoom}vh`}
+
 	return (
 		<TooltipProvider>
-			<div className="relative flex flex-col h-screen w-screen overflow-hidden" data-testid="app-root">
+			<div className="relative flex flex-col h-screen w-screen overflow-hidden" style={zoomedRootStyle} data-testid="app-root">
 				<TitleBar />
 
 				{update.info && <UpdateBanner info={update.info} installing={update.installing} installError={update.error} progress={update.progress} onInstall={update.install} onDownload={update.download} onDismiss={update.dismiss} />}
 
-				<div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-testid="app-content">
-					<div className="flex min-h-0 flex-1 flex-col overflow-hidden" style={{zoom: uiZoom}} data-testid="ui-zoom">
+				<div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-testid="app-content" inert={!startupReady || undefined}>
+					<div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-testid="ui-zoom">
 						<AppShell showNudge={showNudge}>
 							<WizardPanel />
 						</AppShell>

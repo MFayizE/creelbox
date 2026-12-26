@@ -59,7 +59,7 @@ describe('provisionProfile', () => {
 
 		copyProfilePreservingMtime(from, to)
 
-		const copied = fs.statSync(path.join(to, 'marker.txt'))
-		expect(Math.abs(copied.mtime.getTime() - past.getTime())).toBeLessThan(2000)
+		// Exactly: ProbeVerdictCache compares the whole mtimeMs.
+		expect(fs.statSync(path.join(to, 'marker.txt')).mtimeMs).toBe(fs.statSync(file).mtimeMs)
 	})
 })

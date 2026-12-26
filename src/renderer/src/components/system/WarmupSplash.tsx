@@ -156,8 +156,31 @@ function SplashStatus({progress, firstCheck}: {progress: WarmupProgressSummary; 
 
 function SplashRepair({diagnostics, blocking}: {diagnostics: Props['warmupDiagnostics']; blocking: DependencyId[]}): JSX.Element {
 	const {t} = useTranslation()
+	const repairWarmup = useAppStore(state => state.repairWarmup)
+	const openSettings = useAppStore(state => state.openSettings)
+	const setSplashDismissed = useAppStore(state => state.setSplashDismissed)
 	if (diagnostics) return <RepairPanel diagnostics={diagnostics} blocking={blocking} />
-	return <p className="splash-name">{t('splash.warmupFailedNoDiag')}</p>
+	return (
+		<div className="flex flex-col items-center gap-3">
+			<p className="splash-name">{t('splash.warmupFailedNoDiag')}</p>
+			<div className="flex flex-wrap items-center justify-center gap-2">
+				<Button type="button" variant="glow" size="sm" onClick={() => void repairWarmup()}>
+					{t('splash.warmupTryAgain')}
+				</Button>
+				<Button
+					type="button"
+					variant="outline"
+					size="sm"
+					onClick={() => {
+						openSettings()
+						setSplashDismissed(true)
+					}}
+				>
+					{t('splash.warmupOpenSettings')}
+				</Button>
+			</div>
+		</div>
+	)
 }
 
 const SHOWN_STYLE = {opacity: 1, pointerEvents: 'auto'} satisfies CSSProperties

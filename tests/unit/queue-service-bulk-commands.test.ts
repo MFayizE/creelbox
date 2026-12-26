@@ -7,7 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {ok} from '@shared/result.js'
 import type {QueueItem} from '@shared/types.js'
 import {makeItem} from '../shared/fixtures.js'
@@ -23,8 +23,11 @@ class FakeDownloadService extends EventEmitter {
 	setMaxConcurrent = vi.fn()
 }
 
-function fakeStore(): QueueStore {
-	return {load: vi.fn().mockResolvedValue(ok({items: [], schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+function fakeStore() {
+	const store = createFakeQueueStore()
+	vi.spyOn(store, 'load')
+	vi.spyOn(store, 'save')
+	return store
 }
 
 function makeService() {
@@ -80,12 +83,48 @@ describe('QueueService — bulk commands', () => {
 		// Never resolves: keeps the auto-spawn from committing `started` mid-assertion.
 		ds.start.mockReturnValue(new Promise(() => undefined))
 		qs.add([makeItem({id: 'p1', status: 'probing', job: UNRESOLVED, probeMode: 'video'})])
+		await qs.flushSaves()
 		vi.mocked(store.save).mockClear()
 
 		const result = await qs.replaceProbing('p1', [makeItem({id: 'r1', status: 'pending', job: REAL_JOB})])
+		await qs.flushSaves()
 
 		expect(result.ok).toBe(true)
 		expect(qs.snapshot().map(item => item.id)).toEqual(['r1'])
 		expect(store.save).toHaveBeenCalledTimes(1)
+	})
+
+	it('clearCompleted removes done rows only and clearFailedAndCancelled removes error and cancelled rows only', async () => {
+		const {qs} = makeService()
+		qs.add([makeItem({id: 'd1', status: 'done'}), makeItem({id: 'e1', status: 'error'}), makeItem({id: 'c1', status: 'cancelled'}), makeItem({id: 'p1', status: 'paused-held'})])
+
+		const doneRes = await qs.clearCompleted()
+		expect(doneRes.ok).toBe(true)
+		expect(qs.snapshot().map(item => item.id)).toEqual(['e1', 'c1', 'p1'])
+
+		const failRes = await qs.clearFailedAndCancelled()
+		expect(failRes.ok).toBe(true)
+		expect(qs.snapshot().map(item => item.id)).toEqual(['p1'])
+	})
+
+	it('retry refuses retrying when another live row with the same URL exists', async () => {
+		const {qs} = makeService()
+		const url = 'https://youtube.com/watch?v=dup-live'
+		qs.add([makeItem({id: 'failed-1', url, status: 'error', job: REAL_JOB}), makeItem({id: 'live-1', url, status: 'paused-held', job: REAL_JOB})])
+
+		const result = await qs.retry('failed-1')
+		expect(result.ok).toBe(false)
+		if (!result.ok) expect(result.error.code).toBe('conflict')
+	})
+
+	it('clearFailedAndCancelled skips a row that transitioned out of clearable status', async () => {
+		const {qs} = makeService()
+		qs.add([makeItem({id: 'race-1', status: 'error', job: REAL_JOB}), makeItem({id: 'keep-1', status: 'done', job: REAL_JOB})])
+		// Row retries before clear executes
+		const retried = await qs.retry('race-1')
+		expect(retried.ok).toBe(true)
+		const res = await qs.clearFailedAndCancelled()
+		expect(res.ok).toBe(true)
+		expect(qs.snapshot().some(item => item.id === 'race-1')).toBe(true)
 	})
 })

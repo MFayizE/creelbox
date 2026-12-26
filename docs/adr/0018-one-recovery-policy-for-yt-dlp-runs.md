@@ -1,6 +1,6 @@
 # One recovery policy for yt-dlp runs
 
-Status: proposed, 2026-10-19. The implementation plan and field evidence are maintainer-only.
+Status: closed — shared sign-in decision only, 2026-12-25 (`OD-040` default (a)). The implementation plan and field evidence are maintainer-only.
 
 Five places decide independently what to do when a yt-dlp run fails or comes back
 limited: the token ladder, the probe's timeout and degradation retries, the media

@@ -41,7 +41,7 @@ function probeLimitHint(progress: ProbeProgressEvent | null, limit: number, t: T
 
 function PlaylistProbeLoadingStatus({loadingLabel, phaseLabel, progressLabel, progressValue, limitHint}: {loadingLabel: string; phaseLabel: string | null; progressLabel: string | null; progressValue: number | null; limitHint: string | null}): ReactNode {
 	return (
-		<div className="rounded-md border border-border-strong bg-card/40 px-3 py-2.5 text-sm" data-testid="playlist-probe-loading" aria-live="polite">
+		<div className="rounded-md border border-border-strong bg-card/40 px-3 py-2.5 text-sm" data-testid="playlist-probe-loading">
 			<div className="flex items-center justify-between gap-3">
 				<div className="flex min-w-0 items-center gap-3">
 					<IconTile size="sm">
@@ -49,7 +49,11 @@ function PlaylistProbeLoadingStatus({loadingLabel, phaseLabel, progressLabel, pr
 					</IconTile>
 					<div className="min-w-0">
 						<p className="truncate font-medium text-foreground">{loadingLabel}</p>
-						{phaseLabel ? <p className="truncate text-xs text-muted-foreground">{phaseLabel}</p> : null}
+						{phaseLabel ? (
+							<p aria-live="polite" className="truncate text-xs text-muted-foreground">
+								{phaseLabel}
+							</p>
+						) : null}
 					</div>
 				</div>
 				{progressLabel ? (

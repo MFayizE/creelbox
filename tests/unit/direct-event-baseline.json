@@ -1,0 +1,21 @@
+{
+	"app.test.tsx": 4,
+	"download-connections-setting.test.tsx": 10,
+	"download-profile-editor.test.tsx": 3,
+	"download-profiles-home.test.tsx": 3,
+	"explore-address-bar.test.tsx": 6,
+	"explore-tab.test.tsx": 3,
+	"home-screen-i18n.test.tsx": 1,
+	"playlist-probe-limit-selector.test.tsx": 2,
+	"playlist-scope-control.test.tsx": 6,
+	"profile-editor-i18n.test.tsx": 1,
+	"queue-manager-tab.test.tsx": 7,
+	"queue-top-actions.test.tsx": 3,
+	"settings-draft-and-profile-use.test.tsx": 2,
+	"step-playlist-profiles.test.tsx": 2,
+	"url-stream-deck.test.tsx": 1,
+	"wizard-clipboard-autofill.test.tsx": 5,
+	"wizard-cookies-config.test.tsx": 7,
+	"wizard-subtitles.test.tsx": 2,
+	"wizard-video-part.test.tsx": 1
+}

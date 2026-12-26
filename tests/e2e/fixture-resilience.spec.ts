@@ -184,9 +184,9 @@ test('Electron split media failure preserves temp artifacts and retries from res
 			.telemetry()
 			.requests.filter(request => isMediaRequestFor(videoId, request))
 			.filter(request => request.method === 'GET')
-		expect(mediaGets.filter(request => request.formatId === '137' && request.status === 200)).toHaveLength(1)
+		expect(mediaGets.filter(request => request.formatId === '137' && (request.status === 200 || request.status === 206))).toHaveLength(1)
 		expect(mediaGets.some(request => request.formatId === '140' && request.status === 599)).toBe(true)
-		expect(mediaGets.some(request => request.formatId === '140' && request.status === 200)).toBe(true)
+		expect(mediaGets.some(request => request.formatId === '140' && (request.status === 200 || request.status === 206))).toBe(true)
 	})
 })
 
@@ -234,7 +234,7 @@ test('Electron quick download flags a download YouTube limited below the profile
 		await expect(queue.cardByTitle('Fixture Video 9').getByTestId('queue-quality-warning')).toHaveCount(0)
 
 		files.expectMp4Count(2)
-		const mediaFormats = (videoId: string): string[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && request.status === 200 ? [request.formatId] : []))
+		const mediaFormats = (videoId: string): string[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206) ? [request.formatId] : []))
 		expect(mediaFormats(SABR_LIMITED_VIDEO_ID)).toEqual(['18'])
 		expect(mediaFormats(controlId)).toEqual(['22'])
 	})
@@ -268,7 +268,7 @@ test('Electron quick download retries a cookie-limited download without cookies 
 				}
 				// One entry per yt-dlp extraction: the probe, then any download that re-extracts.
 				const extractionsSignedIn = (videoId: string): boolean[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'probe-start' && request.videoId === videoId ? [request.signedIn] : []))
-				const completedFormats = (videoId: string): string[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && request.status === 200 ? [request.formatId] : []))
+				const completedFormats = (videoId: string): string[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206) ? [request.formatId] : []))
 
 				// The probe (with cookies) finds 720p withheld, so the download skips the
 				// signed-in run and fetches without cookies, getting 720p and no notice.
@@ -308,6 +308,7 @@ test('Electron paused active fixture download resumes after app relaunch', async
 		await queue.action('Fixture Video 7', 'pause')
 		await queue.expectStatus('Fixture Video 7', 'paused-active', 60_000)
 
+		const requestsBeforeRelaunch = fixtureServer.telemetry().requests.length
 		const relaunched = await relaunch()
 		await relaunched.queue.open()
 		await relaunched.queue.expectStatus('Fixture Video 7', 'paused-active', 60_000)
@@ -315,6 +316,37 @@ test('Electron paused active fixture download resumes after app relaunch', async
 		await relaunched.queue.action('Fixture Video 7', 'resume')
 		await relaunched.queue.expectStatus('Fixture Video 7', 'done', 120_000)
 
+		const resumedMedia = fixtureServer
+			.telemetry()
+			.requests.slice(requestsBeforeRelaunch)
+			.filter((req): req is Extract<typeof req, {kind: 'media'}> => req.kind === 'media' && req.videoId === videoId && req.method === 'GET')
+		expect(resumedMedia.some(req => req.status === 206 && req.rangeStart > 0)).toBe(true)
+
+		files.expectMp4Count(1)
+	})
+})
+
+test('Electron hard-killed mid-transfer recovers on relaunch and resumes from partial bytes', async () => {
+	test.setTimeout(180_000)
+	const videoId = FIXTURE_VIDEO_IDS[9]
+
+	await withFixtureProductApp({behavior: {mediaSlowIds: [videoId]}, userDataPrefix: 'creelbox-fixture-crash-user-', outputPrefix: 'creelbox-fixture-crash-out-'}, async ({page, fixtureServer, queue, files, relaunch}) => {
+		await prepareSingleReview(page, videoId)
+		await page.locator('[data-testid="btn-download"]').click()
+		await queue.expectStatus('Fixture Video 10', 'running', 60_000)
+		await expect.poll(() => fixtureServer.telemetry().requests.some(req => req.kind === 'media' && req.videoId === videoId && req.method === 'GET'), {timeout: 30_000}).toBe(true)
+
+		const requestsBeforeKill = fixtureServer.telemetry().requests.length
+		const relaunched = await relaunch({hardKill: true})
+		await relaunched.queue.open()
+		fixtureServer.releaseSlowMedia(videoId)
+		await relaunched.queue.expectStatus('Fixture Video 10', 'done', 120_000)
+
+		const resumedMedia = fixtureServer
+			.telemetry()
+			.requests.slice(requestsBeforeKill)
+			.filter((req): req is Extract<typeof req, {kind: 'media'}> => req.kind === 'media' && req.videoId === videoId && req.method === 'GET')
+		expect(resumedMedia.some(req => req.status === 206 && req.rangeStart > 0)).toBe(true)
 		files.expectMp4Count(1)
 	})
 })

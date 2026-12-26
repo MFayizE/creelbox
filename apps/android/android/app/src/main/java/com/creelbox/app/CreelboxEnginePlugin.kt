@@ -10,15 +10,17 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.PowerManager
+import android.os.StatFs
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Log
-import android.webkit.CookieManager
 import androidx.activity.result.ActivityResult
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -52,7 +54,10 @@ import java.util.concurrent.ThreadFactory
 
 @CapacitorPlugin(
     name = "CreelboxEngine",
-    permissions = [Permission(alias = "storage", strings = [Manifest.permission.WRITE_EXTERNAL_STORAGE])]
+    permissions = [
+        Permission(alias = "storage", strings = [Manifest.permission.WRITE_EXTERNAL_STORAGE]),
+        Permission(alias = "notifications", strings = [Manifest.permission.POST_NOTIFICATIONS])
+    ]
 )
 class CreelboxEnginePlugin : Plugin() {
 
@@ -109,22 +114,17 @@ class CreelboxEnginePlugin : Plugin() {
             call.resolve(JSObject().apply { put("granted", true) })
             return
         }
-        val granted = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
-        if (granted) {
+        if (getPermissionState("notifications") == PermissionState.GRANTED) {
             call.resolve(JSObject().apply { put("granted", true) })
             return
         }
-        activity.runOnUiThread {
-            ActivityCompat.requestPermissions(
-                activity,
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                REQ_POST_NOTIFICATIONS
-            )
-            call.resolve(JSObject().apply { put("granted", false); put("requested", true) })
-        }
+        requestPermissionForAlias("notifications", call, "notificationsCallback")
+    }
+
+    @PermissionCallback
+    private fun notificationsCallback(call: PluginCall) {
+        val granted = getPermissionState("notifications") == PermissionState.GRANTED
+        call.resolve(JSObject().apply { put("granted", granted) })
     }
 
     // Android 10 and later save to Downloads through MediaStore, which needs no permission.
@@ -240,7 +240,7 @@ class CreelboxEnginePlugin : Plugin() {
             } catch (e: NotDownloaded) {
                 call.resolve(JSObject().apply { put("json", e.result.toString()) })
             } catch (e: Exception) {
-                Log.e(TAG, "probe failed for $url", e)
+                Log.e(TAG, "probe failed for ${UpdateCheck.hostOnly(url)}", e)
                 call.reject("Probe failed: ${e.message}", e)
             }
         }
@@ -293,10 +293,45 @@ class CreelboxEnginePlugin : Plugin() {
             return
         }
 
-        executor.execute {
+        val wifiOnly = call.getBoolean("wifiOnly", false) ?: false
+        downloadExecutor.execute {
             val stagingDir = stagingDirOf(jobId)
             val stopped = { session.haltOf(runId) != null }
             var result = failure("download", "Download failed")
+            var saveFailed = false
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            val networkCallback = if (wifiOnly && cm != null) {
+                object : ConnectivityManager.NetworkCallback() {
+                    private fun checkActive() {
+                        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+                        val connected = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                        val metered = cm.isActiveNetworkMetered
+                        if (NetworkPolicy.shouldStopForNetwork(wifiOnly, connected, metered)) {
+                            session.halt(runId, Halt.PAUSE)
+                            cancelInEngine(runId)
+                        }
+                    }
+
+                    override fun onLost(network: Network) = checkActive()
+                    override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) = checkActive()
+                }.also { cb ->
+                    try {
+                        cm.registerDefaultNetworkCallback(cb)
+                    } catch (_: Exception) {
+                    }
+                }
+            } else {
+                null
+            }
+            val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Creelbox:Download:$jobId")
+                ?.apply {
+                    setReferenceCounted(false)
+                    try {
+                        acquire(WAKE_LOCK_TIMEOUT_MS)
+                    } catch (_: Exception) {
+                    }
+                }
             CreelboxDownloadService.startOrUpdate(
                 context,
                 displayTitle,
@@ -308,6 +343,11 @@ class CreelboxEnginePlugin : Plugin() {
             try {
                 if (stopped()) throw MergeStopped()
                 stagingDir.mkdirs()
+
+                val preCheck = FreeSpace.checkPreDownloadSpace(stagingDir, availableBytes(context.filesDir), expectedBytes = null)
+                if (!preCheck.ok) {
+                    throw NotDownloaded(failure(FreeSpace.LOW_STORAGE_CODE, FreeSpace.LOW_STORAGE_MESSAGE))
+                }
 
                 val progressCallback = object : ProgressBridge {
                     override fun onProgress(payloadJson: String) {
@@ -387,16 +427,38 @@ class CreelboxEnginePlugin : Plugin() {
 
                 if (stopped()) throw MergeStopped()
                 val fileSize = finalStagedFile.length()
-                val saved = saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
-
-                // Copy any soft phase-2 sidecar subtitle files alongside the media
-                val savedSubCount = copySubtitleSidecars(json.optJSONArray("subtitleFiles"), subfolder, treeUri)
-                CreelboxDownloadService.notifyFinished(context, displayTitle, saved.second)
+                val saveCheck = FreeSpace.checkPreSaveSpace(targetAvailableBytes(treeUri), fileSize)
+                if (!saveCheck.ok) {
+                    throw NotDownloaded(failure(FreeSpace.LOW_STORAGE_CODE, FreeSpace.LOW_STORAGE_MESSAGE))
+                }
+                var savedOutcome: SaveOutcome? = null
+                var savedSubCount = 0
+                var stagingReadyForCleanup = false
+                try {
+                    FinishOrder.run(
+                        saveMedia = {
+                            savedOutcome = saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
+                        },
+                        saveSubtitles = {
+                            // Copy any soft phase-2 sidecar subtitle files alongside the media
+                            savedSubCount = copySubtitleSidecars(json.optJSONArray("subtitleFiles"), subfolder, treeUri)
+                        },
+                        cleanupStaging = {
+                            stagingReadyForCleanup = true
+                        }
+                    )
+                } catch (e: Exception) {
+                    if (savedOutcome == null) saveFailed = true
+                    throw e
+                }
+                val saved = savedOutcome ?: error("saveOutputFile did not produce an outcome")
+                CreelboxDownloadService.notifyFinished(context, displayTitle, saved.displayPath)
 
                 result = JSObject().apply {
                     put("ok", true)
-                    put("savedUri", saved.first)
-                    put("savedPath", saved.second)
+                    put("savedUri", saved.uri)
+                    put("savedPath", saved.displayPath)
+                    put("fellBack", saved.fellBack)
                     put("filename", filename)
                     put("title", json.optString("title", displayTitle))
                     put("thumbnail", json.optString("thumbnail", ""))
@@ -424,7 +486,18 @@ class CreelboxEnginePlugin : Plugin() {
                     Log.w(TAG, "Could not store the result of $jobId")
                 }
                 session.end(jobId) { halt ->
-                    if (!failed || halt?.keepsPartial != true) stagingDir.deleteRecursively()
+                    val keep = saveFailed || (failed && (halt?.keepsPartial == true || (halt == null && FreeSpace.keepsPartialOnFailure(result.optString("code"), result.optString("message")))))
+                    if (!keep) FreeSpace.deleteStagingDir(stagingRoot(), jobId)
+                }
+                if (networkCallback != null && cm != null) {
+                    try {
+                        cm.unregisterNetworkCallback(networkCallback)
+                    } catch (_: Exception) {
+                    }
+                }
+                try {
+                    if (wakeLock?.isHeld == true) wakeLock.release()
+                } catch (_: Exception) {
                 }
                 CreelboxDownloadService.stopIfIdle()
                 // Last: the same job may start again at once.
@@ -434,7 +507,20 @@ class CreelboxEnginePlugin : Plugin() {
         }
     }
 
-    private fun stagingDirOf(jobId: String) = File(File(context.filesDir, "staging"), DownloadSession.folderOf(jobId))
+    private fun stagingRoot() = File(context.filesDir, "staging")
+
+    private fun stagingDirOf(jobId: String) = File(stagingRoot(), DownloadSession.folderOf(jobId))
+
+    private fun availableBytes(dir: File): Long? = try {
+        StatFs(dir.absolutePath).availableBytes
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun targetAvailableBytes(treeUri: String?): Long? {
+        if (treeUri != null) return null
+        return availableBytes(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS))
+    }
 
     /** The engine's answer when there is no result. */
     private class NotDownloaded(val result: JSObject) : Exception()
@@ -444,10 +530,13 @@ class CreelboxEnginePlugin : Plugin() {
         if (!answer.optBoolean("needsMux", false)) return File(answer.getString("filePath"))
         val isWebm = answer.optBoolean("isWebm", false)
         val merged = File(stagingDir, if (isWebm) "merged.webm" else "merged.mp4")
+        val videoFile = File(answer.getString("videoPath"))
+        val audioFile = File(answer.getString("audioPath"))
         val t0 = System.currentTimeMillis()
         CreelboxDownloadService.startOrUpdate(context, displayTitle, "Merging HD video & audio…", 99, indeterminate = true)
-        AndroidMediaMuxer.mux(File(answer.getString("videoPath")), File(answer.getString("audioPath")), merged, isWebm, isCancelled)
+        AndroidMediaMuxer.mux(videoFile, audioFile, merged, isWebm, isCancelled)
         Log.i(TAG, "Muxed ${answer.optInt("height")}p (${answer.optString("filename")}) in ${System.currentTimeMillis() - t0}ms")
+        FreeSpace.deleteMuxInputsAfterSuccess(stagingDir, videoFile, audioFile, merged)
         return merged
     }
 
@@ -508,7 +597,7 @@ class CreelboxEnginePlugin : Plugin() {
         session.halt(runId, if (keepPartial) Halt.PAUSE else Halt.CANCEL)
         cancelInEngine(runId) {
             // A paused run has ended and left its files. One that still goes on clears them itself.
-            if (!keepPartial) stagingDirOf(jobId).let { dir -> session.whenIdle(dir.name) { dir.deleteRecursively() } }
+            if (!keepPartial) stagingDirOf(jobId).let { dir -> session.whenIdle(dir.name) { FreeSpace.deleteStagingDir(stagingRoot(), jobId) } }
             call.resolve()
         }
     }
@@ -645,7 +734,9 @@ class CreelboxEnginePlugin : Plugin() {
         activity.runOnUiThread {
             try {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                val clip = cm?.primaryClip
+                val desc = cm?.primaryClipDescription
+                val mayHaveText = desc == null || desc.hasMimeType("text/*")
+                val clip = if (mayHaveText) cm?.primaryClip else null
                 val text = if (clip != null && clip.itemCount > 0) {
                     clip.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
                 } else {
@@ -713,6 +804,25 @@ class CreelboxEnginePlugin : Plugin() {
     }
 
     @PluginMethod
+    fun pruneOrphanStaging(call: PluginCall) {
+        val idsArray = call.getArray("activeJobIds")
+        if (idsArray == null) {
+            call.resolve(JSObject().apply { put("removed", 0) })
+            return
+        }
+        val keep = buildSet {
+            for (i in 0 until idsArray.length()) {
+                val id = idsArray.optString(i, "")
+                if (id.isNotBlank()) add(id)
+            }
+        }
+        executor.execute {
+            val removed = tempCache().pruneOrphans(keep)
+            call.resolve(JSObject().apply { put("removed", removed) })
+        }
+    }
+
+    @PluginMethod
     fun getDeviceAbi(call: PluginCall) {
         val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a"
         call.resolve(JSObject().apply { put("abi", abi) })
@@ -721,10 +831,10 @@ class CreelboxEnginePlugin : Plugin() {
     @PluginMethod
     fun installApkFromUrl(call: PluginCall) {
         val urlString = call.getString("url")?.trim()
-        if (urlString.isNullOrEmpty() || !urlString.startsWith("https://")) {
+        if (urlString.isNullOrEmpty() || !UpdateCheck.isAllowedUpdateUrl(urlString)) {
             call.resolve(JSObject().apply {
                 put("ok", false)
-                put("message", "A valid HTTPS APK URL is required")
+                put("message", "Only HTTPS GitHub release URLs are allowed for updates")
             })
             return
         }
@@ -749,31 +859,56 @@ class CreelboxEnginePlugin : Plugin() {
             return
         }
 
+        val initialUrl = urlString
         executor.execute {
-            val apkFile = File(context.cacheDir, "creelbox-update.apk")
+            val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+            val apkFile = File(updatesDir, "creelbox-update.apk")
             try {
-                val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 30_000
-                    instanceFollowRedirects = true
+                var currentUrl: String = initialUrl
+                var conn: HttpURLConnection? = null
+                for (hop in 0 until 5) {
+                    if (!UpdateCheck.isAllowedUpdateUrl(currentUrl)) {
+                        throw SecurityException("Update redirect to disallowed host rejected")
+                    }
+                    val attempt = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15_000
+                        readTimeout = 30_000
+                        instanceFollowRedirects = false
+                    }
+                    attempt.connect()
+                    val code = attempt.responseCode
+                    if (code in 300..399) {
+                        val nextLocation = attempt.getHeaderField("Location") ?: throw IllegalStateException("Redirect missing Location")
+                        attempt.disconnect()
+                        currentUrl = URL(URL(currentUrl), nextLocation).toString()
+                        continue
+                    }
+                    conn = attempt
+                    break
                 }
-                conn.connect()
-                if (conn.responseCode !in 200..299) {
-                    throw IllegalStateException("HTTP ${conn.responseCode} downloading update")
+                val activeConn = conn ?: throw IllegalStateException("Too many redirects downloading update")
+                if (activeConn.responseCode !in 200..299) {
+                    throw IllegalStateException("HTTP ${activeConn.responseCode} downloading update")
                 }
-                val total = conn.contentLengthLong
+                val total = activeConn.contentLengthLong
+                if (total > UpdateCheck.MAX_APK_BYTES) {
+                    throw SecurityException("Update APK exceeds maximum allowed size")
+                }
                 var downloaded = 0L
                 val startMs = System.currentTimeMillis()
                 var lastEmit = 0L
 
-                conn.inputStream.use { input ->
+                activeConn.inputStream.use { input ->
                     FileOutputStream(apkFile).use { output ->
                         val buf = ByteArray(64 * 1024)
                         while (true) {
                             val read = input.read(buf)
                             if (read <= 0) break
-                            output.write(buf, 0, read)
                             downloaded += read
+                            if (downloaded > UpdateCheck.MAX_APK_BYTES) {
+                                throw SecurityException("Update APK exceeds maximum allowed size")
+                            }
+                            output.write(buf, 0, read)
                             val now = System.currentTimeMillis()
                             if (now - lastEmit >= 200L) {
                                 lastEmit = now
@@ -790,7 +925,31 @@ class CreelboxEnginePlugin : Plugin() {
                         }
                     }
                 }
-                conn.disconnect()
+                activeConn.disconnect()
+
+                val pm = context.packageManager
+                @Suppress("DEPRECATION")
+                val pkgFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+                val installedInfo = pm.getPackageInfo(context.packageName, pkgFlags)
+                val archiveInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, pkgFlags)
+                    ?: throw SecurityException("Downloaded file is not a valid APK")
+                val installedVer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) installedInfo.longVersionCode else @Suppress("DEPRECATION") installedInfo.versionCode.toLong()
+                val archiveVer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) archiveInfo.longVersionCode else @Suppress("DEPRECATION") archiveInfo.versionCode.toLong()
+                fun signerSet(info: android.content.pm.PackageInfo): Set<String> {
+                    val sigs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        info.signingInfo?.apkContentsSigners
+                    } else {
+                        @Suppress("DEPRECATION")
+                        info.signatures
+                    } ?: return emptySet()
+                    return sigs.map { sig ->
+                        java.security.MessageDigest.getInstance("SHA-256").digest(sig.toByteArray())
+                            .joinToString(":") { b -> "%02X".format(b) }
+                    }.toSet()
+                }
+                if (!UpdateCheck.isAcceptableApkInfo(context.packageName, archiveInfo.packageName, installedVer, archiveVer, signerSet(installedInfo), signerSet(archiveInfo))) {
+                    throw SecurityException("Update APK failed package, version, or signature verification")
+                }
 
                 val contentUri = shareableUri(apkFile)
                 activity.runOnUiThread {
@@ -842,7 +1001,7 @@ class CreelboxEnginePlugin : Plugin() {
                     appendLine("--- Recent Logs ---")
                     appendLine(logcatLines)
                 }
-                tempFile.writeText(report)
+                tempFile.writeText(UpdateCheck.redactDiagnosticText(report))
                 val saved = copyToPublicDownloads(tempFile, filename, "text/plain", "Creelbox")
                 call.resolve(JSObject().apply {
                     put("ok", true)
@@ -889,22 +1048,27 @@ class CreelboxEnginePlugin : Plugin() {
 
     private fun shareableUri(file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
+    private data class SaveOutcome(val uri: String, val displayPath: String, val fellBack: Boolean)
+
     private fun saveOutputFile(
         source: File,
         filename: String,
         mimeType: String,
         subfolder: String,
         treeUri: String?
-    ): Pair<String, String> {
+    ): SaveOutcome {
         return if (treeUri != null) {
             try {
-                copyToSafFolder(source, filename, mimeType, Uri.parse(treeUri), subfolder)
+                val (uri, displayPath) = copyToSafFolder(source, filename, mimeType, Uri.parse(treeUri), subfolder)
+                SaveOutcome(uri, displayPath, fellBack = false)
             } catch (e: Exception) {
                 Log.w(TAG, "SAF write failed for $treeUri, falling back to Downloads/Creelbox", e)
-                copyToPublicDownloads(source, filename, mimeType, subfolder)
+                val (uri, displayPath) = copyToPublicDownloads(source, filename, mimeType, subfolder)
+                SaveOutcome(uri, displayPath, fellBack = true)
             }
         } else {
-            copyToPublicDownloads(source, filename, mimeType, subfolder)
+            val (uri, displayPath) = copyToPublicDownloads(source, filename, mimeType, subfolder)
+            SaveOutcome(uri, displayPath, fellBack = false)
         }
     }
 
@@ -946,7 +1110,7 @@ class CreelboxEnginePlugin : Plugin() {
         val imported = cookieFile?.let { CookieFiles.imported(it, importedCookies()) }?.readText()
         // yt-dlp says what is wrong with a file that is no cookie file.
         val text = if (imported != null && !SiteCookies.isReadable(imported)) imported
-        else SiteCookies.forUrl(url, imported) { CookieManager.getInstance().getCookie(it) }
+        else SiteCookies.forUrl(url, imported) { ExploreProfile.cookieManager().getCookie(it) }
         return cookieFiles(context).use(text, block)
     }
 
@@ -957,19 +1121,30 @@ class CreelboxEnginePlugin : Plugin() {
         treeUri: Uri,
         subfolder: String
     ): Pair<String, String> {
+        val resolvedMime = SaveTarget.mimeTypeFor(filename, mimeType)
         val rootDoc = DocumentFile.fromTreeUri(context, treeUri)
             ?: throw IllegalStateException("Selected SAF folder is no longer accessible")
         val folder = if (subfolder.isEmpty()) rootDoc
-        else rootDoc.findFile(subfolder)?.takeIf { it.isDirectory } ?: rootDoc.createDirectory(subfolder)
-            ?: throw IllegalStateException("Could not create the folder $subfolder in the selected folder")
-        val targetDoc = folder.createFile(mimeType, filename)
+        else {
+            val existingDirs = rootDoc.listFiles().filter { it.isDirectory }
+            val matchedName = SaveTarget.matchFolderName(existingDirs.mapNotNull { it.name }, subfolder)
+            matchedName?.let { name -> existingDirs.firstOrNull { it.name == name } }
+                ?: rootDoc.createDirectory(subfolder)
+                ?: throw IllegalStateException("Could not create the folder $subfolder in the selected folder")
+        }
+        val targetDoc = folder.createFile(resolvedMime, filename)
             ?: throw IllegalStateException("Could not create $filename in selected folder")
-        val out = context.contentResolver.openOutputStream(targetDoc.uri)
-            ?: throw IllegalStateException("Could not open SAF output stream")
-        out.use { stream ->
-            FileInputStream(source).use { input ->
-                input.copyTo(stream, bufferSize = 64 * 1024)
+        try {
+            val out = context.contentResolver.openOutputStream(targetDoc.uri)
+                ?: throw IllegalStateException("Could not open SAF output stream")
+            out.use { stream ->
+                FileInputStream(source).use { input ->
+                    input.copyTo(stream, bufferSize = 64 * 1024)
+                }
             }
+        } catch (e: Exception) {
+            targetDoc.delete()
+            throw e
         }
         val shown = listOf(rootDoc.name?.takeIf { it.isNotBlank() } ?: "Selected Folder", subfolder, filename)
         return targetDoc.uri.toString() to shown.filter { it.isNotEmpty() }.joinToString("/")
@@ -981,13 +1156,14 @@ class CreelboxEnginePlugin : Plugin() {
         mimeType: String,
         subfolder: String
     ): Pair<String, String> {
+        val resolvedMime = SaveTarget.mimeTypeFor(filename, mimeType)
         val creelboxFolder = if (subfolder.isEmpty()) "Creelbox" else "Creelbox/$subfolder"
         val relPath = "${Environment.DIRECTORY_DOWNLOADS}/$creelboxFolder"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, filename)
-                put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                put(MediaStore.Downloads.MIME_TYPE, resolvedMime)
                 put(MediaStore.Downloads.RELATIVE_PATH, relPath)
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
@@ -1015,14 +1191,10 @@ class CreelboxEnginePlugin : Plugin() {
             if (!canSaveToDownloads()) throw IllegalStateException(STORAGE_REFUSED)
             val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), creelboxFolder)
             dir.mkdirs()
-            val target = File(dir, filename)
-            FileInputStream(source).use { input ->
-                FileOutputStream(target).use { output ->
-                    input.copyTo(output, bufferSize = 64 * 1024)
-                }
-            }
+            val target = SaveTarget.uniqueFile(dir, filename)
+            SaveTarget.copyFileSafely(source, target)
             // Nothing else tells the gallery and file apps about a file written directly.
-            MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mimeType), null)
+            MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(resolvedMime), null)
             return shareableUri(target).toString() to target.absolutePath
         }
     }
@@ -1036,7 +1208,9 @@ class CreelboxEnginePlugin : Plugin() {
         private val session = CreelboxDownloadService.session
         private val pyLock = Any()
         private val executor = Executors.newFixedThreadPool(4, engineThreads("creelbox-engine"))
+        private val downloadExecutor = Executors.newSingleThreadExecutor(engineThreads("creelbox-download"))
         private val cancelExecutor = Executors.newSingleThreadExecutor(engineThreads("creelbox-cancel"))
+        private const val WAKE_LOCK_TIMEOUT_MS = (6L * 60L + 5L) * 60L * 1000L
 
         private var cookieFiles: CookieFiles? = null
 

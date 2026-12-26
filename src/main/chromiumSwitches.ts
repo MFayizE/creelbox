@@ -35,10 +35,15 @@ export function applyChromiumSwitchesFromEnv(env: {CREELBOX_CHROMIUM_SWITCHES?: 
 	return applyChromiumSwitches(rawSwitches.split(/\s+/), commandLine)
 }
 
+// On a right-to-left system Chromium mirrors native child views, so the Explore
+// page would cover the navigation rail. The renderer sets its own direction
+// through `dir`, which this switch does not touch.
+const UNMIRRORED_NATIVE_VIEWS = 'force-ui-direction=ltr'
+
 export function chromiumSwitchesForRuntime(runtime: RuntimeIdentity): string[] {
 	const majorDarwinVersion = Number.parseInt(runtime.release.split('.')[0] ?? '', 10)
 	if (runtime.platform === 'darwin' && majorDarwinVersion >= 25) {
-		return ['disable-features=AudioServiceOutOfProcess']
+		return [UNMIRRORED_NATIVE_VIEWS, 'disable-features=AudioServiceOutOfProcess']
 	}
-	return []
+	return [UNMIRRORED_NATIVE_VIEWS]
 }

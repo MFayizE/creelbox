@@ -12,6 +12,8 @@ import type {HotkeyService} from '@main/services/HotkeyService.js'
 import type {QueueService} from '@main/services/QueueService.js'
 import type {ExploreViewHost} from '@main/services/explore/ExploreViewHost.js'
 import {DEFAULT_CONCURRENT_PROBES, DEFAULTS, NORMAL_LANE_CAP} from '@shared/constants.js'
+import {isApprovedExecutablePath, isValidLocalExecutablePath} from './approvedExecutablePaths.js'
+import {maskProxyUrlForRenderer} from '@main/stores/proxySecretStorage.js'
 import {buildCommonPaths, handle, handleRaw, toUnknownFailure} from './utils.js'
 
 // A profile saved with a filename template that does not validate would fail
@@ -45,22 +47,35 @@ interface SettingsHandlerDeps {
 	onThemeChanged?: (theme: UiTheme) => void
 	// The "Links checked at once" count, for the probe slots.
 	onConcurrentProbesChanged?: (limit: number) => void
+	// Broadcasts updated (proxy-masked) settings to the renderer so main and UI stay in step.
+	onSettingsChanged?: (settings: Awaited<ReturnType<SettingsStore['get']>>) => void
 }
 
 export function registerSettingsHandlers(deps: SettingsHandlerDeps): void {
-	const {settingsStore, clipboardWatcher, queueService, hotkeyService, exploreView, onProxyChanged, onMenuStateChanged, onThemeChanged, onConcurrentProbesChanged} = deps
+	const {settingsStore, clipboardWatcher, queueService, hotkeyService, exploreView, onProxyChanged, onMenuStateChanged, onThemeChanged, onConcurrentProbesChanged, onSettingsChanged} = deps
 
 	handleRaw(IPC_CHANNELS.settingsGet, async () => {
 		try {
 			const settings = await settingsStore.get()
-			return ok({...settings, common: {...settings.common, commonPaths: buildCommonPaths()}})
+			return ok(settings.common ? {...settings, common: {...settings.common, proxyUrl: maskProxyUrlForRenderer(settings.common.proxyUrl), commonPaths: buildCommonPaths()}} : settings)
 		} catch (error) {
 			return toUnknownFailure(error)
 		}
 	})
 
 	handle(IPC_CHANNELS.settingsUpdate, updateSettingsSchema, async data => {
-		const unusable = data.profiles ? newUnusableFilename(data.profiles, (await settingsStore.get()).profiles) : null
+		const storedSettings = await settingsStore.get()
+		const nextOverrides = data.common?.binaryOverrides
+		const storedOverrides = storedSettings.common.binaryOverrides
+		for (const key of ['ytDlp', 'ffmpeg', 'ffprobe'] as const) {
+			const nextPath = nextOverrides?.[key]
+			const storedPath = storedOverrides?.[key]
+			if (nextPath === undefined || nextPath === '' || nextPath === storedPath) continue
+			if (!isValidLocalExecutablePath(nextPath) || !isApprovedExecutablePath(nextPath)) {
+				return fail(createAppError('validation', `binaryOverrides.${key} must be chosen through the executable picker dialog`))
+			}
+		}
+		const unusable = data.profiles ? newUnusableFilename(data.profiles, storedSettings.profiles) : null
 		if (unusable) return fail(createAppError('validation', `Download profile "${downloadProfileName(unusable, key => mainT('en', key))}" has an unusable filename template`))
 		const updated = await settingsStore.update(data)
 		clipboardWatcher.setEnabled(updated.common.clipboardWatchEnabled)
@@ -78,6 +93,9 @@ export function registerSettingsHandlers(deps: SettingsHandlerDeps): void {
 		}
 		if (data.common?.autoRemoveCompleted !== undefined) {
 			queueService.setAutoRemoveCompleted(updated.common.autoRemoveCompleted ?? false)
+		}
+		if (data.common?.cookiesMode !== undefined || data.common?.exploreEnabled !== undefined || data.common?.networkPacingPreset !== undefined) {
+			queueService.wakeScheduler()
 		}
 		if (data.common?.exploreEnabled !== undefined && updated.common.exploreEnabled === false) {
 			exploreView.destroy()
@@ -104,6 +122,8 @@ export function registerSettingsHandlers(deps: SettingsHandlerDeps): void {
 		if (data.common?.uiTheme !== undefined || data.common?.limitRate !== undefined) {
 			onMenuStateChanged?.()
 		}
-		return ok(updated)
+		const masked = updated.common ? {...updated, common: {...updated.common, proxyUrl: maskProxyUrlForRenderer(updated.common.proxyUrl)}} : updated
+		onSettingsChanged?.(masked)
+		return ok(masked)
 	})
 }

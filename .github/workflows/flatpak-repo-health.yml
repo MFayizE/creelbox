@@ -1,0 +1,40 @@
+name: Flatpak Repo Health
+
+on:
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Flatpak summary and flatpakref are reachable
+        run: |
+          set -euo pipefail
+          BASE="https://mfayize.github.io/creelbox-flatpak"
+          curl -fsSLI "$BASE/repo/summary"
+          curl -fsSLI "$BASE/io.github.MFayizE.Creelbox.flatpakref"
+
+  notify:
+    timeout-minutes: 5
+    needs: check
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Report missing Flatpak repository endpoint
+        run: |
+          gh issue create \
+            --repo "$GH_REPO" \
+            --title "Flatpak repo health check failed" \
+            --body "One or more endpoints on https://mfayize.github.io/creelbox-flatpak/ failed to respond. Run: $RUN_URL"

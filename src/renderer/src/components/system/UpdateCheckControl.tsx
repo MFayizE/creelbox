@@ -34,7 +34,7 @@ export function UpdateCheckControl({className}: UpdateCheckControlProps): ReactN
 
 	return (
 		<div className={cn('flex flex-wrap items-center gap-2', className)} data-testid="update-check-control">
-			{statusLabel ? <span className={cn('text-xs', error || status.kind === 'error' ? 'text-destructive' : available ? 'text-primary font-medium' : 'text-muted-foreground')}>{statusLabel}</span> : null}
+			{statusLabel ? <span className={cn('text-xs', error || status.kind === 'error' ? 'text-destructive' : available ? 'text-selected-foreground font-medium' : 'text-muted-foreground')}>{statusLabel}</span> : null}
 			{available && action?.kind === 'install' ? (
 				<Button type="button" variant="glow" size="sm" onClick={install} disabled={installing} data-testid="update-check-install">
 					{installing ? <Spinner data-icon="inline-start" /> : <ArrowDownToLine data-icon="inline-start" aria-hidden />}

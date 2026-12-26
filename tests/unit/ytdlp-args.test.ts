@@ -147,7 +147,7 @@ function wavAudio(): AudioConvert {
 beforeEach(() => {
 	vi.clearAllMocks()
 	vi.mocked(probeElectronNodeRuntime).mockResolvedValue({ok: true, runtime: {kind: 'electron-node', executablePath: process.execPath, version: '24.16.0'}, output: 'v24.16.0'})
-	vi.mocked(spawnYtDlp).mockReturnValue(makeFakeProcess(0) as never)
+	vi.mocked(spawnYtDlp).mockImplementation(() => makeFakeProcess(0) as never)
 })
 
 afterEach(() => {
@@ -551,14 +551,46 @@ describe('YtDlp — subtitle args', () => {
 })
 
 describe('YtDlp — cookies injection', () => {
-	it("cookiesMode='file'+valid path → --cookies <path>", async () => {
-		const ytDlp = makeYtDlp({settings: {cookiesMode: 'file', cookiesPath: '/home/u/cookies.txt'}})
-		await ytDlp.run({kind: 'probe', url: URL})
-		const args = getArgs()
-		const idx = args.indexOf('--cookies')
-		expect(idx).toBeGreaterThan(-1)
-		expect(args[idx + 1]).toBe('/home/u/cookies.txt')
-		expect(args).not.toContain('--cookies-from-browser')
+	it("cookiesMode='file'+valid path → passes a private temp copy and leaves the user's file untouched (M-039)", async () => {
+		const fs = await import('node:fs/promises')
+		const os = await import('node:os')
+		const path = await import('node:path')
+		const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-cookies-test-'))
+		const originalPath = path.join(dir, 'cookies.txt')
+		const originalContent = '# Netscape HTTP Cookie File\n.example.com\tTRUE\t/\tTRUE\t0\tsid\tabc\n'
+		await fs.writeFile(originalPath, originalContent, 'utf8')
+		let passedCookiePath: string | null = null
+		vi.mocked(spawnYtDlp).mockImplementation((_bin, args) => {
+			const idx = args.indexOf('--cookies')
+			passedCookiePath = idx > -1 ? (args[idx + 1] ?? null) : null
+			return makeFakeProcess(0) as never
+		})
+		try {
+			const ytDlp = makeYtDlp({settings: {cookiesMode: 'file', cookiesPath: originalPath}})
+			await ytDlp.run({kind: 'probe', url: URL})
+			const args = getArgs()
+			const idx = args.indexOf('--cookies')
+			expect(idx).toBeGreaterThan(-1)
+			expect(passedCookiePath).not.toBeNull()
+			expect(passedCookiePath).not.toBe(originalPath)
+			expect(args).not.toContain('--cookies-from-browser')
+			expect(await fs.readFile(originalPath, 'utf8')).toBe(originalContent)
+			await expect(fs.access(passedCookiePath!)).rejects.toThrow()
+		} finally {
+			await fs.rm(dir, {recursive: true, force: true})
+		}
+	})
+
+	it("cookiesMode='file' with a missing file fails cleanly without spawning yt-dlp (M-040)", async () => {
+		const missingPath = '/nonexistent-creelbox-dir/missing-cookies.txt'
+		const ytDlp = makeYtDlp({settings: {cookiesMode: 'file', cookiesPath: missingPath}})
+		const result = await ytDlp.run({kind: 'probe', url: URL})
+		expect(result.kind).toBe('exit-error')
+		if (result.kind === 'exit-error') {
+			expect(result.rawError).toMatch(/cookies file not found/i)
+			expect(result.heldBeforeLaunch).toBe(true)
+		}
+		expect(vi.mocked(spawnYtDlp)).not.toHaveBeenCalled()
 	})
 
 	it("identity 'none' leaves configured cookies out of that run only", async () => {
@@ -612,14 +644,37 @@ describe('YtDlp — cookies injection', () => {
 		expect(args).not.toContain('--cookies-from-browser')
 	})
 
-	it('cookies appear before request-specific args (after extractor-args block)', async () => {
-		const ytDlp = makeYtDlp({settings: {cookiesMode: 'file', cookiesPath: '/cookies.txt'}})
+	it('passes proxy via env vars instead of --proxy argv (M-196)', async () => {
+		const ytDlp = makeYtDlp({settings: {proxyUrl: 'http://alice:secret@proxy.example:8080'}})
 		await ytDlp.run({kind: 'probe', url: URL})
 		const args = getArgs()
-		const cookiesIdx = args.indexOf('--cookies')
-		const dumpJsonIdx = args.indexOf('--dump-single-json')
-		expect(cookiesIdx).toBeGreaterThan(-1)
-		expect(cookiesIdx).toBeLessThan(dumpJsonIdx)
+		expect(args).not.toContain('--proxy')
+		expect(args.join(' ')).not.toContain('secret')
+		const opts = vi.mocked(spawnYtDlp).mock.calls[0]?.[3]
+		const env = opts?.transformEnv?.({}) ?? {}
+		expect(env.HTTP_PROXY).toBe('http://alice:secret@proxy.example:8080')
+		expect(env.HTTPS_PROXY).toBe('http://alice:secret@proxy.example:8080')
+		expect(env.ALL_PROXY).toBe('http://alice:secret@proxy.example:8080')
+	})
+
+	it('cookies appear before request-specific args (after extractor-args block)', async () => {
+		const fs = await import('node:fs/promises')
+		const os = await import('node:os')
+		const path = await import('node:path')
+		const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-cookies-order-'))
+		const cookiesPath = path.join(dir, 'cookies.txt')
+		await fs.writeFile(cookiesPath, '# Netscape HTTP Cookie File\n', 'utf8')
+		try {
+			const ytDlp = makeYtDlp({settings: {cookiesMode: 'file', cookiesPath}})
+			await ytDlp.run({kind: 'probe', url: URL})
+			const args = getArgs()
+			const cookiesIdx = args.indexOf('--cookies')
+			const dumpJsonIdx = args.indexOf('--dump-single-json')
+			expect(cookiesIdx).toBeGreaterThan(-1)
+			expect(cookiesIdx).toBeLessThan(dumpJsonIdx)
+		} finally {
+			await fs.rm(dir, {recursive: true, force: true})
+		}
 	})
 })
 
@@ -839,13 +894,24 @@ describe('YtDlp — extractor-args shape', () => {
 	// The anonymous token and visitor data describe a signed-out visitor; yt-dlp
 	// documents visitor data as for use without cookies.
 	it.each([
-		['a cookies file', {cookiesMode: 'file', cookiesPath: '/home/u/cookies.txt'}],
-		['browser cookies', {cookiesMode: 'browser', cookiesBrowser: 'firefox'}]
-	])('a run with %s gets no anonymous token or visitor data', async (_label, settings) => {
-		const ytDlp = makeYtDlp({settings, token: 'MYTOKEN', visitorData: 'MYVISITOR'})
-		await ytDlp.run(mediaRequest({playerClient: ['default', 'web_embedded']}))
-		expect(lastTokenService.getToken).not.toHaveBeenCalled()
-		expect(youtubeArgs()).toEqual({player_client: ['default', 'web_embedded']})
+		['a cookies file', 'file'],
+		['browser cookies', 'browser']
+	])('a run with %s gets no anonymous token or visitor data', async (_label, mode) => {
+		const fs = await import('node:fs/promises')
+		const os = await import('node:os')
+		const path = await import('node:path')
+		const dir = mode === 'file' ? await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-cookies-token-')) : null
+		const cookiesPath = dir ? path.join(dir, 'cookies.txt') : undefined
+		if (cookiesPath) await fs.writeFile(cookiesPath, '# Netscape HTTP Cookie File\n', 'utf8')
+		try {
+			const settings = mode === 'file' ? {cookiesMode: 'file' as const, cookiesPath} : {cookiesMode: 'browser' as const, cookiesBrowser: 'firefox' as const}
+			const ytDlp = makeYtDlp({settings, token: 'MYTOKEN', visitorData: 'MYVISITOR'})
+			await ytDlp.run(mediaRequest({playerClient: ['default', 'web_embedded']}))
+			expect(lastTokenService.getToken).not.toHaveBeenCalled()
+			expect(youtubeArgs()).toEqual({player_client: ['default', 'web_embedded']})
+		} finally {
+			if (dir) await fs.rm(dir, {recursive: true, force: true})
+		}
 	})
 })
 
@@ -959,6 +1025,22 @@ describe('YtDlp — network pacing', () => {
 		expect(getArgs(0)).not.toContain('--retry-sleep')
 		expect(getArgs(1)).not.toContain('--abort-on-unavailable-fragments')
 		expect(getArgs(1)).not.toContain('--retry-sleep')
+	})
+
+	it('custom preset with empty fields sends the balanced waits', async () => {
+		await makeYtDlp({settings: {networkPacingPreset: 'custom'}}).run(mediaRequest())
+		const args = getArgs()
+		expect(getArgValue(args, '--sleep-requests')).toBe('1')
+		expect(getArgValue(args, '--sleep-interval')).toBe('5')
+		expect(getArgValue(args, '--max-sleep-interval')).toBe('10')
+	})
+
+	it('custom preset with zeros sends no waits before media', async () => {
+		await makeYtDlp({settings: {networkPacingPreset: 'custom', pacingSleepRequests: 0, pacingSleepInterval: 0}}).run(mediaRequest())
+		const args = getArgs()
+		expect(args).not.toContain('--sleep-requests')
+		expect(args).not.toContain('--sleep-interval')
+		expect(args).not.toContain('--max-sleep-interval')
 	})
 
 	it('custom preset applies subtitle sleep to subtitle requests', async () => {

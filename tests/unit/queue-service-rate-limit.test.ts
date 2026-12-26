@@ -6,7 +6,7 @@ import {QueueService} from '@main/services/QueueService.js'
 import {LaunchGate} from '@main/services/LaunchGate.js'
 import {RATE_LIMIT_BASE_MS, RATE_LIMIT_CAP_MS, SiteRequestState} from '@main/services/SiteRequestState.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import {ok} from '@shared/result.js'
 import type {QueueItem} from '@shared/types.js'
 import {makeItem} from '../shared/fixtures.js'
@@ -23,8 +23,11 @@ class FakeDownloadService extends EventEmitter {
 	setMaxConcurrent = vi.fn()
 }
 
-function fakeStore(items: QueueItem[] = []): QueueStore {
-	return {load: vi.fn().mockResolvedValue(ok({items, schedulerPaused: false})), save: vi.fn().mockResolvedValue(ok(undefined))} as unknown as QueueStore
+function fakeStore(items: QueueItem[] = []) {
+	const store = createFakeQueueStore({initialItems: items})
+	vi.spyOn(store, 'load')
+	vi.spyOn(store, 'save')
+	return store
 }
 
 let jobCounter = 0
@@ -37,12 +40,13 @@ function startedUrls(ds: FakeDownloadService): string[] {
 	return ds.start.mock.calls.map(([input]) => (input as {url: string}).url)
 }
 
-function setup(maxConcurrent = 4) {
+function setup(maxConcurrent = 4, items: QueueItem[] = []) {
 	const siteRequests = new SiteRequestState({random: () => 1})
 	const ds = new FakeDownloadService()
 	ds.start.mockImplementation(async () => jobResult())
-	const qs = new QueueService(fakeStore(), ds as unknown as DownloadService, maxConcurrent, maxConcurrent, undefined, undefined, new LaunchGate({cooldowns: siteRequests}))
-	return {siteRequests, ds, qs}
+	const store = fakeStore(items)
+	const qs = new QueueService(store, ds as unknown as DownloadService, maxConcurrent, maxConcurrent, undefined, undefined, new LaunchGate({cooldowns: siteRequests}))
+	return {siteRequests, ds, qs, store}
 }
 
 describe('QueueService — rate-limit cooldown', () => {
@@ -127,5 +131,28 @@ describe('QueueService — rate-limit cooldown', () => {
 		ds.emit('status', {jobId: 'job-1', stage: 'error', statusKey: 'failed', at: new Date().toISOString(), error: {kind: 'rateLimit', raw: 'HTTP Error 429: Too Many Requests'}})
 		const retryAt = qs.snapshot().find(item => item.id === 'a')?.retryAt
 		expect(retryAt).toBe(new Date(until).toISOString())
+	})
+
+	it('holds single-row resume() of a paused-active item during cooldown, keeps tempDir schema-valid on save, and resumes with tempDir after cooldown', async () => {
+		const tempDir = '/tmp/.creelbox-temp/12345678'
+		const paused = makeItem({id: 'p1', status: 'paused-active', tempDir, lastJobId: undefined})
+		const {siteRequests, ds, qs, store} = setup(4, [paused])
+		await qs.init()
+		siteRequests.recordRateLimit('youtube', 'rateLimited')
+
+		const res = await qs.resume('p1')
+		expect(res.ok).toBe(true)
+		expect(ds.start).not.toHaveBeenCalled()
+		expect(qs.snapshot()[0]).toMatchObject({id: 'p1', status: 'pending', tempDir})
+
+		// Real schema validation via fakeQueueStore.save() kept tempDir and passed.
+		await vi.advanceTimersByTimeAsync(0)
+		expect(store.readStored()).toHaveLength(1)
+		expect(store.readStored()[0]).toMatchObject({id: 'p1', status: 'pending', tempDir})
+
+		// After cooldown expires, the scheduler spawns with the preserved tempDir.
+		await vi.advanceTimersByTimeAsync(RATE_LIMIT_BASE_MS)
+		expect(ds.start).toHaveBeenCalledOnce()
+		expect(ds.start).toHaveBeenCalledWith(expect.objectContaining({tempDir}))
 	})
 })

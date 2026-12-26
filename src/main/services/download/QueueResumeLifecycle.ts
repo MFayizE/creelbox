@@ -4,7 +4,11 @@ import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {Disposable, ActiveJob} from '../phases/types.js'
 import {cleanupTempDirByPath} from './cleanup.js'
 
-const RESUMABLE_MEDIA_FAILURES: ReadonlySet<YtDlpErrorKind> = new Set(['chunkTransferFailure', 'network', 'rateLimit', 'postprocessFailure', 'outOfDiskSpace', 'mediaUrlRefused'])
+const RESUMABLE_MEDIA_FAILURES: ReadonlySet<YtDlpErrorKind> = new Set(['chunkTransferFailure', 'network', 'rateLimit', 'postprocessFailure', 'outOfDiskSpace', 'mediaUrlRefused', 'botBlock', 'ipBlock', 'loginRequired', 'formatUnavailable', 'missingDependency', 'outputNotWritable'])
+
+function hasSuppliedTempDir(active: ActiveJob): boolean {
+	return active.tempDir !== undefined && active.suppliedTempDir === active.tempDir
+}
 
 function hasMediaTransferStarted(active: ActiveJob): boolean {
 	return active.mediaDownloadStarted === true || (active.mediaComponentPaths?.length ?? 0) > 0
@@ -42,14 +46,15 @@ function markMediaPostprocessStarted(active: ActiveJob): void {
 function buildResumeContext(active: ActiveJob, payload: LocalizedError): QueueResumeContext | undefined {
 	const tempDir = active.tempDir
 	if (!tempDir) return undefined
-	if (!RESUMABLE_MEDIA_FAILURES.has(payload.kind)) return undefined
+	const supplied = hasSuppliedTempDir(active)
+	if (!RESUMABLE_MEDIA_FAILURES.has(payload.kind) && !(supplied && payload.kind === 'unknown')) return undefined
 
 	if (payload.kind === 'postprocessFailure' || payload.kind === 'outOfDiskSpace' || hasMediaPostprocessStarted(active)) {
-		if (!hasMediaAcquired(active)) return undefined
+		if (!hasMediaAcquired(active) && !supplied) return undefined
 		return {kind: 'media-retry', tempDir, reason: 'postprocess', failureKind: payload.kind}
 	}
 
-	if (!hasMediaTransferStarted(active)) return undefined
+	if (!hasMediaTransferStarted(active) && !supplied) return undefined
 	return {kind: 'media-retry', tempDir, reason: 'media-transfer', failureKind: payload.kind}
 }
 
@@ -86,7 +91,7 @@ async function validResumeContext(item: QueueItem): Promise<QueueResumeContext |
 }
 
 async function cleanupResumeContext(item: QueueItem): Promise<void> {
-	const tempDir = item.resumeContext?.tempDir
+	const tempDir = item.tempDir ?? item.resumeContext?.tempDir
 	if (!tempDir) return
 	await cleanupTempDirByPath(tempDir, item.outputDir)
 }

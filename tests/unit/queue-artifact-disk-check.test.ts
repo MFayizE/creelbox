@@ -9,7 +9,7 @@ import {join} from 'node:path'
 vi.unmock('node:fs/promises')
 
 import {QueueService} from '@main/services/QueueService.js'
-import type {QueueStore} from '@main/stores/QueueStore.js'
+import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
 import {queueArtifactFromPath} from '@shared/queueArtifacts.js'
 import type {QueueItem} from '@shared/types.js'
@@ -22,8 +22,8 @@ class FakeDownloadService extends EventEmitter {
 	resume = vi.fn()
 }
 
-function storeWith(items: QueueItem[]): QueueStore {
-	return {load: vi.fn().mockResolvedValue({ok: true, data: {items, schedulerPaused: false}}), save: vi.fn().mockResolvedValue({ok: true, data: undefined})} as unknown as QueueStore
+function storeWith(items: QueueItem[]) {
+	return createFakeQueueStore({initialItems: items})
 }
 
 const AT = '2026-10-01T10:00:00.000Z'

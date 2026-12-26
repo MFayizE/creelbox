@@ -41,7 +41,10 @@ export function StepError(): ReactNode {
 			<div className="w-10 h-10 rounded-full bg-destructive/10 text-destructive flex items-center justify-center text-base font-bold error-icon-pulse" aria-hidden data-testid="error-icon">
 				✕
 			</div>
-			<p className="text-sm text-foreground/80 max-w-sm" data-testid="error-message">
+			<h2 tabIndex={-1} data-wizard-step-heading="" className="text-base font-bold text-foreground outline-none">
+				{t('wizard.title')}
+			</h2>
+			<p role="alert" className="text-sm text-foreground/80 max-w-sm" data-testid="error-message">
 				{message}
 			</p>
 			{showBotWallNotice || showCookiesAlert || showRateLimitAlert ? (

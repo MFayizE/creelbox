@@ -79,11 +79,20 @@ let wizardRunListLanded = false
 // The folder scan whose answer may still land: a newer scan, a new probe or
 // multi-profile mode supersedes it, so an answer that arrives later is dropped.
 let folderScanGeneration = 0
+// Original pasted links of an active collection batch, so Retry re-checks each
+// link independently instead of joining them into one URL (M-054).
+let wizardBatchUrls: string[] | null = null
+
+// Ends the active wizard probe on every exit so a late answer never changes the screen (M-052, OD-016).
+export function endActiveWizardProbe(): void {
+	wizardProbeRun += 1
+	folderScanGeneration += 1
+	void window.appApi?.downloads?.probeCancel?.()
+}
 
 // Leaves a loading probe for the screen the run started from.
 function abandonProbe(set: SetState, get: GetState): void {
-	wizardProbeRun += 1
-	void window.appApi.downloads.probeCancel()
+	endActiveWizardProbe()
 	const state = get()
 	landOnOrigin(state.wizardOrigin)
 	set({wizardStep: 'url', formatsLoading: false, playlistProbeLoading: false, playlistProbeProgress: null, wizardOrigin: 'download', reviewSourceRowId: null, reviewPinnedProfile: null, ...globalOutputDir(state)})
@@ -164,8 +173,11 @@ function startProbe(url: string, playlistMode: ProbePlaylistMode, set: SetState,
 	nextBulkMetadataRunId()
 	wizardProbeRun += 1
 	folderScanGeneration += 1
-	if (!sameRun) wizardRunListLanded = false
-	void window.appApi.downloads.probeCancel()
+	if (!sameRun) {
+		wizardRunListLanded = false
+		wizardBatchUrls = null
+	}
+	void window.appApi?.downloads?.probeCancel?.()
 	const startProjection = projectProbeStart(get(), url, playlistMode, sameRun)
 	set(startProjection.patch)
 	logStep('submitUrl', startProjection.fromStep, startProjection.initialStep, pickWizardSnapshot(get()))
@@ -240,7 +252,7 @@ async function reloadPlaylistWithScope(scope: PlaylistScope, set: SetState, get:
 	const previousLikelyCapped = state.playlistLikelyCapped
 
 	nextBulkMetadataRunId()
-	void window.appApi.downloads.probeCancel()
+	void window.appApi?.downloads?.probeCancel?.()
 	logStep('playlistScopeReloadStart', state.wizardStep, state.wizardStep, {...pickWizardSnapshot(state), requestedScope: scope, previousScope, previousItemsCount})
 	set({playlistScope: scope, playlistScopeReloading: true, playlistScopeError: null, playlistLikelyCapped: false, playlistProbeProgress: null})
 
@@ -363,6 +375,7 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			// (a list of individual videos) stays synchronous, which is also what
 			// the UI relies on to show the list immediately.
 			if (hasCollectionUrl(urls)) {
+				wizardBatchUrls = [...urls]
 				// Expansion needs a probe per collection, which is seconds of work.
 				// Land on the list screen in its loading state first, or the dialog
 				// closes onto an unchanged page and the app looks hung.
@@ -685,8 +698,13 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 		reset: () => {
 			const state = get()
 			const fromStep = state.wizardStep
+			wizardBatchUrls = null
 			if (isHydrationMode(state.wizardMode) && state.bulkMetadataStatus === 'resolving') {
+				wizardProbeRun += 1
+				folderScanGeneration += 1
 				cancelBulkMetadataProbes('reset', state)
+			} else {
+				endActiveWizardProbe()
 			}
 			landOnOrigin(state.wizardOrigin)
 			WizardCommands.resetAll(set)
@@ -697,18 +715,31 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 		retry: async () => {
 			const {wizardErrorOrigin, wizardStep} = get()
 			if (wizardErrorOrigin === 'formats') {
+				if (get().wizardMode === 'bulk' && wizardBatchUrls !== null) {
+					get().startBulkUrls(wizardBatchUrls)
+					return
+				}
 				set({wizardStep: 'formats', formatsLoading: true, wizardError: null})
 				logStep('retry', wizardStep, 'formats', pickWizardSnapshot(get()))
 				// The same run: it keeps the tab it started from, and the row it reviews.
 				await submitWizardUrl(get().wizardOrigin, set, get, true)
+				return
+			}
+			// Failed queue submission: return cleanly to confirm so the user can retry.
+			if (wizardErrorOrigin === null) {
+				set({wizardStep: 'confirm', wizardError: null})
+				logStep('retry', wizardStep, 'confirm', pickWizardSnapshot(get()))
 			}
 		},
 
 		retryFormatProbe: async () => {
 			const {wizardUrl} = get()
-			if (get().wizardMode === 'bulk') return
+			if (get().wizardMode === 'bulk') {
+				if (wizardBatchUrls !== null) get().startBulkUrls(wizardBatchUrls)
+				return
+			}
 			if (!wizardUrl) return
-			set({formatsLoading: true, wizardFormatsDegraded: null})
+			set({formatsLoading: true})
 			const playlistMode: ProbePlaylistMode = get().wizardMode === 'playlist' ? 'playlist' : 'auto'
 			await runProbe(wizardUrl, playlistMode, set, get, false)
 		},
@@ -721,10 +752,7 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 		},
 
 		openCookiesSettings: () => {
-			// Cancel any in-flight probe — leaving the formats step abandons it,
-			// and a stalled YouTube fallback chain can otherwise keep the spinner
-			// bound and emit results into a step the user already left.
-			void window.appApi.downloads.probeCancel()
+			endActiveWizardProbe()
 			replaceHash('settings')
 			set({wizardStep: 'url', wizardOrigin: 'download', reviewSourceRowId: null, reviewPinnedProfile: null, wizardError: null, wizardErrorOrigin: null, advancedAutoOpen: true, advancedAutoTarget: 'cookies', cookiesConfigDialogIssue: null})
 		},
@@ -742,11 +770,7 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 		cancelWizardProbe: () => abandonProbe(set, get),
 
 		openExploreSignIn: site => {
-			// Like openCookiesSettings: the abandoned probe is cancelled and the
-			// wizard returns to the url step, where the tab bar lives. YouTube's
-			// sign-in is Explore's own, so it opens wherever it was; another
-			// site's link opens in it once the view is shown.
-			void window.appApi.downloads.probeCancel()
+			endActiveWizardProbe()
 			replaceHash('explore')
 			set({wizardStep: 'url', wizardOrigin: 'download', reviewSourceRowId: null, reviewPinnedProfile: null, wizardError: null, wizardErrorOrigin: null, cookiesConfigDialogIssue: null, explorePendingAddress: site.kind === 'web' ? site.address : null})
 		}

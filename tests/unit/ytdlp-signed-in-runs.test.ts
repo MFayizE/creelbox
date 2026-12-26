@@ -128,6 +128,22 @@ describe('a signed-in probe waiting for a spawn slot (R21)', () => {
 		expect(spawnYtDlp).not.toHaveBeenCalled()
 	})
 
+	it('returns pacedUntil immediately without waiting when failFastOnLimit is set and the site atOnce limit is full (M-185)', async () => {
+		const gate = testPacer({atOnce: 1, spacingMs: 0})
+		const release = holdSlot(gate)
+		const {ytDlp, withJar} = makeYtDlp(gate)
+
+		const startedAt = Date.now()
+		const result = await ytDlp.run(PROBE, {timeoutMs: 5_000}, {identity: 'exploreSession', failFastOnLimit: true})
+		const elapsedMs = Date.now() - startedAt
+
+		expect(elapsedMs).toBeLessThan(500)
+		expect(result).toMatchObject({kind: 'exit-error', rawError: 'Pacing signed-in requests to this site', heldBeforeLaunch: true, pacedUntil: expect.any(Number)})
+		expect(withJar).not.toHaveBeenCalled()
+		expect(spawnYtDlp).not.toHaveBeenCalled()
+		release()
+	})
+
 	it('does not bound a signed-in download the same way: it keeps its place until a slot frees up', async () => {
 		const gate = testPacer({atOnce: 1, spacingMs: 0})
 		const release = holdSlot(gate)

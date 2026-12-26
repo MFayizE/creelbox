@@ -65,7 +65,9 @@ describe('settleReportedSubtitle', () => {
 
 		expect(await settleReportedSubtitle({directory, tempDirectory: TEMP}, 'Clip.en.srt')).toBe(path.join(directory, 'Clip.en.srt'))
 		expect(await settleReportedSubtitle({directory}, './Clip.en.srt')).toBe(path.join(directory, 'Clip.en.srt'))
-		expect(await settleReportedSubtitle({directory}, '/elsewhere/Clip.en.srt')).toBe(path.resolve('/elsewhere/Clip.en.srt'))
+		// yt-dlp runs in the folder, so on Windows such a path is on the folder's
+		// drive, whichever drive these tests run from.
+		expect(await settleReportedSubtitle({directory}, '/elsewhere/Clip.en.srt')).toBe(path.join(path.parse(directory).root, 'elsewhere', 'Clip.en.srt'))
 		expect(await readFile(path.join(directory, 'Clip.en.srt'), 'utf8')).toBe('present')
 	})
 })

@@ -311,11 +311,28 @@ def _is_position(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 1
 
 
+def _map_entries_with_meta(raw_entries: Any, extractor: str, url: str) -> tuple[list[dict[str, Any]], bool, int | None]:
+    is_list = isinstance(raw_entries, list)
+    if is_list:
+        total_count: int | None = len(raw_entries)
+        entries_iter: Any = raw_entries
+        truncated_raw = len(raw_entries) > _MAX_ENTRIES
+    else:
+        buffered = list(itertools.islice(raw_entries, _MAX_ENTRIES + 1))
+        truncated_raw = len(buffered) > _MAX_ENTRIES
+        total_count = None if truncated_raw else len(buffered)
+        entries_iter = buffered[:_MAX_ENTRIES]
+    mapped = _map_entries_from_iter(entries_iter, extractor, url)
+    return mapped, truncated_raw, total_count
+
+
 def _map_entries(raw_entries: Any, extractor: str, url: str) -> list[dict[str, Any]]:
+    return _map_entries_with_meta(raw_entries, extractor, url)[0]
+
+
+def _map_entries_from_iter(entries_iter: Any, extractor: str, url: str) -> list[dict[str, Any]]:
     is_yt = "youtube" in extractor.lower()
     mapped_entries: list[dict[str, Any]] = []
-    # yt-dlp extract_flat frequently returns a generator rather than a list.
-    entries_iter = raw_entries if isinstance(raw_entries, list) else itertools.islice(raw_entries, _MAX_ENTRIES)
     for idx, entry in enumerate(entries_iter):
         if len(mapped_entries) >= _MAX_ENTRIES:
             break
@@ -392,15 +409,24 @@ def _read_link(ydl_opts: dict[str, Any], url: str) -> tuple[dict[str, Any], list
     with yt_dlp.YoutubeDL({**ydl_opts, "logger": log}) as ydl:
         info = ydl.extract_info(url, download=False)
     entries: list[dict[str, Any]] | None = None
+    listed: list[Any] = []
     if isinstance(info, dict):
         raw_entries = info.get("entries")
         if raw_entries is None:
             return info, None
-        listed = raw_entries if isinstance(raw_entries, list) else list(itertools.islice(raw_entries, _MAX_ENTRIES))
-        entries = _map_entries(listed, str(info.get("extractor") or "generic"), url)
+        was_list = isinstance(raw_entries, list)
+        listed = raw_entries if was_list else list(itertools.islice(raw_entries, _MAX_ENTRIES + 1))
+        entries, truncated, measured_total = _map_entries_with_meta(listed, str(info.get("extractor") or "generic"), url)
+        known_total = info.get("playlist_count")
+        if isinstance(known_total, int) and known_total >= len(entries):
+            total_count: int | None = known_total
+        elif was_list:
+            total_count = measured_total
+        else:
+            total_count = None
         if entries:
             # Entries that failed are left out; they do not spoil the others.
-            return info, entries
+            return {**info, "_creelbox_truncated": truncated, "_creelbox_total_count": total_count}, entries
     if log.errors:
         raise RuntimeError(log.errors[-1]) if entries is None else _failure(log.errors)
     if entries is None:
@@ -454,7 +480,6 @@ def probe(
         "socket_timeout": 25,
         "retries": 2,
         "noplaylist": playlist_mode == "video",
-        "yes_playlist": want_playlist,
         "extract_flat": "in_playlist" if playlist_mode != "video" else False,
         # One broken entry (an image in a post, a private video) must not cost the others.
         # `_read_link` raises what this swallows when nothing is left.
@@ -484,6 +509,8 @@ def probe(
                         "kind": "playlist",
                         **_playlist_details(info, url),
                         "entries": entries,
+                        "truncated": bool(info.get("_creelbox_truncated")),
+                        "totalCount": info.get("_creelbox_total_count"),
                     }
                 )
 
@@ -625,6 +652,31 @@ def _pick_combined(formats: list[dict[str, Any]], limit: int | None, h264_first:
     return next((group[-1] for group in ([h264] if h264_first else []) + [mp4, named, combined] if group), None)
 
 
+def _has_separate_hls_only(formats: list[dict[str, Any]]) -> bool:
+    """True when there is no combined video+audio format and only separate HLS tracks remain."""
+    if not formats:
+        return False
+    has_combined = any(
+        f.get("vcodec") != "none" and f.get("acodec") != "none" and (f.get("vcodec") or f.get("acodec"))
+        for f in formats
+    )
+    if has_combined:
+        return False
+    has_hls_video = any(
+        str(f.get("protocol") or "").startswith("m3u8") and _has(f.get("vcodec")) and not _has(f.get("acodec"))
+        for f in formats
+    )
+    has_hls_audio = any(
+        str(f.get("protocol") or "").startswith("m3u8")
+        and (
+            (_has(f.get("acodec")) and not _has(f.get("vcodec")))
+            or (str(f.get("vcodec") or "") == "none" and f.get("resolution") == "audio only")
+        )
+        for f in formats
+    )
+    return has_hls_video and has_hls_audio
+
+
 def _pick_adaptive_pair(
     formats: list[dict[str, Any]],
     max_height: int | None,
@@ -632,29 +684,38 @@ def _pick_adaptive_pair(
     h264_only: bool,
 ) -> tuple[dict[str, Any], dict[str, Any], bool] | None:
     """The best (video, audio, is_webm) that this Android version can join, highest resolution first."""
+
+    def choose_from(pool: list[dict[str, Any]], allow_same_ext: bool) -> tuple[dict[str, Any], dict[str, Any], bool] | None:
+        videos = [
+            f
+            for f in pool
+            if _has(f.get("vcodec"))
+            and not _has(f.get("acodec"))
+            and _short_side(f)
+            and _within(f, max_height)
+            and (not h264_only or _codec(f["vcodec"]) == "h264")
+        ]
+        audios = [f for f in pool if _has(f.get("acodec")) and not _has(f.get("vcodec")) and "drc" not in str(f.get("format_id") or "").lower()]
+
+        def partners(v: dict[str, Any]) -> list[dict[str, Any]]:
+            ext = str(v.get("ext"))
+            allowed_audio_exts = {_AUDIO_EXT.get(ext), ext} if allow_same_ext else {_AUDIO_EXT.get(ext)}
+            return [a for a in audios if a.get("ext") in allowed_audio_exts and _can_mux(ext, _codec(v["vcodec"]), _codec(a["acodec"]), sdk_int)]
+
+        def rank(v: dict[str, Any]) -> tuple[int, int, float, float]:
+            return (_short_side(v), _VIDEO_RANK[_codec(v["vcodec"])], float(v.get("fps") or 0), float(v.get("tbr") or 0))
+
+        video = max((v for v in videos if partners(v)), key=rank, default=None)
+        if video is None:
+            return None
+        return (video, max(partners(video), key=lambda a: float(a.get("abr") or a.get("tbr") or 0)), video["ext"] == "webm")
+
     direct = [f for f in formats if f.get("url") and str(f.get("protocol") or "").startswith("http")]
-    videos = [
-        f
-        for f in direct
-        if _has(f.get("vcodec"))
-        and not _has(f.get("acodec"))
-        and _short_side(f)
-        and _within(f, max_height)
-        and (not h264_only or _codec(f["vcodec"]) == "h264")
-    ]
-    audios = [f for f in direct if _has(f.get("acodec")) and not _has(f.get("vcodec")) and "drc" not in str(f.get("format_id") or "").lower()]
-
-    def partners(v: dict[str, Any]) -> list[dict[str, Any]]:
-        ext = str(v.get("ext"))
-        return [a for a in audios if a.get("ext") == _AUDIO_EXT.get(ext) and _can_mux(ext, _codec(v["vcodec"]), _codec(a["acodec"]), sdk_int)]
-
-    def rank(v: dict[str, Any]) -> tuple[int, int, float, float]:
-        return (_short_side(v), _VIDEO_RANK[_codec(v["vcodec"])], float(v.get("fps") or 0), float(v.get("tbr") or 0))
-
-    video = max((v for v in videos if partners(v)), key=rank, default=None)
-    if video is None:
-        return None
-    return (video, max(partners(video), key=lambda a: float(a.get("abr") or a.get("tbr") or 0)), video["ext"] == "webm")
+    pair = choose_from(direct, allow_same_ext=False)
+    if pair is not None:
+        return pair
+    hls_native = [f for f in formats if f.get("url") and str(f.get("protocol") or "") == "m3u8_native"]
+    return choose_from(hls_native, allow_same_ext=True)
 
 
 _SUBTITLE_STEM = "subtitles"
@@ -711,6 +772,39 @@ def _track_id(fmt: dict[str, Any]) -> list[Any]:
 _ADDRESS_IS_NEW_SECONDS = 60
 
 _RESUME_NOTE = "resume.json"
+_SAFETY_MARGIN_BYTES = 32 * 1024 * 1024
+
+
+def _retry_sleep(attempt: int) -> float:
+    """Exponential retry backoff capped at 15s for transient mobile drops."""
+    return min(15.0, float(2 ** max(0, int(attempt) - 1)))
+
+
+def _dir_bytes(path: str) -> int:
+    total = 0
+    try:
+        for entry in os.scandir(path):
+            if entry.is_file(follow_symlinks=False):
+                total += entry.stat(follow_symlinks=False).st_size
+    except OSError:
+        return 0
+    return total
+
+
+def _has_staging_space(out_dir: str, expected_bytes: int) -> bool:
+    """Checks 2x peak staging headroom minus bytes already on disk, plus safety margin."""
+    if expected_bytes <= 0:
+        return True
+    try:
+        free = shutil.disk_usage(out_dir).free
+    except OSError:
+        return True
+    required = max(0, 2 * expected_bytes - _dir_bytes(out_dir)) + _SAFETY_MARGIN_BYTES
+    return free >= required
+
+
+def _low_storage() -> str:
+    return json.dumps({"ok": False, "code": "outOfDiskSpace", "message": "Not enough free space on this phone."})
 
 
 def _keep_only_partials_of(source: dict[str, Any], out_dir: str, cookiefile: str | None) -> None:
@@ -846,11 +940,17 @@ def download(
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
+        "playlistend": 200,
         "writesubtitles": False,
         "writeautomaticsub": False,
-        "socket_timeout": 30,
-        "retries": 3,
-        "fragment_retries": 5,
+        "socket_timeout": 10,
+        "retries": 10,
+        "fragment_retries": 10,
+        "retry_sleep_functions": {
+            "http": _retry_sleep,
+            "fragment": _retry_sleep,
+            "file_access": _retry_sleep,
+        },
         "continuedl": True,
         **_js_runtime_opts(qjs_path),
     }
@@ -879,8 +979,8 @@ def download(
             with yt_dlp.YoutubeDL({**opts, **subs, "skip_download": True, "ignoreerrors": True, "logger": log}) as probe_ydl:
                 info = probe_ydl.extract_info(url, download=False)
             if isinstance(info, dict) and info.get("entries") is not None:
-                # Read once: yt-dlp may hand over a generator.
-                info = {**info, "entries": list(itertools.islice(info["entries"], _MAX_ENTRIES))}
+                # Read once: yt-dlp may hand over a generator; peek +1 to detect truncation past _MAX_ENTRIES.
+                info = {**info, "entries": list(itertools.islice(info["entries"], _MAX_ENTRIES + 1))}
                 if log.errors and not any(isinstance(entry, dict) for entry in info["entries"]):
                     raise _failure(log.errors)
             elif info is None and log.errors:
@@ -916,13 +1016,23 @@ def download(
         elif isinstance(extracted, dict) and extracted.get("_type") in ("playlist", "multi_video") and extracted.get("entries") is not None:
             listed = extracted["entries"]
             details = _playlist_details(extracted, url)
-            entries = _map_entries(listed, details["extractor"], url)
+            entries, truncated, measured_total = _map_entries_with_meta(listed, details["extractor"], url)
+            known_total = extracted.get("playlist_count")
+            total_count = int(known_total) if isinstance(known_total, int) and known_total >= len(entries) else measured_total
             if _has_post_items(entries):
                 return json.dumps(
-                    {"ok": False, "code": "multi_item", "message": "This link is a post with several items", **details, "entries": entries}
+                    {
+                        "ok": False,
+                        "code": "multi_item",
+                        "message": "This link is a post with several items",
+                        **details,
+                        "entries": entries,
+                        "truncated": truncated,
+                        "totalCount": total_count,
+                    }
                 )
             # The only video among the pictures of a post, or, should a raw playlist URL reach download(), its first video.
-            usable = [entry for entry in listed if isinstance(entry, dict)]
+            usable = [entry for entry in listed[:_MAX_ENTRIES] if isinstance(entry, dict)]
             if usable and (not audio_only or len(usable) == 1):
                 extracted = usable[0]
         if isinstance(extracted, dict):
@@ -1010,6 +1120,8 @@ def download(
             a_expected = float(a_fmt.get("filesize") or a_fmt.get("filesize_approx") or 0)
             source["tracks"] = [_track_id(v_fmt), _track_id(a_fmt)]
             _keep_only_partials_of(source, out_dir, cookiefile)
+            if not _has_staging_space(out_dir, int(v_expected + a_expected)):
+                return _low_storage()
 
             fetch({"format": str(v_fmt["format_id"]), "outtmpl": v_target, "progress_hooks": [make_hook(2.0, 0.76, v_expected)]}, v_fmt)
             if stopped():
@@ -1048,6 +1160,14 @@ def download(
         else:
             # Some sites give one address and no list.
             fmts = info_meta.get("formats") or [info_meta]
+            if _has_separate_hls_only(fmts):
+                return json.dumps(
+                    {
+                        "ok": False,
+                        "code": "unsupported_streams",
+                        "message": "This site only offers separate HLS streams that cannot be combined on Android.",
+                    }
+                )
             combined = _pick_combined(fmts, max_height, compatible) or _pick_combined(fmts, None, compatible)
             # Only counts when YouTube's other clients do not offer that file. yt-dlp cannot compare the short side.
             effective_format = "best" if max_height is None else f"best[height<={max_height}]/best[width<={max_height}]/best[height<=?{max_height}]/best"
@@ -1060,6 +1180,10 @@ def download(
 
         source["format"] = effective_format
         _keep_only_partials_of(source, out_dir, cookiefile)
+        if not audio_only:
+            single_expected = int((combined or {}).get("filesize") or (combined or {}).get("filesize_approx") or 0) if "combined" in locals() else 0
+            if single_expected > 0 and not _has_staging_space(out_dir, single_expected):
+                return _low_storage()
         ydl_opts = {
             "format": effective_format,
             # yt-dlp chooses the format only now. With its id and size in the name, another choice starts a new file.

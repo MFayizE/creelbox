@@ -22,6 +22,9 @@ import {registerLocalClientHandlers} from '@main/ipc/localClientHandlers.js'
 import {IPC_CHANNELS} from '@shared/ipc.js'
 import {allowedClient, silentLog} from '../helpers/controlSocketHarness.js'
 import {importWithReleaseFlagsOff} from '../helpers/releaseFlags.js'
+import {registerTrustedTestSender} from '../helpers/trustedIpcEvent.js'
+
+let trustedEvent: unknown = null
 
 // The window's IPC over the local clients: registered at start-up, it answers
 // not_running until agent control sets the loaded clients and again once it
@@ -40,7 +43,7 @@ interface Answer {
 async function invoke(channel: string, payload?: unknown): Promise<Answer> {
 	const fn = handlers.get(channel)
 	if (!fn) throw new Error(`no handler for ${channel}`)
-	return (await fn({}, payload)) as Answer
+	return (await fn(trustedEvent ?? registerTrustedTestSender().event, payload)) as Answer
 }
 
 function fakeWindow() {

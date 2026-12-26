@@ -17,11 +17,14 @@ vi.mock('electron', () => ({
 import {registerSettingsHandlers} from '@main/ipc/settingsHandlers.js'
 import {IPC_CHANNELS} from '@shared/ipc.js'
 import {BUILTIN_DOWNLOAD_PROFILES} from '@shared/downloadProfiles.js'
+import {registerTrustedTestSender} from '../helpers/trustedIpcEvent.js'
+
+let trustedEvent: unknown = null
 
 async function update(payload: unknown): Promise<void> {
 	const fn = handlers.get(IPC_CHANNELS.settingsUpdate)
 	if (!fn) throw new Error('settings update handler not registered')
-	await fn({}, payload)
+	await fn(trustedEvent, payload)
 }
 
 describe('settings update reaches the queue', () => {
@@ -30,7 +33,8 @@ describe('settings update reaches the queue', () => {
 	function setup(autoRemoveCompleted: boolean | undefined): void {
 		handlers.clear()
 		vi.clearAllMocks()
-		const settingsStore = {get: vi.fn(), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, autoRemoveCompleted}, playlist: {}, profiles: {}})}
+		trustedEvent = registerTrustedTestSender().event
+		const settingsStore = {get: vi.fn().mockResolvedValue({common: {}, playlist: {}, profiles: {active: {kind: 'builtin', id: 'balanced'}, custom: [], overrides: []}}), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, autoRemoveCompleted}, playlist: {}, profiles: {}})}
 		registerSettingsHandlers({settingsStore: settingsStore as never, clipboardWatcher: {setEnabled: vi.fn()} as never, queueService: queueService as never, hotkeyService: {apply: vi.fn()} as never, exploreView: {destroy: vi.fn()} as never})
 	}
 
@@ -61,7 +65,7 @@ describe('settings update reaches the native theme', () => {
 	beforeEach(() => {
 		handlers.clear()
 		vi.clearAllMocks()
-		const settingsStore = {get: vi.fn(), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, uiTheme: 'dark'}, playlist: {}, profiles: {}})}
+		const settingsStore = {get: vi.fn().mockResolvedValue({common: {}, playlist: {}, profiles: {}}), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, uiTheme: 'dark'}, playlist: {}, profiles: {}})}
 		registerSettingsHandlers({settingsStore: settingsStore as never, clipboardWatcher: {setEnabled: vi.fn()} as never, queueService: {} as never, hotkeyService: {apply: vi.fn()} as never, exploreView: {destroy: vi.fn()} as never, onThemeChanged})
 	})
 
@@ -84,7 +88,7 @@ describe('settings update reaches the rate-limit cooldowns', () => {
 	beforeEach(() => {
 		handlers.clear()
 		vi.clearAllMocks()
-		const settingsStore = {get: vi.fn(), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, proxyUrl: 'http://proxy:8080'}, playlist: {}, profiles: {}})}
+		const settingsStore = {get: vi.fn().mockResolvedValue({common: {}, playlist: {}, profiles: {}}), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, proxyUrl: 'http://proxy:8080'}, playlist: {}, profiles: {}})}
 		registerSettingsHandlers({settingsStore: settingsStore as never, clipboardWatcher: {setEnabled: vi.fn()} as never, queueService: {} as never, hotkeyService: {apply: vi.fn()} as never, exploreView: {destroy: vi.fn(), applyProxySetting: vi.fn().mockResolvedValue(undefined)} as never, onProxyChanged})
 	})
 
@@ -105,7 +109,7 @@ describe('settings update reaches the probe slots', () => {
 	beforeEach(() => {
 		handlers.clear()
 		vi.clearAllMocks()
-		const settingsStore = {get: vi.fn(), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, concurrentProbes: 3}, playlist: {}, profiles: {}})}
+		const settingsStore = {get: vi.fn().mockResolvedValue({common: {}, playlist: {}, profiles: {}}), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, concurrentProbes: 3}, playlist: {}, profiles: {}})}
 		registerSettingsHandlers({settingsStore: settingsStore as never, clipboardWatcher: {setEnabled: vi.fn()} as never, queueService: {} as never, hotkeyService: {apply: vi.fn()} as never, exploreView: {destroy: vi.fn()} as never, onConcurrentProbesChanged})
 	})
 
@@ -132,6 +136,7 @@ describe('settings update refuses a new profile filename template that does not 
 	beforeEach(() => {
 		handlers.clear()
 		vi.clearAllMocks()
+		trustedEvent = registerTrustedTestSender().event
 		settingsStore.get.mockResolvedValue({common: {}, playlist: {}, profiles: {active: {kind: 'builtin', id: base.id}, custom: [stored], overrides: [], enabledOverrides: {}}})
 		settingsStore.update.mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false}, playlist: {}, profiles: {}})
 		registerSettingsHandlers({settingsStore: settingsStore as never, clipboardWatcher: {setEnabled: vi.fn()} as never, queueService: {} as never, hotkeyService: {apply: vi.fn()} as never, exploreView: {destroy: vi.fn()} as never})
@@ -140,7 +145,7 @@ describe('settings update refuses a new profile filename template that does not 
 	async function send(payload: unknown): Promise<unknown> {
 		const fn = handlers.get(IPC_CHANNELS.settingsUpdate)
 		if (!fn) throw new Error('settings update handler not registered')
-		return fn({}, payload)
+		return fn(trustedEvent, payload)
 	}
 
 	it.each([

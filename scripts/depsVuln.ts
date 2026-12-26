@@ -73,11 +73,19 @@ function rank(severity: Severity): number {
 
 const keyOf = (item: {pkg: string; id: string}): string => `${item.pkg}\u0000${item.id}`
 
+// Packages listed in devDependencies that actually ship inside the packaged
+// app (Electron itself is bundled as the runtime) (M-173).
+export const SHIPPED_DEV_PACKAGES = new Set(['electron'])
+
 export function evaluateAudit(input: {prod: AuditReport; all: AuditReport; threshold: Severity; accepted: readonly AcceptedAdvisory[]; today: string}): Evaluation {
 	const {threshold, accepted, today} = input
 	const atThreshold = (finding: Finding): boolean => rank(finding.severity) >= rank(threshold)
-	const prodFindings = findings(input.prod).filter(atThreshold)
-	const prodKeys = new Set(findings(input.prod).map(keyOf))
+	const prodRaw = findings(input.prod)
+	const prodKeySet = new Set(prodRaw.map(keyOf))
+	const shippedDevFindings = findings(input.all).filter(finding => SHIPPED_DEV_PACKAGES.has(finding.pkg) && !prodKeySet.has(keyOf(finding)))
+	const allProdRaw = [...prodRaw, ...shippedDevFindings]
+	const prodFindings = allProdRaw.filter(atThreshold)
+	const prodKeys = new Set(allProdRaw.map(keyOf))
 	const acceptedByKey = new Map(accepted.map(entry => [keyOf({pkg: entry.package, id: entry.id}), entry]))
 
 	const blocking: Finding[] = []

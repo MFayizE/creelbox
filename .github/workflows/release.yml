@@ -3,14 +3,10 @@ name: Release
 on:
   push:
     tags: ['v*']
-  # Android-only backfill: builds the APKs from the dispatched ref and attaches
-  # them to an already-published release (e.g. one cut before Android existed).
-  # Every desktop job is skipped on dispatch.
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Existing release tag to attach Android APKs to (e.g. v1.0.0); must match package.json version'
-        required: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -21,13 +17,15 @@ permissions:
 
 jobs:
   verify-version:
+    timeout-minutes: 10
     # Root of every desktop job: skipping it on dispatch skips them all.
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Ensure tag matches package version and release branch
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
@@ -55,16 +53,17 @@ jobs:
           echo "Releasing version $PACKAGE_VERSION"
 
   quality-gate:
+    timeout-minutes: 20
     needs: verify-version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
 
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
@@ -73,6 +72,9 @@ jobs:
 
       - name: Check
         run: bun run check
+
+      - name: Dependency vulnerability gate (M-173)
+        run: bun run deps:vuln
 
       # PRs change English only (ADR 0017); the release starts with the translation
       # sync PR, so by the tag every locale must be fully translated and compiled.
@@ -107,11 +109,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -148,7 +150,7 @@ jobs:
           fi
       - name: Upload startup verdicts
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: startup-verdicts-${{ matrix.os }}
           path: ${{ runner.temp }}/creelbox-startup-logs
@@ -156,6 +158,7 @@ jobs:
           retention-days: 14
 
   prepare-release:
+    timeout-minutes: 10
     # Pre-create a single draft release for this tag before any publisher runs.
     # Without this, the parallel mac/linux `build` matrix jobs each call
     # electron-publisher-github's getOrCreateRelease(), which lists releases
@@ -172,13 +175,29 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Ensure single draft release exists for this tag
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-                 --draft --title "$GITHUB_REF_NAME" --notes ""
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            bash scripts/assert-draft-release.sh "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY"
+            # Delete stale assets from an earlier failed run so publish-release
+            # can never mix old and new artifacts in the same release (M-002).
+            mapfile -t stale < <(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+            for asset in "${stale[@]}"; do
+              if [[ -n "$asset" ]]; then
+                echo "Deleting stale draft asset: $asset"
+                gh release delete-asset "$GITHUB_REF_NAME" "$asset" --repo "$GITHUB_REPOSITORY" --yes
+              fi
+            done
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --draft --title "$GITHUB_REF_NAME" --notes ""
+          fi
 
   build-android:
     # Android ships in the same `v*` release as desktop, at the same version.
@@ -189,28 +208,31 @@ jobs:
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.prepare-release.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment: release-signing
     permissions:
       contents: write
     env:
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
       - name: Resolve version
         # versionName = package.json version (which verify-version pins to the
-        # tag). versionCode is derived from it so every release upgrades the
-        # previous one: MAJOR*1000000 + MINOR*1000 + PATCH.
+        # tag). versionCode is computed by scripts/androidVersion.ts (M-316):
+        # (MAJOR*1000000 + MINOR*1000 + PATCH) * 100 + n (99 for final).
         run: |
           VER=$(node -p "require('./package.json').version")
           if [ "${RELEASE_TAG#v}" != "$VER" ]; then
             echo "::error::Release tag ($RELEASE_TAG) does not match package.json version ($VER)."
             exit 1
           fi
-          CORE="${VER%%-*}"
-          IFS=. read -r MAJ MIN PAT <<< "$CORE"
-          CODE=$(( MAJ * 1000000 + MIN * 1000 + PAT ))
+          CODE=$(bun scripts/androidVersion.ts "$VER")
           echo "CREELBOX_ANDROID_VERSION_NAME=$VER" >> "$GITHUB_ENV"
           echo "CREELBOX_ANDROID_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
           echo "Android versionName=$VER versionCode=$CODE"
@@ -225,13 +247,9 @@ jobs:
         with:
           python-version: '3.11'
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Accept Android SDK licenses
         run: |
@@ -255,6 +273,9 @@ jobs:
           bun run build
           bunx cap sync android
 
+      - name: Check the generated Android configuration
+        run: bun scripts/check-android-release-config.ts apps/android/android/app/src/main/assets/capacitor.config.json
+
       - name: Decode Android release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -265,6 +286,13 @@ jobs:
           fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/creelbox-release.jks"
           echo "CREELBOX_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/creelbox-release.jks" >> "$GITHUB_ENV"
+
+      - name: Run Android tests before building release APKs
+        run: |
+          set -euo pipefail
+          (cd apps/android && bun run test)
+          python3 -m unittest discover -s apps/android/tests/engine -v
+          (cd apps/android/android && chmod +x gradlew && ./gradlew :app:testDebugUnitTest --no-daemon)
 
       - name: Build signed split APKs
         working-directory: apps/android/android
@@ -292,10 +320,22 @@ jobs:
           done
           ls -lh "$OUT"
 
+      - name: Record Android build-time checksums
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/checksums"
+          (cd "$RUNNER_TEMP/android-dist" && sha256sum Creelbox-android-*.apk > "$RUNNER_TEMP/checksums/android.sha256")
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-checksums-android
+          path: ${{ runner.temp }}/checksums/android.sha256
+          if-no-files-found: error
+
       - name: Upload APKs to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          bash scripts/assert-draft-release.sh "$RELEASE_TAG" "$GITHUB_REPOSITORY"
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             "$RUNNER_TEMP"/android-dist/Creelbox-android-*.apk
 
@@ -314,7 +354,20 @@ jobs:
           cat SHA256SUMS
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber SHA256SUMS
 
+  build-windows:
+    # Unified release graph (M-002 step b): calls the Windows installer build
+    # and smoke workflow directly instead of running a second tag-triggered
+    # workflow and polling for its assets.
+    needs: prepare-release
+    uses: ./.github/workflows/installer-smoke.yml
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
+    secrets: inherit
+
   build:
+    timeout-minutes: 45
     # Windows is built separately by the Windows Installer workflow
     # (.github/workflows/installer-smoke.yml) so it can be smoke-tested
     # before publish. mac/linux still build + publish here via dist:release.
@@ -334,8 +387,10 @@ jobs:
             dist-cmd: dist:release:mac
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
@@ -415,9 +470,34 @@ jobs:
             cat "$stderr" >&2
           fi
           exit "$status"
+      - name: Record desktop build-time checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/checksums"
+          shopt -s nullglob
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            (cd dist && sha256sum Creelbox-mac-*.dmg Creelbox-mac-*.zip > "$RUNNER_TEMP/checksums/mac.sha256")
+          else
+            out="$RUNNER_TEMP/checksums/linux.sha256"
+            : > "$out"
+            for f in dist/Creelbox-linux-x64.tar.gz dist/Creelbox-linux-x64.AppImage dist/Creelbox-linux-x86_64.AppImage; do
+              if [ -f "$f" ]; then
+                hash=$(sha256sum "$f" | awk '{print $1}')
+                base=$(basename "$f")
+                if [ "$base" = "Creelbox-linux-x86_64.AppImage" ]; then base="Creelbox-linux-x64.AppImage"; fi
+                printf '%s  %s\n' "$hash" "$base" >> "$out"
+              fi
+            done
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-checksums-${{ matrix.os }}
+          path: ${{ runner.temp }}/checksums/*.sha256
+          if-no-files-found: error
       - name: Upload runtime smoke logs
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtime-smoke-logs-${{ matrix.os }}
           path: |
@@ -428,12 +508,15 @@ jobs:
           retention-days: 7
 
   publish-release:
-    needs: [build, build-android, upload-flatpak, startup-gate]
+    timeout-minutes: 15
+    needs: [build, build-windows, build-android, upload-flatpak, startup-gate]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set release title and notes
         # Hand-written user-facing notes live in CHANGELOG.md, keyed by version
         # (e.g. `## 0.3.5`). Extract that section from main, then append the
@@ -495,30 +578,15 @@ jobs:
           gh release edit "${REF_NAME}" \
             --title "${REF_NAME}" \
             --notes "$NOTES"
-      - name: Wait for Windows artifacts
-        # Windows artifacts come from the Windows Installer workflow, which
-        # runs in parallel with this one. mac/linux usually finish first;
-        # poll until Setup + Portable both land before generating SHA256SUMS,
-        # so publish-scoop / publish-homebrew get the Windows hashes they
-        # need.
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          for i in $(seq 1 90); do
-            assets=$(gh release view "${{ github.ref_name }}" \
-              --repo "${{ github.repository }}" \
-              --json assets --jq '.assets[].name' 2>/dev/null || echo "")
-            if echo "$assets" | grep -Fxq "Creelbox-win-x64-Setup.exe" \
-              && echo "$assets" | grep -Fxq "Creelbox-win-x64-Portable.exe"; then
-              echo "Windows artifacts present after ${i}0s"
-              exit 0
-            fi
-            echo "Waiting for Windows artifacts (${i}/90)..."
-            sleep 10
-          done
-          echo "::error::Timed out waiting for Windows artifacts after 15 min."
-          echo "::error::Check the Windows Installer workflow run for this tag."
-          exit 1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Download build-time checksums
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
+        with:
+          pattern: build-checksums-*
+          path: build-checksums
+          merge-multiple: true
       - name: Normalize Linux AppImage asset name
         # electron-builder's AppImage target emits the Linux machine arch as
         # x86_64 even when the configured build arch is x64. Keep the public
@@ -545,6 +613,7 @@ jobs:
               --pattern "$builder_name" \
               --dir "$tmpdir"
             mv "$tmpdir/$builder_name" "$tmpdir/$public_name"
+            bash scripts/assert-draft-release.sh "${GITHUB_REF_NAME}" "${GITHUB_REPOSITORY}"
             gh release upload "${GITHUB_REF_NAME}" \
               --repo "${GITHUB_REPOSITORY}" \
               "$tmpdir/$public_name" \
@@ -623,12 +692,47 @@ jobs:
           done
 
           (cd artifacts && sha256sum * > ../SHA256SUMS)
+          # Verify every asset matches the SHA-256 recorded by its build job (M-324).
+          for sumfile in build-checksums/*.sha256; do
+            while read -r expected file; do
+              [ -z "${file:-}" ] && continue
+              actual=$(awk -v f="$file" '$2 == f {print $1}' SHA256SUMS)
+              if [ "$actual" != "$expected" ]; then
+                echo "::error::Checksum mismatch for ${file}: build job recorded ${expected}, draft has ${actual:-missing}."
+                exit 1
+              fi
+            done < "$sumfile"
+          done
+          bun scripts/generate-sbom.ts --output creelbox.cdx.json
+          bash scripts/assert-draft-release.sh "${GITHUB_REF_NAME}" "${GITHUB_REPOSITORY}"
           gh release upload "${GITHUB_REF_NAME}" \
             --repo "${GITHUB_REPOSITORY}" \
             SHA256SUMS \
+            creelbox.cdx.json \
             --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify required update manifests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VER="${REF_NAME#v}"
+          channel=latest
+          case "$VER" in
+            *-alpha.*) channel=alpha ;;
+            *-beta.*) channel=beta ;;
+            *-rc.*) channel=rc ;;
+          esac
+          assets=$(gh release view "$REF_NAME" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name')
+          for manifest in "${channel}-mac.yml" "${channel}-linux.yml"; do
+            if ! grep -qxF "$manifest" <<< "$assets"; then
+              echo "::error::Missing required update manifest: ${manifest}"
+              echo "$assets"
+              exit 1
+            fi
+          done
       - name: Publish release
         # Tags w/ a semver pre-release suffix (e.g. v0.4.0-beta.1) un-draft as
         # GitHub Pre-release. electron-updater's GitHub provider queries
@@ -645,8 +749,22 @@ jobs:
             EXTRA="--prerelease"
           fi
           gh release edit "$REF_NAME" --draft=false $EXTRA
+      - name: Verify release is immutable
+        # Fail closed when repository Immutable Releases protection is off (M-155 step b / OA-01).
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          IMMUTABLE=$(gh api "repos/${REPO}/releases/tags/${REF_NAME}" --jq '.immutable // false')
+          if [ "$IMMUTABLE" != "true" ]; then
+            echo "::error::Release ${REF_NAME} is not marked immutable (got '${IMMUTABLE}'). Enable Immutable releases in repository settings (OA-01)."
+            exit 1
+          fi
 
   fetch-flatpak-source:
+    timeout-minutes: 15
     # The Flatpak is built from the Linux tarball on the release, which is still
     # a draft here, and drafts are invisible to a read-only token. This job only
     # downloads the tarball, so the write token never reaches build-flatpak's
@@ -664,13 +782,14 @@ jobs:
             --repo "${GITHUB_REPOSITORY}" \
             --pattern Creelbox-linux-x64.tar.gz \
             --dir flatpak-source
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flatpak-source
           path: flatpak-source/Creelbox-linux-x64.tar.gz
           if-no-files-found: error
 
   build-flatpak:
+    timeout-minutes: 45
     # Builds the Flatpak, signs it into Creelbox's own Flatpak repo (deployed to
     # GitHub Pages by `publish-flatpak-repo` for stable tags) and builds the
     # release bundle, which carries that repo so `flatpak update` works after a
@@ -687,17 +806,19 @@ jobs:
     # publish-flatpak-repo do the publishing.
     permissions:
       contents: read
+    environment: release-signing
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08@sha256:e952c544b365d7233ff81ad24980d90683464c72db220b176534933190eeb936
       options: --privileged
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Need full tag history so render-flatpak-manifest.py can read tagger
           # dates of prior v* tags to render the metainfo <releases> block.
           fetch-depth: 0
+          persist-credentials: false
           fetch-tags: true
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: flatpak-source
           path: flatpak
@@ -728,7 +849,7 @@ jobs:
           # Stable across release tags. Previously keyed on github.sha which
           # never hit, adding ~7 min per release. Invalidates only when flatpak
           # manifest or electron build inputs change.
-          cache-key: flatpak-builder-${{ hashFiles('flatpak/**', 'electron-builder.json5', 'package.json') }}
+          cache-key: flatpak-builder-${{ hashFiles('flatpak/*.in', 'flatpak/creelbox.sh', 'flatpak/*.desktop', 'electron-builder.json5', 'package.json') }}
       - name: Import Flatpak repo signing key
         # The key signs every commit and the repo summary; installed copies
         # refuse updates that it did not sign. Created once with
@@ -765,26 +886,41 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then extra+=(--no-bundle-remote); fi
           bash scripts/flatpak/publish-repo.sh --repo repo --site flatpak-site/flatpak --url "$FLATPAK_REPO_URL" \
             --gpg-key "$FLATPAK_GPG_KEY" --gpg-homedir "$FLATPAK_GNUPGHOME" --bundle creelbox.flatpak "${extra[@]}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - name: Record Flatpak build-time checksum
+        run: |
+          set -euo pipefail
+          mkdir -p checksums
+          hash=$(sha256sum creelbox.flatpak | awk '{print $1}')
+          printf '%s  Creelbox-linux-x64.flatpak\n' "$hash" > checksums/flatpak.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-checksums-flatpak
+          path: checksums/flatpak.sha256
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: creelbox-x86_64.flatpak
           path: creelbox.flatpak
           if-no-files-found: error
       - name: Upload Flatpak repo artifact
         if: ${{ !contains(github.ref_name, '-') }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: flatpak-site
           path: flatpak-site/flatpak
           if-no-files-found: error
 
   upload-flatpak:
+    timeout-minutes: 15
     needs: build-flatpak
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: creelbox-x86_64.flatpak
           path: flatpak-artifact
@@ -797,6 +933,7 @@ jobs:
             exit 1
           fi
           mv "$FILE" "Creelbox-linux-x64.flatpak"
+          bash scripts/assert-draft-release.sh "$GITHUB_REF_NAME" "${{ github.repository }}"
           gh release upload "$GITHUB_REF_NAME" \
             --repo "${{ github.repository }}" \
             "Creelbox-linux-x64.flatpak" \
@@ -805,62 +942,105 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publish-flatpak-repo:
-    # Creelbox's Flatpak repo on GitHub Pages — the Flatpak counterpart of the
-    # Scoop bucket and Homebrew tap. Installed copies pick the release up with
-    # `flatpak update` or GNOME Software. Stable releases only, and only after
-    # the GitHub Release is public, so the repo never runs ahead of it.
-    # Updates only `flatpak/` on `gh-pages` so the website published from the
-    # private `creelbox-web` repo at the root of `gh-pages` stays intact.
+    timeout-minutes: 15
+    # Creelbox's dedicated Flatpak repo on GitHub Pages (MFayizE/creelbox-flatpak)
+    # — isolated from the main repo's gh-pages branch so website deploys can
+    # never delete Flatpak updates (M-001, OD-002 default (a)).
     needs: [publish-release, build-flatpak]
     if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
+    environment: release-signing
     permissions:
-      contents: write
+      contents: read
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: flatpak-site
           path: new-flatpak
-      - name: Update flatpak/ on gh-pages branch
+      - name: Publish to MFayizE/creelbox-flatpak gh-pages
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FLATPAK_REPO_DEPLOY_KEY: ${{ secrets.FLATPAK_REPO_DEPLOY_KEY }}
         run: |
           set -euo pipefail
-          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          KEY_FILE="$(mktemp)"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s\n' "$FLATPAK_REPO_DEPLOY_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          export GIT_SSH_COMMAND="ssh -i $KEY_FILE -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          REMOTE="git@github.com:MFayizE/creelbox-flatpak.git"
           if git clone --depth 1 --branch gh-pages "$REMOTE" pages-repo 2>/dev/null; then
             cd pages-repo
-            rm -rf flatpak
+            rm -rf repo io.github.MFayizE.Creelbox.flatpakref
           else
             mkdir pages-repo && cd pages-repo
             git init -q -b gh-pages
             git remote add origin "$REMOTE"
           fi
-          mkdir -p flatpak
-          cp -a ../new-flatpak/. flatpak/
+          cp -a ../new-flatpak/. .
           touch .nojekyll
           git config user.name "creelbox-release-bot"
           git config user.email "release@creelbox.local"
           git add -A
-          git commit -q -m "flatpak: publish repo for ${GITHUB_REF_NAME}"
-          git push origin gh-pages
+          if git diff --cached --quiet; then
+            echo "Flatpak repo already up to date for ${GITHUB_REF_NAME}; skipping push."
+          else
+            git commit -q -m "flatpak: publish repo for ${GITHUB_REF_NAME}"
+            git push origin gh-pages
+          fi
+      - name: Verify published Flatpak repo endpoints
+        run: |
+          set -euo pipefail
+          BASE="https://mfayize.github.io/creelbox-flatpak"
+          for url in "$BASE/repo/summary" "$BASE/io.github.MFayizE.Creelbox.flatpakref"; do
+            for attempt in 1 2 3 4 5; do
+              if curl -fsSLI "$url" >/dev/null; then
+                echo "OK: $url"
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "::warning::Endpoint not yet reachable after push: $url"
+              else
+                sleep 15
+              fi
+            done
+          done
 
   publish-scoop:
+    timeout-minutes: 10
     needs: publish-release
+    environment: release-signing
     # Skip for pre-release tags (e.g. v0.4.0-beta.1) — only stable releases
     # bump the public Scoop bucket.
     if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout bucket
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: MFayizE/scoop-bucket
-          token: ${{ secrets.WINGET_TOKEN }}
+          token: ${{ secrets.SCOOP_REPO_TOKEN }}
+      - name: Checkout channel guard script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: release-scripts
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Check Scoop channel version (idempotent, no downgrade)
+        id: channel
+        run: |
+          set -euo pipefail
+          ACTION=$(bun release-scripts/scripts/publish-channel.ts check --channel scoop --target "${GITHUB_REF_NAME#v}" --file bucket/creelbox.json)
+          echo "action=$ACTION" >> "$GITHUB_OUTPUT"
       - name: Download SHA256SUMS
+        if: steps.channel.outputs.action == 'publish'
         run: gh release download ${{ github.ref_name }} --repo ${{ github.repository }} --pattern SHA256SUMS
         env:
-          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          GH_TOKEN: ${{ secrets.SCOOP_REPO_TOKEN }}
       - name: Update manifest
+        if: steps.channel.outputs.action == 'publish'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -897,29 +1077,53 @@ jobs:
             bucket/creelbox.json > bucket/creelbox.json.tmp
           mv bucket/creelbox.json.tmp bucket/creelbox.json
       - name: Commit & push
+        if: steps.channel.outputs.action == 'publish'
         run: |
           git config user.name "creelbox-release-bot"
           git config user.email "release@creelbox.local"
           git add bucket/creelbox.json
-          git commit -m "creelbox: bump to ${GITHUB_REF_NAME#v}"
-          git push
+          if git diff --cached --quiet; then
+            echo "Scoop bucket already at ${GITHUB_REF_NAME#v}; skipping commit."
+          else
+            git commit -m "creelbox: bump to ${GITHUB_REF_NAME#v}"
+            git push
+          fi
 
   publish-homebrew:
+    timeout-minutes: 10
     needs: publish-release
+    environment: release-signing
     # Skip for pre-release tags — only stable releases bump the Homebrew tap.
     if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout tap
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: MFayizE/homebrew-creelbox
-          token: ${{ secrets.WINGET_TOKEN }}
+          token: ${{ secrets.HOMEBREW_REPO_TOKEN }}
+      - name: Checkout channel guard script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: release-scripts
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Check Homebrew channel version (idempotent, no downgrade)
+        id: channel
+        run: |
+          set -euo pipefail
+          ACTION=$(bun release-scripts/scripts/publish-channel.ts check --channel homebrew --target "${GITHUB_REF_NAME#v}" --file Casks/creelbox.rb)
+          echo "action=$ACTION" >> "$GITHUB_OUTPUT"
       - name: Download SHA256SUMS
+        if: steps.channel.outputs.action == 'publish'
         run: gh release download ${{ github.ref_name }} --repo ${{ github.repository }} --pattern SHA256SUMS
         env:
-          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          GH_TOKEN: ${{ secrets.HOMEBREW_REPO_TOKEN }}
       - name: Update cask
+        if: steps.channel.outputs.action == 'publish'
         # We ship two arch-specific DMGs (arm64 + x64) instead of a universal
         # build, so the cask uses on_arm / on_intel stanzas. The whole file is
         # rewritten on each release because the structure has more moving
@@ -952,7 +1156,7 @@ jobs:
             desc "Video and audio downloader for YouTube and 2000+ other sites"
             homepage "https://github.com/MFayizE/creelbox"
 
-            # Electron 44 requires macOS 13; refuse the install on older
+            # Electron 45 requires macOS 13; refuse the install on older
             # systems instead of shipping an app that cannot launch. A bare
             # symbol is a minimum; the ">= :x" string form is deprecated.
             depends_on macos: :ventura
@@ -972,13 +1176,14 @@ jobs:
             end
 
             zap trash: [
-              "~/Library/Application Support/Creelbox",
+              "~/Library/Application Support/creelbox",
               "~/Library/Preferences/com.creelbox.app.plist",
               "~/Library/Logs/Creelbox",
             ]
           end
           EOF
       - name: Validate the generated cask
+        if: steps.channel.outputs.action == 'publish'
         # Nothing downstream parses this file before users do, so a malformed
         # heredoc would push a broken cask to the tap with a green job. Syntax
         # first, then confirm the quarantine strip actually survived rendering
@@ -992,9 +1197,14 @@ jobs:
           grep -q "version \"${GITHUB_REF_NAME#v}\"" Casks/creelbox.rb
           echo "cask OK"
       - name: Commit & push
+        if: steps.channel.outputs.action == 'publish'
         run: |
           git config user.name "creelbox-release-bot"
           git config user.email "release@creelbox.local"
           git add Casks/creelbox.rb
-          git commit -m "creelbox: bump to ${GITHUB_REF_NAME#v}"
-          git push
+          if git diff --cached --quiet; then
+            echo "Homebrew tap already at ${GITHUB_REF_NAME#v}; skipping commit."
+          else
+            git commit -m "creelbox: bump to ${GITHUB_REF_NAME#v}"
+            git push
+          fi

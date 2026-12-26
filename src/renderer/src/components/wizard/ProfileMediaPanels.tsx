@@ -32,6 +32,7 @@ const AUDIO_FORMAT_OPTIONS = [
 const AUDIO_QUALITY_OPTIONS = [
 	{value: 'best', labelKey: 'wizard.profileEditor.audioQuality.best'},
 	{value: '320', labelKey: 'wizard.profileEditor.audioQuality.320'},
+	{value: '256', labelKey: 'wizard.profileEditor.audioQuality.256'},
 	{value: '192', labelKey: 'wizard.profileEditor.audioQuality.192'},
 	{value: '128', labelKey: 'wizard.profileEditor.audioQuality.128'}
 ] as const satisfies readonly SelectOption<DownloadProfileAudioQuality>[]

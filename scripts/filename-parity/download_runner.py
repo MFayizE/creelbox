@@ -25,8 +25,9 @@ def record(event, args):
     if event == 'open':
         path, mode, flags = args
         writes = any(c in mode for c in 'wax+') if isinstance(mode, str) else bool(flags & WRITE_FLAGS)
-        # The null device takes the output of yt-dlp's own subprocess probes.
-        if isinstance(path, str) and writes and path != os.devnull:
+        # Not files: the null device takes the output of yt-dlp's own subprocess
+        # probes, and CONOUT$ is the console, which yt-dlp opens on Windows.
+        if isinstance(path, str) and writes and path not in (os.devnull, 'CONOUT$'):
             written.append(os.path.abspath(path))
     elif event == 'os.rename' and isinstance(args[1], str):
         written.append(os.path.abspath(args[1]))

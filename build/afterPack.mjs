@@ -37,17 +37,10 @@ async function signMacBundleAdHoc(context) {
 	execFileSync('codesign', ['--force', '--deep', '--sign', '-', '--identifier', identifier, appPath], {stdio: 'inherit'});
 }
 
-// Wraps the Electron binary on Linux with a shell script that passes --no-sandbox.
-//
-// Why: Chromium's zygote/sandbox setup runs in C++ before Node.js initialises,
-// so app.commandLine.appendSwitch('no-sandbox') from JS is always too late.
-// AppImage FUSE mounts can't have setuid binaries, so chrome-sandbox is never
-// properly configured. Passing --no-sandbox at the OS level (before Electron
-// starts) is the only reliable fix.
-//
-// Security note: contextIsolation + sandbox-via-app.enableSandbox() on the
-// renderer side is unaffected by this flag — those are renderer-level JS
-// isolation, not OS sandbox.
+// Wraps the Electron binary on Linux with a shell script that keeps the OS
+// sandbox enabled whenever unprivileged user namespaces are available, and
+// falls back to --no-sandbox (with CREELBOX_NO_SANDBOX=1 so the app can warn
+// and default Explore off per OD-011) only when they are disabled or restricted.
 function wrapLinuxExecutable(context) {
 	const execName = context.packager.executableName;
 	const execPath = path.join(context.appOutDir, execName);
@@ -55,10 +48,28 @@ function wrapLinuxExecutable(context) {
 
 	fs.renameSync(execPath, realBin);
 
-	fs.writeFileSync(
-		execPath,
-		`#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/${path.basename(realBin)}" --no-sandbox "$@"\n`
-	);
+	const script = [
+		'#!/bin/sh',
+		'DIR="$(dirname "$(readlink -f "$0")")"',
+		'USERNS_OK=1',
+		'if [ -r /proc/sys/kernel/unprivileged_userns_clone ] && [ "$(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null)" = "0" ]; then',
+		'  USERNS_OK=0',
+		'fi',
+		'if [ -r /proc/sys/user/max_user_namespaces ] && [ "$(cat /proc/sys/user/max_user_namespaces 2>/dev/null)" = "0" ]; then',
+		'  USERNS_OK=0',
+		'fi',
+		'if [ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ] && [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = "1" ]; then',
+		'  USERNS_OK=0',
+		'fi',
+		'if [ "$USERNS_OK" = "1" ]; then',
+		`  exec "$DIR/${path.basename(realBin)}" "$@"`,
+		'fi',
+		'CREELBOX_NO_SANDBOX=1',
+		'export CREELBOX_NO_SANDBOX',
+		`exec "$DIR/${path.basename(realBin)}" --no-sandbox "$@"`
+	].join('\n') + '\n';
+
+	fs.writeFileSync(execPath, script);
 	fs.chmodSync(execPath, 0o755);
 }
 

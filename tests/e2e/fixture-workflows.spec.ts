@@ -40,7 +40,7 @@ async function expectOrderedM3u(dir: string, playlistTitle: string, expectedIds:
 // look-alikes) or sent the file elsewhere. yt-dlp now runs inside the folder
 // and the name's literal text is escaped losslessly: both must be on disk
 // exactly as named.
-test('Electron download keeps a title and folder full of expansion characters as they are', async () => {
+test('Electron download keeps a title and folder full of expansion characters as they are @core', async () => {
 	test.setTimeout(120_000)
 	const folderName = 'Down $HOME %PATH% ~u '
 
@@ -95,8 +95,8 @@ test('Electron quick download applies the active Download Profile to a fixture v
 
 			const profileOutputDir = smallFileProfileDir(outputDir)
 			files.expectMp4Count(1, profileOutputDir)
-			const mediaRequest = fixtureServer.telemetry().requests.find(request => request.kind === 'media' && request.videoId === videoId && request.status === 200)
-			expect(mediaRequest).toMatchObject({kind: 'media', videoId, formatId: '18', status: 200})
+			const mediaRequest = fixtureServer.telemetry().requests.find(request => request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206))
+			expect(mediaRequest).toMatchObject({kind: 'media', videoId, formatId: '18'})
 		}
 	)
 })
@@ -176,8 +176,8 @@ test('Electron Interactive Download from the Format screen matches the profile Q
 		await queue.expectStatus('Fixture Video 8', 'done', 120_000)
 
 		files.expectMp4Count(1, smallFileProfileDir(outputDir))
-		const mediaRequest = fixtureServer.telemetry().requests.find(request => request.kind === 'media' && request.videoId === videoId && request.status === 200)
-		expect(mediaRequest).toMatchObject({kind: 'media', videoId, formatId: '18', status: 200})
+		const mediaRequest = fixtureServer.telemetry().requests.find(request => request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206))
+		expect(mediaRequest).toMatchObject({kind: 'media', videoId, formatId: '18'})
 	})
 })
 
@@ -834,4 +834,18 @@ test('Electron nesting template collapses the folder when the flat playlist prob
 			}
 		}
 	)
+})
+
+test('fixture server serves segmented HLS and SponsorBlock routes for realistic download tests', async () => {
+	const videoId = FIXTURE_VIDEO_IDS[0]
+	await withFixtureProductApp({userDataPrefix: 'creelbox-fixture-m148-user-', outputPrefix: 'creelbox-fixture-m148-out-', behavior: {segmentedIds: [videoId], sponsorblockIds: [videoId]}}, async ({fixtureServer}) => {
+		const manifestRes = await fetch(`${fixtureServer.baseUrl}/segments/${videoId}/manifest.m3u8`)
+		expect(manifestRes.status).toBe(200)
+		expect(await manifestRes.text()).toContain('#EXT-X-ENDLIST')
+		const sbRes = await fetch(`${fixtureServer.baseUrl}/sponsorblock/${videoId}/segments.json`)
+		expect(sbRes.status).toBe(200)
+		const sb: unknown = await sbRes.json()
+		expect(Array.isArray(sb)).toBe(true)
+		if (Array.isArray(sb)) expect(sb[0]).toMatchObject({category: 'sponsor', actionType: 'skip'})
+	})
 })

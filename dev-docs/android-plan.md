@@ -1,5 +1,7 @@
 # Creelbox for Android — functionality plan
 
+> **Historical note (`IMP-040`, `M-341`):** This document describes the original porting plan (including reusing `AppApi` broadly). The shipped architecture is recorded in [ADR 0024: Android runs its own interface over a narrow contract](../docs/adr/0024-android-runs-its-own-interface-over-a-narrow-contract.md): Android builds `AndroidAppApi` from native plugins only, never from `browserMock.ts` or `src/renderer/src/dev/*`.
+
 Capacitor 9.2 shell, Kotlin native layer, and the existing React 19 / Tailwind v4 /
 shadcn renderer reused directly (no `@ionic/react` UI override layer — keeping desktop
 token parity while using Capacitor native plugins for Android system integration).
@@ -255,6 +257,19 @@ model (ADR 0003) whenever YouTube changes extractors:
   subtitle/media workflow splits) already lives in `packages/yt-dlp-bridge` (consumed by
   `YtDlp.ts:7,688`). Keep `packages/yt-dlp-bridge` as the shared planner and pass its
   resulting args + Android's cookie jar, QuickJS runtime path, and proxy options to Python.
+- **Check against the real `yt-dlp`:** most engine tests fake `yt_dlp`, and a fake accepts any
+  option. `apps/android/tests/engine/test_real_ytdlp_contract.py` runs the engine with the
+  release that `build.gradle` bundles, without network: option names, format choice, file
+  names and YouTube fallback clients. Faults that are known but not repaired yet stand in its
+  `KNOWN_ENGINE_FAULTS`; the repair removes the entry. It does not cover a newer overlay.
+  To run it, use a virtual environment outside the repo:
+  `pip install --require-hashes --no-deps -r apps/android/tests/engine/requirements-contract.txt`,
+  then `python -m unittest discover -s apps/android/tests/engine -v`. Without `yt-dlp` it is
+  skipped locally and fails in CI.
+- **A new `yt-dlp` in `build.gradle`:** change `requirements-contract.txt` in the same commit,
+  or CI fails. The hash is the SHA-256 of the file `yt_dlp-<version>-py3-none-any.whl`, as
+  `https://pypi.org/pypi/yt-dlp/<version>/json` gives it. Do not add the one of the `.tar.gz`.
+  The `yt-dlp-ejs` pin has to be the one that this `yt-dlp` asks for; the check compares it.
 
 ### 5.2 Concurrency
 

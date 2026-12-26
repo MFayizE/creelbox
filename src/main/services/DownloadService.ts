@@ -29,6 +29,14 @@ import {CookielessRetry} from './download/cookielessRetry.js'
 
 const logger = log.scope('downloads')
 
+function safeHostForLog(raw: string): string {
+	try {
+		return new URL(raw).host || 'unknown'
+	} catch {
+		return 'unparseable'
+	}
+}
+
 // Max concurrent downloads — defense-in-depth at the service boundary.
 // QueueService applies its own lane-aware policy (NORMAL_LANE_CAP for the
 // normal lane, MAX_CONCURRENT_DOWNLOADS as a hard ceiling for priority
@@ -79,6 +87,7 @@ export class DownloadService extends EventEmitter {
 	private readonly cookielessRetry = new CookielessRetry()
 	// The phases' session check, reporting each verified sign-out on the way back.
 	private readonly exploreSession: ExploreSignInCheck
+	private persistBarrier: () => Promise<void> = () => Promise.resolve()
 
 	constructor(
 		private readonly ytDlp: YtDlp,
@@ -110,6 +119,11 @@ export class DownloadService extends EventEmitter {
 	setMaxConcurrent(value: number): void {
 		this.maxConcurrent = Math.max(1, value)
 		logger.info('Max concurrent downloads changed', {maxConcurrent: this.maxConcurrent})
+	}
+
+	// Lets QueueService hold escalated/safety spawns until auth is written to disk.
+	setPersistBarrier(barrier: () => Promise<void>): void {
+		this.persistBarrier = barrier
 	}
 
 	// The site itself said the Explore session is signed out: a phase's session
@@ -169,12 +183,13 @@ export class DownloadService extends EventEmitter {
 			mediaDownloadStarted: false,
 			mediaComponentPaths: [],
 			tempDir: input.tempDir,
+			suppliedTempDir: input.tempDir,
 			attemptStartedAt: Date.now(),
 			disposables: new AsyncStack()
 		}
 		this.registerInputTempDirCleanup(active)
 		this.activeJobs.set(job.id, active)
-		logger.info('Download job created', {jobId: job.id, url: job.url, outputDir: job.outputDir, kind: preparedJob.kind})
+		logger.info('Download job created', {jobId: job.id, host: safeHostForLog(job.url), outputDir: job.outputDir, kind: preparedJob.kind})
 		return this.runJob(active)
 	}
 
@@ -230,6 +245,7 @@ export class DownloadService extends EventEmitter {
 		const resumedTempDir = await QueueResumeLifecycle.validateTempDir(paused.tempDir)
 		if (paused.tempDir && !resumedTempDir) logger.info('Resume: preserved tempDir missing — restarting fresh', {jobId: job.id, tempDir: paused.tempDir})
 		active.tempDir = resumedTempDir
+		active.suppliedTempDir = resumedTempDir
 		this.registerInputTempDirCleanup(active)
 		logger.info('Resuming download', {jobId: job.id})
 
@@ -287,7 +303,9 @@ export class DownloadService extends EventEmitter {
 				const message = error instanceof Error ? error.message : 'Unknown phase failure'
 				logger.error('Download phase threw unexpectedly', {jobId: job.id, message})
 				const payload: LocalizedError = {kind: 'unknown', raw: message}
-				this.emitStatus(job.id, 'error', STATUS_KEY.unknownStartupFailure, undefined, payload)
+				const resumeContext = QueueResumeLifecycle.buildResumeContext(active, payload)
+				if (resumeContext) active.resumeContext = resumeContext
+				this.emitStatus(job.id, 'error', STATUS_KEY.unknownStartupFailure, undefined, payload, resumeContext)
 				await this.finalize(job, 'failed', payload)
 			})
 
@@ -295,7 +313,9 @@ export class DownloadService extends EventEmitter {
 		} catch (error) {
 			const message = error instanceof Error ? error.message : 'Unknown download startup failure'
 			const payload: LocalizedError = {kind: 'unknown', raw: message}
-			this.emitStatus(job.id, 'error', STATUS_KEY.unknownStartupFailure, undefined, payload)
+			const resumeContext = QueueResumeLifecycle.buildResumeContext(active, payload)
+			if (resumeContext) active.resumeContext = resumeContext
+			this.emitStatus(job.id, 'error', STATUS_KEY.unknownStartupFailure, undefined, payload, resumeContext)
 			await this.finalize(job, 'failed', payload)
 			return fail(createAppError('download', message))
 		}
@@ -312,6 +332,8 @@ export class DownloadService extends EventEmitter {
 			...(this.explore.signInEvidence ? {signInEvidence: this.explore.signInEvidence} : {}),
 			exploreSession: this.exploreSession,
 			emitStatus: (stage, statusKey, params?, error?, resumeContext?) => this.emitStatus(job.id, stage, statusKey, params, error, resumeContext),
+			emitTempDir: tempDir => this.emit('tempDir', {jobId: job.id, tempDir}),
+			flushPersist: () => this.persistBarrier(),
 			register: disposable =>
 				active.disposables.defer(async () => {
 					try {

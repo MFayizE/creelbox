@@ -148,6 +148,26 @@ describe('HotkeyService.apply', () => {
 
 		expect(registry.handlers.size).toBe(0)
 	})
+
+	it('reports waitingForPress on Wayland until a real shortcut press arrives (M-072)', async () => {
+		const registry = makeRegistry()
+		const service = new HotkeyService(makeWindow(), makeIntake(), registry, {readText: () => Promise.resolve('')}, {rendererReady: true, isWayland: true})
+		const changes: boolean[] = []
+		service.onStateChange(() => changes.push(Boolean(service.getState().waitingForPress)))
+
+		service.apply(true, 'CommandOrControl+Shift+D')
+		expect(service.getState()).toEqual({accelerator: 'CommandOrControl+Shift+D', registered: true, waitingForPress: true})
+
+		// Settings Test button calls handleTrigger() directly — must not clear waitingForPress.
+		await service.handleTrigger()
+		expect(service.getState().waitingForPress).toBe(true)
+
+		// Real OS shortcut callback clears waitingForPress and notifies listeners.
+		registry.handlers.get('CommandOrControl+Shift+D')!()
+		await flushMicrotasks()
+		expect(service.getState()).toEqual({accelerator: 'CommandOrControl+Shift+D', registered: true, waitingForPress: false})
+		expect(changes).toContain(false)
+	})
 })
 
 describe('HotkeyService.handleTrigger', () => {

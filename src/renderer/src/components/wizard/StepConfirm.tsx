@@ -194,13 +194,13 @@ export function StepConfirm(): ReactNode {
 					</div>
 
 					{review.inBatch ? (
-						<Button type="button" variant="glow" size="lg" disabled={!review.allowedActions.addToQueue || isSubmittingToQueue} onClick={() => void addToQueue()} data-testid="confirm-banner-launch" className="shrink-0 font-extrabold">
+						<Button type="button" variant="outline" size="lg" disabled={!review.allowedActions.addToQueue || isSubmittingToQueue} onClick={() => void addToQueue()} data-testid="confirm-banner-launch" className="shrink-0 font-extrabold">
 							<Download className="size-4" aria-hidden />
 							<span>{t('wizard.confirm.queueCountButton', {count: batchCount})}</span>
 						</Button>
 					) : (
 						<Hint label={singleBlockerHint ? t(singleBlockerHint) : undefined}>
-							<Button type="button" variant="glow" size="lg" disabled={singleBlocker !== null || isSubmittingToQueue} focusableWhenDisabled onClick={() => void addAndDownloadImmediately()} data-testid="confirm-banner-launch" className="shrink-0 font-extrabold">
+							<Button type="button" variant="outline" size="lg" disabled={singleBlocker !== null || isSubmittingToQueue} focusableWhenDisabled onClick={() => void addAndDownloadImmediately()} data-testid="confirm-banner-launch" className="shrink-0 font-extrabold">
 								<Download className="size-4" aria-hidden />
 								<span>{t('wizard.formats.footer.download')}</span>
 							</Button>

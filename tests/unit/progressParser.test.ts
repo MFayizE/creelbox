@@ -127,6 +127,32 @@ describe('ProgressParser — ffmpeg logging', () => {
 
 		expect(loggedLines()).toEqual(['[https @ 0x13200a600] Opening segment 16 on rr3---sn-u15hn5-c5.googlevideo.com', '[in#0/hls @ 0x1414055e0] Opening segment 0 on rr3---sn-u15hn5-c5.googlevideo.com', '[hls @ 0x1414055e0] Opening cdn.example.com'])
 	})
+
+	// Other ffmpeg lines name the media URL too: the input banner, and errors
+	// that start with the URL itself.
+	it.each([
+		['the input banner', "Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'https://rr4---sn-ixh7yn7e.googlevideo.com/videoplayback?expire=1792445325&ip=203.0.113.7&id=o-abc&itag=401&sig=SECRET%3D%3D&lsig=SECRET%3D':", "Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'https://rr4---sn-ixh7yn7e.googlevideo.com':"],
+		['an IPv6 address', "Input #0, hls, from 'https://manifest.googlevideo.com/api/manifest/hls_playlist/ip/2001:db8::1/sig/SECRET/playlist/index.m3u8?ip=2001%3Adb8%3A%3A1':", "Input #0, hls, from 'https://manifest.googlevideo.com':"],
+		['an HTTP error', 'https://cdn.example.com:8443/v.mp4?token=SECRET&ip=203.0.113.7: Server returned 403 Forbidden (access denied)', 'https://cdn.example.com:8443: Server returned 403 Forbidden (access denied)'],
+		['a failed input', '[in#0 @ 0x600003b452c0] Error opening input https://user:SECRET@cdn.example.com/ip/203.0.113.7/v.mp4', '[in#0 @ 0x600003b452c0] Error opening input https://cdn.example.com'],
+		['a URL without a path', "Input #0, hls, from 'https://cdn.example.com':", "Input #0, hls, from 'https://cdn.example.com':"],
+		['a quote inside the URL', "Input #0, hls, from 'https://cdn.example.com/it's/v.m3u8?ip=203.0.113.7':", "Input #0, hls, from 'https://cdn.example.com':"],
+		['a URL that does not parse', "Input #0, hls, from 'https://[bad/v.m3u8?ip=203.0.113.7':", "Input #0, hls, from 'an unparsable URL':"]
+	])('logs only the host of the URL in %s', (_name, line, logged) => {
+		vi.mocked(log.info).mockClear()
+		new ProgressParser(vi.fn(), vi.fn()).consume(makeActive(BASE_INPUT_SINGLE_FORMAT), `${line}\n`)
+		expect(loggedLines()).toEqual([logged])
+	})
+
+	// yt-dlp's own lines name the page the user asked for, which a bug report
+	// needs. Only a signed media URL is shortened there.
+	it("keeps the page link in yt-dlp's own lines but not a signed media URL", () => {
+		vi.mocked(log.info).mockClear()
+		const page = '[youtube] Extracting URL: https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+		const lines = [page, "ERROR: unable to open 'https://rr4.googlevideo.com/videoplayback?itag=18&ip=203.0.113.7&sig=SECRET'", 'WARNING: [generic] Retrying https://rr4.googlevideo.com/videoplayback/ip/203.0.113.7/sig/SECRET/file']
+		new ProgressParser(vi.fn(), vi.fn()).consume(makeActive(BASE_INPUT_SINGLE_FORMAT), `${lines.join('\n')}\n`)
+		expect(loggedLines()).toEqual([page, "ERROR: unable to open 'https://rr4.googlevideo.com'", 'WARNING: [generic] Retrying https://rr4.googlevideo.com'])
+	})
 })
 
 describe('ProgressParser — stream framing', () => {

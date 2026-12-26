@@ -24,13 +24,9 @@ export function watchNetwork(changed: (block: string | null) => void): () => Pro
 		// Another change came in the meantime, and this answer may be from before it.
 		if (turn === asked) changed(block)
 	}
-	void Network.addListener('networkStatusChange', status => {
-		if (status.connected) {
-			void check()
-			return
-		}
-		asked += 1
-		changed(networkBlock({connected: false, metered: false}, false))
+	void Network.addListener('networkStatusChange', () => {
+		// Treat platform events as signals only; CreelboxEngine.getNetworkInfo() is the single source of truth.
+		void check()
 	})
 	onWifiOnlyChange(() => void check())
 	return check

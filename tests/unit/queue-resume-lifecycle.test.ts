@@ -121,4 +121,30 @@ describe('QueueResumeLifecycle', () => {
 		expect(QueueResumeLifecycle.prepareItemForPersistence(makeItem({status: 'running', progressPercent: 42, progressDetail: '1 MiB/s', lastJobId: 'job-1'}))).toMatchObject({status: 'pending', progressPercent: 0, progressDetail: null, lastJobId: undefined})
 		expect(QueueResumeLifecycle.prepareItemForPersistence(makeItem({status: 'paused-active', tempDir: '/tmp/resume', lastJobId: 'job-1'}))).toMatchObject({status: 'paused-active', tempDir: '/tmp/resume', lastJobId: 'job-1'})
 	})
+
+	it('cleans paused item.tempDir even when item.resumeContext is undefined, while respecting outputDir containment', async () => {
+		const outputDir = await mkdtemp(join(tmpdir(), 'creelbox-paused-clean-'))
+		const tempDir = join(outputDir, '.creelbox-temp', 'job-paused')
+		await mkdir(tempDir, {recursive: true})
+		await writeFile(join(tempDir, 'video.part'), 'partial')
+
+		try {
+			await QueueResumeLifecycle.cleanupResumeContext(makeItem({status: 'paused-active', outputDir, tempDir, resumeContext: undefined}))
+			await expect(access(tempDir)).rejects.toThrow()
+		} finally {
+			await rm(outputDir, {recursive: true, force: true})
+		}
+	})
+
+	it('preserves a supplied tempDir on resumable failures before media evidence exists, and rejects non-resumable failures', () => {
+		const tempDir = '/tmp/out/.creelbox-temp/12345678'
+		const active = makeActive({tempDir, suppliedTempDir: tempDir})
+
+		expect(QueueResumeLifecycle.buildResumeContext(active, {kind: 'network', raw: 'offline'})).toEqual({kind: 'media-retry', tempDir, reason: 'media-transfer', failureKind: 'network'})
+		expect(QueueResumeLifecycle.buildResumeContext(active, {kind: 'rateLimit', raw: '429'})).toEqual({kind: 'media-retry', tempDir, reason: 'media-transfer', failureKind: 'rateLimit'})
+		expect(QueueResumeLifecycle.buildResumeContext(active, {kind: 'outOfDiskSpace', raw: 'ENOSPC'})).toEqual({kind: 'media-retry', tempDir, reason: 'postprocess', failureKind: 'outOfDiskSpace'})
+		expect(QueueResumeLifecycle.buildResumeContext(active, {kind: 'unknown', raw: 'prepare failed'})).toEqual({kind: 'media-retry', tempDir, reason: 'media-transfer', failureKind: 'unknown'})
+		expect(QueueResumeLifecycle.buildResumeContext(active, {kind: 'drmProtected', raw: 'DRM'})).toBeUndefined()
+		expect(QueueResumeLifecycle.buildResumeContext(active, {kind: 'unavailable', raw: 'deleted'})).toBeUndefined()
+	})
 })
