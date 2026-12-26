@@ -292,8 +292,9 @@ class Options(ContractTest):
             self.assert_only_known_faults({"format", "write_subtitles", *KNOWN_ENGINE_FAULTS})
 
     def test_a_repaired_fault_has_to_leave_the_list(self) -> None:
-        with self.assertRaisesRegex(AssertionError, "yes_playlist"):
-            self.assert_only_known_faults({"format"})
+        with mock.patch.dict(KNOWN_ENGINE_FAULTS, {"yes_playlist": "M-266 / IMP-047"}):
+            with self.assertRaisesRegex(AssertionError, "yes_playlist"):
+                self.assert_only_known_faults({"format"})
 
     def test_a_known_fault_names_its_entry_and_its_task(self) -> None:
         for option, entry in KNOWN_ENGINE_FAULTS.items():

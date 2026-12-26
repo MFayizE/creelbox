@@ -10,7 +10,9 @@ describe('fixtureHarness media range telemetry', () => {
 	})
 
 	it('records status 200 with rangeStart 0 for full requests and status 206 with parsed rangeStart for Range requests', async () => {
-		server = await startFixtureServer()
+		// Pass a deterministic buffer so the HTTP 200/206 + range telemetry contract
+		// does not depend on ffmpeg being installed on unit-test CI runners.
+		server = await startFixtureServer({}, {muxed: Buffer.alloc(1024, 0x41)})
 		const videoId = FIXTURE_VIDEO_IDS[0]
 		const url = `${server.baseUrl}/media/${videoId}/18.mp4`
 

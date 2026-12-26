@@ -55,7 +55,13 @@
       ${endIf}
 
     ; Grace period elapsed: force-close any remaining processes under $INSTDIR.
-    !insertmacro KILL_PROCESS "${APP_EXECUTABLE_FILENAME}" 1
+    ${if} $IsPowerShellAvailable == 0
+      nsExec::Exec `"$PowerShellPath" -NoProfile -NonInteractive -C "Get-Process | Where-Object { $$_.Path -and $$_.Path.StartsWith('$INSTDIR', 'CurrentCultureIgnoreCase') } | Stop-Process -Force"`
+      Pop $R2
+    ${else}
+      nsExec::Exec `"$CmdPath" /C taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /FI "USERNAME eq %USERNAME%"`
+      Pop $R2
+    ${endIf}
     Sleep 500
   ${endIf}
   _creelboxClosed:

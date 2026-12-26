@@ -401,7 +401,7 @@ function metadataDelayFor(behavior: NormalizedFixtureBehavior, videoId: string):
 	return behavior.metadataDelayMs[videoId] ?? 0
 }
 
-export async function startFixtureServer(initialBehavior: FixtureServerBehavior = {}): Promise<FixtureServer> {
+export async function startFixtureServer(initialBehavior: FixtureServerBehavior = {}, mediaOverride?: {muxed?: Buffer}): Promise<FixtureServer> {
 	let behavior = normalizeBehavior(initialBehavior)
 	let requests: FixtureServerRequest[] = []
 	let activeProbes = 0
@@ -514,7 +514,7 @@ export async function startFixtureServer(initialBehavior: FixtureServerBehavior 
 			case 'generated-split-audio':
 				return {body: (await splitMediaBuffers()).audio, contentType}
 			case 'generated-muxed':
-				return {body: await muxedMediaBuffer(), contentType}
+				return {body: mediaOverride?.muxed ?? (await muxedMediaBuffer()), contentType}
 		}
 	}
 

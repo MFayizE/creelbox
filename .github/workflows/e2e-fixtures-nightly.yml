@@ -19,7 +19,6 @@ permissions: {}
 
 jobs:
   nightly:
-    timeout-minutes: 45
     name: Nightly
     # The called workflow's `changes` job reads earlier runs and the pull
     # request's files; a called workflow gets no more than its caller grants.

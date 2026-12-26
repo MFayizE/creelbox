@@ -732,6 +732,7 @@ describe('registerIpcHandlers', () => {
 		it('shell:openFolder rejects relative, UNC, null-byte, and disallowed folders, and opens allowed download folders', async () => {
 			const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-open-folder-'))
 			const disallowed = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-disallowed-'))
+			vi.mocked(app.getPath).mockReturnValue(tempDir)
 			const deps = makeDeps()
 			deps._raw.settingsStore.getSync.mockReturnValue({common: {cookiesMode: 'off', defaultOutputDir: tempDir}, profiles: {active: {kind: 'builtin', id: 'balanced'}}})
 			registerIpcHandlers(deps)
@@ -748,6 +749,7 @@ describe('registerIpcHandlers', () => {
 				expect((await handler(null, tempDir)) as {ok: boolean}).toEqual({ok: true, data: {opened: true}})
 				expect(shell.openPath).toHaveBeenCalledWith(tempDir)
 			} finally {
+				vi.mocked(app.getPath).mockReturnValue('/tmp')
 				await fs.rm(tempDir, {recursive: true, force: true})
 				await fs.rm(disallowed, {recursive: true, force: true})
 			}

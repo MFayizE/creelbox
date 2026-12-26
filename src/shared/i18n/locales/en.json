@@ -2226,7 +2226,6 @@
 				"pinAria": "Pin {{profileName}} to the URL screen",
 				"pinnedFull": "The URL screen shows {{count}} at a time. Pin more and they wait for a free slot.",
 				"previewOnUrl": "Preview on URL screen",
-				"remove": "Remove",
 				"removeNamed": "Remove {{profileName}}",
 				"reset": "Reset",
 				"resetNamed": "Reset {{profileName}}",
