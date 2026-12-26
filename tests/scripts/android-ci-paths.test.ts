@@ -65,6 +65,8 @@ describe('IMP-038 Android quality & merge gates', () => {
 		const steps = JSON.stringify(asRecord(jobs['android-apk-smoke']).steps)
 		expect(steps).toContain('99-kvm4all.rules')
 		expect(steps).toContain('./gradlew :app:pixelDebugAndroidTest')
+		// Gradle also succeeds when the emulator could not start a single test.
+		expect(steps.indexOf("grep -rq '<testcase '")).toBeGreaterThan(steps.indexOf('./gradlew :app:pixelDebugAndroidTest'))
 		expect(readFileSync(path.join(ROOT, 'apps/android/android/app/build.gradle'), 'utf8')).toMatch(/localDevices \{\s+pixel \{/)
 	})
 

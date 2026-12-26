@@ -135,21 +135,20 @@ internal object FreeSpace {
     }
 
     /**
-     * Deletes raw video/audio input tracks strictly after muxing succeeds and [mergedFile]
-     * is verified non-empty, cutting peak disk usage during destination copy from 3x to 2x.
+     * Deletes the raw files strictly after [mergedFile] was made of them and is verified
+     * non-empty, cutting peak disk usage during destination copy from 3x to 2x.
      * Never deletes inputs if [mergedFile] is missing/empty or outside [stagingDir].
      */
     fun deleteMuxInputsAfterSuccess(
         stagingDir: File,
-        videoFile: File,
-        audioFile: File,
+        inputs: List<File>,
         mergedFile: File
     ): Boolean {
         val root = stagingDir.canonicalFile
         val mergedCanonical = mergedFile.canonicalFile
         if (!mergedCanonical.isFile || mergedCanonical.length() <= 0L) return false
         var allDeleted = true
-        for (input in listOf(videoFile, audioFile)) {
+        for (input in inputs) {
             val candidate = input.canonicalFile
             if (candidate == mergedCanonical) continue
             if (!isInside(candidate, root)) {

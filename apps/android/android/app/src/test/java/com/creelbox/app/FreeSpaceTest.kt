@@ -96,12 +96,12 @@ class FreeSpaceTest {
         val audio = File(staging, "track_audio.m4a").apply { writeText("audio") }
         val emptyMerged = File(staging, "merged.mp4").apply { writeBytes(ByteArray(0)) }
 
-        assertFalse(FreeSpace.deleteMuxInputsAfterSuccess(staging, video, audio, emptyMerged))
+        assertFalse(FreeSpace.deleteMuxInputsAfterSuccess(staging, listOf(video, audio), emptyMerged))
         assertTrue(video.exists())
         assertTrue(audio.exists())
 
         emptyMerged.writeText("merged-output")
-        assertTrue(FreeSpace.deleteMuxInputsAfterSuccess(staging, video, audio, emptyMerged))
+        assertTrue(FreeSpace.deleteMuxInputsAfterSuccess(staging, listOf(video, audio), emptyMerged))
         assertFalse(video.exists())
         assertFalse(audio.exists())
         assertTrue(emptyMerged.exists())
