@@ -77,14 +77,16 @@ describe('release asset names', () => {
 		])
 	})
 
-	it('keeps Electron runAsNode enabled and closes inspector and file-privilege fuses (M-211)', () => {
+	it('keeps Electron runAsNode and file-protocol privileges enabled (for app.asar loadFile) and closes inspector fuse (M-211)', () => {
 		const config = read('electron-builder.json5')
 
 		expect(config).toContain('"electronFuses"')
 		expect(config).toContain('"runAsNode": true')
 		expect(config).not.toContain('"runAsNode": false')
 		expect(config).toContain('"enableNodeCliInspectArguments": false')
-		expect(config).toContain('"grantFileProtocolExtraPrivileges": false')
+		// Cold start (linux) proved Electron 45 fails loadFile('.../app.asar/out/renderer/index.html')
+		// with ERR_FILE_NOT_FOUND when grantFileProtocolExtraPrivileges is false.
+		expect(config).toContain('"grantFileProtocolExtraPrivileges": true')
 	})
 
 	it('disables Electron cookie encryption to match ADR 0008 and OD-001 default (a) (M-035)', () => {

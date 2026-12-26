@@ -13,7 +13,7 @@
     "runAsNode": true,
     "enableNodeOptionsEnvironmentVariable": false,
     "enableNodeCliInspectArguments": false,
-    "grantFileProtocolExtraPrivileges": false,
+    "grantFileProtocolExtraPrivileges": true,
     "onlyLoadAppFromAsar": true,
     "enableEmbeddedAsarIntegrityValidation": true,
     "enableCookieEncryption": false
