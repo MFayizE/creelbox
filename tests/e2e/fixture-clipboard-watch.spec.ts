@@ -123,7 +123,7 @@ test('Paste button takes the copied link again after the watcher used it, and se
 					await pasteButton.click()
 					// A batch is lines in the deck's own field; no dialog opens.
 					await expect(input).toHaveValue(bulkRaw)
-					await expect(page.locator('[data-testid="deck-mode-batch"]')).toHaveAttribute('aria-selected', 'true')
+					await expect(page.locator('[data-testid="deck-mode-batch"]')).toHaveAttribute('aria-pressed', 'true')
 				}
 			)
 		})
