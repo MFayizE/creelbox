@@ -87,6 +87,18 @@ describe('release asset names', () => {
 		expect(config).toContain('"grantFileProtocolExtraPrivileges": false')
 	})
 
+	it('disables Electron cookie encryption to match ADR 0008 and OD-001 default (a) (M-035)', () => {
+		const config = JSON.parse(read('electron-builder.json5')) as {electronFuses?: {enableCookieEncryption?: boolean}}
+		expect(config.electronFuses?.enableCookieEncryption).toBe(false)
+	})
+
+	it('states honestly in README source how Explore cookies are used (M-194, OD-007 default (a))', () => {
+		const enReadme = read('readme-src/locales/en.mjs')
+		expect(enReadme).not.toContain('Creelbox never reads, copies, or uploads them.')
+		expect(enReadme).toContain('read and copied on this computer')
+		expect(enReadme).toContain('never sent to Creelbox')
+	})
+
 	it('applies Linux Electron fuses before replacing the executable with the conditional sandbox wrapper (M-014)', () => {
 		const afterPack = read('build/afterPack.mjs')
 

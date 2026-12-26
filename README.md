@@ -227,9 +227,9 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Local-first by design.** Creelbox has no user accounts, no ads, and no tracking. Your downloads, profiles, and Explore browser sessions stay strictly on your own machine.
 
-- **Nothing leaves without asking.** The only traffic Creelbox makes by default is to the sites you point it at, and to GitHub for its own updates and runtime `yt-dlp` / `FFmpeg` tools.
+- **Nothing leaves without asking.** The only traffic Creelbox makes by default is to the sites you point it at, to GitHub for its own updates and runtime `yt-dlp` / `FFmpeg` tools, and a request to YouTube at startup to warm up session tokens.
 - **Optional anonymous heartbeat (off by default):** If enabled under *Settings → Behaviour*, sends a daily ping with only app version, install channel, OS, language, country, and engine setup health — **never IDs, URLs, video titles, or filenames**.
-- **Sign-ins stay partitioned.** Sessions in Explore live in an isolated browser profile on disk; Creelbox never reads, copies, or uploads them.
+- **Sign-ins stay partitioned.** Sessions in Explore live in an isolated browser profile on disk; when you download from a site you are signed in to, cookies are read and copied on this computer, sent only to the site being downloaded, and never sent to Creelbox.
 - **Your library is plain files.** Settings, queue state, Explore sign-ins, and downloaded tools live in your user data folder (`%APPDATA%\creelbox` on Windows including Portable/Scoop, `~/Library/Application Support/creelbox` on macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` on Linux, and `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` on Flatpak); uninstalling leaves this folder alone unless you opt in to delete it. *Save diagnostics* strips your OS username/path before bundling logs.
 
 > [!WARNING]
@@ -421,6 +421,6 @@ Released under the [**GNU General Public License v3.0 or later (GPLv3)**](LICENS
 
 GPLv3 · Built by <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Back to top</a>
 
-<sub>Last updated: 2026-12-25.</sub>
+<sub>Last updated: 2026-12-26.</sub>
 
 </div>

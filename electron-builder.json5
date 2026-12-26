@@ -16,7 +16,7 @@
     "grantFileProtocolExtraPrivileges": false,
     "onlyLoadAppFromAsar": true,
     "enableEmbeddedAsarIntegrityValidation": true,
-    "enableCookieEncryption": true
+    "enableCookieEncryption": false
   },
   "directories": {
     "output": "dist",
