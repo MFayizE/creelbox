@@ -121,7 +121,7 @@ bash scripts/release.sh stable --verify-only
 
 The tag workflow also runs its own `quality-gate` job (`bun run check`) before creating the draft release or building artifacts, so a manually pushed tag cannot publish from a commit that fails the full local gate.
 
-Release graph summary: `release.yml` runs `verify-version` -> `quality-gate` -> `prepare-release` -> `build-windows` (calling reusable `installer-smoke.yml`), mac/linux builds -> `publish-release`; Flatpak builds after the mac/linux build and uploads via `flatpak.yml`; Scoop and Homebrew publish via `scripts/publish-channel.ts` after `publish-release`; Winget runs from `release_to_winget.yml` when the release is un-drafted. The `startup-gate` job runs startup verification on all 3 platforms on every tag, alongside the builds; `publish-release` needs it, so a red gate leaves the release a draft. Fix forward and re-run the failed job, or cut a new tag.
+Release graph summary: `release.yml` runs `verify-version` -> `quality-gate` -> `prepare-release` -> `build-windows` (calling reusable `installer-smoke.yml`), mac/linux builds, and `build-android` -> `build-flatpak` / `upload-flatpak` / `publish-flatpak-repo` (standalone `flatpak.yml` is validation-only) -> `publish-release`; Scoop and Homebrew publish via `scripts/publish-channel.ts` after `publish-release`. WinGet is not published in this fork (`OD-010` default `(a)`). The `startup-gate` job runs startup verification on all 3 platforms on every tag, alongside the builds; `publish-release` needs it, so a red gate leaves the release a draft. Fix forward and re-run the failed job, or cut a new tag.
 
 ## Optional: a beta, only when the maintainer asks for one
 
