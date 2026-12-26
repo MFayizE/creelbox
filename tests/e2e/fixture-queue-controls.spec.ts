@@ -85,7 +85,7 @@ test('Electron quit while downloading keeps the whole queue and continues it on 
 					const running = snap.data.items.find(item => item.status === 'running')
 					const tempDir = running?.tempDir ?? running?.resumeContext?.tempDir
 					if (!tempDir || !fs.existsSync(tempDir)) return false
-					return files.listRecursive(tempDir).some(filePath => fs.statSync(filePath).size > 0)
+					return files.listRecursive(tempDir).some(filePath => filePath.endsWith('.part') && fs.statSync(filePath).size > 0)
 				},
 				{timeout: 30_000}
 			)
