@@ -21,6 +21,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Log
+import android.webkit.CookieManager
 import androidx.activity.result.ActivityResult
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -1110,8 +1111,19 @@ class CreelboxEnginePlugin : Plugin() {
         val imported = cookieFile?.let { CookieFiles.imported(it, importedCookies()) }?.readText()
         // yt-dlp says what is wrong with a file that is no cookie file.
         val text = if (imported != null && !SiteCookies.isReadable(imported)) imported
-        else SiteCookies.forUrl(url, imported) { ExploreProfile.cookieManager().getCookie(it) }
+        else {
+            val explore by lazy { exploreCookies() }
+            SiteCookies.forUrl(url, imported) { explore?.getCookie(it) }
+        }
         return cookieFiles(context).use(text, block)
+    }
+
+    /** Null when Explore does not answer. Most videos need no sign-in, so that must not stop them. */
+    private fun exploreCookies(): CookieManager? = try {
+        ExploreProfile.cookieManager()
+    } catch (e: Exception) {
+        Log.w(TAG, "Going on without the cookies of Explore", e)
+        null
     }
 
     private fun copyToSafFolder(
