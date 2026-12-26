@@ -375,7 +375,9 @@ jobs:
     # the GitHub Release draft when called by release.yml on a v* tag push,
     # only after smoke is green (M-002 step b).
     name: Publish Windows artifacts to release
-    if: github.event_name == 'workflow_call' && startsWith(github.ref, 'refs/tags/v')
+    # A called workflow sees its caller's event: on a release that is release.yml's
+    # tag push, never 'workflow_call'. This workflow's own push trigger is main only.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [cold-smoke, cycle-smoke]
     runs-on: ubuntu-latest
     permissions:

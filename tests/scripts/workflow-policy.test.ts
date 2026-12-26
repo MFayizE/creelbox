@@ -90,6 +90,30 @@ function findUnpinnedSetupNode(file: string, doc: Record<string, unknown>): stri
 	return bad
 }
 
+// A called workflow sees the caller's event, so `github.event_name` is never
+// 'workflow_call' and a condition on it silently skips its job.
+function findWorkflowCallEventChecks(file: string, text: string): string[] {
+	return text.split(/\r?\n/).flatMap((line, idx) => (/github\.event_name\s*[!=]=\s*'workflow_call'/.test(line) ? [`${file}:${idx + 1}`] : []))
+}
+
+const ENGINE_TESTS = 'unittest discover -s apps/android/tests/engine'
+const ENGINE_TEST_REQUIREMENTS = 'apps/android/tests/engine/requirements-contract.txt'
+
+function findEngineTestsWithoutYtDlp(file: string, doc: Record<string, unknown>): string[] {
+	const jobs = isRecord(doc.jobs) ? doc.jobs : {}
+	return Object.entries(jobs).flatMap(([jobName, job]) => {
+		if (!isRecord(job) || !Array.isArray(job.steps)) return []
+		const script = job.steps.map(step => (isRecord(step) && typeof step.run === 'string' ? step.run : '')).join('\n')
+		const testsAt = script.indexOf(ENGINE_TESTS)
+		if (testsAt < 0) return []
+		const install = script
+			.slice(0, testsAt)
+			.split('\n')
+			.find(line => line.includes(ENGINE_TEST_REQUIREMENTS))
+		return install?.includes('--require-hashes') ? [] : [`${file}:${jobName}`]
+	})
+}
+
 describe('workflow policy rules catch bad samples (M-163)', () => {
 	it('detects missing timeout-minutes', () => {
 		expect(findMissingTimeouts('bad.yml', {jobs: {build: {steps: []}}})).toEqual(['bad.yml:build'])
@@ -107,6 +131,16 @@ describe('workflow policy rules catch bad samples (M-163)', () => {
 
 	it('detects setup-node without node-version-file: .node-version', () => {
 		expect(findUnpinnedSetupNode('bad.yml', {jobs: {build: {steps: [{uses: 'actions/setup-node@' + 'a'.repeat(40), with: {'node-version': '22'}}]}}})).toEqual(['bad.yml:build'])
+	})
+
+	it('detects a condition on the workflow_call event name', () => {
+		expect(findWorkflowCallEventChecks('bad.yml', "on:\n  workflow_call:\njobs:\n  a:\n    if: github.event_name == 'workflow_call'\n")).toEqual(['bad.yml:5'])
+	})
+
+	it('detects engine tests that run before the pinned yt-dlp is installed', () => {
+		const tests = {run: `python -m ${ENGINE_TESTS} -v`}
+		const install = {run: `python -m pip install --require-hashes --no-deps -r ${ENGINE_TEST_REQUIREMENTS}`}
+		expect(findEngineTestsWithoutYtDlp('bad.yml', {jobs: {none: {steps: [tests]}, late: {steps: [tests, install]}, good: {steps: [install, tests]}}})).toEqual(['bad.yml:none', 'bad.yml:late'])
 	})
 })
 
@@ -146,6 +180,15 @@ describe('all .github/workflows/*.yml satisfy repository policies', () => {
 	it('every setup-node step pins node-version-file: .node-version (M-319)', () => {
 		const bad = workflows.flatMap(w => findUnpinnedSetupNode(w.file, w.doc))
 		expect(bad).toEqual([])
+	})
+
+	it('no condition tests for the workflow_call event name', () => {
+		expect(workflows.flatMap(w => findWorkflowCallEventChecks(w.file, w.text))).toEqual([])
+	})
+
+	it('every job that runs the Android engine tests installs the pinned yt-dlp first', () => {
+		expect(workflows.filter(w => w.text.includes(ENGINE_TESTS)).map(w => w.file)).toEqual(['android-ci.yml', 'release.yml'])
+		expect(workflows.flatMap(w => findEngineTestsWithoutYtDlp(w.file, w.doc))).toEqual([])
 	})
 
 	it('every scheduled workflow is monitored or reports failures (M-320)', () => {

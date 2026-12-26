@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {afterEach, beforeEach, describe, expect, it} from 'vite-plus/test'
-import {assertWarmupFinished, assetNameFor, previousStableTag} from '../../scripts/startup/fetchPreviousRelease.js'
+import {assertWarmupFinished, assetNameFor, previousStableTag, publishedTags} from '../../scripts/startup/fetchPreviousRelease.js'
 
 describe('previousStableTag', () => {
 	const tags = ['v0.4.3', 'v0.4.4', 'v0.4.5', 'v0.4.6', 'v0.4.7', 'v0.4.8-beta.1']
@@ -17,6 +17,24 @@ describe('previousStableTag', () => {
 
 	it('returns null when there is no earlier stable release', () => {
 		expect(previousStableTag(['v0.1.0'], 'v0.1.0')).toBeNull()
+	})
+})
+
+describe('publishedTags', () => {
+	const release = (tagName: string, state: {isDraft?: boolean; isPrerelease?: boolean} = {}) => ({tagName, isDraft: false, isPrerelease: false, ...state})
+
+	it('skips a version whose release never left draft, so v1.0.2 inherits from v1.0.0', () => {
+		const tags = publishedTags([release('v1.0.1', {isDraft: true}), release('v1.0.0')])
+		expect(tags).toEqual(['v1.0.0'])
+		expect(previousStableTag(tags, 'v1.0.2')).toBe('v1.0.0')
+	})
+
+	it('skips pre-releases', () => {
+		expect(publishedTags([release('v1.1.0-beta.1', {isPrerelease: true}), release('v1.0.0')])).toEqual(['v1.0.0'])
+	})
+
+	it('rejects a release list of another shape instead of skipping the journey', () => {
+		expect(() => publishedTags({message: 'Bad credentials'})).toThrow()
 	})
 })
 

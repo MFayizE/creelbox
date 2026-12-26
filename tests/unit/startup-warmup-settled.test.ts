@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vite-plus/test'
-import {awaitWarmupSettled, type SplashPage} from '../../scripts/startup/warmupSettled.js'
+import {awaitTokenBranchSettled, awaitWarmupSettled, type SplashPage} from '../../scripts/startup/warmupSettled.js'
 
 type SplashState = 'attached' | 'detached'
 
@@ -85,5 +85,22 @@ describe('awaitWarmupSettled', () => {
 		}
 		await awaitWarmupSettled(page, 1)
 		expect(new Set(selectors)).toEqual(new Set([SPLASH, BLOCKED]))
+	})
+})
+
+describe('awaitTokenBranchSettled', () => {
+	const SUMMARY = "[2026-12-26 15:31:52.239] [info]  (warmup)                  Warmup completed {\n  totalMs: 2141,\n  gatedBy: 'ytDlp',\n  branches: { ytDlp: 2136, ffmpeg: 462 }\n}\n"
+	const TOKEN_SETTLED = "[2026-12-26 15:31:54.664] [info]  (warmup)                  Warmup branch settled { branch: 'token', elapsedMs: 4566 }\n"
+
+	it('keeps reading the log until the token branch settles, past the warmup summary', async () => {
+		const reads = [SUMMARY, SUMMARY, SUMMARY + TOKEN_SETTLED]
+		let read = 0
+		const settled = await awaitTokenBranchSettled(() => reads[Math.min(read++, reads.length - 1)] ?? '', 1000, 1)
+		expect(settled).toBe(true)
+		expect(read).toBe(3)
+	})
+
+	it('reports a token branch that never settles instead of waiting forever', async () => {
+		await expect(awaitTokenBranchSettled(() => SUMMARY, 20, 1)).resolves.toBe(false)
 	})
 })

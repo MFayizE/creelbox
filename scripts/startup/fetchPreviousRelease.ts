@@ -2,6 +2,7 @@ import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import {_electron as electron} from '@playwright/test'
+import {z} from 'zod'
 import {packagedLaunchEnv} from './launchEnv.js'
 import {WARMUP_COMPLETED} from './logOracle.js'
 import {awaitWarmupSettled} from './warmupSettled.js'
@@ -41,6 +42,23 @@ export function previousStableTag(tags: readonly string[], current: string): str
 		.sort((a, b) => compare(a.parsed, b.parsed))
 
 	return earlier.at(-1)?.tag ?? null
+}
+
+const releaseListSchema = z.array(z.object({tagName: z.string(), isDraft: z.boolean(), isPrerelease: z.boolean()}))
+
+/**
+ * A tag does not prove a release: a failed release run leaves its tag behind
+ * with a draft that has no assets to download, and nobody updates from it.
+ */
+export function publishedTags(releaseList: unknown): string[] {
+	return releaseListSchema
+		.parse(releaseList)
+		.filter(release => !release.isDraft && !release.isPrerelease)
+		.map(release => release.tagName)
+}
+
+export function listPublishedTags(): string[] {
+	return publishedTags(JSON.parse(execFileSync('gh', ['release', 'list', '--repo', REPO, '--limit', '100', '--json', 'tagName,isDraft,isPrerelease'], {encoding: 'utf8'})))
 }
 
 /**

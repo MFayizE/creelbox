@@ -266,6 +266,15 @@ jobs:
         working-directory: apps/android
         run: bun install --frozen-lockfile
 
+      # The yt-dlp that the APK ships, for the contract tests. pip refuses a file with
+      # another hash. It gets an environment of its own, so the Python that Chaquopy
+      # builds the APK with stays as it is.
+      - name: Install the pinned yt-dlp for the engine tests
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/engine-tests"
+          "$RUNNER_TEMP/engine-tests/bin/python" -m pip install --require-hashes --no-deps -r apps/android/tests/engine/requirements-contract.txt
+
       - name: Fetch QuickJS-ng binaries & build Android web bundle
         working-directory: apps/android
         run: |
@@ -291,7 +300,7 @@ jobs:
         run: |
           set -euo pipefail
           (cd apps/android && bun run test)
-          python3 -m unittest discover -s apps/android/tests/engine -v
+          "$RUNNER_TEMP/engine-tests/bin/python" -m unittest discover -s apps/android/tests/engine -v
           (cd apps/android/android && chmod +x gradlew && ./gradlew :app:testDebugUnitTest --no-daemon)
 
       - name: Build signed split APKs

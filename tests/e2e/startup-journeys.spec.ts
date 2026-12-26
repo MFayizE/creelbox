@@ -1,10 +1,9 @@
-import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import {expect, test} from '@playwright/test'
 import {checkVerdicts} from '../../scripts/startup/checkVerdicts.js'
-import {generateInheritedProfile, previousStableTag} from '../../scripts/startup/fetchPreviousRelease.js'
+import {generateInheritedProfile, listPublishedTags, previousStableTag} from '../../scripts/startup/fetchPreviousRelease.js'
 import {journeysForTier, STARTUP_TIERS, validateJourneySequence, type StartupTier} from '../../scripts/startup/journeys.js'
 import {copyProfilePreservingMtime} from '../../scripts/startup/provisionProfile.js'
 import {runJourney, type JourneyVerdict, type RunContext} from '../../scripts/startup/runJourney.js'
@@ -68,8 +67,7 @@ test('every declared journey reaches its expected end state with clean logs', as
 
 	let inheritedSource = process.env.CREELBOX_INHERITED_PROFILE
 	if (!inheritedSource && journeys.some(journey => journey.profile.kind === 'inherited')) {
-		const tags = execFileSync('git', ['tag', '--list', 'v*'], {encoding: 'utf8'}).split('\n').filter(Boolean)
-		const previous = previousStableTag(tags, process.env.GITHUB_REF_NAME ?? `v${process.env.npm_package_version ?? ''}`)
+		const previous = previousStableTag(listPublishedTags(), process.env.GITHUB_REF_NAME ?? `v${process.env.npm_package_version ?? ''}`)
 		if (!previous) {
 			console.log('startup-journeys: no previous stable release found; skipping inherited journey on first release')
 			journeys = journeys.filter(journey => journey.profile.kind !== 'inherited')

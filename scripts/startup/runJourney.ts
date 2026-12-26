@@ -4,15 +4,18 @@ import path from 'node:path'
 import {chromium, type Browser, type Page} from '@playwright/test'
 import type {ExpectedOutcome, StartupJourney} from './journeys.js'
 import {packagedLaunchEnv} from './launchEnv.js'
-import {inspectStartupLog, type LogViolation} from './logOracle.js'
+import {inspectStartupLog, type LogPolicy, type LogViolation} from './logOracle.js'
 import {provisionProfile} from './provisionProfile.js'
-import {awaitWarmupSettled} from './warmupSettled.js'
+import {awaitTokenBranchSettled, awaitWarmupSettled} from './warmupSettled.js'
 
 // A cold managed yt-dlp download plus PyInstaller unpack runs ~20s on a fast
 // machine and much longer on a loaded runner; the budget is deliberately far
 // above the observed cost so a slow runner is not read as a hang.
 const MILESTONE_TIMEOUT_MS = 10 * 60 * 1000
 const CDP_READY_TIMEOUT_MS = 60_000
+// WarmupService gives up on the token after 30s, so a branch still open past this
+// is stuck, not slow.
+const TOKEN_SETTLE_TIMEOUT_MS = 45_000
 const DEVTOOLS_WS_RE = /DevTools listening on (ws:\/\/[^\s]+)/
 
 export interface RunContext {
@@ -49,6 +52,12 @@ export function buildJourneyEnv(journey: StartupJourney, ctx: RunContext, profil
 export async function readStartupLogAfterClose(closeApp: () => Promise<void>, readLog: () => string): Promise<string> {
 	await closeApp()
 	return readLog()
+}
+
+export async function closeAndInspectLog(closeApp: () => Promise<void>, readLog: () => string, policy: LogPolicy, tokenTimeoutMs: number = TOKEN_SETTLE_TIMEOUT_MS): Promise<LogViolation[]> {
+	const tokenSettled = await awaitTokenBranchSettled(readLog, tokenTimeoutMs)
+	const violations = inspectStartupLog(await readStartupLogAfterClose(closeApp, readLog), policy)
+	return tokenSettled ? violations : [...violations, {kind: 'unsettled-branch', detail: 'token'}]
 }
 
 // Packaged builds disable the enableNodeCliInspectArguments fuse (M-211), so
@@ -154,17 +163,13 @@ export async function runJourney(journey: StartupJourney, ctx: RunContext): Prom
 		}
 
 		const logPath = path.join(profileDir, 'logs', 'main.log')
-		const logText = await readStartupLogAfterClose(
-			async () => {
-				if (closeApp) {
-					const closing = closeApp
-					closeApp = null
-					await closing()
-				}
-			},
-			() => (fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '')
-		)
-		const violations = observed === 'main-screen' ? inspectStartupLog(logText, journey.logPolicy) : []
+		const readLog = (): string => (fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '')
+		const closeOnce = async (): Promise<void> => {
+			closeApp = null
+			await launched.close()
+		}
+		// Any other outcome is closed by the `finally` below.
+		const violations = observed === 'main-screen' ? await closeAndInspectLog(closeOnce, readLog, journey.logPolicy) : []
 
 		const matched = observed === journey.expect
 		return {id: journey.id, outcome: matched && violations.length === 0 ? 'pass' : 'fail', observed, violations, error: matched ? undefined : `expected ${journey.expect}, observed ${observed}`, elapsedMs: Date.now() - startedAt, profileDir}
