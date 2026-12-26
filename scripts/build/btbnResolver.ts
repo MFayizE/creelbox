@@ -23,8 +23,8 @@ const BTBN_API_BASE = 'https://api.github.com/repos/BtbN/FFmpeg-Builds'
 // .github/workflows/ffmpeg-remux-matrix.yml) against every new build.
 // Set BTBN_RELEASE_TAG to override — a tag name, 'latest' for BtbN's floating
 // release, or 'floating' to resolve the newest complete release.
-export const BTBN_RELEASE_BRANCH = '9.0'
-export const BTBN_PINNED_RELEASE_TAG = 'autobuild-2026-09-30-13-08'
+export const BTBN_RELEASE_BRANCH = '9.1'
+export const BTBN_PINNED_RELEASE_TAG = 'autobuild-2026-11-30-12-45'
 const BTBN_FETCH_TIMEOUT_MS = 30_000
 
 type BtbnArchiveExtension = 'tar.xz' | 'zip'
@@ -154,12 +154,12 @@ export function floatingLatestAssetName(btbnArch: string, ext: BtbnArchiveExtens
 	return `ffmpeg-n${BTBN_RELEASE_BRANCH}-latest-${btbnArch}-gpl-shared-${BTBN_RELEASE_BRANCH}.${ext}`
 }
 
-// The point release and, past the tag, the backport count and commit: "2" or "2-17-g2a571b6068".
-const RELEASE_BRANCH_BUILD = /^\d+(-\d+-g[0-9a-f]+)?$/
+// The release tag itself ("", "-7-gb19b76de55") or a point release (".1", ".2-17-g2a571b6068").
+const RELEASE_BRANCH_BUILD = /^(\.\d+)?(-\d+-g[0-9a-f]+)?$/
 
-// A timestamped release-branch build: ffmpeg-n<branch>.<point>[-<commits>-g<hash>]-<arch>-gpl-shared-<branch>.<ext>
+// A timestamped release-branch build: ffmpeg-n<branch>[.<point>][-<commits>-g<hash>]-<arch>-gpl-shared-<branch>.<ext>
 export function isReleaseBranchAssetName(name: string, btbnArch: string, ext: BtbnArchiveExtension): boolean {
-	const prefix = `ffmpeg-n${BTBN_RELEASE_BRANCH}.`
+	const prefix = `ffmpeg-n${BTBN_RELEASE_BRANCH}`
 	const suffix = `-${btbnArch}-gpl-shared-${BTBN_RELEASE_BRANCH}.${ext}`
 	if (!name.startsWith(prefix) || !name.endsWith(suffix) || name.length < prefix.length + suffix.length) return false
 	return RELEASE_BRANCH_BUILD.test(name.slice(prefix.length, name.length - suffix.length))

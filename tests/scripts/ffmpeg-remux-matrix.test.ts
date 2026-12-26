@@ -323,4 +323,13 @@ describe('remux matrix CI targets', () => {
 	it('fails for a pin with no runner instead of skipping it', () => {
 		expect(() => ciTargets([{platform: 'linux', arch: 'riscv64' as 'x64', version: '1'}])).toThrow(/no GitHub-hosted runner configured for the linux-riscv64/)
 	})
+
+	it('pins all 5 desktop targets to FFmpeg 9.1 on creelbox-runtime-binaries without upstream Arroxy mirrors', () => {
+		expect(FFMPEG_PACKAGE_PINS).toHaveLength(5)
+		for (const pin of FFMPEG_PACKAGE_PINS) {
+			expect(pin.version).toMatch(/^(n9\.1-|9\.1$)/)
+			expect(pin.url).toMatch(/^https:\/\/github\.com\/MFayizE\/creelbox-runtime-binaries\/releases\/download\/ffmpeg-2026\.12\.26\/creelbox-ffmpeg-/)
+			expect(pin.mirrors).toEqual([])
+		}
+	})
 })
