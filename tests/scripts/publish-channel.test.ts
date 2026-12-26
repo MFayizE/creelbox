@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vite-plus/test'
 import {compareVersions, decideChannelAction, extractHomebrewVersion, extractScoopVersion} from '../../scripts/publish-channel.js'
-import {buildCycloneDxSbom} from '../../scripts/generate-sbom.js'
+import {buildCycloneDxSbom, parsePackageJson} from '../../scripts/generate-sbom.js'
 
 describe('publish-channel (M-157)', () => {
 	it('compares semver versions numerically including leading v', () => {
@@ -26,7 +26,22 @@ describe('publish-channel (M-157)', () => {
 	})
 })
 
+describe('publish-channel rejects a manifest it cannot read', () => {
+	it.each(['[]', 'null', '"1.0.0"', '{"version":1}', '{"version":null}'])('throws on %s', text => {
+		expect(() => extractScoopVersion(text)).toThrow(/Scoop manifest/)
+	})
+})
+
 describe('generate-sbom (M-324)', () => {
+	it('reads the name, version and dependencies of package.json and nothing else', () => {
+		expect(parsePackageJson({name: 'creelbox', version: '1.2.3', private: true})).toEqual({name: 'creelbox', version: '1.2.3'})
+		expect(parsePackageJson({name: 'creelbox', version: '1.2.3', dependencies: {zod: '3.25.0'}})).toEqual({name: 'creelbox', version: '1.2.3', dependencies: {zod: '3.25.0'}})
+	})
+
+	it.each([null, [], {}, {name: 'creelbox'}, {name: 'creelbox', version: 1}, {name: 'creelbox', version: '1.2.3', dependencies: []}, {name: 'creelbox', version: '1.2.3', dependencies: {zod: 3}}])('rejects a malformed package.json: %j', value => {
+		expect(() => parsePackageJson(value)).toThrow(/package\.json/)
+	})
+
 	it('produces a valid CycloneDX 1.5 BOM with metadata and sorted components', () => {
 		const bom = buildCycloneDxSbom({name: 'creelbox', version: '1.2.3', dependencies: {zod: '3.25.0', electron: '45.7.0'}})
 		expect(bom.bomFormat).toBe('CycloneDX')
