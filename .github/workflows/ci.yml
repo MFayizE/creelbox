@@ -126,6 +126,7 @@ jobs:
       - name: Run workspace package tests on Windows
         if: matrix.shard == '1/2'
         run: |
+          bun run errors:build
           bun run --filter ytdlp-errors test
           bun run --filter yt-dlp-bridge test
 
