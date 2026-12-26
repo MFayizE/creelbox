@@ -609,6 +609,7 @@ _CODECS = {
 # At one height: what the most players and TVs can play.
 _VIDEO_RANK = {"h264": 5, "hevc": 4, "av1": 3, "vp9": 2, "vp8": 1}
 _AUDIO_EXT = {"mp4": "m4a", "webm": "webm"}
+_DOLBY = re.compile(r"\bac-?[34]\b|\bec-?3\b|dolby|atmos", re.IGNORECASE)
 _ANDROID_8, _ANDROID_10, _ANDROID_14 = 26, 29, 34
 
 
@@ -632,6 +633,22 @@ def _has(track: Any) -> bool:
     return track not in (None, "none")
 
 
+def _is_hls(fmt: dict[str, Any]) -> bool:
+    return str(fmt.get("protocol") or "").startswith("m3u8")
+
+
+def _is_unnamed_hls_sound(fmt: dict[str, Any]) -> bool:
+    """A sound track that a playlist lists on its own. yt-dlp never says its codec."""
+    return _is_hls(fmt) and fmt.get("vcodec") == "none" and not fmt.get("acodec")
+
+
+def _sound_codec(fmt: dict[str, Any]) -> str:
+    if not _is_unnamed_hls_sound(fmt):
+        return _codec(fmt.get("acodec"))
+    # Players have to support AAC, so sites offer another one only next to it, and name it.
+    return "" if _DOLBY.search(f"{fmt.get('format_id')} {fmt.get('format_note')}") else "aac"
+
+
 def _short_side(fmt: dict[str, Any]) -> int:
     """The number in "1080p", whichever way the picture stands. 0 when the site does not say."""
     height, width = (value if isinstance(value, (int, float)) and value > 0 else 0 for value in (fmt.get("height"), fmt.get("width")))
@@ -649,32 +666,22 @@ def _pick_combined(formats: list[dict[str, Any]], limit: int | None, h264_first:
     named = [f for f in combined if f.get("vcodec") and f.get("acodec")]
     mp4 = [f for f in named if f.get("ext") == "mp4"]
     h264 = [f for f in mp4 if _codec(f["vcodec"]) == "h264" and _codec(f["acodec"]) == "aac"]
-    return next((group[-1] for group in ([h264] if h264_first else []) + [mp4, named, combined] if group), None)
+    any_mp4 = [f for f in combined if f.get("ext") == "mp4"]
+    chosen = next((group[-1] for group in ([h264] if h264_first else []) + [mp4, named, any_mp4, combined] if group), None)
+    if chosen is None or h264_first or not _is_hls(chosen):
+        return chosen
+    # A whole file that is as large goes before a stream in pieces, even if the site does not name its codecs.
+    whole = [f for f in any_mp4 if not _is_hls(f) and _short_side(f) >= _short_side(chosen)]
+    return whole[-1] if whole else chosen
 
 
 def _has_separate_hls_only(formats: list[dict[str, Any]]) -> bool:
-    """True when there is no combined video+audio format and only separate HLS tracks remain."""
-    if not formats:
+    """True when picture and sound only come as separate HLS tracks."""
+    if any(f.get("vcodec") != "none" and f.get("acodec") != "none" for f in formats):
         return False
-    has_combined = any(
-        f.get("vcodec") != "none" and f.get("acodec") != "none" and (f.get("vcodec") or f.get("acodec"))
-        for f in formats
-    )
-    if has_combined:
-        return False
-    has_hls_video = any(
-        str(f.get("protocol") or "").startswith("m3u8") and _has(f.get("vcodec")) and not _has(f.get("acodec"))
-        for f in formats
-    )
-    has_hls_audio = any(
-        str(f.get("protocol") or "").startswith("m3u8")
-        and (
-            (_has(f.get("acodec")) and not _has(f.get("vcodec")))
-            or (str(f.get("vcodec") or "") == "none" and f.get("resolution") == "audio only")
-        )
-        for f in formats
-    )
-    return has_hls_video and has_hls_audio
+    has_picture = any(_is_hls(f) and _has(f.get("vcodec")) and not _has(f.get("acodec")) for f in formats)
+    has_sound = any(_is_hls(f) and not _has(f.get("vcodec")) and (_has(f.get("acodec")) or _is_unnamed_hls_sound(f)) for f in formats)
+    return has_picture and has_sound
 
 
 def _pick_adaptive_pair(
@@ -695,27 +702,64 @@ def _pick_adaptive_pair(
             and _within(f, max_height)
             and (not h264_only or _codec(f["vcodec"]) == "h264")
         ]
-        audios = [f for f in pool if _has(f.get("acodec")) and not _has(f.get("vcodec")) and "drc" not in str(f.get("format_id") or "").lower()]
+        audios = [
+            f
+            for f in pool
+            if (_is_unnamed_hls_sound(f) or (_has(f.get("acodec")) and not _has(f.get("vcodec")))) and "drc" not in str(f.get("format_id") or "").lower()
+        ]
 
         def partners(v: dict[str, Any]) -> list[dict[str, Any]]:
             ext = str(v.get("ext"))
             allowed_audio_exts = {_AUDIO_EXT.get(ext), ext} if allow_same_ext else {_AUDIO_EXT.get(ext)}
-            return [a for a in audios if a.get("ext") in allowed_audio_exts and _can_mux(ext, _codec(v["vcodec"]), _codec(a["acodec"]), sdk_int)]
+            return [a for a in audios if a.get("ext") in allowed_audio_exts and _can_mux(ext, _codec(v["vcodec"]), _sound_codec(a), sdk_int)]
 
         def rank(v: dict[str, Any]) -> tuple[int, int, float, float]:
             return (_short_side(v), _VIDEO_RANK[_codec(v["vcodec"])], float(v.get("fps") or 0), float(v.get("tbr") or 0))
 
+        def sound_rank(a: dict[str, Any]) -> tuple[int, bool, float]:
+            # The original language first: a dubbed track can have a few more bits than the original.
+            language = a.get("language_preference")
+            return (language if isinstance(language, int) else -1, _has(a.get("acodec")), float(a.get("abr") or a.get("tbr") or 0))
+
         video = max((v for v in videos if partners(v)), key=rank, default=None)
         if video is None:
             return None
-        return (video, max(partners(video), key=lambda a: float(a.get("abr") or a.get("tbr") or 0)), video["ext"] == "webm")
+        # Of equals yt-dlp puts the best last.
+        return (video, max(reversed(partners(video)), key=sound_rank), video["ext"] == "webm")
 
     direct = [f for f in formats if f.get("url") and str(f.get("protocol") or "").startswith("http")]
     pair = choose_from(direct, allow_same_ext=False)
     if pair is not None:
         return pair
-    hls_native = [f for f in formats if f.get("url") and str(f.get("protocol") or "") == "m3u8_native"]
-    return choose_from(hls_native, allow_same_ext=True)
+    return choose_from([f for f in formats if f.get("url") and _is_hls(f)], allow_same_ext=True)
+
+
+def _pick_tracks(
+    formats: list[dict[str, Any]],
+    limit: int | None,
+    sdk_int: int,
+    compatible: bool,
+    is_retry: bool,
+) -> tuple[dict[str, Any], dict[str, Any], bool] | None:
+    """The two tracks for the phone to join, or None when one combined file is the better choice, or the only one."""
+
+    def pair(within: int | None, h264_only: bool = compatible) -> tuple[dict[str, Any], dict[str, Any], bool] | None:
+        return _pick_adaptive_pair(formats, within, sdk_int, h264_only)
+
+    found = pair(limit)
+    if found is None and compatible and not is_retry and _pick_combined(formats, limit, h264_first=True) is None:
+        # Nothing compatible at all: another codec is better than no video, or one above the limit.
+        found = pair(limit, h264_only=False)
+    if found is None and limit is not None and _pick_combined(formats, None, compatible) is None:
+        # Only separate tracks, and all above the limit: the closest one is better than no video.
+        larger = sorted({_short_side(f) for f in formats if _short_side(f) > limit})
+        wanted_codecs = [compatible] if is_retry or not compatible else [True, False]
+        found = next((above for h264_only in wanted_codecs for size in larger if (above := pair(size, h264_only)) is not None), None)
+    if found is None or compatible or not _is_hls(found[0]):
+        return found
+    # One whole file goes before two streams in pieces.
+    whole = _pick_combined(formats, limit, h264_first=False)
+    return None if whole is not None and not _is_hls(whole) and _short_side(whole) >= _short_side(found[0]) else found
 
 
 _SUBTITLE_STEM = "subtitles"
@@ -952,6 +996,8 @@ def download(
             "file_access": _retry_sleep,
         },
         "continuedl": True,
+        # yt-dlp would leave some streams to FFmpeg, which is not on the phone.
+        "hls_prefer_native": True,
         **_js_runtime_opts(qjs_path),
     }
     if cookiefile and os.path.isfile(cookiefile):
@@ -1050,10 +1096,7 @@ def download(
             if isinstance(fmts, list) and not audio_only:
                 # Only pick adaptive if a specific single format without '+' wasn't explicitly forced
                 if mux_fallback != "progressive" and (not format_selector or "+" in format_selector):
-                    adaptive_pair = _pick_adaptive_pair(fmts, max_height, sdk_int, h264_only=compatible)
-                    if adaptive_pair is None and compatible and not mux_fallback and _pick_combined(fmts, max_height, h264_first=True) is None:
-                        # Nothing compatible at all: another codec is better than no video, or one above the limit.
-                        adaptive_pair = _pick_adaptive_pair(fmts, max_height, sdk_int, h264_only=False)
+                    adaptive_pair = _pick_tracks(fmts, max_height, sdk_int, compatible, is_retry=bool(mux_fallback))
 
         # A playlist is not one video: yt-dlp goes through it by itself.
         known = None if info_meta.get("entries") is not None else info_meta or None
