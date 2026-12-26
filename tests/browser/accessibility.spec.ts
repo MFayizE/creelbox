@@ -12,6 +12,10 @@ const THEMES = ['dark', 'light'] as const
 // Runs axe-core over representative browser-mock scenarios in both themes
 // under OD-032 (a) and OD-033 (a). Violations in accessibility-known-faults.json
 // are shrink-only; any new violation fails the test immediately.
+// bypassCSP lets Playwright inject axe-core without weakening the app's own
+// strict `script-src 'self'` policy.
+test.use({bypassCSP: true})
+
 test.describe('rendered accessibility (axe-core, M-140)', () => {
 	const known = knownAccessibilityFaultsFileSchema.parse(JSON.parse(fs.readFileSync(KNOWN_FAULTS_PATH, 'utf8'))).entries
 	const axeSource = fs.readFileSync(AXE_SOURCE_PATH, 'utf8')
@@ -22,6 +26,7 @@ test.describe('rendered accessibility (axe-core, M-140)', () => {
 				const query = new URLSearchParams({theme, ...(scenario === 'default' ? {} : {scenario})})
 				await page.goto(`/?${query.toString()}`)
 				await page.waitForLoadState('domcontentloaded')
+				await expect(page.getByTestId('app-root')).toBeVisible({timeout: 15_000})
 				await page.addScriptTag({content: axeSource})
 				const results = await page.evaluate(async () => {
 					const win = window as unknown as {axe: {run: (ctx: Element) => Promise<{violations: Array<{id: string; impact?: string | null; help: string; nodes: unknown[]}>}>}}
