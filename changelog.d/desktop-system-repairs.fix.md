@@ -1,1 +1,0 @@
-Starting Creelbox again now brings back a window hidden in the tray, and Explore no longer covers the navigation on systems set to Arabic, Hebrew, Persian or Urdu. Videos in Explore have sound in the Flatpak, and updating the Linux tar.gz version can no longer replace another program's AppImage.

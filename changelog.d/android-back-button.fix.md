@@ -1,1 +1,0 @@
-On Android, pressing Back now steps through open dialogs, Settings, Explore page history, and non-home tabs before minimizing the app. Changing the system font size no longer restarts the page, and previously handled shared links are no longer re-delivered on activity recreation.

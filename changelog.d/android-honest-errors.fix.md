@@ -1,1 +1,0 @@
-On Android, a link that can't be checked or downloaded now says why, such as a needed sign-in, a private video, a rate limit or an unsupported link, and offers what helps. When YouTube asks to confirm you are not a bot, Creelbox tries once more in another way.

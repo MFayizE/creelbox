@@ -1,1 +1,0 @@
-In the desktop light theme, links and active icons now use high-contrast dark green (--selected-foreground) with underlined links at rest instead of lime on white.

@@ -1,1 +1,0 @@
-Creelbox no longer writes your public IP address to its log when you download part of a video, and "Save diagnostics" now removes it from older logs too. Anonymous reports stay off until you turn them on yourself.

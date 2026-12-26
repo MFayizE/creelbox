@@ -1,1 +1,0 @@
-On Android, Creelbox looks for a newer yt-dlp once a day on Wi-Fi, and installs it only when you say so. Every update is verified and tried first, and one that does not work gives way to the last good version.

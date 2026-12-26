@@ -1,1 +1,0 @@
-In the desktop light theme, destructive and warning tokens are darkened to meet 4.5:1 contrast on cards and tinted badges, subtle text clears 4.5:1 on every light and dark surface, checked switches show a visible dark knob and border, and static Alert notices no longer default to urgent role="alert".
