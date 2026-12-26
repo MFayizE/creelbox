@@ -31,6 +31,7 @@ Invocation: `CREELBOX_STARTUP_TIER=<tier> PACKAGED_EXE=<exe> bun run verify:star
 9. **`CREELBOX_E2E` / `MOCK_BACKEND` are stripped from journey env.** Those flags swap in mock providers and would mock away the exact branches the journeys exist to verify.
 10. **Warm seeders are named, not positional.** A `warm` profile names the journey it clones (`{kind: 'warm', from: 'fresh-cold'}`) and every tier is preflighted by `validateTier` before any launch. The nightly once silently declared three warm journeys with no seeder — an array-order convention guarded by a comment — and it took three CI runners to find out.
 11. **The app is closed only after the token branch settles.** `WarmupService` never awaits the `token` branch, so the splash can leave while the hidden token window is still loading. `runJourney.ts` therefore waits for `Warmup branch settled { branch: 'token' … }` in `main.log` before it quits, and a branch that never settles is an `unsettled-branch` violation. Never allowlist the token warning instead: that would hide a warm-up that really failed.
+12. **The inherited profile comes from the newest published release, not the newest tag.** A failed release run leaves its tag behind with a draft that has nothing to download. `v1.0.1` did, and would have failed the next version's gate on every platform.
 
 ## Known defects (open)
 
