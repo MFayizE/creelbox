@@ -943,38 +943,40 @@ jobs:
 
   publish-flatpak-repo:
     timeout-minutes: 15
-    # Creelbox's Flatpak repo on GitHub Pages — the Flatpak counterpart of the
-    # Scoop bucket and Homebrew tap. Installed copies pick the release up with
-    # `flatpak update` or GNOME Software. Stable releases only, and only after
-    # the GitHub Release is public, so the repo never runs ahead of it.
-    # Updates only `flatpak/` on `gh-pages` so the website published from the
-    # private `creelbox-web` repo at the root of `gh-pages` stays intact.
+    # Creelbox's dedicated Flatpak repo on GitHub Pages (MFayizE/creelbox-flatpak)
+    # — isolated from the main repo's gh-pages branch so website deploys can
+    # never delete Flatpak updates (M-001, OD-002 default (a)).
     needs: [publish-release, build-flatpak]
     if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
+    environment: release-signing
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v5
         with:
           name: flatpak-site
           path: new-flatpak
-      - name: Update flatpak/ on gh-pages branch
+      - name: Publish to MFayizE/creelbox-flatpak gh-pages
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FLATPAK_REPO_DEPLOY_KEY: ${{ secrets.FLATPAK_REPO_DEPLOY_KEY }}
         run: |
           set -euo pipefail
-          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          KEY_FILE="$(mktemp)"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s\n' "$FLATPAK_REPO_DEPLOY_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          export GIT_SSH_COMMAND="ssh -i $KEY_FILE -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          REMOTE="git@github.com:MFayizE/creelbox-flatpak.git"
           if git clone --depth 1 --branch gh-pages "$REMOTE" pages-repo 2>/dev/null; then
             cd pages-repo
-            rm -rf flatpak
+            rm -rf repo io.github.MFayizE.Creelbox.flatpakref
           else
             mkdir pages-repo && cd pages-repo
             git init -q -b gh-pages
             git remote add origin "$REMOTE"
           fi
-          mkdir -p flatpak
-          cp -a ../new-flatpak/. flatpak/
+          cp -a ../new-flatpak/. .
           touch .nojekyll
           git config user.name "creelbox-release-bot"
           git config user.email "release@creelbox.local"
@@ -985,6 +987,23 @@ jobs:
             git commit -q -m "flatpak: publish repo for ${GITHUB_REF_NAME}"
             git push origin gh-pages
           fi
+      - name: Verify published Flatpak repo endpoints
+        run: |
+          set -euo pipefail
+          BASE="https://mfayize.github.io/creelbox-flatpak"
+          for url in "$BASE/repo/summary" "$BASE/io.github.MFayizE.Creelbox.flatpakref"; do
+            for attempt in 1 2 3 4 5; do
+              if curl -fsSLI "$url" >/dev/null; then
+                echo "OK: $url"
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "::warning::Endpoint not yet reachable after push: $url"
+              else
+                sleep 15
+              fi
+            done
+          done
 
   publish-scoop:
     timeout-minutes: 10

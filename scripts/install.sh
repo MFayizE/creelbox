@@ -74,7 +74,7 @@ esac
 # CREELBOX_FLATPAKREF points --flatpak at another repo; the test VM uses it for a
 # local arm64 repo, which is also why it lifts the x86_64-only check.
 FLATPAK_ID="io.github.MFayizE.Creelbox"
-FLATPAKREF="${CREELBOX_FLATPAKREF:-https://mfayize.github.io/creelbox/flatpak/${FLATPAK_ID}.flatpakref}"
+FLATPAKREF="${CREELBOX_FLATPAKREF:-https://mfayize.github.io/creelbox-flatpak/${FLATPAK_ID}.flatpakref}"
 FLATPAK_REPO_URL="${FLATPAKREF%/*}/repo/"
 
 arch="$(uname -m)"
