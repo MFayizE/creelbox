@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "브라우저가 내장된 다운로더",
 		"licenseLine": "GPLv3 · Mohamed Fayis Elayodath 제작",
+		"licenseLink": "GPLv3 라이선스",
 		"meta": "버전 {{version}} • 무료 및 오픈 소스 • Windows, macOS 및 Linux",
 		"openTitle": "Creelbox 정보",
 		"reportIssue": "문제 보고",
+		"sourceCodeLink": "소스 코드 (v{{version}})",
 		"tagline": "링크를 붙여넣거나 직접 탐색하세요. YouTube 및 2000개 이상의 사이트를 지원합니다.",
 		"thirdPartyNotices": "타사 고지 사항 보기",
 		"websiteLink": "웹사이트"
@@ -35,7 +37,9 @@
 		"continue": "계속",
 		"loading": "불러오는 중",
 		"retry": "다시 시도",
-		"startOver": "처음부터"
+		"startOver": "처음부터",
+		"undo": "실행 취소",
+		"unknownError": "알 수 없는 오류"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -60,6 +64,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "이 동영상에는 {{languages}} 자막이 없습니다.",
+		"sourceItemMissing": "이 항목은 더 이상 게시물의 원래 위치에 없습니다. 링크를 다시 붙여넣고 현재 게시물에 있는 항목 중에서 선택하세요.",
 		"ytdlp": {
 			"ageRestricted": "이 동영상은 연령 제한이 있어 로그인한 계정 없이는 다운로드할 수 없습니다.",
 			"botBlock": "사이트의 봇 방지 기능이 이 다운로드를 막았습니다. 잠시 기다렸다가 다시 시도하거나 한 번에 다운로드하는 동영상 수를 줄이세요. 계속 실패한다면 사이트의 일시적인 변경 때문일 수 있습니다. Creelbox는 시작할 때 다운로드 엔진을 업데이트하므로 수정본이 배포되면 자동으로 적용됩니다.",
@@ -305,8 +310,14 @@
 			"submissionFailed": "링크를 추가할 수 없습니다. Creelbox에서 다시 시도하세요"
 		},
 		"playlistFolderRejected": "이 폴더는 이 재생목록에 사용할 수 없습니다.",
+		"profileDeleted": "프로필이 삭제되었습니다",
 		"queue": {
-			"skippedAlreadyQueued_other": "이미 대기열에 있는 동영상 {{count}}개를 건너뛰었습니다"
+			"commandFailed": "해당 대기열 작업을 완료하지 못했습니다.",
+			"removedUndo_other": "다운로드 {{count}}개 제거됨",
+			"saveFailed": "Creelbox가 다운로드 대기열을 저장하지 못했습니다. 다시 시작하면 최근 변경 사항이 사라질 수 있습니다.",
+			"skippedAlreadyQueued_other": "이미 대기열에 있는 동영상 {{count}}개를 건너뛰었습니다",
+			"waitingForConnection": "지금은 다운로드에 연결할 수 없습니다. 연결이 복구되면 대기 중인 다운로드가 다시 시작됩니다. 지금 시도하려면 대기열을 일시 중지한 뒤 다시 시작하세요.",
+			"waitingForTool": "다운로드가 시작되지 않고 있습니다. Creelbox가 나머지를 대기 상태로 두고 곧 다시 시도합니다. 지금 시도하려면 대기열을 일시 중지한 뒤 다시 시작하세요."
 		},
 		"quickDownload": {
 			"added": "추가됨: {{title}}",
@@ -400,6 +411,9 @@
 			"hint": "각 다운로드를 끝나고 몇 초 뒤에 목록에서 제거합니다. 파일은 폴더에 그대로 남습니다.",
 			"label": "자동 지우기"
 		},
+		"cancelAllConfirmAction": "다운로드 취소",
+		"cancelAllConfirmDescription_other": "진행 중이거나 대기 중인 다운로드 {{count}}개를 중지하고 부분 파일을 제거합니다.",
+		"cancelAllConfirmTitle": "모든 다운로드를 취소할까요?",
 		"cancelAllTitle": "진행 중이거나 대기 중인 모든 다운로드 취소",
 		"choice": {
 			"all": "모든 동영상",
@@ -426,6 +440,7 @@
 				"watchLater": "이 링크는 나중에 볼 동영상 목록에 있는 동영상입니다. 동영상만 다운로드할까요, 목록 전체를 다운로드할까요?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "실패 및 취소 항목 지우기",
 		"clearTitle": "완료된 다운로드 지우기",
 		"empty": "대기열에 추가한 다운로드가 여기에 표시됩니다",
 		"emptyDescription": "URL 상자, 탐색(Explore) 또는 전역 단축키를 통해 시작한 다운로드가 여기에 표시됩니다.",
@@ -450,6 +465,8 @@
 		"globalActionsLabel": "모든 항목",
 		"inspector": {
 			"added": "추가됨",
+			"alreadyDownloaded": "이미 다운로드됨",
+			"alreadyDownloadedDescription": "이 이름의 파일이 폴더에 이미 있어 Creelbox가 그대로 두었습니다.",
 			"copied": "복사됨",
 			"copyLink": "링크 복사",
 			"copyLogs": "진단 로그 복사",
@@ -472,6 +489,7 @@
 			"progress": "진행률",
 			"remove": "제거",
 			"retryNow": "지금 다시 시도",
+			"saveUnderAnotherName": "다른 이름으로 저장",
 			"savingTo": "저장 위치",
 			"source": "출처",
 			"sponsorBlock": "SponsorBlock",
@@ -481,6 +499,7 @@
 		},
 		"inspectorToggle": "세부 정보 패널 표시 또는 숨기기",
 		"item": {
+			"alreadyDownloaded": "이미 다운로드됨",
 			"audioKept": "오디오 제거 안 됨",
 			"audioKeptSubtitlesFailed": "오디오 제거 안 됨 · 일부 자막 실패",
 			"cancel": "취소",
@@ -511,7 +530,8 @@
 			"subtitleLanguagesMissing": "{{languages}} 자막 없음",
 			"waitingForSite": "{{site}} 때문에 {{time}}까지 대기",
 			"waitingHint": "{{site}}에서 이 연결의 요청을 제한하고 있습니다. 제한이 풀릴 수 있도록 Creelbox가 {{time}} 이후에 이 링크의 세부 정보를 가져옵니다.",
-			"waitingHintDownload": "{{site}}에서 연결 속도를 제한하고 있습니다. 제한이 해제될 수 있도록 {{time}} 이전에는 {{site}}에서 다운로드를 시작하지 않습니다."
+			"waitingHintDownload": "{{site}}에서 연결 속도를 제한하고 있습니다. 제한이 해제될 수 있도록 {{time}} 이전에는 {{site}}에서 다운로드를 시작하지 않습니다.",
+			"waitingHintSignedIn": "계정을 보호하기 위해 {{site}}의 로그인 요청 간격에 따라 {{time}}까지 대기 중입니다."
 		},
 		"listOffer": {
 			"dismiss": "닫기",
@@ -798,6 +818,10 @@
 		"whyTitle": "프로필이 이것을 고른 이유"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "데이터 사용량이 제한된 모바일 네트워크에서는 다운로드를 일시중지하고 Wi-Fi에서 자동으로 다시 시작합니다.",
+			"label": "Wi-Fi에서만 다운로드"
+		},
 		"appearance": {
 			"aboutDesc": "버전 및 라이선스, 공유, 문제 제보.",
 			"language": "언어",
@@ -915,6 +939,17 @@
 		"stepper": {
 			"decrease": "줄이기: {{label}}",
 			"increase": "늘리기: {{label}}"
+		},
+		"tools": {
+			"heading": "도구",
+			"resetDefault": "기본값으로 재설정",
+			"source": {
+				"custom": "사용자 지정 경로",
+				"env": "환경 변수 재정의",
+				"managed": "Creelbox에서 관리",
+				"system": "시스템",
+				"unknown": "아직 확인되지 않음"
+			}
 		}
 	},
 	"share": {
@@ -951,7 +986,9 @@
 		"verifyFirstCheck": "이 버전의 첫 확인이라 시간이 걸립니다. 보통 1분 정도 걸립니다.",
 		"verifying": "{{binary}} 확인 중…",
 		"warmup": "다운로드 준비 중…",
-		"warmupFailedNoDiag": "설정에 실패했습니다. 자세한 내용은 설정 로그를 여세요."
+		"warmupFailedNoDiag": "설정에 실패했습니다. 자세한 내용은 설정 로그를 여세요.",
+		"warmupOpenSettings": "설정",
+		"warmupTryAgain": "다시 시도"
 	},
 	"status": {
 		"audioKept": "동영상이 오디오와 함께 저장되었습니다 — 오디오를 제거하지 못했습니다",
@@ -1507,6 +1544,7 @@
 				"resetDisabledHint": "이 프로필은 이미 기본 제공 설정을 사용합니다",
 				"resetHint": "기본 제공 프로필 설정 복원",
 				"save": "프로필 저장",
+				"saveDisabledHint": "저장하기 전에 강조 표시된 항목을 수정하세요",
 				"setOverride": "프로필 재정의 설정",
 				"setOverrideShort": "재정의 설정",
 				"useGlobalDefault": "전역 기본값 사용",
@@ -1521,6 +1559,7 @@
 			"audioQuality": {
 				"128": "최대 128K",
 				"192": "최대 192K",
+				"256": "최대 256K",
 				"320": "최대 320K",
 				"best": "최고 음질"
 			},
@@ -1542,6 +1581,12 @@
 			"dialogDescription": "빠른 다운로드, URL 일괄 추가 및 재생목록에 재사용할 수 있는 설정입니다.",
 			"dialogTitle": "다운로드 프로필",
 			"dialogTitleNamed": "프로필 편집 — {{profileName}}",
+			"discard": {
+				"description": "이 프로필에 저장되지 않은 변경 사항이 있습니다. 계속 편집할까요, 아니면 변경 사항을 버릴까요?",
+				"discard": "변경 사항 버리기",
+				"keepEditing": "계속 편집",
+				"title": "저장되지 않은 변경 사항을 버릴까요?"
+			},
 			"error": {
 				"changeGlobalDestination": "전역 대상을 변경할 수 없습니다.",
 				"folderPicker": "폴더 선택기를 열 수 없습니다. 경로를 직접 입력하세요.",
@@ -1860,9 +1905,11 @@
 				"profileHelp": "Floorp, Helium, Falkon 등 목록에 없는 브라우저의 경우, 기반이 되는 브라우저(Firefox 또는 Chromium)를 선택하고 해당 프로필 폴더를 지정하세요. 폴더가 보이지 않으면 폴더 대화 상자에 경로를 직접 입력하세요.",
 				"profileHiddenLinux": "프로필 폴더는 숨겨져 있습니다: 폴더 대화 상자에서 Ctrl+H를 눌러 표시하세요.",
 				"profileLabel": "프로필 폴더 (선택 사항)",
+				"profileLinuxSnapFlatpakHint": "Snap 또는 Flatpak 브라우저의 경우 샌드박스 프로필 폴더를 선택하세요(예: ~/snap/chromium/common/chromium 또는 ~/.var/app/com.google.Chrome/config/google-chrome). Flatpak 버전의 Creelbox에서는 폴더를 선택하면 접근 권한도 함께 부여됩니다.",
 				"profilePlaceholder": "브라우저의 기본 프로필",
 				"recommended": "추천",
 				"risk": "위험: cookies.txt에는 해당 브라우저의 로그인된 모든 세션이 포함됩니다. 비공개로 보관하세요.",
+				"safariFullDiskAccess": "macOS에서 Safari 쿠키를 읽으려면 시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한에서 Creelbox에 전체 디스크 접근 권한을 부여해야 합니다.",
 				"signInStoppedWorking": "{{site}}에서 로그인 정보가 작동하지 않습니다",
 				"signInStoppedWorkingDetail": "{{site}} 다운로드가 로그아웃 상태로 실행됩니다. <explore>탐색</explore>에서 {{site}}에 다시 로그인하면 Creelbox가 이를 사용합니다.",
 				"sourceBrowser": "브라우저",
@@ -1908,6 +1955,7 @@
 				"pullsTitle": "활성 및 최근 다운로드",
 				"quickProfiles": "빠른 프로필 — 1-클릭 전환",
 				"ready": "YouTube 및 2,000개 이상의 사이트 준비 완료",
+				"skipped_other": "{{count}}개 건너뜀",
 				"smartDisabledHint": "상자에 여러 링크가 있는 동안에는 일괄 모드가 유지됩니다.",
 				"subtitle": "단일 동영상, 재생 목록 또는 여러 URL을 붙여넣으세요 — Creelbox가 자동으로 조정합니다.",
 				"switchProfile": "프로필 전환",
@@ -1958,7 +2006,8 @@
 				"reset": "기본값으로 재설정",
 				"test": "테스트",
 				"toggle": "전역 단축키 사용",
-				"toggleDescriptionDetail": "어떤 앱에서든 동영상 링크를 복사하고 이 단축키를 누르면 창을 전환하지 않아도 Creelbox가 활성 프로필로 대기열에 추가합니다. 재생목록에 있는 동영상의 링크는 그 동영상만 다운로드합니다."
+				"toggleDescriptionDetail": "어떤 앱에서든 동영상 링크를 복사하고 이 단축키를 누르면 창을 전환하지 않아도 Creelbox가 활성 프로필로 대기열에 추가합니다. 재생목록에 있는 동영상의 링크는 그 동영상만 다운로드합니다.",
+				"waylandWaiting": "Wayland에서 첫 번째 입력을 기다리는 중입니다. 단축키가 작동하지 않으면 데스크톱의 키보드 단축키 설정에서 활성화하거나 지정하세요."
 			},
 			"interactiveDownload": "대화형 다운로드",
 			"interactiveDownloadAsks": "대화형 다운로드…",
@@ -1996,6 +2045,7 @@
 					"custom": "사용자 지정",
 					"off": "끄기"
 				},
+				"rangeError": "{{min}}초에서 {{max}}초 사이의 숫자를 입력하세요.",
 				"summary": "대기: 확인 사이 {{requests}}, 미디어 시작 전 {{downloads}}, 자막 파일 전 {{subtitles}}.",
 				"tooltip": "이 대기는 각 다운로드 안에서 적용됩니다. 동시에 실행할 다운로드 수는 동시 다운로드에서 별도로 설정합니다.",
 				"tooltips": {
@@ -2126,8 +2176,9 @@
 				"pinAria": "{{profileName}}을(를) URL 화면에 고정",
 				"pinnedFull": "URL 화면에는 한 번에 {{count}}개만 표시됩니다. 더 고정하면 빈 슬롯이 생길 때까지 대기합니다.",
 				"previewOnUrl": "URL 화면에서 미리보기",
-				"remove": "제거",
+				"removeNamed": "{{profileName}} 제거",
 				"reset": "재설정",
+				"resetNamed": "{{profileName}} 재설정",
 				"resetOrder": "순서 초기화",
 				"savesTo": "저장 위치",
 				"searchLabel": "프로필 검색",

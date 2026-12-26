@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "内置浏览器的下载器",
 		"licenseLine": "GPLv3 · 作者 Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3 许可证",
 		"meta": "版本 {{version}} • 自由开源 • Windows, macOS & Linux",
 		"openTitle": "关于 Creelbox",
 		"reportIssue": "报告问题",
+		"sourceCodeLink": "源代码 (v{{version}})",
 		"tagline": "粘贴链接或浏览至该页面。支持 YouTube 及其他 2000+ 网站。",
 		"thirdPartyNotices": "查看第三方声明",
 		"websiteLink": "官网"
@@ -35,7 +37,9 @@
 		"continue": "继续",
 		"loading": "加载中…",
 		"retry": "重试",
-		"startOver": "重新开始"
+		"startOver": "重新开始",
+		"undo": "撤销",
+		"unknownError": "未知错误"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -60,6 +64,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "此视频没有{{languages}}的字幕。",
+		"sourceItemMissing": "此项目已不在帖子中的原位置。请重新粘贴链接，并从帖子当前的内容中选择。",
 		"ytdlp": {
 			"ageRestricted": "该视频有年龄限制,未登录账号无法下载。",
 			"botBlock": "该网站的机器人防护阻止了此次下载。请稍等片刻后重试，或一次少下载几个视频。如果持续失败，这可能是网站端临时性的变动——Creelbox 会在启动时更新其下载引擎，一旦修复发布，会自动生效。",
@@ -305,8 +310,14 @@
 			"submissionFailed": "无法添加该链接 — 请在 Creelbox 中重试"
 		},
 		"playlistFolderRejected": "该文件夹无法用于此播放列表。",
+		"profileDeleted": "已删除配置",
 		"queue": {
-			"skippedAlreadyQueued_other": "{{count}} 个视频已在队列中 — 已跳过"
+			"commandFailed": "无法完成该队列操作。",
+			"removedUndo_other": "已移除 {{count}} 个下载",
+			"saveFailed": "Creelbox 无法保存你的下载队列。重启后最近的更改可能会丢失。",
+			"skippedAlreadyQueued_other": "{{count}} 个视频已在队列中 — 已跳过",
+			"waitingForConnection": "当前无法连接下载。连接恢复后，等待中的下载会自动继续。如需立即重试，请暂停并恢复队列。",
+			"waitingForTool": "下载未能启动。Creelbox 会让其余任务继续等待，稍后重试。如需立即重试，请暂停并恢复队列。"
 		},
 		"quickDownload": {
 			"added": "已添加：{{title}}",
@@ -400,6 +411,9 @@
 			"hint": "每个下载完成几秒后，自动从列表中移除。文件仍保留在你的文件夹中。",
 			"label": "自动清除"
 		},
+		"cancelAllConfirmAction": "取消下载",
+		"cancelAllConfirmDescription_other": "这会停止 {{count}} 个正在进行或等待中的下载，并移除其未完成的文件。",
+		"cancelAllConfirmTitle": "要取消全部下载吗？",
 		"cancelAllTitle": "取消所有正在进行和等待中的下载",
 		"choice": {
 			"all": "所有视频",
@@ -426,6 +440,7 @@
 				"watchLater": "此链接是你的“稍后观看”列表中的一个视频。只下载该视频，还是下载整个列表？"
 			}
 		},
+		"clearFailedAndCancelledTitle": "清除失败和已取消项",
 		"clearTitle": "清除已完成的下载",
 		"empty": "排队的下载会显示在这里",
 		"emptyDescription": "您从 URL 输入框、探索页面或全局快捷键启动的下载将显示在此处。",
@@ -450,6 +465,8 @@
 		"globalActionsLabel": "所有项目",
 		"inspector": {
 			"added": "已添加",
+			"alreadyDownloaded": "已下载",
+			"alreadyDownloadedDescription": "文件夹中已存在同名文件，Creelbox 已保留原文件未作改动。",
 			"copied": "已复制",
 			"copyLink": "复制链接",
 			"copyLogs": "复制诊断日志",
@@ -472,6 +489,7 @@
 			"progress": "进度",
 			"remove": "移除",
 			"retryNow": "立即重试",
+			"saveUnderAnotherName": "另存为其他名称",
 			"savingTo": "保存至",
 			"source": "来源",
 			"sponsorBlock": "SponsorBlock",
@@ -481,6 +499,7 @@
 		},
 		"inspectorToggle": "显示或隐藏详情面板",
 		"item": {
+			"alreadyDownloaded": "已下载",
 			"audioKept": "未移除声音",
 			"audioKeptSubtitlesFailed": "未移除声音 · 部分字幕未能下载",
 			"cancel": "取消",
@@ -511,7 +530,8 @@
 			"subtitleLanguagesMissing": "没有{{languages}}的字幕",
 			"waitingForSite": "等待 {{site}}，直到 {{time}}",
 			"waitingHint": "{{site}} 正在限制此连接的请求频率。Creelbox 会在 {{time}} 后获取此链接的详情，以便让限制解除。",
-			"waitingHintDownload": "{{site}} 正在限制此连接。Creelbox 在 {{time}} 之前不会从 {{site}} 启动任何下载，以便限制解除。"
+			"waitingHintDownload": "{{site}} 正在限制此连接。Creelbox 在 {{time}} 之前不会从 {{site}} 启动任何下载，以便限制解除。",
+			"waitingHintSignedIn": "为保护你的账号，正在等待 {{site}} 的已登录请求节奏，直至 {{time}}。"
 		},
 		"listOffer": {
 			"dismiss": "关闭",
@@ -798,6 +818,10 @@
 		"whyTitle": "配置为什么选了这个"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "使用按流量计费的移动数据时暂停下载，连接 Wi-Fi 后自动继续。",
+			"label": "仅通过 Wi-Fi 下载"
+		},
 		"appearance": {
 			"aboutDesc": "版本与许可、分享以及反馈问题。",
 			"language": "语言",
@@ -915,6 +939,17 @@
 		"stepper": {
 			"decrease": "减少: {{label}}",
 			"increase": "增加: {{label}}"
+		},
+		"tools": {
+			"heading": "工具",
+			"resetDefault": "恢复默认",
+			"source": {
+				"custom": "自定义路径",
+				"env": "环境变量覆盖",
+				"managed": "由 Creelbox 管理",
+				"system": "系统",
+				"unknown": "尚未检查"
+			}
 		}
 	},
 	"share": {
@@ -951,7 +986,9 @@
 		"verifyFirstCheck": "本版本的首次检查——这次会比较慢，通常需要一分钟左右。",
 		"verifying": "正在检查 {{binary}}…",
 		"warmup": "正在准备下载…",
-		"warmupFailedNoDiag": "初始化失败。打开设置日志查看详情。"
+		"warmupFailedNoDiag": "初始化失败。打开设置日志查看详情。",
+		"warmupOpenSettings": "设置",
+		"warmupTryAgain": "重试"
 	},
 	"status": {
 		"audioKept": "视频已连同声音保存 — 未能移除音频",
@@ -1507,6 +1544,7 @@
 				"resetDisabledHint": "此配置已使用内置设置",
 				"resetHint": "恢复内置配置设置",
 				"save": "保存配置",
+				"saveDisabledHint": "保存前请先修正高亮显示的字段",
 				"setOverride": "设置配置覆盖",
 				"setOverrideShort": "设置覆盖",
 				"useGlobalDefault": "使用全局默认值",
@@ -1521,6 +1559,7 @@
 			"audioQuality": {
 				"128": "最高 128K",
 				"192": "最高 192K",
+				"256": "最高 256K",
 				"320": "最高 320K",
 				"best": "最佳质量"
 			},
@@ -1542,6 +1581,12 @@
 			"dialogDescription": "一份可复用的设置，适用于快速下载、批量链接和播放列表。",
 			"dialogTitle": "下载配置",
 			"dialogTitleNamed": "编辑配置 — {{profileName}}",
+			"discard": {
+				"description": "此配置中有尚未保存的更改。要继续编辑还是放弃更改？",
+				"discard": "放弃更改",
+				"keepEditing": "继续编辑",
+				"title": "要放弃未保存的更改吗？"
+			},
 			"error": {
 				"changeGlobalDestination": "无法更改全局保存位置。",
 				"folderPicker": "无法打开文件夹选择器，请手动输入路径。",
@@ -1860,9 +1905,11 @@
 				"profileHelp": "对于未列出的浏览器（如 Floorp、Helium 或 Falkon），请选择其基于的浏览器（Firefox 或 Chromium）并选择其配置文件夹。如果看不到该文件夹，请在文件夹对话框中输入其路径。",
 				"profileHiddenLinux": "配置文件夹是隐藏的：在文件夹对话框中按 Ctrl+H 以显示它们。",
 				"profileLabel": "配置文件夹 (可选)",
+				"profileLinuxSnapFlatpakHint": "对于 Snap 或 Flatpak 浏览器，请选择其沙盒内的配置文件夹（例如 ~/snap/chromium/common/chromium 或 ~/.var/app/com.google.Chrome/config/google-chrome）。在 Creelbox 的 Flatpak 版本中，选择文件夹也会同时授予访问权限。",
 				"profilePlaceholder": "浏览器的默认配置",
 				"recommended": "推荐",
 				"risk": "风险: cookies.txt 包含该浏览器所有已登录的会话 — 请妥善保管。",
+				"safariFullDiskAccess": "在 macOS 上，读取 Safari Cookie 需要在系统设置 → 隐私与安全性 → 完全磁盘访问权限中向 Creelbox 授予完全磁盘访问权限。",
 				"signInStoppedWorking": "{{site}} 停止支持您的登录状态",
 				"signInStoppedWorkingDetail": "来自 {{site}} 的下载现在将以未登录状态运行。请在 <explore>探索</explore> 中重新登录 {{site}}，Creelbox 将会使用它。",
 				"sourceBrowser": "浏览器",
@@ -1908,6 +1955,7 @@
 				"pullsTitle": "进行中及最近的拉取",
 				"quickProfiles": "快速配置 — 一键切换",
 				"ready": "YouTube 及 2,000+ 网站已就绪",
+				"skipped_other": "已跳过 {{count}} 项",
 				"smartDisabledHint": "当框中有多个链接时，批量模式保持开启。",
 				"subtitle": "粘贴单个视频、播放列表或多个 URL — Creelbox 会自动适配。",
 				"switchProfile": "切换配置",
@@ -1958,7 +2006,8 @@
 				"reset": "恢复默认",
 				"test": "测试",
 				"toggle": "启用全局快捷键",
-				"toggleDescriptionDetail": "在任意应用中复制视频链接并按下快捷键：Creelbox 会使用当前配置将其加入队列，无需切换窗口。播放列表中的视频链接只会下载该视频。"
+				"toggleDescriptionDetail": "在任意应用中复制视频链接并按下快捷键：Creelbox 会使用当前配置将其加入队列，无需切换窗口。播放列表中的视频链接只会下载该视频。",
+				"waylandWaiting": "正在 Wayland 上等待首次按键。如果快捷键未触发，请在桌面的键盘快捷键设置中启用或绑定它。"
 			},
 			"interactiveDownload": "交互式下载",
 			"interactiveDownloadAsks": "交互式下载…",
@@ -1996,6 +2045,7 @@
 					"custom": "自定义",
 					"off": "关闭"
 				},
+				"rangeError": "请输入 {{min}} 到 {{max}} 秒之间的数字。",
 				"summary": "等待：{{requests}} 次检查间隔，{{downloads}} 媒体开始前，{{subtitles}} 字幕文件前。",
 				"tooltip": "这些等待发生在每次下载内部。同时进行的下载数量在「同时下载数」中单独设置。",
 				"tooltips": {
@@ -2126,8 +2176,9 @@
 				"pinAria": "将 {{profileName}} 固定到 URL 屏幕",
 				"pinnedFull": "URL 屏幕一次显示 {{count}} 个。固定更多时，它们将等待空闲插槽。",
 				"previewOnUrl": "在 URL 屏幕预览",
-				"remove": "移除",
+				"removeNamed": "移除 {{profileName}}",
 				"reset": "重置",
+				"resetNamed": "重置 {{profileName}}",
 				"resetOrder": "重置顺序",
 				"savesTo": "保存到",
 				"searchLabel": "搜索配置",

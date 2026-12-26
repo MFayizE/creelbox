@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**កម្មវិធីទាញយកវីដេអូកុំព្យូទ័រជាសកល** សម្រាប់ YouTube និងគេហទំព័រជាង 2,000 ផ្សេងទៀត — ជាមួយនឹងកម្មវិធីរុករកពិតប្រាកដដែលភ្ជាប់មកជាមួយ។<br />ឥតគិតថ្លៃ កូដចំហ និងជារបស់អ្នកសម្រាប់រក្សាទុកនៅលើ **Windows, macOS និង Linux**។
+**កម្មវិធីទាញយកវីដេអូជាសកល** សម្រាប់ YouTube និងគេហទំព័រជាង 2,000 ផ្សេងទៀត — ជាមួយនឹងកម្មវិធីរុករកពិតប្រាកដដែលភ្ជាប់មកជាមួយ។<br />ឥតគិតថ្លៃ កូដចំហ និងជារបស់អ្នកសម្រាប់រក្សាទុកនៅលើ **Windows, macOS, Linux និង Android**។
 
 **គ្មានការផ្សាយពាណិជ្ជកម្ម។ គ្មានគណនី។ គ្មានការលក់បន្ថែម។ គ្មានអ្វីចាកចេញពីម៉ាស៊ីនរបស់អ្នកក្រៅពីការទាញយកនោះទេ។**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox សម្រាប់ Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+បទពិសោធន៍ទូរស័ព្ទចល័តផ្ទាល់សម្រាប់ **Android 8.0+ (64-ប៊ីត: `arm64-v8a`, `x86_64`)** — បង្កើតឡើងដោយ Capacitor, `yt-dlp` + QuickJS-ng បង្កប់ស្រាប់, ការរួមបញ្ចូល HD ដោយ `MediaMuxer` លើឧបករណ៍គ្មានការបាត់បង់គុណភាព, ការទទួលតំណពីផ្ទាំងចែករំលែក (`Share → Creelbox`), កម្មវិធីរុករក រកមើល គ្មានពាណិជ្ជកម្មដែលមានការស្វែងរកតំណទំព័រផ្ទាល់, ឧបករណ៍ជ្រើសថតរក្សាទុក SAF និងការទាញយកផ្ទៃខាងក្រោយតាមសេវាកម្មផ្ទៃខាងមុខ។ ឧបករណ៍ Android 32-ប៊ីតមិនត្រូវបានគាំទ្រទេ។
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="ការទាញយក និងប្រវត្តិរូបរហ័ស" /><br/>
+      <sub><strong>ការទាញយក និងប្រវត្តិរូបរហ័ស</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="រកមើល និងការរកឃើញភ្លាមៗ" /><br/>
+      <sub><strong>រកមើល និងការរកឃើញភ្លាមៗ</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="ការទាញយក និងវឌ្ឍនភាពផ្ទាល់" /><br/>
+      <sub><strong>ការទាញយក និងវឌ្ឍនភាពផ្ទាល់</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="ប្រវត្តិរូបផ្ទាល់ខ្លួន" /><br/>
+      <sub><strong>ប្រវត្តិរូបផ្ទាល់ខ្លួន</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox ទាញយកពី **YouTube** និង **គេហទំព័រ�
 
 ## <a id="install"></a>📥 ដំឡើង
 
-**តម្រូវការ៖** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak ឬ tar.gz) — មិនត្រូវការ Python, FFmpeg ឬឧបករណ៍ CLI ទេ។
+**តម្រូវការ៖** Windows 10/11 (x64) · macOS 13+ (Apple Silicon និង Intel) · Linux x86_64 (AppImage, Flatpak ឬ tar.gz) · Android 8.0+ (APK 64-ប៊ីត) — មិនចាំបាច់មាន Python, FFmpeg ឬឧបករណ៍ CLI ឡើយ។
 
 | វេទិកា | ទាញយក | ចំណាំ |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | កម្មវិធីដំឡើង NSIS ស្តង់ដារ (`Setup.exe`) ឬ Portable (`.exe`) ដែលមិនត្រូវការការដំឡើង។ |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | កម្មវិធីដំឡើង NSIS ស្តង់ដារ (`Setup.exe`), កំណែចល័ត (`.exe`, ចែករំលែក `%APPDATA%\creelbox`) ឬ Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`)។ |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | អូសទៅ `Applications` (Apple Silicon & Intel) ឬដំឡើងតាមរយៈ Homebrew cask។ |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), កញ្ចប់ Flatpak ឬបណ្ណសារ `.tar.gz` ចល័ត។ |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage `x86_64` (`chmod +x`), កញ្ចប់ Flatpak ឬបណ្ណសារចល័ត `.tar.gz`។ |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK 64-ប៊ីតសម្រាប់ Android 8.0+ (`arm64-v8a`, `x86_64` ឬ `universal` 64-ប៊ីត) ដែលមានកម្មវិធីអាប់ដេតក្នុងកម្មវិធី។ Android 32-ប៊ីតមិនត្រូវបានគាំទ្រទេ។ |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**ទទួលបានកំណែចុងក្រោយបំផុត**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-ស្គ្រីបដំឡើងជ្រើសរើស build ដែលត្រឹមត្រូវសម្រាប់ម៉ាស៊ីនរបស់អ្នក ហើយដាក់វានៅលើ PATH របស់អ្នក។
+ស្គ្រីបដំឡើង Linux នឹងដំឡើងកំណែ `x86_64` ចូលទៅក្នុង `~/.local/bin` ហើយនឹងជូនដំណឹងប្រសិនបើ `~/.local/bin` មិនទាន់មាននៅក្នុង PATH របស់អ្នក។
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox មិនទាន់ត្រូវបានចុះហត្ថល�
 
 <br/>
 
-Homebrew cask ដោះស្រាយបញ្ហានេះសម្រាប់អ្នក។ ប្រសិនបើអ្នកបានទាញយក `.dmg` ដោយផ្ទាល់ macOS នឹងនិយាយថាកម្មវិធីមិនអាចពិនិត្យបានទេ; បើកវាពី Finder ដោយប្រើ **Control-click → Open** ឬលុបសញ្ញា quarantine៖
+cask របស់ Homebrew នឹងដោះស្រាយរឿងនេះជូនអ្នក។ ប្រសិនបើអ្នកទាញយក `.dmg` ដោយផ្ទាល់ macOS នឹងរារាំងការបើកដំណើរការដំបូង។ សូមបើក **ការកំណត់ប្រព័ន្ធ → ឯកជនភាព និងសុវត្ថិភាព** ហើយជ្រើសរើស **បើកដដែល** ឬលុបស្លាកដាក់ឱ្យនៅដាច់ដោយឡែក៖
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage ត្រូវការ bit ដែលអាចប្រតិបត្តិបាន (`chmod +x`)។ build ប្រភេទ Flatpak និង tar.gz ដំណើរការដូចដែលវាមាន។ នៅលើ Wayland, Creelbox ប្រើ portal សម្រាប់ប្រអប់ឯកសារ។
+AppImage ត្រូវការសិទ្ធិដំណើរការ (`chmod +x`)។ កំណែ Flatpak និង tar.gz អាចដំណើរការបានភ្លាមៗ។ នៅលើ Wayland កម្មវិធី Creelbox ប្រើ portal សម្រាប់ប្រអប់ឯកសារ និងផ្លូវកាត់សកល (សូមបញ្ជាក់ ឬភ្ជាប់ផ្លូវកាត់នៅក្នុងការកំណត់ផ្លូវកាត់ក្តារចុចរបស់ផ្ទៃតុអ្នកប្រសិនបើចាំបាច់)។ ការឌិគ្រីបខូគីកម្មវិធីរុករកប្រើ Secret Service របស់ផ្ទៃតុ (`org.freedesktop.secrets`)។ ប្រសិនបើបង្អួចបើកមកទទេដោយសារបញ្ហាកម្មវិធីបញ្ជា GPU សូមបង្កើត `argv.json` នៅក្នុងថតទិន្នន័យអ្នកប្រើប្រាស់របស់អ្នកដោយដាក់ `{"disable-hardware-acceleration": true}` ហើយចាប់ផ្តើមឡើងវិញ។
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **ការរចនាដែលផ្តល់អាទិភាពដល់មូលដ្ឋាន។** Creelbox គ្មានគណនីអ្នកប្រើប្រាស់ គ្មានការផ្សាយពាណិជ្ជកម្ម និងគ្មានការតាមដាន។ ការទាញយក ប្រវត្តិរូប និងវគ្គកម្មវិធីរុករក រកមើល របស់អ្នកស្ថិតនៅលើម៉ាស៊ីនផ្ទាល់ខ្លួនរបស់អ្នកយ៉ាងតឹងរ៉ឹង។
 
-- **គ្មានអ្វីចាកចេញដោយមិនសួរឡើយ។** ចរាចរណ៍តែមួយគត់ដែល Creelbox បង្កើតតាមលំនាំដើមគឺទៅកាន់គេហទំព័រដែលអ្នកចង្អុលទៅ និងទៅកាន់ GitHub សម្រាប់ការធ្វើបច្ចុប្បន្នភាពផ្ទាល់ខ្លួន និងឧបករណ៍ runtime `yt-dlp` / `FFmpeg`។
+- **គ្មានអ្វីចេញក្រៅដោយមិនសួរឡើយ។** ចរាចរណ៍តែមួយគត់ដែល Creelbox ធ្វើតាមលំនាំដើមគឺទៅកាន់គេហទំព័រដែលអ្នកចង្អុលទៅ ទៅកាន់ GitHub សម្រាប់ការអាប់ដេតផ្ទាល់ខ្លួន និងឧបករណ៍ runtime `yt-dlp` / `FFmpeg` និងសំណើមួយទៅកាន់ YouTube ពេលចាប់ផ្តើមដើម្បីរៀបចំថូខឹនសម័យ។
 - **ការចាប់ចង្វាក់បេះដូងអនាមិកជាជម្រើស (បិទតាមលំនាំដើម)៖** ប្រសិនបើបើកនៅក្រោម *ការកំណត់ → អាកប្បកិរិយា* វានឹងផ្ញើ ping ប្រចាំថ្ងៃដែលមានតែកំណែកម្មវិធី ឆានែលដំឡើង OS ភាសា ប្រទេស និងសុខភាពនៃការដំឡើងម៉ាស៊ីន — **មិនដែលផ្ញើ ID, URL, ចំណងជើងវីដេអូ ឬឈ្មោះឯកសារឡើយ**។
-- **ការចូលគណនីត្រូវបានបំបែក។** វគ្គនៅក្នុង រកមើល រស់នៅក្នុងប្រវត្តិរូបកម្មវិធីរុករកដាច់ដោយឡែកនៅលើថាស; Creelbox មិនដែលអាន ចម្លង ឬបង្ហោះពួកវាឡើយ។
-- **បណ្ណាល័យរបស់អ្នកគឺជាឯកសារធម្មតា។** ស្ថានភាពជួរ និងប្រវត្តិរូបស្ថិតនៅក្នុងថតទិន្នន័យអ្នកប្រើប្រាស់របស់អ្នក; លុបពួកវាចោល ហើយ Creelbox នឹងភ្លេច។ *រក្សាទុកការវិនិច្ឆ័យ* ដកឈ្មោះអ្នកប្រើប្រាស់/ផ្លូវ OS របស់អ្នកចេញមុនពេលដាក់កំណត់ហេតុចូលគ្នា។
+- **ការចូលគណនីនៅតែបំបែកដាច់ពីគ្នា។** សម័យនៅក្នុង រកមើល រក្សាទុកក្នុងប្រវត្តិរូបកម្មវិធីរុករកដាច់ដោយឡែកនៅលើថាស។ នៅពេលអ្នកទាញយកពីគេហទំព័រដែលអ្នកបានចូលគណនី ខូគីត្រូវបានអាន និងចម្លងនៅលើកុំព្យូទ័រនេះ ផ្ញើទៅកាន់តែគេហទំព័រដែលកំពុងទាញយកប៉ុណ្ណោះ ហើយមិនដែលផ្ញើទៅកាន់ Creelbox ឡើយ។
+- **បណ្ណាល័យរបស់អ្នកគឺជាឯកសារធម្មតា។** ការកំណត់ ស្ថានភាពជួរ ការចូលគណនី រកមើល និងឧបករណ៍ដែលបានទាញយក រស់នៅក្នុងថតទិន្នន័យអ្នកប្រើប្រាស់របស់អ្នក (`%APPDATA%\creelbox` នៅលើ Windows រួមទាំងកំណែចល័ត/Scoop, `~/Library/Application Support/creelbox` នៅលើ macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` នៅលើ Linux និង `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` នៅលើ Flatpak)។ ការលុបកម្មវិធីនឹងទុកថតនេះឱ្យនៅដដែល លុះត្រាតែអ្នកជ្រើសរើសលុបវា។ *រក្សាទុកឯកសាររោគវិនិច្ឆ័យ* នឹងដកឈ្មោះអ្នកប្រើប្រាស់/ផ្លូវ OS របស់អ្នកចេញមុនពេលប្រមូលកំណត់ហេតុ។
 
 > [!WARNING]
 > **ការជូនដំណឹងអំពីគណនីនៅពេលប្រើ Cookies / ការចូលគណនីក្នុង រកមើល៖** គេហទំព័រដូចជា YouTube អាចសម្គាល់ — និងពេលខ្លះរឹតបន្តឹង — គណនីដែល cookies របស់វាត្រូវបានប្រើដោយឧបករណ៍ទាញយក។ ប្រសិនបើអ្នកចូលគណនីក្នុង រកមើល សម្រាប់វីដេអូឯកជន ឬវីដេអូដែលកំណត់អាយុ សូមប្រើគណនីបន្ទាប់បន្សំនៅពេលអាចធ្វើទៅបាន។
@@ -407,7 +407,7 @@ bun run dist:win     # package Windows targets when run on a supported host
 
 Creelbox គឺជាឧបករណ៍កុំព្យូទ័រគោលបំណងទូទៅសម្រាប់ការប្រើប្រាស់ផ្ទាល់ខ្លួន។ អ្វីដែលអ្នកទាញយកជាមួយវា និងថាតើអ្នកមានសិទ្ធិដែរឬទេ គឺជាអ្វីដែលអ្នកត្រូវឆ្លើយ — រួមទាំងលក្ខខណ្ឌគេហទំព័រ និងច្បាប់រក្សាសិទ្ធិនៅកន្លែងដែលអ្នករស់នៅ។ កុំប្រើវាដើម្បីចម្លង ឬចែកចាយការងារដែលអ្នកមិនមានសិទ្ធិ; អ្នកនិពន្ធមិនទទួលខុសត្រូវចំពោះការប្រើប្រាស់ខុសឡើយ។
 
-ចេញផ្សាយក្រោម [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — ឥតគិតថ្លៃ កូដចំហ និងជារបស់អ្នកសម្រាប់រក្សាទុក។ Creelbox បានចាប់ផ្តើមជា fork នៃគម្រោង GPLv3 ដោយ Antonio Orionus ដែលការជូនដំណឹងអំពីការរក្សាសិទ្ធិរបស់គាត់នៅតែមានក្នុង `LICENSE` និង `THIRD_PARTY_NOTICES.txt` តាមដែលអាជ្ញាប័ណ្ណនោះតម្រូវ; Creelbox មិនមែនជាគម្រោងនោះទេ មិនមានម៉ាកយីហោរបស់វា ហើយក៏មិនត្រូវបានគាំទ្រដោយអ្នកនិពន្ធរបស់វាដែរ។ កំហុសនៅទីនេះជាកម្មសិទ្ធិរបស់ [repository នេះ](https://github.com/MFayizE/creelbox/issues)។
+ចេញផ្សាយក្រោម [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — ឥតគិតថ្លៃ កូដចំហ និងជារបស់អ្នកសម្រាប់រក្សាទុក។ Creelbox បានចាប់ផ្តើមជា fork នៃ[Arroxy](https://github.com/Arroxy/Arroxy) ដោយ [Antonio Orionus](https://github.com/antonio-orionus) ដែលការជូនដំណឹងអំពីការរក្សាសិទ្ធិរបស់គាត់នៅតែមានក្នុង `LICENSE` និង `THIRD_PARTY_NOTICES.txt` តាមដែលអាជ្ញាប័ណ្ណនោះតម្រូវ; Creelbox មិនមែនជាគម្រោងនោះទេ មិនមានម៉ាកយីហោរបស់វា ហើយក៏មិនត្រូវបានគាំទ្រដោយអ្នកនិពន្ធរបស់វាដែរ។ កំហុសនៅទីនេះជាកម្មសិទ្ធិរបស់ [repository នេះ](https://github.com/MFayizE/creelbox/issues)។
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox គឺជាឧបករណ៍កុំព្យូទ័រគោល�
 
 GPLv3 · បង្កើតដោយ <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ ត្រឡប់ទៅលើ</a>
 
-<sub>ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ 2026-12-25។</sub>
+<sub>ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ 2026-12-26។</sub>
 
 </div>

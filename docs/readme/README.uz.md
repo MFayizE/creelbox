@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-YouTube va 2 000+ boshqa saytlar uchun **universal desktop video yuklab oluvchi** — haqiqiy ichki brauzer bilan.<br />Bepul, ochiq manbali va **Windows, macOS hamda Linux** tizimlarida sizniki.
+YouTube va 2 000+ boshqa saytlar uchun **universal video yuklab oluvchi** — haqiqiy ichki brauzer bilan.<br />Bepul, ochiq manbali va **Windows, macOS, Linux hamda Android** tizimlarida sizniki.
 
 **Reklamasiz. Hisoblarsiz. Pullik takliflarsiz. Qurilmangizdan yuklab olishning o'zidan boshqa hech narsa chiqmaydi.**
 
@@ -114,27 +114,27 @@ YouTube va 2 000+ boshqa saytlar uchun **universal desktop video yuklab oluvchi*
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android uchun Creelbox
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+**Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** uchun mahalliy mobil ilova — Capacitor, o‘rnatilgan `yt-dlp` + QuickJS-ng, qurilmada sifat yo‘qotishsiz `MediaMuxer` HD birlashtirish, Ulashish oynasi orqali qabul qilish (`Ulashish → Creelbox`), jonli havola aniqlashga ega reklamasiz ichki Kashfiyot brauzeri, SAF saqlash papkasi tanlagichi va old rejadagi xizmat orqali fonda yuklab olish. 32-bit Android qurilmalari qo‘llab-quvvatlanmaydi.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Yuklash va tezkor profillar" /><br/>
+      <sub><strong>Yuklash va tezkor profillar</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Kashfiyot va jonli aniqlash" /><br/>
+      <sub><strong>Kashfiyot va jonli aniqlash</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Yuklamalar va jonli jarayon" /><br/>
+      <sub><strong>Yuklamalar va jonli jarayon</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Maxsus profillar" /><br/>
+      <sub><strong>Maxsus profillar</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox **YouTube** va **2 000+ boshqa video, audio va translyatsiya saytlarida
 
 ## <a id="install"></a>📥 O'rnatish
 
-**Talablar:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon va Intel) · Linux (AppImage, Flatpak yoki tar.gz) — Python, FFmpeg yoki CLI vositalari talab qilinmaydi.
+**Talablar:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon va Intel) · Linux x86_64 (AppImage, Flatpak yoki tar.gz) · Android 8.0+ (64-bit APK) — Python, FFmpeg yoki CLI vositalari talab qilinmaydi.
 
 | Platforma | Yuklab olish | Eslatmalar |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standart NSIS o'rnatuvchisi (`Setup.exe`) yoki o'rnatishsiz Portable (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standart NSIS o‘rnatuvchisi (`Setup.exe`), portativ versiya (`.exe`, `%APPDATA%\creelbox` papkasidan birgalikda foydalanadi) yoki Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | `Applications` ga sudrab olib boring (Apple Silicon va Intel) yoki Homebrew cask orqali o'rnating. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak paketi yoki ko'chma `.tar.gz` arxivi. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), Flatpak paketi yoki portativ `.tar.gz` arxivi. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Ilova ichidagi yangilovchiga ega Android 8.0+ 64-bit APK’lar (`arm64-v8a`, `x86_64` yoki 64-bit `universal`); 32-bit Android qo‘llab-quvvatlanmaydi. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Oxirgi relizni yuklab olish**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-O'rnatish skripti qurilmangiz uchun mos tuzilmani tanlaydi va uni PATH ga qo'shadi.
+Linux o‘rnatish skripti `x86_64` versiyasini `~/.local/bin` ichiga o‘rnatadi va `~/.local/bin` hali PATH’ingizda bo‘lmasa ogohlantiradi.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox hali kod imzosi bilan imzolanmagan, shuning uchun birinchi marta Window
 
 <br/>
 
-Homebrew cask buni siz uchun avtomatik hal qiladi. Agar `.dmg` faylini to'g'ridan-to'g'ri yuklab olgan bo'lsangiz, macOS ilovani tekshirib bo'lmasligini aytadi; uni Finder'dan **Control-click → Open** orqali oching yoki karantin bayrog'ini tozalang:
+Homebrew cask buni siz uchun bajaradi. Agar `.dmg` faylini bevosita yuklab olgan bo‘lsangiz, macOS birinchi ishga tushirishni bloklaydi; **Tizim sozlamalari → Maxfiylik va xavfsizlik** bo‘limini oching va **Baribir ochish** ni tanlang yoki karantin belgisini olib tashlang:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage uchun bajarish ruxsati (`chmod +x`) kerak bo'ladi. Flatpak va tar.gz tuzilmalari shundayligicha ishlaydi. Wayland'da Creelbox fayl oynalari uchun portaldan foydalanadi.
+AppImage bajarish ruxsatini talab qiladi (`chmod +x`). Flatpak va tar.gz versiyalari shundoq ishlaydi. Wayland’da Creelbox fayl oynalari va global tez tugmalar uchun portaldan foydalanadi (kerak bo‘lsa, tez tugmani ish stolingizning Klaviatura tez tugmalari sozlamalarida tasdiqlang yoki tayinlang); brauzer cookie shifrini ochish ish stolining Secret Service (`org.freedesktop.secrets`) xizmatidan foydalanadi. Agar GPU drayveri muammosi tufayli oyna bo‘sh ochilsa, foydalanuvchi ma’lumotlar papkangizda `{"disable-hardware-acceleration": true}` yozilgan `argv.json` faylini yarating va qayta ishga tushiring.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Loyihalashdan mahalliy ustuvorlik.** Creelbox'da foydalanuvchi hisoblari, reklama va kuzatuv yo'q. Yuklamalaringiz, profillaringiz va Kashfiyot brauzeri sessiyalaringiz qat'iy ravishda o'z qurilmangizda qoladi.
 
-- **So'ramasdan hech narsa chiqib ketmaydi.** Creelbox standart holatda yuboradigan yagona trafik — siz ko'rsatgan saytlarga hamda o'z yangilanishlari va runtime `yt-dlp` / `FFmpeg` vositalari uchun GitHub'ga bo'lgan so'rovlardir.
+- **So‘ramasdan hech narsa chiqmaydi.** Creelbox sukut bo‘yicha faqat siz ko‘rsatgan saytlarga, o‘z yangilanishlari va ish vaqti `yt-dlp` / `FFmpeg` vositalari uchun GitHub’ga hamda seans tokenlarini tayyorlash uchun ishga tushganda YouTube’ga so‘rov yuboradi.
 - **Ixtiyoriy anonim signal (standart o'chiq):** *Sozlamalar → Xatti-harakat* ostida yoqilsa, kuniga bir marta faqat ilova versiyasi, o'rnatish kanali, OT, til, mamlakat va mexanizmni sozlash holatini yuboradi — **hech qachon ID, URL, video sarlavhalari yoki fayl nomlari yuborilmaydi**.
-- **Kirishlar ajratilgan holda saqlanadi.** Kashfiyotdagi sessiyalar diskda alohida brauzer profilida saqlanadi; Creelbox ularni hech qachon o'qimaydi, nusxalamaydi yoki yuklamaydi.
-- **Kutubxonangiz oddiy fayllardir.** Navbat holati va profillar foydalanuvchi ma'lumotlari papkangizda turadi; ularni o'chirsangiz, Creelbox hammasini unutadi. *Diagnostika faylini saqlash* jurnallarni jamlashdan oldin OT foydalanuvchi nomingiz/yo'lingizni olib tashlaydi.
+- **Kirishlar ajratilgan holda qoladi.** Kashfiyot’dagi seanslar diskdagi izolyatsiyalangan brauzer profilida saqlanadi; siz tizimga kirgan saytdan yuklab olganingizda cookie-fayllar shu kompyuterda o‘qiladi va nusxalanadi, faqat yuklanayotgan saytga yuboriladi va hech qachon Creelbox’ga yuborilmaydi.
+- **Kutubxonangiz oddiy fayllardir.** Sozlamalar, navbat holati, Kashfiyot kirishlari va yuklangan vositalar foydalanuvchi ma’lumotlar papkangizda saqlanadi (Windows’da Portable/Scoop bilan `%APPDATA%\creelbox`, macOS’da `~/Library/Application Support/creelbox`, Linux’da `${XDG_CONFIG_HOME:-~/.config}/creelbox` va Flatpak’da `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox`); dasturni o‘chirish bu papkaga tegmaydi, agar o‘chirishga o‘zingiz rozilik bermasangiz. *Diagnostika faylini saqlash* jurnallarni to‘plashdan oldin OS foydalanuvchi nomi/yo‘lini olib tashlaydi.
 
 > [!WARNING]
 > **Cookies / Kashfiyot orqali kirishdan foydalanishda hisob haqida eslatma:** YouTube kabi saytlar cookieslari yuklab olish vositalari tomonidan ishlatiladigan hisoblarni belgilashi — va ba'zida cheklashi — mumkin. Agar yopiq yoki yosh cheklovli videolar uchun Kashfiyot ichida kirsangiz, iloji boricha qo'shimcha hisobdan foydalaning.
@@ -407,7 +407,7 @@ Xatoliklar haqidagi hisobotlar, tarjimalar (50 til), UI sayqallash va pull reque
 
 Creelbox — shaxsiy foydalanish uchun umumiy maqsadli desktop vosita. U bilan nima yuklab olishingiz va bunga huquqingiz bor-yo'qligi — jumladan sayt shartlari va yashash joyingizdagi mualliflik huquqi qonunlari bo'yicha javobgarlik o'z zimmangizda. Foydalanish huquqingiz bo'lmagan ishlarni nusxalash yoki tarqatish uchun undan foydalanmang; mualliflar noto'g'ri foydalanish uchun hech qanday javobgarlikni o'z zimmasiga olmaydi.
 
-[**GNU General Public License v3.0 yoki undan keyingi (GPLv3)**](../../LICENSE) ostida chiqarilgan — bepul, ochiq manbali va sizniki. Creelbox Antonio Orionus yaratgan GPLv3 loyihasining forki sifatida boshlangan bo'lib, ushbu litsenziya talabiga ko'ra uning mualliflik huquqi bildirishnomalari `LICENSE` va `THIRD_PARTY_NOTICES.txt` da saqlanadi; Creelbox o'sha loyiha emas, uning hech qanday brendingini olib yurmaydi hamda uning muallifi tomonidan ma'qullanmaydi va qo'llab-quvvatlanmaydi. Bu yerdagi xatoliklar [ushbu repozitoriyga](https://github.com/MFayizE/creelbox/issues) tegishli.
+[**GNU General Public License v3.0 yoki undan keyingi (GPLv3)**](../../LICENSE) ostida chiqarilgan — bepul, ochiq manbali va sizniki. Creelbox [Antonio Orionus](https://github.com/antonio-orionus) yaratgan [Arroxy](https://github.com/Arroxy/Arroxy) loyihasining forki sifatida boshlangan bo'lib, ushbu litsenziya talabiga ko'ra uning mualliflik huquqi bildirishnomalari `LICENSE` va `THIRD_PARTY_NOTICES.txt` da saqlanadi; Creelbox o'sha loyiha emas, uning hech qanday brendingini olib yurmaydi hamda uning muallifi tomonidan ma'qullanmaydi va qo'llab-quvvatlanmaydi. Bu yerdagi xatoliklar [ushbu repozitoriyga](https://github.com/MFayizE/creelbox/issues) tegishli.
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox — shaxsiy foydalanish uchun umumiy maqsadli desktop vosita. U bilan n
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> tomonidan yaratilgan · <a href="#top">↑ Yuqoriga qaytish</a>
 
-<sub>Oxirgi yangilanish: 2026-12-25.</sub>
+<sub>Oxirgi yangilanish: 2026-12-26.</sub>
 
 </div>

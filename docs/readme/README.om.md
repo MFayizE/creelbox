@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Buufataa viidiyoo deeskitooppii waliigalaa** YouTube fi marsariitiiwwan 2,000+ biroof — biraawzara dhugaa keessatti ijaarame waliin.<br />Bilisa, madda banaa, fi kan kee ta'ee **Windows, macOS, fi Linux** irratti hojjeta.
+**Buufataa viidiyoo waliigalaa** YouTube fi marsariitiiwwan 2,000+ biroof — biraawzara dhugaa keessatti ijaarame waliin.<br />Bilisa, madda banaa, fi kan kee ta'ee **Windows, macOS, Linux, fi Android** irratti hojjeta.
 
 **Beeksisni hin jiru. Herregni hin jiru. Gurgurtaan hin jiru. Buufannaa mataa isaa malee homtuu meeshaa kee keessaa hin bahu.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox Android'f
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Muuxannoo mobaayilaa uumamaa **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** tiif — Capacitor tiin kan ijaarame, keessatti `yt-dlp` + QuickJS-ng kan qabu, walitti makamuu HD qulqullina hin hir'isne `MediaMuxer` meeshaa irratti, fudhannaa Share Sheet (`Share → Creelbox`), biraawuzara Daawwannaa keessa jiru kan beeksisa hin qabne kan hidhaa fuulaa yeroodhaan adda baasu, filataa foldera olkaa'iinsaa SAF, fi buufata tajaajila duubaa. Meeshaaleen Android 32-bit hin deeggaraman.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Buusuu fi Piroofaayilii Ariifataa" /><br/>
+      <sub><strong>Buusuu fi Piroofaayilii Ariifataa</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Daawwannaa fi Adda Baasuu Kallattii" /><br/>
+      <sub><strong>Daawwannaa fi Adda Baasuu Kallattii</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Buufata fi Adeemsa Kallattii" /><br/>
+      <sub><strong>Buufata fi Adeemsa Kallattii</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Piroofaayilii Dhuunfaa" /><br/>
+      <sub><strong>Piroofaayilii Dhuunfaa</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox **YouTube** fi **saayitiiwwan viidiyoo, sagalee fi tamsaasaa 2,000+ bir
 
 ## <a id="install"></a>📥 Fe'i
 
-**Ulaagaalee:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak yookaan tar.gz) — Python, FFmpeg, yookaan meeshaaleen CLI hin barbaachisan.
+**Ulaagaalee:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux x86_64 (AppImage, Flatpak yookiin tar.gz) · Android 8.0+ (64-bit APK) — Python, FFmpeg, yookiin meeshaaleen CLI hin barbaachisan.
 
 | Platform | Buusi | Yaadannoo |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Fe'aa NSIS idilee (`Setup.exe`) yookaan Portable fe'uu hin barbaadne (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Fe'aa NSIS idilee (`Setup.exe`), Portable (`.exe`, `%APPDATA%\creelbox` waliin qooddata), yookiin Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Gara `Applications` harkisi (Apple Silicon & Intel), yookaan karaa Homebrew cask fe'i. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), paakeejii Flatpak, yookaan kuusaa `.tar.gz` socho'aa. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), kuufama Flatpak, yookiin kuusa `.tar.gz` socho'aa. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APKs Android 8.0+ 64-bit (`arm64-v8a`, `x86_64`, yookiin `universal` 64-bit) kan haaromsaa appii keessaa qabu; Android 32-bit hin deeggaramu. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Gadhiisa haaraa argadhu**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Iskiriippiin fe'umsaa ijaarsa meeshaa keetiif sirrii ta'e filatee PATH kee irratti kaa'a.
+Iskiriiptiin fe'umsaa Linux ijaarsa `x86_64` gara `~/.local/bin`tti fe'a, yoo `~/.local/bin` amma PATH kee irra hin jirre immoo si akeekkachiisa.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox ammaaf mallattoo koodii hin qabu, kanaafuu Windows SmartScreen yeroo ja
 
 <br/>
 
-Homebrew cask kana siif hojjeta. Yoo `.dmg` kallattiin buufte, macOS appiin kun mirkanaa'uu hin danda'u jedha; Finder irraa **Control-click → Open** tiin bani, yookaan mallattoo quarantine haqi:
+Homebrew cask kana siif hojjeta. Yoo `.dmg` kallattiin buuste, macOS baninsa jalqabaa ni dhorka; **System Settings → Privacy & Security** banii **Open Anyway** fili, yookiin mallattoo karaantiinii qulqulleessi:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage bitii hojjetu (`chmod +x`) barbaada. Ijaarsonni Flatpak fi tar.gz akkuma jiranitti hojjetu. Wayland irratti, Creelbox saanduqa faayiliitiif poortaalii fayyadama.
+AppImage hayyama raawwachiisaa (`chmod +x`) barbaada. Ijaarsotni Flatpak fi tar.gz akkuma jiranitti hojjetu. Wayland irratti, Creelbox poortaalii fayyadama marii faayilii fi qaxxaamura addunyaaleef (barbaachisaa yoo ta'e qaxxaamura sana qindaa'ina Qaxxaamura Kiiboordii deeskitooppii kee keessatti mirkaneessi yookiin hidhi); kuukii biraawuzaraa hiikuun Tajaajila Icciitii deeskitooppii (`org.freedesktop.secrets`) fayyadama. Yoo foddaan sababa rakkoo diraayivara GPU tiin duwwaa ta'ee baname, foldera daataa fayyadamaa kee keessatti `argv.json` kan `{"disable-hardware-acceleration": true}` qabu uumii irra deebi'ii jalqabi.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Uumamaan duraan dhuunfaa.** Creelbox herrega fayyadamaa, beeksisa, fi hordoffii hin qabu. Buufannoowwan, piroofaayiloonni, fi tajaajiloonni biraawzara Daawwannaa kee sirriitti meeshaa kee mataa keetii irratti hafu.
 
-- **Osoo hin gaafatin homtuu hin bahu.** Tiraafikiin Creelbox durtiidhaan uumu saayitiiwwan ati itti akeektu qofatti, fi haaromsa mataa isaa fi meeshaalee yeroo hojii `yt-dlp` / `FFmpeg` f gara GitHub qofa.
+- **Osoo hin gaafatin wanti tokkollee hin bahu.** Tiraafikiin Creelbox durtiidhaan taasisu gara marsariitiiwwan ati itti agarsiistuu, gara GitHub haaromsa isaa fi meeshaalee yeroo hojii `yt-dlp` / `FFmpeg` tiif, fi jalqaba irratti gaaffii tokkoon gara YouTube tookanii walqunnamtii qopheessuuf qofa.
 - **Dhahannaa maqaa-malee fedhii irratti hundaa'e (durtiidhaan cufaa):** Yoo *Qindaa'inoota → Amala* jalatti baname, guyyaatti ergaa vershinii appii, karaa fe'umsaa, OS, afaan, biyya, fi fayyaa qindaa'ina injinii qofa qabu erga — **gonkumaa ID, URL, mata-duree viidiyoo, yookaan maqaa faayilii hin ergu**.
-- **Seensota addaan qoodamanii hafu.** Tajaajiloonni Daawwannaa keessaa piroofaayilii biraawzaraa addaan bahe disikii irra jiru keessa jiraatu; Creelbox gonkumaa hin dubbisu, hin waraabu, yookaan ol hin kaawu.
-- **Kuusaan kee faayiloota qullaa dha.** Haalli tarree fi piroofaayiloonni galee daataa fayyadamaa kee keessa taa'u; balleessiitii Creelbox ni dagata. *Faayilii qorannoo olkaa'i* osoo galmee hin hidhin dura maqaa fayyadamaa/daandii OS kee irraa haqa.
+- **Seensotni addaan qoqqoodamanii turu.** Turtiiwwan Daawwannaa keessaa piroofaayilii biraawuzaraa kophaatti bahe diskiirra jiru keessa jiraatu; yeroo marsariitii itti seente irraa buustu, kuukiiwwan kompiitara kana irratti dubbifamanii garagalchamu, marsariitii buufamaa jiru qofatti ergamu, gonkuma Creelboxitti hin ergaman.
+- **Manni kitaabaa kee faayiloota salphaadha.** Qindaa'inootni, haalli tarree, seensotni Daawwannaa, fi meeshaaleen buufaman foldera daataa fayyadamaa kee keessa jiraatu (`%APPDATA%\creelbox` Windows irratti Portable/Scoop dabalatee, `~/Library/Application Support/creelbox` macOS irratti, `${XDG_CONFIG_HOME:-~/.config}/creelbox` Linux irratti, fi `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` Flatpak irratti); haquun foldera kana kophaatti dhiisa yoo ati haquu filatte malee. *Faayilii qorannoo olkaa'i* logiiwwan utuu hin qindeessin dura maqaa fayyadamaa/karaa OS kee irraa haqa.
 
 > [!WARNING]
 > **Beeksisa herregaa yeroo Cookies / Seensa Daawwannaa fayyadamtu:** Saayitiiwwan akka YouTube herregota cookies isaanii meeshaalee buufataatiin fayyadaman mallatteessuu — fi yeroo tokko tokko daangessuu — danda'u. Viidiyoowwan dhuunfaa yookaan umuriin daangeffamaniif Daawwannaa keessatti yoo seente, yeroo danda'amutti herrega lammaffaa fayyadami.
@@ -407,7 +407,7 @@ Gabaasni dogoggoraa, hiikni (afaanota 50), miidhaginni UI, fi pull requestoonni 
 
 Creelbox meeshaa deeskitooppii kaayyoo waliigalaa fayyadama dhuunfaatiif oolu dha. Waan ittiin buuftuu fi mirga qabaachuu kee — haalawwan saayitii fi seera mirga waraabbii bakka jiraattuu dabalatee — deebisuun kan keeti. Hojii mirga hin qabne waraabuu yookaan raabsuuf itti hin fayyadamin; qopheessitoonni dogoggoraan fayyadamuuf itti gaafatamummaa hin fudhatan.
 
-[**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) jalatti gadhiifame — bilisa, madda banaa, fi kan kee ta'ee tura. Creelbox akka damee piroojektii GPLv3 Antonio Orionus hojjetee jalqabe, beeksisawwan mirga waraabbii isaas akka hayyamni sun gaafatutti `LICENSE` fi `THIRD_PARTY_NOTICES.txt` keessa turu; Creelbox piroojektii sana miti, mallattoo isaa tokkollee hin baatu, abbaa isaatiinis hin deeggaramu yookaan hin tumsamu. Dogoggorri as jiran [kuusaa kana](https://github.com/MFayizE/creelbox/issues) keessatti ilaalamu.
+[**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) jalatti gadhiifame — bilisa, madda banaa, fi kan kee ta'ee tura. Creelbox akka damee [Arroxy](https://github.com/Arroxy/Arroxy) kan [Antonio Orionus](https://github.com/antonio-orionus) hojjetee jalqabe, beeksisawwan mirga waraabbii isaas akka hayyamni sun gaafatutti `LICENSE` fi `THIRD_PARTY_NOTICES.txt` keessa turu; Creelbox piroojektii sana miti, mallattoo isaa tokkollee hin baatu, abbaa isaatiinis hin deeggaramu yookaan hin tumsamu. Dogoggorri as jiran [kuusaa kana](https://github.com/MFayizE/creelbox/issues) keessatti ilaalamu.
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox meeshaa deeskitooppii kaayyoo waliigalaa fayyadama dhuunfaatiif oolu dh
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> tiin hojjetame · <a href="#top">↑ Gara gubbaatti deebi'i</a>
 
-<sub>Yeroo dhumaa haaromfame: 2026-12-25.</sub>
+<sub>Yeroo dhumaa haaromfame: 2026-12-26.</sub>
 
 </div>

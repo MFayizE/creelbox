@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Latausohjelma sisäänrakennetulla selaimella",
 		"licenseLine": "GPLv3 · tekijä Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3-lisenssi",
 		"meta": "Versio {{version}} • Vapaa ja avoin lähdekoodi • Windows, macOS & Linux",
 		"openTitle": "Tietoja Creelboxsta",
 		"reportIssue": "Ilmoita ongelmasta",
+		"sourceCodeLink": "Lähdekoodi (v{{version}})",
 		"tagline": "Liitä linkki tai selaa siihen. YouTube ja yli 2000 muuta sivustoa.",
 		"thirdPartyNotices": "Näytä kolmannen osapuolen ilmoitukset",
 		"websiteLink": "Verkkosivusto"
@@ -35,7 +37,9 @@
 		"continue": "Jatka",
 		"loading": "Ladataan",
 		"retry": "Yritä uudelleen",
-		"startOver": "Aloita alusta"
+		"startOver": "Aloita alusta",
+		"undo": "Kumoa",
+		"unknownError": "Tuntematon virhe"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Tällä videolla ei ole tekstityksiä kielillä: {{languages}}.",
+		"sourceItemMissing": "Tämä kohde ei ole enää samassa paikassa julkaisussa. Liitä linkki uudelleen ja valitse siitä, mitä julkaisussa nyt on.",
 		"ytdlp": {
 			"ageRestricted": "Tämä video on ikärajoitettu, eikä sitä voi ladata ilman sisäänkirjautunutta tiliä.",
 			"botBlock": "Sivuston bottisuojaus pysäytti tämän latauksen. Odota hetki ja yritä uudelleen tai lataa kerralla vähemmän videoita. Jos se epäonnistuu edelleen, kyseessä voi olla sivuston tilapäinen muutos – Creelbox päivittää latausmoottorin käynnistyessään, joten korjaus tulee automaattisesti heti, kun se julkaistaan.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Linkkiä ei voitu lisätä – yritä uudelleen Creelboxssa"
 		},
 		"playlistFolderRejected": "Tätä kansiota ei voi käyttää tälle soittolistalle.",
+		"profileDeleted": "Profiili poistettu",
 		"queue": {
+			"commandFailed": "Jonotoimintoa ei voitu suorittaa.",
+			"removedUndo_one": "Poistettiin {{count}} lataus",
+			"removedUndo_other": "Poistettiin {{count}} latausta",
+			"saveFailed": "Creelbox ei voinut tallentaa latausjonoasi. Viimeisimmät muutokset voivat puuttua uudelleenkäynnistyksen jälkeen.",
 			"skippedAlreadyQueued_one": "{{count}} video on jo jonossa – ohitettu",
-			"skippedAlreadyQueued_other": "{{count}} videota on jo jonossa – ohitettu"
+			"skippedAlreadyQueued_other": "{{count}} videota on jo jonossa – ohitettu",
+			"waitingForConnection": "Lataukset eivät saa yhteyttä juuri nyt. Odottavat lataukset jatkuvat, kun yhteys palaa. Kokeile heti keskeyttämällä jono ja jatkamalla sitä.",
+			"waitingForTool": "Lataukset eivät käynnisty. Creelbox pitää loput odottamassa ja yrittää pian uudelleen. Kokeile heti keskeyttämällä jono ja jatkamalla sitä."
 		},
 		"quickDownload": {
 			"added": "Lisätty: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Poista kukin lataus luettelosta muutaman sekunnin kuluttua sen valmistumisesta. Tiedostot pysyvät kansiossasi.",
 			"label": "Automaattinen tyhjennys"
 		},
+		"cancelAllConfirmAction": "Peruuta lataukset",
+		"cancelAllConfirmDescription_one": "Tämä pysäyttää {{count}} aktiivisen tai odottavan latauksen ja poistaa sen keskeneräiset tiedostot.",
+		"cancelAllConfirmDescription_other": "Tämä pysäyttää {{count}} aktiivista tai odottavaa latausta ja poistaa niiden keskeneräiset tiedostot.",
+		"cancelAllConfirmTitle": "Peruutetaanko kaikki lataukset?",
 		"cancelAllTitle": "Peruuta kaikki aktiiviset ja odottavat lataukset",
 		"choice": {
 			"all": "Kaikki videot",
@@ -442,6 +458,7 @@
 				"watchLater": "Tämä linkki on Katso myöhemmin -listasi video. Ladataanko vain video vai koko lista?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Tyhjennä epäonnistuneet ja peruutetut",
 		"clearTitle": "Tyhjennä valmistuneet lataukset",
 		"empty": "Jonossa olevat lataukset näkyvät tässä",
 		"emptyDescription": "URL-ruudusta, Tutki-osiosta tai globaalilla pikanäppäimellä aloittamasi lataukset näkyvät täällä.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Kaikki kohteet",
 		"inspector": {
 			"added": "Lisätty",
+			"alreadyDownloaded": "Jo ladattu",
+			"alreadyDownloadedDescription": "Kansiossa oli jo samanniminen tiedosto, joten Creelbox jätti sen koskemattomaksi.",
 			"copied": "Kopioitu",
 			"copyLink": "Kopioi linkki",
 			"copyLogs": "Kopioi diagnostiikkaloki",
@@ -488,6 +507,7 @@
 			"progress": "Edistyminen",
 			"remove": "Poista",
 			"retryNow": "Yritä uudelleen nyt",
+			"saveUnderAnotherName": "Tallenna toisella nimellä",
 			"savingTo": "Tallennuskohde",
 			"source": "Lähde",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Näytä tai piilota tietopaneeli",
 		"item": {
+			"alreadyDownloaded": "Jo ladattu",
 			"audioKept": "Ääntä ei poistettu",
 			"audioKeptSubtitlesFailed": "Ääntä ei poistettu · joitakin tekstityksiä ei saatu",
 			"cancel": "Peruuta",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Ei tekstityksiä kielillä: {{languages}}",
 			"waitingForSite": "Odottaa sivustoa {{site}} kello {{time}} asti",
 			"waitingHint": "Sivusto {{site}} rajoittaa tämän yhteyden pyyntöjä. Creelbox hakee tämän linkin tiedot kello {{time}} jälkeen, jotta rajoitus ehtii purkautua.",
-			"waitingHintDownload": "{{site}} rajoittaa tätä yhteyttä. Creelbox ei aloita latausta sivustolta {{site}} ennen kuin {{time}}, jotta rajoitus ehtii poistua."
+			"waitingHintDownload": "{{site}} rajoittaa tätä yhteyttä. Creelbox ei aloita latausta sivustolta {{site}} ennen kuin {{time}}, jotta rajoitus ehtii poistua.",
+			"waitingHintSignedIn": "Odotetaan sivuston {{site}} kirjautuneiden pyyntöjen tahtia klo {{time}} asti tilisi suojaamiseksi."
 		},
 		"listOffer": {
 			"dismiss": "Hylkää",
@@ -817,6 +839,10 @@
 		"whyTitle": "Miksi profiili valitsi tämän"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Keskeyttää lataukset käytön mukaan laskutettavassa mobiiliverkossa ja jatkaa niitä automaattisesti Wi-Fi-verkossa.",
+			"label": "Lataa vain Wi-Fi-verkossa"
+		},
 		"appearance": {
 			"aboutDesc": "Versio ja lisenssi, jakaminen ja palautteen antaminen.",
 			"language": "Kieli",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Vähemmän: {{label}}",
 			"increase": "Enemmän: {{label}}"
+		},
+		"tools": {
+			"heading": "Työkalut",
+			"resetDefault": "Palauta oletus",
+			"source": {
+				"custom": "Mukautettu polku",
+				"env": "Ympäristömuuttujan ohitus",
+				"managed": "Creelboxin hallinnoima",
+				"system": "Järjestelmä",
+				"unknown": "Ei vielä tarkistettu"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Tämän version ensimmäinen tarkistus – tämä on hidas. Yleensä noin minuutti.",
 		"verifying": "Tarkistetaan {{binary}}…",
 		"warmup": "Valmistellaan latauksia…",
-		"warmupFailedNoDiag": "Asennus epäonnistui. Katso lisätiedot asennuslokista."
+		"warmupFailedNoDiag": "Asennus epäonnistui. Katso lisätiedot asennuslokista.",
+		"warmupOpenSettings": "Asetukset",
+		"warmupTryAgain": "Yritä uudelleen"
 	},
 	"status": {
 		"audioKept": "Video tallennettu äänen kanssa – ääntä ei voitu poistaa",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Tämä profiili käyttää jo sisäänrakennettuja asetuksia",
 				"resetHint": "Palauta sisäänrakennetun profiilin asetukset",
 				"save": "Tallenna profiili",
+				"saveDisabledHint": "Korjaa korostetut kentät ennen tallentamista",
 				"setOverride": "Aseta profiilin ohitus",
 				"setOverrideShort": "Aseta ohitus",
 				"useGlobalDefault": "Käytä yleistä oletusta",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Enintään 128K",
 				"192": "Enintään 192K",
+				"256": "Enintään 256K",
 				"320": "Enintään 320K",
 				"best": "Paras laatu"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Yksi uudelleenkäytettävä määritys Pikalataukselle, useille URL-osoitteille ja soittolistoille.",
 			"dialogTitle": "Latausprofiili",
 			"dialogTitleNamed": "Muokkaa profiilia — {{profileName}}",
+			"discard": {
+				"description": "Sinulla on tallentamattomia muutoksia tässä profiilissa. Haluatko jatkaa muokkaamista vai hylätä ne?",
+				"discard": "Hylkää muutokset",
+				"keepEditing": "Jatka muokkaamista",
+				"title": "Hylätäänkö tallentamattomat muutokset?"
+			},
 			"error": {
 				"changeGlobalDestination": "Yleistä kohdetta ei voitu muuttaa.",
 				"folderPicker": "Kansionvalitsinta ei voitu avata. Anna polku käsin.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Jos selainta ei ole listattu (kuten Floorp, Helium tai Falkon), valitse selain, johon se perustuu (Firefox tai Chromium) ja valitse sen profiilikansio. Jos et näe kansiota, kirjoita sen polku kansion valintaikkunassa.",
 				"profileHiddenLinux": "Profiilikansiot ovat piilotettuja: paina Ctrl+H kansion valintaikkunassa näyttääksesi ne.",
 				"profileLabel": "Profiilikansio (valinnainen)",
+				"profileLinuxSnapFlatpakHint": "Snap- tai Flatpak-selaimille valitse niiden eristetty profiilikansio (esimerkiksi ~/snap/chromium/common/chromium tai ~/.var/app/com.google.Chrome/config/google-chrome). Creelboxin Flatpak-versiossa kansion valitseminen myöntää siihen myös käyttöoikeuden.",
 				"profilePlaceholder": "Selaimen oletusprofiili",
 				"recommended": "Suositeltu",
 				"risk": "Riski: cookies.txt sisältää kaikki kyseisen selaimen kirjautuneet istunnot – pidä se yksityisenä.",
+				"safariFullDiskAccess": "macOS:ssä Safarin evästeiden lukeminen edellyttää, että Creelboxille annetaan koko levyn käyttöoikeus kohdassa Järjestelmäasetukset → Tietosuoja ja suojaus → Koko levyn käyttöoikeus.",
 				"signInStoppedWorking": "{{site}} lakkasi toimimasta kirjautumisesi kanssa",
 				"signInStoppedWorkingDetail": "Lataukset sivustolta {{site}} suoritetaan nyt uloskirjautuneena. Kirjaudu uudelleen sivustolle {{site}} kohdassa <explore>Tutki</explore>, niin Creelbox käyttää sitä.",
 				"sourceBrowser": "Selain",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Aktiiviset ja viimeaikaiset lataukset",
 				"quickProfiles": "Pikaprofiilit — 1-klikkauksen vaihto",
 				"ready": "YouTube ja yli 2 000 sivustoa valmiina",
+				"skipped_one": "{{count}} ohitettu",
+				"skipped_other": "{{count}} ohitettu",
 				"smartDisabledHint": "Erätila pysyy päällä niin kauan kuin ruudussa on useita linkkejä.",
 				"subtitle": "Liitä yksittäinen video, soittolista tai useita URL-osoitteita — Creelbox mukautuu automaattisesti.",
 				"switchProfile": "Vaihda profiilia",
@@ -2005,7 +2056,8 @@
 				"reset": "Palauta oletus",
 				"test": "Testaa",
 				"toggle": "Ota yleinen pikanäppäin käyttöön",
-				"toggleDescriptionDetail": "Kopioi videolinkki missä tahansa sovelluksessa ja paina pikanäppäintä: Creelbox lisää sen jonoon aktiivisella profiililla ilman ikkunan vaihtamista. Soittolistan videoon osoittava linkki lataa videon."
+				"toggleDescriptionDetail": "Kopioi videolinkki missä tahansa sovelluksessa ja paina pikanäppäintä: Creelbox lisää sen jonoon aktiivisella profiililla ilman ikkunan vaihtamista. Soittolistan videoon osoittava linkki lataa videon.",
+				"waylandWaiting": "Odotetaan ensimmäistä painallusta Waylandissa. Jos pikanäppäin ei käynnisty, ota se käyttöön tai sido se työpöytäsi Pikanäppäimet-asetuksissa."
 			},
 			"interactiveDownload": "Ohjattu lataus",
 			"interactiveDownloadAsks": "Ohjattu lataus…",
@@ -2043,6 +2095,7 @@
 					"custom": "Mukautettu",
 					"off": "Pois"
 				},
+				"rangeError": "Anna luku väliltä {{min}}–{{max}} sekuntia.",
 				"summary": "Odotukset: {{requests}} tarkistusten välillä, {{downloads}} ennen median alkua, {{subtitles}} ennen tekstitystiedostoja.",
 				"tooltip": "Nämä odotukset tapahtuvat jokaisen latauksen sisällä. Samanaikaisesti käynnissä olevien latausten määrä asetetaan erikseen kohdassa Lataukset kerralla.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "Kiinnitä {{profileName}} URL-ruutuun",
 				"pinnedFull": "URL-ruutu näyttää {{count}} kerrallaan. Kiinnitä lisää, niin ne odottavat vapaata paikkaa.",
 				"previewOnUrl": "Esikatselu URL-ruudussa",
-				"remove": "Poista",
+				"removeNamed": "Poista {{profileName}}",
 				"reset": "Palauta",
+				"resetNamed": "Palauta {{profileName}}",
 				"resetOrder": "Nollaa järjestys",
 				"savesTo": "Tallentaa kohteeseen",
 				"searchLabel": "Hae profiileja",

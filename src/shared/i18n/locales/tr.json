@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Dahili tarayıcıya sahip indirici",
 		"licenseLine": "GPLv3 · Mohamed Fayis Elayodath tarafından",
+		"licenseLink": "GPLv3 lisansı",
 		"meta": "Sürüm {{version}} • Ücretsiz ve Açık Kaynak • Windows, macOS ve Linux",
 		"openTitle": "Creelbox Hakkında",
 		"reportIssue": "Sorun bildir",
+		"sourceCodeLink": "Kaynak kodu (v{{version}})",
 		"tagline": "Bir bağlantı yapıştırın veya göz atın. YouTube ve 2000'den fazla diğer site.",
 		"thirdPartyNotices": "Üçüncü taraf bildirimlerini görüntüle",
 		"websiteLink": "Web sitesi"
@@ -35,7 +37,9 @@
 		"continue": "Devam et",
 		"loading": "Yükleniyor…",
 		"retry": "Tekrar dene",
-		"startOver": "Baştan başla"
+		"startOver": "Baştan başla",
+		"undo": "Geri al",
+		"unknownError": "Bilinmeyen hata"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Bu videoda {{languages}} altyazı yok.",
+		"sourceItemMissing": "Bu öğe artık gönderide bulunduğu yerde değil. Gönderide şu anda olanlar arasından seçmek için bağlantıyı tekrar yapıştır.",
 		"ytdlp": {
 			"ageRestricted": "Bu video yaş kısıtlamalı ve oturum açılmış hesap olmadan indirilemez.",
 			"botBlock": "Sitenin bot koruması bu indirmeyi durdurdu. Bir süre bekleyip yeniden dene ya da aynı anda daha az video indir. Sorun sürerse bu geçici bir site tarafı değişikliği olabilir — Creelbox açılışta indirme motorunu günceller, bu yüzden düzeltme yayınlandığında çözüm otomatik gelir.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Bu bağlantı eklenemedi — Creelbox'de yeniden deneyin"
 		},
 		"playlistFolderRejected": "Bu klasör bu oynatma listesi için kullanılamaz.",
+		"profileDeleted": "Profil silindi",
 		"queue": {
+			"commandFailed": "Bu kuyruk işlemi tamamlanamadı.",
+			"removedUndo_one": "{{count}} indirme kaldırıldı",
+			"removedUndo_other": "{{count}} indirme kaldırıldı",
+			"saveFailed": "Creelbox indirme kuyruğunu kaydedemedi. Yeniden başlattıktan sonra son değişiklikler kaybolmuş olabilir.",
 			"skippedAlreadyQueued_one": "{{count}} video zaten kuyrukta — atlandı",
-			"skippedAlreadyQueued_other": "{{count}} video zaten kuyrukta — atlandı"
+			"skippedAlreadyQueued_other": "{{count}} video zaten kuyrukta — atlandı",
+			"waitingForConnection": "İndirmeler şu anda bağlanamıyor. Bekleyen indirmeler bağlantı geri geldiğinde yeniden başlayacak. Şimdi denemek için kuyruğu duraklatıp devam ettir.",
+			"waitingForTool": "İndirmeler başlamıyor. Creelbox kalanları beklemede tutup kısa süre içinde tekrar deneyecek. Şimdi denemek için kuyruğu duraklatıp devam ettir."
 		},
 		"quickDownload": {
 			"added": "Eklendi: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Her indirmeyi bittikten birkaç saniye sonra listeden kaldırır. Dosyalar klasörünüzde kalır.",
 			"label": "Bitenleri otomatik temizle"
 		},
+		"cancelAllConfirmAction": "İndirmeleri iptal et",
+		"cancelAllConfirmDescription_one": "Bu işlem etkin veya bekleyen {{count}} indirmeyi durdurur ve yarım kalan dosyalarını kaldırır.",
+		"cancelAllConfirmDescription_other": "Bu işlem etkin veya bekleyen {{count}} indirmeyi durdurur ve yarım kalan dosyalarını kaldırır.",
+		"cancelAllConfirmTitle": "Tüm indirmeler iptal edilsin mi?",
 		"cancelAllTitle": "Tüm etkin ve bekleyen indirmeleri iptal et",
 		"choice": {
 			"all": "Tüm videolar",
@@ -442,6 +458,7 @@
 				"watchLater": "Bu bağlantı “Daha sonra izle” listendeki bir video. Yalnızca videoyu mu indirelim, listenin tamamını mı?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Başarısız ve iptal edilenleri temizle",
 		"clearTitle": "Tamamlanan indirmeleri temizle",
 		"empty": "Kuyruktaki indirmeler burada görünecek",
 		"emptyDescription": "URL kutusundan, Keşfet'ten veya genel kısayol tuşuyla başlattığınız indirmeler burada görünür.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Tüm öğeler",
 		"inspector": {
 			"added": "Eklendi",
+			"alreadyDownloaded": "Zaten indirildi",
+			"alreadyDownloadedDescription": "Klasörde bu ada sahip bir dosya zaten vardı, bu yüzden Creelbox ona dokunmadı.",
 			"copied": "Kopyalandı",
 			"copyLink": "Bağlantıyı kopyala",
 			"copyLogs": "Tanılama günlüğünü kopyala",
@@ -488,6 +507,7 @@
 			"progress": "İlerleme",
 			"remove": "Kaldır",
 			"retryNow": "Şimdi tekrar dene",
+			"saveUnderAnotherName": "Başka bir adla kaydet",
 			"savingTo": "Kaydediliyor",
 			"source": "Kaynak",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Ayrıntılar panelini göster veya gizle",
 		"item": {
+			"alreadyDownloaded": "Zaten indirildi",
 			"audioKept": "Ses kaldırılamadı",
 			"audioKeptSubtitlesFailed": "Ses kaldırılamadı · bazı altyazılar indirilemedi",
 			"cancel": "İptal",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "{{languages}} altyazı yok",
 			"waitingForSite": "{{site}} için {{time}} saatine kadar bekliyor",
 			"waitingHint": "{{site}} bu bağlantıdan gelen istekleri sınırlıyor. Sınırın kalkabilmesi için Creelbox bu bağlantının ayrıntılarını {{time}} sonrasında alır.",
-			"waitingHintDownload": "{{site}} bu bağlantıyı hız sınırına tabi tutuyor. Creelbox, sınırın temizlenebilmesi için {{time}} öncesinde {{site}} üzerinden hiçbir indirme başlatmaz."
+			"waitingHintDownload": "{{site}} bu bağlantıyı hız sınırına tabi tutuyor. Creelbox, sınırın temizlenebilmesi için {{time}} öncesinde {{site}} üzerinden hiçbir indirme başlatmaz.",
+			"waitingHintSignedIn": "Hesabını korumak için {{site}} üzerindeki oturum açılmış istek temposu {{time}} saatine kadar bekleniyor."
 		},
 		"listOffer": {
 			"dismiss": "Kapat",
@@ -817,6 +839,10 @@
 		"whyTitle": "Profil bunu neden seçti"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Tarifeli mobil veride indirmeleri duraklatır ve Wi-Fi'de otomatik olarak sürdürür.",
+			"label": "Yalnızca Wi-Fi'de indir"
+		},
 		"appearance": {
 			"aboutDesc": "Sürüm ve lisans, paylaşım ve bize neyin yanlış olduğunu söyleme.",
 			"language": "Dil",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Daha az: {{label}}",
 			"increase": "Daha fazla: {{label}}"
+		},
+		"tools": {
+			"heading": "Araçlar",
+			"resetDefault": "Varsayılana sıfırla",
+			"source": {
+				"custom": "Özel yol",
+				"env": "Ortam geçersiz kılması",
+				"managed": "Creelbox tarafından yönetiliyor",
+				"system": "Sistem",
+				"unknown": "Henüz denetlenmedi"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Bu sürümün ilk denetimi — bu yavaş ilerler. Genellikle bir dakika kadar sürer.",
 		"verifying": "{{binary}} denetleniyor…",
 		"warmup": "İndirmeler hazırlanıyor…",
-		"warmupFailedNoDiag": "Kurulum başarısız oldu. Ayrıntılar için kurulum günlüğünü aç."
+		"warmupFailedNoDiag": "Kurulum başarısız oldu. Ayrıntılar için kurulum günlüğünü aç.",
+		"warmupOpenSettings": "Ayarlar",
+		"warmupTryAgain": "Tekrar dene"
 	},
 	"status": {
 		"audioKept": "Video sesiyle birlikte kaydedildi — ses kaldırılamadı",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Bu profil zaten yerleşik ayarları kullanıyor",
 				"resetHint": "Yerleşik profil ayarlarını geri yükle",
 				"save": "Profili kaydet",
+				"saveDisabledHint": "Kaydetmeden önce vurgulanan alanları düzelt",
 				"setOverride": "Profil geçersiz kılmasını ayarla",
 				"setOverrideShort": "Geçersiz kılmayı ayarla",
 				"useGlobalDefault": "Genel varsayılanı kullan",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "128K'ya kadar",
 				"192": "192K'ya kadar",
+				"256": "256K'ya kadar",
 				"320": "320K'ya kadar",
 				"best": "En iyi kalite"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Hızlı İndirme, Toplu URL ve oynatma listeleri için yeniden kullanılabilir tek bir yapılandırma.",
 			"dialogTitle": "İndirme profili",
 			"dialogTitleNamed": "Profili düzenle — {{profileName}}",
+			"discard": {
+				"description": "Bu profilde kaydedilmemiş değişikliklerin var. Düzenlemeye devam etmek mi yoksa bunları atmak mı istiyorsun?",
+				"discard": "Değişiklikleri at",
+				"keepEditing": "Düzenlemeye devam et",
+				"title": "Kaydedilmemiş değişiklikler atılsın mı?"
+			},
 			"error": {
 				"changeGlobalDestination": "Genel hedef değiştirilemedi.",
 				"folderPicker": "Klasör seçici açılamadı. Yolu elle girin.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Floorp, Helium veya Falkon gibi listelenmeyen bir tarayıcı için, üzerine inşa edildiği tarayıcıyı (Firefox veya Chromium) seçin ve profil klasörünü seçin. Klasörü görmüyorsanız, klasör iletişim kutusuna yolunu yazın.",
 				"profileHiddenLinux": "Profil klasörleri gizlidir: göstermek için klasör iletişim kutusunda Ctrl+H tuşlarına basın.",
 				"profileLabel": "Profil klasörü (isteğe bağlı)",
+				"profileLinuxSnapFlatpakHint": "Snap veya Flatpak tarayıcılar için korumalı alan (sandbox) içindeki profil klasörlerini seç (örneğin ~/snap/chromium/common/chromium veya ~/.var/app/com.google.Chrome/config/google-chrome). Creelbox'ın Flatpak sürümünde bir klasör seçmek ona erişim izni de verir.",
 				"profilePlaceholder": "Tarayıcının varsayılan profili",
 				"recommended": "Önerilen",
 				"risk": "Risk: cookies.txt, o tarayıcıdaki tüm oturum açmış oturumları içerir — gizli tut.",
+				"safariFullDiskAccess": "macOS'ta Safari çerezlerini okumak için Sistem Ayarları → Gizlilik ve Güvenlik → Tam Disk Erişimi bölümünden Creelbox'a Tam Disk Erişimi verilmesi gerekir.",
 				"signInStoppedWorking": "{{site}} oturum açma bilgilerinizle çalışmayı durdurdu",
 				"signInStoppedWorkingDetail": "{{site}}'den indirmeler artık oturum kapalı olarak çalışıyor. <explore>Keşfet</explore> içinde tekrar {{site}}'de oturum açın, Creelbox bunu kullanacaktır.",
 				"sourceBrowser": "Tarayıcı",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Aktif ve son çekilenler",
 				"quickProfiles": "Hızlı profiller — 1 tıklamalı geçiş",
 				"ready": "YouTube ve 2.000+ site hazır",
+				"skipped_one": "{{count}} atlandı",
+				"skipped_other": "{{count}} atlandı",
 				"smartDisabledHint": "Kutuda birden fazla bağlantı varken toplu mod açık kalır.",
 				"subtitle": "Tek bir video, oynatma listesi veya birden fazla URL yapıştırın — Creelbox otomatik olarak uyum sağlar.",
 				"switchProfile": "Profili değiştir",
@@ -2005,7 +2056,8 @@
 				"reset": "Varsayılana sıfırla",
 				"test": "Test et",
 				"toggle": "Genel kısayolu etkinleştir",
-				"toggleDescriptionDetail": "Herhangi bir uygulamada bir video bağlantısı kopyalayın ve kısayola basın: Creelbox onu etkin profilinizle kuyruğa ekler, pencere değiştirmeniz gerekmez. Bir oynatma listesindeki videonun bağlantısı videoyu indirir."
+				"toggleDescriptionDetail": "Herhangi bir uygulamada bir video bağlantısı kopyalayın ve kısayola basın: Creelbox onu etkin profilinizle kuyruğa ekler, pencere değiştirmeniz gerekmez. Bir oynatma listesindeki videonun bağlantısı videoyu indirir.",
+				"waylandWaiting": "Wayland üzerinde ilk basış bekleniyor. Kısayol tetiklenmezse masaüstünün Klavye Kısayolları ayarlarında etkinleştir veya ata."
 			},
 			"interactiveDownload": "Etkileşimli İndirme",
 			"interactiveDownloadAsks": "Etkileşimli İndirme…",
@@ -2043,6 +2095,7 @@
 					"custom": "Özel",
 					"off": "Kapalı"
 				},
+				"rangeError": "{{min}} ile {{max}} saniye arasında bir sayı gir.",
 				"summary": "Beklemeler: kontroller arasında {{requests}}, medya başlamadan önce {{downloads}}, altyazı dosyalarından önce {{subtitles}}.",
 				"tooltip": "Bu beklemeler her indirmenin içinde gerçekleşir. Aynı anda kaç indirmenin çalışacağı ayrı olarak «Aynı anda indirme» altında ayarlanır.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "{{profileName}} öğesini URL ekranına sabitle",
 				"pinnedFull": "URL ekranı aynı anda {{count}} tane gösterir. Daha fazlasını sabitleyin, boş bir yuva beklerler.",
 				"previewOnUrl": "URL ekranında önizle",
-				"remove": "Kaldır",
+				"removeNamed": "{{profileName}} profilini kaldır",
 				"reset": "Sıfırla",
+				"resetNamed": "{{profileName}} profilini sıfırla",
 				"resetOrder": "Sıralamayı sıfırla",
 				"savesTo": "Kaydedildiği yer",
 				"searchLabel": "Profilleri ara",

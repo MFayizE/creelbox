@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Hämtare med inbyggd webbläsare",
 		"licenseLine": "GPLv3 · av Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3-licens",
 		"meta": "Version {{version}} • Fri och öppen källkod • Windows, macOS & Linux",
 		"openTitle": "Om Creelbox",
 		"reportIssue": "Rapportera ett problem",
+		"sourceCodeLink": "Källkod (v{{version}})",
 		"tagline": "Klistra in en länk, eller surfa till den. YouTube och över 2 000 andra webbplatser.",
 		"thirdPartyNotices": "Visa meddelanden om tredjepartskod",
 		"websiteLink": "Webbplats"
@@ -35,7 +37,9 @@
 		"continue": "Fortsätt",
 		"loading": "Läser in",
 		"retry": "Försök igen",
-		"startOver": "Börja om"
+		"startOver": "Börja om",
+		"undo": "Ångra",
+		"unknownError": "Okänt fel"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Den här videon har inga undertexter på {{languages}}.",
+		"sourceItemMissing": "Det här objektet finns inte längre där det var i inlägget. Klistra in länken igen för att välja bland det som inlägget har nu.",
 		"ytdlp": {
 			"ageRestricted": "Den här videon är åldersbegränsad och kan inte hämtas utan ett inloggat konto.",
 			"botBlock": "Webbplatsens botskydd stoppade den här hämtningen. Vänta en stund och försök igen, eller hämta färre videor åt gången. Om det fortsätter att misslyckas kan det vara en tillfällig ändring hos webbplatsen. Creelbox uppdaterar sin hämtningsmotor vid start, så åtgärden installeras automatiskt när den släpps.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Det gick inte att lägga till länken – försök igen i Creelbox"
 		},
 		"playlistFolderRejected": "Den mappen kan inte användas för den här spellistan.",
+		"profileDeleted": "Profil borttagen",
 		"queue": {
+			"commandFailed": "Den köåtgärden kunde inte slutföras.",
+			"removedUndo_one": "Tog bort {{count}} hämtning",
+			"removedUndo_other": "Tog bort {{count}} hämtningar",
+			"saveFailed": "Creelbox kunde inte spara din hämtningskö. De senaste ändringarna kan saknas efter en omstart.",
 			"skippedAlreadyQueued_one": "{{count}} video finns redan i kön – hoppades över",
-			"skippedAlreadyQueued_other": "{{count}} videor finns redan i kön – hoppades över"
+			"skippedAlreadyQueued_other": "{{count}} videor finns redan i kön – hoppades över",
+			"waitingForConnection": "Hämtningar kan inte ansluta just nu. Väntande hämtningar startar igen när anslutningen är tillbaka. För att prova nu, pausa och återuppta kön.",
+			"waitingForTool": "Hämtningar startar inte. Creelbox låter resten vänta och försöker igen snart. För att prova nu, pausa och återuppta kön."
 		},
 		"quickDownload": {
 			"added": "Tillagd: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Ta bort varje hämtning från listan några sekunder efter att den är klar. Filerna finns kvar i din mapp.",
 			"label": "Rensa automatiskt"
 		},
+		"cancelAllConfirmAction": "Avbryt hämtningar",
+		"cancelAllConfirmDescription_one": "Detta stoppar {{count}} aktiv eller väntande hämtning och tar bort dess ofullständiga filer.",
+		"cancelAllConfirmDescription_other": "Detta stoppar {{count}} aktiva eller väntande hämtningar och tar bort deras ofullständiga filer.",
+		"cancelAllConfirmTitle": "Avbryta alla hämtningar?",
 		"cancelAllTitle": "Avbryt alla aktiva och väntande hämtningar",
 		"choice": {
 			"all": "Alla videor",
@@ -442,6 +458,7 @@
 				"watchLater": "Den här länken är en video i din lista Titta senare. Hämta bara videon eller hela listan?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Rensa misslyckade och avbrutna",
 		"clearTitle": "Rensa slutförda hämtningar",
 		"empty": "Köade hämtningar visas här",
 		"emptyDescription": "Hämtningar du startar från URL-rutan, från Utforska eller med det globala snabbkommandot hamnar här.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Alla objekt",
 		"inspector": {
 			"added": "Tillagd",
+			"alreadyDownloaded": "Redan hämtad",
+			"alreadyDownloadedDescription": "En fil med det här namnet fanns redan i mappen, så Creelbox lämnade den orörd.",
 			"copied": "Kopierad",
 			"copyLink": "Kopiera länk",
 			"copyLogs": "Kopiera diagnostiklogg",
@@ -488,6 +507,7 @@
 			"progress": "Framsteg",
 			"remove": "Ta bort",
 			"retryNow": "Försök igen nu",
+			"saveUnderAnotherName": "Spara under ett annat namn",
 			"savingTo": "Sparar till",
 			"source": "Källa",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Visa eller dölj detaljpanelen",
 		"item": {
+			"alreadyDownloaded": "Redan hämtad",
 			"audioKept": "Ljudet togs inte bort",
 			"audioKeptSubtitlesFailed": "Ljudet togs inte bort · vissa undertexter misslyckades",
 			"cancel": "Avbryt",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Inga undertexter på {{languages}}",
 			"waitingForSite": "Väntar på {{site}} till {{time}}",
 			"waitingHint": "{{site}} begränsar den här anslutningen. Creelbox hämtar information om länken efter {{time}}, så att begränsningen hinner släppa.",
-			"waitingHintDownload": "{{site}} hastighetsbegränsar denna anslutning. Creelbox startar ingen hämtning från {{site}} före {{time}}, så att begränsningen kan upphöra."
+			"waitingHintDownload": "{{site}} hastighetsbegränsar denna anslutning. Creelbox startar ingen hämtning från {{site}} före {{time}}, så att begränsningen kan upphöra.",
+			"waitingHintSignedIn": "Väntar på inloggad förfrågningstakt på {{site}} till {{time}} för att skydda ditt konto."
 		},
 		"listOffer": {
 			"dismiss": "Stäng",
@@ -817,6 +839,10 @@
 		"whyTitle": "Varför profilen valde den här"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Pausar hämtningar på mobildata med datapriser och återupptar dem automatiskt på Wi-Fi.",
+			"label": "Hämta endast via Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Version och licens, delning och att berätta för oss vad som är fel.",
 			"language": "Språk",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Färre: {{label}}",
 			"increase": "Fler: {{label}}"
+		},
+		"tools": {
+			"heading": "Verktyg",
+			"resetDefault": "Återställ till standard",
+			"source": {
+				"custom": "Anpassad sökväg",
+				"env": "Miljöåsidosättning",
+				"managed": "Hanteras av Creelbox",
+				"system": "System",
+				"unknown": "Inte kontrollerad än"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Första kontrollen av den här versionen – den här tar lång tid. Vanligtvis ungefär en minut.",
 		"verifying": "Kontrollerar {{binary}} …",
 		"warmup": "Förbereder hämtningar …",
-		"warmupFailedNoDiag": "Installationen misslyckades. Öppna installationsloggen för mer information."
+		"warmupFailedNoDiag": "Installationen misslyckades. Öppna installationsloggen för mer information.",
+		"warmupOpenSettings": "Inställningar",
+		"warmupTryAgain": "Försök igen"
 	},
 	"status": {
 		"audioKept": "Videon sparades med ljud – ljudet kunde inte tas bort",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Den här profilen använder redan de inbyggda inställningarna",
 				"resetHint": "Återställ profilens inbyggda inställningar",
 				"save": "Spara profil",
+				"saveDisabledHint": "Åtgärda de markerade fälten innan du sparar",
 				"setOverride": "Ange profilåsidosättning",
 				"setOverrideShort": "Ange åsidosättning",
 				"useGlobalDefault": "Använd globalt standardvärde",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Upp till 128K",
 				"192": "Upp till 192K",
+				"256": "Upp till 256K",
 				"320": "Upp till 320K",
 				"best": "Bästa kvalitet"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "En återanvändbar konfiguration för snabbhämtning, flera webbadresser och spellistor.",
 			"dialogTitle": "Hämtningsprofil",
 			"dialogTitleNamed": "Redigera profil — {{profileName}}",
+			"discard": {
+				"description": "Du har osparade ändringar i den här profilen. Vill du fortsätta redigera eller ignorera dem?",
+				"discard": "Ignorera ändringar",
+				"keepEditing": "Fortsätt redigera",
+				"title": "Ignorera osparade ändringar?"
+			},
 			"error": {
 				"changeGlobalDestination": "Det gick inte att ändra det globala målet.",
 				"folderPicker": "Det gick inte att öppna mappväljaren. Ange en sökväg manuellt.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "För en webbläsare som inte finns med i listan, som Floorp, Helium eller Falkon, välj den som den är byggd på (Firefox eller Chromium) och välj dess profilmapp. Om du inte ser mappen, skriv in dess sökväg i mappdialogen.",
 				"profileHiddenLinux": "Profilmappar är dolda: tryck Ctrl+H i mappdialogen för att visa dem.",
 				"profileLabel": "Profilmapp (valfritt)",
+				"profileLinuxSnapFlatpakHint": "För Snap- eller Flatpak-webbläsare väljer du deras sandlådeisolerade profilmapp (till exempel ~/snap/chromium/common/chromium eller ~/.var/app/com.google.Chrome/config/google-chrome). I Creelbox Flatpak ger valet av mapp även åtkomst till den.",
 				"profilePlaceholder": "Webbläsarens standardprofil",
 				"recommended": "Rekommenderas",
 				"risk": "Risk: en cookies.txt innehåller alla inloggade sessioner för den webbläsaren – håll den privat.",
+				"safariFullDiskAccess": "På macOS kräver läsning av Safari-cookies att du ger Creelbox fullständig skivåtkomst under Systeminställningar → Integritet och säkerhet → Fullständig skivåtkomst.",
 				"signInStoppedWorking": "{{site}} slutade fungera med din inloggning",
 				"signInStoppedWorkingDetail": "Hämtningar från {{site}} körs nu utloggade. Logga in på {{site}} igen i <explore>Utforska</explore>, så kommer Creelbox att använda den.",
 				"sourceBrowser": "Webbläsare",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Aktiva och senaste hämtningar",
 				"quickProfiles": "Snabbprofiler — 1-klicksväxling",
 				"ready": "YouTube och 2 000+ webbplatser redo",
+				"skipped_one": "{{count}} överhoppad",
+				"skipped_other": "{{count}} överhoppade",
 				"smartDisabledHint": "Batch-läge förblir på medan flera länkar finns i rutan.",
 				"subtitle": "Klistra in en enstaka video, spellista eller flera URL:er — Creelbox anpassar sig automatiskt.",
 				"switchProfile": "Byt profil",
@@ -2005,7 +2056,8 @@
 				"reset": "Återställ till standard",
 				"test": "Testa",
 				"toggle": "Aktivera globalt kortkommando",
-				"toggleDescriptionDetail": "Kopiera en videolänk i valfri app och tryck på kortkommandot: Creelbox köar den med din aktiva profil utan att byta fönster. En länk till en video i en spellista hämtar videon."
+				"toggleDescriptionDetail": "Kopiera en videolänk i valfri app och tryck på kortkommandot: Creelbox köar den med din aktiva profil utan att byta fönster. En länk till en video i en spellista hämtar videon.",
+				"waylandWaiting": "Väntar på den första nedtryckningen på Wayland. Om genvägen inte utlöses aktiverar eller binder du den i skrivbordets inställningar för kortkommandon."
 			},
 			"interactiveDownload": "Interaktiv hämtning",
 			"interactiveDownloadAsks": "Interaktiv hämtning …",
@@ -2043,6 +2095,7 @@
 					"custom": "Anpassad",
 					"off": "Av"
 				},
+				"rangeError": "Ange ett tal mellan {{min}} och {{max}} sekunder.",
 				"summary": "Pauser: {{requests}} mellan kontroller, {{downloads}} innan media startar, {{subtitles}} före undertextfiler.",
 				"tooltip": "De här pauserna sker inom varje hämtning. Hur många hämtningar som körs samtidigt anges separat, under Samtidiga hämtningar.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "Fäst {{profileName}} vid URL-skärmen",
 				"pinnedFull": "URL-skärmen visar {{count}} åt gången. Fäst fler så väntar de på en ledig plats.",
 				"previewOnUrl": "Förhandsgranska på URL-skärmen",
-				"remove": "Ta bort",
+				"removeNamed": "Ta bort {{profileName}}",
 				"reset": "Återställ",
+				"resetNamed": "Återställ {{profileName}}",
 				"resetOrder": "Återställ ordning",
 				"savesTo": "Sparar i",
 				"searchLabel": "Sök profiler",

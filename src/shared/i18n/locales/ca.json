@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Descarregador amb navegador integrat",
 		"licenseLine": "GPLv3 · per Mohamed Fayis Elayodath",
+		"licenseLink": "Llicència GPLv3",
 		"meta": "Versió {{version}} • Gratuït i de codi obert • Windows, macOS i Linux",
 		"openTitle": "Quant a Creelbox",
 		"reportIssue": "Informa d'un problema",
+		"sourceCodeLink": "Codi font (v{{version}})",
 		"tagline": "Enganxa un enllaç o navega-hi. YouTube i més de 2000 llocs més.",
 		"thirdPartyNotices": "Mostra els avisos de tercers",
 		"websiteLink": "Lloc web"
@@ -35,7 +37,9 @@
 		"continue": "Continua",
 		"loading": "S'està carregant",
 		"retry": "Torna-ho a provar",
-		"startOver": "Torna a començar"
+		"startOver": "Torna a començar",
+		"undo": "Desfés",
+		"unknownError": "Error desconegut"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -62,6 +66,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Aquest vídeo no té subtítols en {{languages}}.",
+		"sourceItemMissing": "Aquest element ja no és on era dins la publicació. Torna a enganxar l'enllaç per triar entre el que hi ha ara a la publicació.",
 		"ytdlp": {
 			"ageRestricted": "Aquest vídeo té restricció d'edat i no es pot baixar sense un compte amb la sessió iniciada.",
 			"botBlock": "La protecció contra robots del lloc ha aturat aquesta descàrrega. Espera una estona i torna-ho a provar, o baixa menys vídeos alhora. Si continua fallant, pot ser un canvi temporal al lloc: Creelbox actualitza el seu motor de descàrrega en iniciar-se, de manera que la correcció arribarà automàticament quan es publiqui.",
@@ -317,10 +322,18 @@
 			"submissionFailed": "No s'ha pogut afegir l'enllaç: torna-ho a provar a Creelbox"
 		},
 		"playlistFolderRejected": "Aquesta carpeta no es pot fer servir per a aquesta llista de reproducció.",
+		"profileDeleted": "Perfil eliminat",
 		"queue": {
+			"commandFailed": "No s'ha pogut completar aquesta acció de la cua.",
+			"removedUndo_many": "S'han eliminat {{count}} de descàrregues",
+			"removedUndo_one": "S'ha eliminat {{count}} descàrrega",
+			"removedUndo_other": "S'han eliminat {{count}} descàrregues",
+			"saveFailed": "Creelbox no ha pogut desar la teva cua de descàrregues. És possible que els canvis recents faltin després de reiniciar.",
 			"skippedAlreadyQueued_many": "{{count}} de vídeos ja són a la cua: s'han omès",
 			"skippedAlreadyQueued_one": "{{count}} vídeo ja és a la cua: s'ha omès",
-			"skippedAlreadyQueued_other": "{{count}} vídeos ja són a la cua: s'han omès"
+			"skippedAlreadyQueued_other": "{{count}} vídeos ja són a la cua: s'han omès",
+			"waitingForConnection": "Les descàrregues no es poden connectar ara mateix. Les descàrregues en espera tornaran a començar quan torni la connexió. Per provar-ho ara, posa en pausa i reprèn la cua.",
+			"waitingForTool": "Les descàrregues no s'inicien. Creelbox manté la resta en espera i ho tornarà a provar aviat. Per provar-ho ara, posa en pausa i reprèn la cua."
 		},
 		"quickDownload": {
 			"added": "Afegit: {{title}}",
@@ -428,6 +441,11 @@
 			"hint": "Elimina cada descàrrega de la llista uns segons després d'acabar. Els fitxers es queden a la carpeta.",
 			"label": "Neteja automàtica"
 		},
+		"cancelAllConfirmAction": "Cancel·la les descàrregues",
+		"cancelAllConfirmDescription_many": "Això atura {{count}} de descàrregues actives o en espera i n'elimina els fitxers parcials.",
+		"cancelAllConfirmDescription_one": "Això atura {{count}} descàrrega activa o en espera i n'elimina els fitxers parcials.",
+		"cancelAllConfirmDescription_other": "Això atura {{count}} descàrregues actives o en espera i n'elimina els fitxers parcials.",
+		"cancelAllConfirmTitle": "Vols cancel·lar totes les descàrregues?",
 		"cancelAllTitle": "Cancel·la totes les descàrregues actives i pendents",
 		"choice": {
 			"all": "Tots els vídeos",
@@ -458,6 +476,7 @@
 				"watchLater": "Aquest enllaç és un vídeo de la teva llista Mira-ho més tard. Vols baixar només el vídeo o tota la llista?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Neteja les fallides i les cancel·lades",
 		"clearTitle": "Esborra les descàrregues completades",
 		"empty": "Les descàrregues en cua apareixeran aquí",
 		"emptyDescription": "Les descàrregues que iniciïs des del camp d'URL, des d'Explora o amb la drecera global apareixen aquí.",
@@ -482,6 +501,8 @@
 		"globalActionsLabel": "Tots els elements",
 		"inspector": {
 			"added": "Afegit",
+			"alreadyDownloaded": "Ja baixat",
+			"alreadyDownloadedDescription": "Ja hi havia un fitxer amb aquest nom a la carpeta, així que Creelbox no l'ha tocat.",
 			"copied": "Copiat",
 			"copyLink": "Copia l'enllaç",
 			"copyLogs": "Copia el registre de diagnòstic",
@@ -504,6 +525,7 @@
 			"progress": "Progrés",
 			"remove": "Elimina",
 			"retryNow": "Torna-ho a provar ara",
+			"saveUnderAnotherName": "Desa amb un altre nom",
 			"savingTo": "Desant a",
 			"source": "Font",
 			"sponsorBlock": "SponsorBlock",
@@ -513,6 +535,7 @@
 		},
 		"inspectorToggle": "Mostra o amaga el tauler de detalls",
 		"item": {
+			"alreadyDownloaded": "Ja baixat",
 			"audioKept": "So no eliminat",
 			"audioKeptSubtitlesFailed": "So no eliminat · han fallat alguns subtítols",
 			"cancel": "Cancel·la",
@@ -543,7 +566,8 @@
 			"subtitleLanguagesMissing": "Sense subtítols en {{languages}}",
 			"waitingForSite": "Espera {{site}} fins a {{time}}",
 			"waitingHint": "{{site}} està limitant les sol·licituds d’aquesta connexió. Creelbox obtindrà les dades d’aquest enllaç després de {{time}}, perquè el límit es pugui aixecar.",
-			"waitingHintDownload": "{{site}} està limitant les sol·licituds d'aquesta connexió. Creelbox no iniciarà cap descàrrega de {{site}} abans de les {{time}}, perquè el límit es pugui aixecar."
+			"waitingHintDownload": "{{site}} està limitant les sol·licituds d'aquesta connexió. Creelbox no iniciarà cap descàrrega de {{site}} abans de les {{time}}, perquè el límit es pugui aixecar.",
+			"waitingHintSignedIn": "Esperant el ritme de sol·licituds amb sessió iniciada a {{site}} fins a les {{time}} per protegir el teu compte."
 		},
 		"listOffer": {
 			"dismiss": "Descarta",
@@ -836,6 +860,10 @@
 		"whyTitle": "Per què el perfil ha triat això"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Posa en pausa les baixades amb dades mòbils d'ús mesurat i les reprèn automàticament amb Wi-Fi.",
+			"label": "Baixa només amb Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Versió i llicència, compartir l'aplicació i informar de problemes.",
 			"language": "Idioma",
@@ -955,6 +983,17 @@
 		"stepper": {
 			"decrease": "Menys: {{label}}",
 			"increase": "Més: {{label}}"
+		},
+		"tools": {
+			"heading": "Eines",
+			"resetDefault": "Restableix als valors predeterminats",
+			"source": {
+				"custom": "Ruta personalitzada",
+				"env": "Sobreescriptura de l'entorn",
+				"managed": "Gestionat per Creelbox",
+				"system": "Sistema",
+				"unknown": "Encara no s'ha comprovat"
+			}
 		}
 	},
 	"share": {
@@ -993,7 +1032,9 @@
 		"verifyFirstCheck": "Primera comprovació d'aquesta versió: aquesta és lenta. Normalment dura un minut aproximadament.",
 		"verifying": "Comprovant {{binary}}…",
 		"warmup": "Preparant les descàrregues…",
-		"warmupFailedNoDiag": "La configuració ha fallat. Obre el registre de configuració per veure'n els detalls."
+		"warmupFailedNoDiag": "La configuració ha fallat. Obre el registre de configuració per veure'n els detalls.",
+		"warmupOpenSettings": "Configuració",
+		"warmupTryAgain": "Torna-ho a provar"
 	},
 	"status": {
 		"audioKept": "Vídeo desat amb el so: no s'ha pogut eliminar l'àudio",
@@ -1589,6 +1630,7 @@
 				"resetDisabledHint": "Aquest perfil ja fa servir la configuració integrada",
 				"resetHint": "Restaura la configuració integrada del perfil",
 				"save": "Desa el perfil",
+				"saveDisabledHint": "Corregeix els camps ressaltats abans de desar",
 				"setOverride": "Defineix una substitució del perfil",
 				"setOverrideShort": "Defineix substitució",
 				"useGlobalDefault": "Usa el valor global predeterminat",
@@ -1603,6 +1645,7 @@
 			"audioQuality": {
 				"128": "Fins a 128K",
 				"192": "Fins a 192K",
+				"256": "Fins a 256K",
 				"320": "Fins a 320K",
 				"best": "Màxima qualitat"
 			},
@@ -1624,6 +1667,12 @@
 			"dialogDescription": "Una configuració reutilitzable per a la Descàrrega ràpida, les URL en bloc i les llistes de reproducció.",
 			"dialogTitle": "Perfil de descàrrega",
 			"dialogTitleNamed": "Edita el perfil — {{profileName}}",
+			"discard": {
+				"description": "Tens canvis sense desar en aquest perfil. Vols continuar editant o descartar-los?",
+				"discard": "Descarta els canvis",
+				"keepEditing": "Continua editant",
+				"title": "Vols descartar els canvis sense desar?"
+			},
 			"error": {
 				"changeGlobalDestination": "No s'ha pogut canviar la destinació global.",
 				"folderPicker": "No s'ha pogut obrir el selector de carpetes. Introdueix una ruta manualment.",
@@ -1944,9 +1993,11 @@
 				"profileHelp": "Per a un navegador que no apareix a la llista, com Floorp, Helium o Falkon, tria aquell en què es basa (Firefox o Chromium) i selecciona la seva carpeta de perfil. Si no veus la carpeta, escriu-ne la ruta al diàleg de carpetes.",
 				"profileHiddenLinux": "Les carpetes de perfil estan ocultes: prem Ctrl+H al diàleg de carpetes per mostrar-les.",
 				"profileLabel": "Carpeta del perfil (opcional)",
+				"profileLinuxSnapFlatpakHint": "Per a navegadors Snap o Flatpak, tria la seva carpeta de perfil aïllada (per exemple ~/snap/chromium/common/chromium o ~/.var/app/com.google.Chrome/config/google-chrome). Dins del Flatpak de Creelbox, triar una carpeta també hi concedeix accés.",
 				"profilePlaceholder": "El perfil predeterminat del navegador",
 				"recommended": "Recomanat",
 				"risk": "Risc: un cookies.txt conté totes les sessions iniciades d'aquell navegador; mantén-lo en privat.",
+				"safariFullDiskAccess": "A macOS, llegir les galetes de Safari requereix concedir accés complet al disc a Creelbox a Configuració del sistema → Privadesa i seguretat → Accés complet al disc.",
 				"signInStoppedWorking": "{{site}} ha deixat de funcionar amb el teu inici de sessió",
 				"signInStoppedWorkingDetail": "Les descàrregues de {{site}} ara s'executen sense sessió iniciada. Torna a iniciar sessió a {{site}} dins d'<explore>Explora</explore> i Creelbox la farà servir.",
 				"sourceBrowser": "Navegador",
@@ -2002,6 +2053,9 @@
 				"pullsTitle": "Descàrregues actives i recents",
 				"quickProfiles": "Perfils ràpids — canvi en 1 clic",
 				"ready": "YouTube i més de 2.000 llocs a punt",
+				"skipped_many": "{{count}} d'omeses",
+				"skipped_one": "{{count}} omesa",
+				"skipped_other": "{{count}} omeses",
 				"smartDisabledHint": "El mode en bloc es manté activat mentre hi hagi diversos enllaços al quadre.",
 				"subtitle": "Enganxa un sol vídeo, una llista de reproducció o diverses URL — Creelbox s'adapta automàticament.",
 				"switchProfile": "Canvia de perfil",
@@ -2052,7 +2106,8 @@
 				"reset": "Restableix el valor predeterminat",
 				"test": "Prova",
 				"toggle": "Activa la drecera global",
-				"toggleDescriptionDetail": "Copia l'enllaç d'un vídeo a qualsevol aplicació i prem la drecera: Creelbox el posa a la cua amb el teu perfil actiu, sense canviar de finestra. Un enllaç a un vídeo d'una llista de reproducció descarrega el vídeo."
+				"toggleDescriptionDetail": "Copia l'enllaç d'un vídeo a qualsevol aplicació i prem la drecera: Creelbox el posa a la cua amb el teu perfil actiu, sense canviar de finestra. Un enllaç a un vídeo d'una llista de reproducció descarrega el vídeo.",
+				"waylandWaiting": "Esperant la primera pulsació a Wayland. Si la drecera no s'activa, habilita-la o assigna-la a la configuració de dreceres de teclat del teu escriptori."
 			},
 			"interactiveDownload": "Descàrrega interactiva",
 			"interactiveDownloadAsks": "Descàrrega interactiva…",
@@ -2090,6 +2145,7 @@
 					"custom": "Personalitzada",
 					"off": "Desactivada"
 				},
+				"rangeError": "Introdueix un número entre {{min}} i {{max}} segons.",
 				"summary": "Esperes: {{requests}} entre comprovacions, {{downloads}} abans que comenci el contingut, {{subtitles}} abans dels fitxers de subtítols.",
 				"tooltip": "Aquestes esperes es fan dins de cada descàrrega. Quantes descàrregues s'executen alhora s'estableix per separat, a Descàrregues alhora.",
 				"tooltips": {
@@ -2220,8 +2276,9 @@
 				"pinAria": "Fixa {{profileName}} a la pantalla d'URL",
 				"pinnedFull": "La pantalla d'URL en mostra {{count}} alhora. Si en fixes més, esperaran un espai lliure.",
 				"previewOnUrl": "Previsualitza a la pantalla d'URL",
-				"remove": "Elimina",
+				"removeNamed": "Elimina {{profileName}}",
 				"reset": "Restableix",
+				"resetNamed": "Restableix {{profileName}}",
 				"resetOrder": "Restableix l'ordre",
 				"savesTo": "Es desa a",
 				"searchLabel": "Cerca perfils",

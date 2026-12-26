@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Universaalne töölaua videoallalaadija** YouTube’i ja enam kui 2000 muu saidi jaoks — koos sisseehitatud päris brauseriga.<br />Tasuta, avatud lähtekoodiga ja alatiseks teie oma süsteemides **Windows, macOS ja Linux**.
+**Universaalne videoallalaadija** YouTube’i ja enam kui 2000 muu saidi jaoks — koos sisseehitatud päris brauseriga.<br />Tasuta, avatud lähtekoodiga ja alatiseks teie oma süsteemides **Windows, macOS, Linux ja Android**.
 
 **Reklaamideta. Kontodeta. Lisamüügita. Teie arvutist ei välju midagi peale allalaadimise enda.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox Androidile
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Natiivne mobiilikogemus operatsioonisüsteemile **Android 8.0+ (64-bitine: `arm64-v8a`, `x86_64`)** — loodud Capacitoriga, sisseehitatud `yt-dlp` + QuickJS-ng, kadudeta seadmesisene `MediaMuxer` HD-ühendamine, jagamislehe kaudu lisamine (`Share → Creelbox`), sisseehitatud reklaamivaba brauser Avasta reaalajas lehelinkide tuvastamisega, SAF salvestuskausta valija ja taustal esiplaani teenusega allalaadimised. 32-bitiseid Android-seadmeid ei toetata.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Allalaadimine ja kiirprofiilid" /><br/>
+      <sub><strong>Allalaadimine ja kiirprofiilid</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Avasta ja reaalajas tuvastus" /><br/>
+      <sub><strong>Avasta ja reaalajas tuvastus</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Allalaadimised ja reaalajas edenemine" /><br/>
+      <sub><strong>Allalaadimised ja reaalajas edenemine</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Kohandatud profiilid" /><br/>
+      <sub><strong>Kohandatud profiilid</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox laadib alla **YouTube’ist** ja **enam kui 2000 muust video-, heli- ja
 
 ## <a id="install"></a>📥 Paigaldamine
 
-**Nõuded:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ja Intel) · Linux (AppImage, Flatpak või tar.gz) — Pythonit, FFmpegi ega käsureatööriistu pole vaja.
+**Nõuded:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ja Intel) · Linux x86_64 (AppImage, Flatpak või tar.gz) · Android 8.0+ (64-bitine APK) — Pythonit, FFmpegi ega käsureatööriistu pole vaja.
 
 | Platvorm | Allalaadimine | Märkused |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Tavaline NSIS-paigaldaja (`Setup.exe`) või paigaldamist mittevajav Portable (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standardne NSIS-paigaldaja (`Setup.exe`), teisaldatav versioon (`.exe`, jagab kausta `%APPDATA%\creelbox`) või Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Lohistage kausta `Applications` (Apple Silicon ja Intel) või paigaldage Homebrew caski kaudu. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpaki pakett või kaasaskantav `.tar.gz` arhiiv. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), Flatpak-pakett või teisaldatav `.tar.gz` arhiiv. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bitised APK-failid (`arm64-v8a`, `x86_64` või 64-bitine `universal`) rakendusesisese uuendajaga; 32-bitist Androidi ei toetata. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Hankige uusim väljalase**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Paigaldusskript valib teie masinale sobiva järgu ja lisab selle teie PATH-ile.
+Linuxi paigaldusskript paigaldab `x86_64` järgu kausta `~/.local/bin` ja hoiatab, kui `~/.local/bin` ei ole veel Teie PATH-muutujas.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox pole veel koodiallkirjastatud, seega hoiatab Windows SmartScreen teid e
 
 <br/>
 
-Homebrew cask hoolitseb selle eest teie eest. Kui laadisite `.dmg` otse alla, teatab macOS, et rakendust ei saa kontrollida; avage see Finderist valikuga **Control-klõps → Ava** või eemaldage karantiinilipp:
+Homebrew cask teeb selle Teie eest ära. Kui laadisite `.dmg` otse alla, blokeerib macOS esmakäivituse; avage **Süsteemisätted → Privaatsus ja turvalisus** ja valige **Ava ikkagi** või eemaldage karantiinimärgis:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage vajab käivitusõigust (`chmod +x`). Flatpaki ja tar.gz järgud töötavad otse. Waylandis kasutab Creelbox failidialoogide jaoks portaali.
+AppImage vajab käivitamisõigust (`chmod +x`). Flatpak- ja tar.gz-järgud käivituvad sellisena, nagu need on. Waylandis kasutab Creelbox failidialoogide ja globaalsete kiirklahvide jaoks portaali (vajadusel kinnitage või siduge otsetee oma töölaua Klaviatuuri otseteede sätetes); brauseriküpsiste dekrüpteerimine kasutab töölaua saladuste teenust (`org.freedesktop.secrets`). Kui aken avaneb GPU-draiveri probleemi tõttu tühjana, looge oma kasutajaandmete kausta fail `argv.json` sisuga `{"disable-hardware-acceleration": true}` ja taaskäivitage.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Loodud kohalikuks kasutamiseks.** Creelboxis pole kasutajakontosid, reklaame ega jälgimist. Teie allalaadimised, profiilid ja Avasta brauseriseansid jäävad rangelt teie enda masinasse.
 
-- **Midagi ei lahku küsimata.** Ainus võrguliiklus, mida Creelbox vaikimisi teeb, on suunatud saitidele, mille te ise valite, ning GitHubi oma uuenduste ja käitusaja `yt-dlp` / `FFmpeg` tööriistade jaoks.
+- **Miski ei lahku küsimata.** Ainus liiklus, mida Creelbox vaikimisi teeb, on saitidele, millele Te selle suunate, GitHubi omaenda uuenduste ja käitusaja `yt-dlp` / `FFmpeg` tööriistade jaoks ning käivitamisel üks päring YouTube'i seansitunnuste ettevalmistamiseks.
 - **Valikuline anonüümne elusolekusignaal (vaikimisi väljas):** Kui see on lubatud jaotises *Sätted → Käitumine*, saadab see kord päevas signaali ainult rakenduse versiooni, paigalduskanali, operatsioonisüsteemi, keele, riigi ja mootori seadistuse seisundiga — **mitte kunagi ID-sid, URL-e, videopealkirju ega failinimesid**.
-- **Sisselogimised jäävad eraldatuks.** Avasta seansid asuvad kettal eraldatud brauseriprofiilis; Creelbox ei loe, kopeeri ega laadi neid kunagi üles.
-- **Teie teek on tavalised failid.** Järjekorra olek ja profiilid asuvad teie kasutajaandmete kaustas; kustutage need ja Creelbox unustab. *Salvesta diagnostikafail* eemaldab enne logide pakkimist teie operatsioonisüsteemi kasutajanime ja tee.
+- **Sisselogimised jäävad eraldatuks.** Avasta seansid asuvad kettal eraldatud brauseriprofiilis; kui laadite alla saidilt, kuhu olete sisse logitud, loetakse ja kopeeritakse küpsised selles arvutis, saadetakse ainult allalaaditavale saidile ja neid ei saadeta kunagi Creelboxile.
+- **Teie kogu koosneb tavalistest failidest.** Sätted, järjekorra olek, Avasta sisselogimised ja allalaaditud tööriistad asuvad Teie kasutajaandmete kaustas (`%APPDATA%\creelbox` Windowsis, sh teisaldatav versioon ja Scoop, `~/Library/Application Support/creelbox` macOS-is, `${XDG_CONFIG_HOME:-~/.config}/creelbox` Linuxis ja `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` Flatpakis); desinstallimine jätab selle kausta alles, kui Te ei vali selle kustutamist. *Salvesta diagnostikafail* eemaldab enne logide pakkimist Teie operatsioonisüsteemi kasutajanime ja tee.
 
 > [!WARNING]
 > **Konto märkus küpsiste / Avasta sisselogimise kasutamisel:** Sellised saidid nagu YouTube võivad märgistada — ja vahel piirata — kontosid, mille küpsiseid allalaadimistööriistad kasutavad. Kui logite Avastas sisse privaatsete või vanusepiiranguga videote jaoks, kasutage võimaluse korral teisest kontot.
@@ -407,7 +407,7 @@ Veateated, tõlked (50 keelt), kasutajaliidese lihvimine ja tõmbepäringud on t
 
 Creelbox on üldotstarbeline töölauatööriist isiklikuks kasutamiseks. See, mida sellega alla laadite ja kas teil on selleks õigus, on teie enda vastutus — sealhulgas saidi tingimused ja teie elukoha autoriõiguse seadus. Ärge kasutage seda teoste kopeerimiseks või levitamiseks, milleks teil õigust pole; autorid ei võta väärkasutuse eest mingit vastutust.
 
-Avaldatud litsentsi [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) all — tasuta, avatud lähtekoodiga ja teie oma. Creelbox sai alguse Antonio Orionuse GPLv3 projekti haruna, kelle autoriõiguse teated jäävad failidesse `LICENSE` ja `THIRD_PARTY_NOTICES.txt`, nagu see litsents nõuab; Creelbox ei ole see projekt, ei kanna selle brändingut ning selle autor ei ole seda kinnitanud ega toeta seda. Selle projekti vead kuuluvad [sellesse hoidlasse](https://github.com/MFayizE/creelbox/issues).
+Avaldatud litsentsi [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) all — tasuta, avatud lähtekoodiga ja teie oma. Creelbox sai alguse [Arroxy](https://github.com/Arroxy/Arroxy) (autor [Antonio Orionus](https://github.com/antonio-orionus)) haruna, mille autori autoriõiguse teated jäävad failidesse `LICENSE` ja `THIRD_PARTY_NOTICES.txt`, nagu see litsents nõuab; Creelbox ei ole see projekt, ei kanna selle brändingut ning selle autor ei ole seda kinnitanud ega toeta seda. Selle projekti vead kuuluvad [sellesse hoidlasse](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Avaldatud litsentsi [**GNU General Public License v3.0 or later (GPLv3)**](../..
 
 GPLv3 · Loodud <a href="https://github.com/MFayizE">@MFayizE</a> poolt · <a href="#top">↑ Tagasi üles</a>
 
-<sub>Viimati uuendatud: 2026-12-25.</sub>
+<sub>Viimati uuendatud: 2026-12-26.</sub>
 
 </div>

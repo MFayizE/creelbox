@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Program za prenos z vgrajenim brskalnikom",
 		"licenseLine": "GPLv3 · avtor Mohamed Fayis Elayodath",
+		"licenseLink": "Licenca GPLv3",
 		"meta": "Različica {{version}} • Brezplačno in odprtokodno • Windows, macOS in Linux",
 		"openTitle": "O programu Creelbox",
 		"reportIssue": "Prijavi težavo",
+		"sourceCodeLink": "Izvorna koda (v{{version}})",
 		"tagline": "Prilepite povezavo ali brskajte do nje. YouTube in več kot 2000 drugih spletnih mest.",
 		"thirdPartyNotices": "Ogled obvestil tretjih oseb",
 		"websiteLink": "Spletno mesto"
@@ -35,7 +37,9 @@
 		"continue": "Naprej",
 		"loading": "Nalaganje",
 		"retry": "Poskusi znova",
-		"startOver": "Začni znova"
+		"startOver": "Začni znova",
+		"undo": "Razveljavi",
+		"unknownError": "Neznana napaka"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -63,6 +67,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Ta videoposnetek nima podnapisov v jezikih: {{languages}}.",
+		"sourceItemMissing": "Tega elementa v objavi ni več tam, kjer je bil. Znova prilepite povezavo in izberite med tem, kar objava vsebuje zdaj.",
 		"ytdlp": {
 			"ageRestricted": "Ta videoposnetek je starostno omejen in ga ni mogoče prenesti brez prijavljenega računa.",
 			"botBlock": "Zaščita spletnega mesta pred boti je ustavila ta prenos. Počakajte nekaj časa in poskusite znova ali prenesite manj videoposnetkov hkrati. Če še vedno ne deluje, gre morda za začasno spremembo na strani spletnega mesta — Creelbox ob zagonu posodobi svoj mehanizem za prenos, zato bo popravek samodejno prispel, ko bo izdan.",
@@ -323,11 +328,20 @@
 			"submissionFailed": "Povezave ni bilo mogoče dodati — poskusite znova v programu Creelbox"
 		},
 		"playlistFolderRejected": "Ta mapa se ne more uporabiti za ta seznam predvajanja.",
+		"profileDeleted": "Profil izbrisan",
 		"queue": {
+			"commandFailed": "Tega dejanja vrste ni bilo mogoče dokončati.",
+			"removedUndo_few": "Odstranjeni so {{count}} prenosi",
+			"removedUndo_one": "Odstranjen je {{count}} prenos",
+			"removedUndo_other": "Odstranjenih je {{count}} prenosov",
+			"removedUndo_two": "Odstranjena sta {{count}} prenosa",
+			"saveFailed": "Creelbox ni mogel shraniti vaše vrste prenosov. Zadnje spremembe morda ne bodo na voljo po ponovnem zagonu.",
 			"skippedAlreadyQueued_few": "{{count}} videoposnetki so že v vrsti — preskočeni",
 			"skippedAlreadyQueued_one": "{{count}} videoposnetek je že v vrsti — preskočen",
 			"skippedAlreadyQueued_other": "{{count}} videoposnetkov je že v vrsti — preskočenih",
-			"skippedAlreadyQueued_two": "{{count}} videoposnetka sta že v vrsti — preskočena"
+			"skippedAlreadyQueued_two": "{{count}} videoposnetka sta že v vrsti — preskočena",
+			"waitingForConnection": "Prenosi se trenutno ne morejo povezati. Čakajoči prenosi se znova zaženejo, ko se povezava vrne. Če želite poskusiti zdaj, začasno ustavite in nadaljujte vrsto.",
+			"waitingForTool": "Prenosi se ne zaženejo. Creelbox ohranja preostale na čakanju in kmalu poskusi znova. Če želite poskusiti zdaj, začasno ustavite in nadaljujte vrsto."
 		},
 		"quickDownload": {
 			"added": "Dodano: {{title}}",
@@ -442,6 +456,12 @@
 			"hint": "Vsak prenos odstrani s seznama nekaj sekund po zaključku. Datoteke ostanejo v vaši mapi.",
 			"label": "Samodejno počisti"
 		},
+		"cancelAllConfirmAction": "Prekliči prenose",
+		"cancelAllConfirmDescription_few": "To ustavi {{count}} aktivne ali čakajoče prenose in odstrani njihove delne datoteke.",
+		"cancelAllConfirmDescription_one": "To ustavi {{count}} aktiven ali čakajoč prenos in odstrani njegove delne datoteke.",
+		"cancelAllConfirmDescription_other": "To ustavi {{count}} aktivnih ali čakajočih prenosov in odstrani njihove delne datoteke.",
+		"cancelAllConfirmDescription_two": "To ustavi {{count}} aktivna ali čakajoča prenosa in odstrani njune delne datoteke.",
+		"cancelAllConfirmTitle": "Prekliči vse prenose?",
 		"cancelAllTitle": "Prekliči vse aktivne in čakajoče prenose",
 		"choice": {
 			"all": "Vsi videoposnetki",
@@ -474,6 +494,7 @@
 				"watchLater": "Ta povezava vodi do videoposnetka na vašem seznamu „Ogled pozneje“. Želite prenesti samo videoposnetek ali celoten seznam?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Počisti neuspešne in preklicane",
 		"clearTitle": "Počisti končane prenose",
 		"empty": "Prenosi v vrsti bodo prikazani tukaj",
 		"emptyDescription": "Prenosi, ki jih začnete v polju za URL, v zavihku Razišči ali s tipkovno bližnjico, se prikažejo tukaj.",
@@ -498,6 +519,8 @@
 		"globalActionsLabel": "Vsi elementi",
 		"inspector": {
 			"added": "Dodano",
+			"alreadyDownloaded": "Že preneseno",
+			"alreadyDownloadedDescription": "Datoteka s tem imenom je že bila v mapi, zato je Creelbox ni spremenil.",
 			"copied": "Kopirano",
 			"copyLink": "Kopiraj povezavo",
 			"copyLogs": "Kopiraj dnevnik diagnostike",
@@ -520,6 +543,7 @@
 			"progress": "Napredek",
 			"remove": "Odstrani",
 			"retryNow": "Poskusi znova",
+			"saveUnderAnotherName": "Shrani pod drugim imenom",
 			"savingTo": "Shranjevanje v",
 			"source": "Vir",
 			"sponsorBlock": "SponsorBlock",
@@ -529,6 +553,7 @@
 		},
 		"inspectorToggle": "Prikaži ali skrij podokno s podrobnostmi",
 		"item": {
+			"alreadyDownloaded": "Že preneseno",
 			"audioKept": "Zvok ni odstranjen",
 			"audioKeptSubtitlesFailed": "Zvok ni odstranjen · nekateri podnapisi niso uspeli",
 			"cancel": "Prekliči",
@@ -559,7 +584,8 @@
 			"subtitleLanguagesMissing": "Ni podnapisov v jezikih: {{languages}}",
 			"waitingForSite": "Čaka na {{site}} do {{time}}",
 			"waitingHint": "{{site}} omejuje število zahtev s te povezave. Creelbox pridobi podrobnosti te povezave po {{time}}, da se lahko omejitev sprosti.",
-			"waitingHintDownload": "Spletno mesto {{site}} omejuje hitrost te povezave. Creelbox ne bo začel prenosa s spletnega mesta {{site}} pred {{time}}, da se omejitev lahko sprosti."
+			"waitingHintDownload": "Spletno mesto {{site}} omejuje hitrost te povezave. Creelbox ne bo začel prenosa s spletnega mesta {{site}} pred {{time}}, da se omejitev lahko sprosti.",
+			"waitingHintSignedIn": "Čakanje na tempo prijavljenih zahtev na {{site}} do {{time}} zaradi zaščite vašega računa."
 		},
 		"listOffer": {
 			"dismiss": "Opusti",
@@ -855,6 +881,10 @@
 		"whyTitle": "Zakaj je profil izbral tega"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Začasno ustavi prenose pri merjenih mobilnih podatkih in jih samodejno nadaljuje v omrežju Wi-Fi.",
+			"label": "Prenašaj samo prek Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Različica in licencia, deljenje ter posredovanje povratnih informacij o težavah.",
 			"language": "Jezik",
@@ -975,6 +1005,17 @@
 		"stepper": {
 			"decrease": "Manj: {{label}}",
 			"increase": "Več: {{label}}"
+		},
+		"tools": {
+			"heading": "Orodja",
+			"resetDefault": "Ponastavi na privzeto",
+			"source": {
+				"custom": "Pot po meri",
+				"env": "Okoljska preglasitev",
+				"managed": "Upravlja Creelbox",
+				"system": "Sistem",
+				"unknown": "Še ni preverjeno"
+			}
 		}
 	},
 	"share": {
@@ -1014,7 +1055,9 @@
 		"verifyFirstCheck": "Prvo preverjanje te različice — to je počasno. Običajno traja približno minuto.",
 		"verifying": "Preverjanje {{binary}} …",
 		"warmup": "Priprava prenosov …",
-		"warmupFailedNoDiag": "Namestitev ni uspela. Odprite dnevnik namestitve za podrobnosti."
+		"warmupFailedNoDiag": "Namestitev ni uspela. Odprite dnevnik namestitve za podrobnosti.",
+		"warmupOpenSettings": "Nastavitve",
+		"warmupTryAgain": "Poskusite znova"
 	},
 	"status": {
 		"audioKept": "Videoposnetek je shranjen z zvokom — zvoka ni bilo mogoče odstraniti",
@@ -1630,6 +1673,7 @@
 				"resetDisabledHint": "Ta profil že uporablja vgrajene nastavitve",
 				"resetHint": "Obnovi vgrajene nastavitve profila",
 				"save": "Shrani profil",
+				"saveDisabledHint": "Pred shranjevanjem popravite označena polja",
 				"setOverride": "Nastavi preglasitev profila",
 				"setOverrideShort": "Nastavi preglasitev",
 				"useGlobalDefault": "Uporabi splošno privzeto",
@@ -1644,6 +1688,7 @@
 			"audioQuality": {
 				"128": "Do 128K",
 				"192": "Do 192K",
+				"256": "Do 256K",
 				"320": "Do 320K",
 				"best": "Najboljša kakovost"
 			},
@@ -1665,6 +1710,12 @@
 			"dialogDescription": "Ena večkratno uporabna nastavitev za hitri prenos, več naslovov URL in sezname predvajanja.",
 			"dialogTitle": "Profil prenosa",
 			"dialogTitleNamed": "Uredi profil — {{profileName}}",
+			"discard": {
+				"description": "V tem profilu imate neshranjene spremembe. Ali želite nadaljevati urejanje ali jih zavreči?",
+				"discard": "Zavrzi spremembe",
+				"keepEditing": "Nadaljuj urejanje",
+				"title": "Zavrzi neshranjene spremembe?"
+			},
 			"error": {
 				"changeGlobalDestination": "Splošnega cilja ni bilo mogoče spremeniti.",
 				"folderPicker": "Izbirnika map ni bilo mogoče odpreti. Pot vnesite ročno.",
@@ -1986,9 +2037,11 @@
 				"profileHelp": "Za brskalnik, ki ni naveden (kot so Floorp, Helium ali Falkon), izberite tistega, na katerem temelji (Firefox ali Chromium), in določite njegovo mapo profila. Če mape ne vidite, v pogovornem oknu mape vnesite njeno pot.",
 				"profileHiddenLinux": "Mape profilov so skrite: pritisnite Ctrl+H v pogovornem oknu za izbiro mape, da jih prikažete.",
 				"profileLabel": "Mapa profila (izbirno)",
+				"profileLinuxSnapFlatpakHint": "Za brskalnike Snap ali Flatpak izberite njihovo izolirano mapo profila (na primer ~/snap/chromium/common/chromium ali ~/.var/app/com.google.Chrome/config/google-chrome). Znotraj aplikacije Flatpak Creelbox izbira mape hkrati odobri dostop do nje.",
 				"profilePlaceholder": "Privzeti profil brskalnika",
 				"recommended": "Priporočeno",
 				"risk": "Tveganje: cookies.txt vsebuje vse prijavljene seje tega brskalnika — hranite ga zasebno.",
+				"safariFullDiskAccess": "V sistemu macOS branje piškotkov brskalnika Safari zahteva, da aplikaciji Creelbox podelite popoln dostop do diska v Nastavitve sistema → Zasebnost in varnost → Popoln dostop do diska.",
 				"signInStoppedWorking": "Spletno mesto {{site}} je prenehalo delovati s prijavnimi podatki",
 				"signInStoppedWorkingDetail": "Prenosi s spletnega mesta {{site}} se od zdaj izvajajo brez prijave. Prijavite se v spletno mesto {{site}} znova v zavihku <explore>Razišči</explore> in Creelbox jih bo uporabil.",
 				"sourceBrowser": "Brskalnik",
@@ -2049,6 +2102,10 @@
 				"pullsTitle": "Aktivni in nedavni prenosi",
 				"quickProfiles": "Hitri profili — preklop z 1 klikom",
 				"ready": "YouTube in več kot 2000 spletnih mest je pripravljenih",
+				"skipped_few": "{{count}} preskočeni",
+				"skipped_one": "{{count}} preskočen",
+				"skipped_other": "{{count}} preskočenih",
+				"skipped_two": "{{count}} preskočena",
 				"smartDisabledHint": "Serijski način ostane vklopljen, dokler je v polju več povezav.",
 				"subtitle": "Prilepite posamezen video, seznam predvajanja ali več URL-jev — Creelbox se samodejno prilagodi.",
 				"switchProfile": "Preklopi profil",
@@ -2099,7 +2156,8 @@
 				"reset": "Ponastavi na privzeto",
 				"test": "Preizkusi",
 				"toggle": "Omogoči splošno bližnjico",
-				"toggleDescriptionDetail": "Kopirajte povezavo do videoposnetka v kateri koli aplikaciji in pritisnite bližnjico: Creelbox jo doda v vrsto z vašim aktivnim profilom, ne da bi preklopili okno. Povezava do videoposnetka na seznamu predvajanja prenese videoposnetek."
+				"toggleDescriptionDetail": "Kopirajte povezavo do videoposnetka v kateri koli aplikaciji in pritisnite bližnjico: Creelbox jo doda v vrsto z vašim aktivnim profilom, ne da bi preklopili okno. Povezava do videoposnetka na seznamu predvajanja prenese videoposnetek.",
+				"waylandWaiting": "Čakanje na prvi pritisk v okolju Wayland. Če se bližnjica ne sproži, jo omogočite ali povežite v nastavitvah tipkovnih bližnjic svojega namizja."
 			},
 			"interactiveDownload": "Interaktivni prenos",
 			"interactiveDownloadAsks": "Interaktivni prenos …",
@@ -2137,6 +2195,7 @@
 					"custom": "Po meri",
 					"off": "Izklopljeno"
 				},
+				"rangeError": "Vnesite število med {{min}} in {{max}} sekundami.",
 				"summary": "Čakanja: {{requests}} med preverjanji, {{downloads}} pred začetkom medija, {{subtitles}} pred datotekami s podnapisi.",
 				"tooltip": "Ta čakanja potekajo znotraj vsakega prenosa. Koliko prenosov teče hkrati, se nastavi ločeno, pod Hkratni prenosi.",
 				"tooltips": {
@@ -2267,8 +2326,9 @@
 				"pinAria": "Pripni profil {{profileName}} na zaslon URL",
 				"pinnedFull": "Na zaslonu URL je hkrati prikazanih {{count}}. Pripnite več profilov, da čakajo na prosto mesto.",
 				"previewOnUrl": "Predogled na zaslonu URL",
-				"remove": "Odstrani",
+				"removeNamed": "Odstrani {{profileName}}",
 				"reset": "Ponastavi",
+				"resetNamed": "Ponastavi {{profileName}}",
 				"resetOrder": "Ponastavi vrstni red",
 				"savesTo": "Shrani v",
 				"searchLabel": "Išči profile",

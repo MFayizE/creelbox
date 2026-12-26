@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · av Mohamed Fayis Elayodath"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "GPLv3-lisens"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "Versjon {{version}} • Gratis og åpen kildekode • Windows, macOS og Linux"
@@ -38,6 +42,10 @@ msgstr "Om Creelbox"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "Rapporter et problem"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "Kildekode (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "Start på nytt"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "Angre"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "Ukjent feil"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "Creelbox fortsetter å kjøre og fullfører aktive nedlastinger. Du kan endre dette senere i avanserte innstillinger."
@@ -188,6 +204,10 @@ msgstr "Last inn på nytt"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Denne videoen har ingen undertekster på {{languages}}."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Dette elementet er ikke lenger der det var i innlegget. Lim inn lenken på nytt for å velge blant det innlegget har nå."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -975,6 +995,28 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "Den mappen kan ikke brukes til denne spillelisten."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "Profil slettet"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "Den køhandlingen kunne ikke fullføres."
+
+#. Plural form "one" for nb: used for counts like 1.
+msgctxt "notifications.queue.removedUndo_one"
+msgid "Removed {{count}} download"
+msgstr "Fjernet {{count}} nedlasting"
+
+#. Plural form "other" for nb: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "Fjernet {{count}} nedlastinger"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "Creelbox kunne ikke lagre nedlastingskøen din. Nylige endringer kan mangle etter omstart."
+
 #. Plural form "one" for nb: used for counts like 1.
 msgctxt "notifications.queue.skippedAlreadyQueued_one"
 msgid "{{count}} video is already in the queue — skipped"
@@ -984,6 +1026,14 @@ msgstr "{{count}} video er allerede i køen – hoppet over"
 msgctxt "notifications.queue.skippedAlreadyQueued_other"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "{{count}} videoer er allerede i køen – hoppet over"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "Nedlastinger får ikke koblet til akkurat nå. Ventende nedlastinger starter igjen når tilkoblingen er tilbake. For å prøve nå, sett køen på pause og gjenoppta den."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "Nedlastinger starter ikke. Creelbox holder resten ventende og prøver igjen snart. For å prøve nå, sett køen på pause og gjenoppta den."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1291,6 +1341,24 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "Tøm automatisk"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "Avbryt nedlastinger"
+
+#. Plural form "one" for nb: used for counts like 1.
+msgctxt "queue.cancelAllConfirmDescription_one"
+msgid "This stops {{count}} active or waiting download and removes its partial files."
+msgstr "Dette stopper {{count}} aktiv eller ventende nedlasting og fjerner de delvise filene."
+
+#. Plural form "other" for nb: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Dette stopper {{count}} aktive eller ventende nedlastinger og fjerner de delvise filene."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "Avbryte alle nedlastinger?"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "Avbryt alle aktive og ventende nedlastinger"
@@ -1383,6 +1451,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "Denne lenken er en video i Se senere-listen din. Vil du laste ned bare videoen, eller hele listen?"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "Fjern mislykkede og avbrutte"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "Fjern fullførte nedlastinger"
@@ -1458,6 +1530,14 @@ msgstr "Alle elementer"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "Lagt til"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Allerede lastet ned"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "En fil med dette navnet fantes allerede i mappen, så Creelbox lot den være urørt."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1547,6 +1627,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "Prøv på nytt nå"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "Lagre under et annet navn"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "Lagrer i"
@@ -1574,6 +1658,10 @@ msgstr "Ukjent"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "Vis eller skjul detaljpanelet"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Allerede lastet ned"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -1698,6 +1786,10 @@ msgstr "{{site}} begrenser antall forespørsler fra denne tilkoblingen. Creelbox
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} begrenser antall forespørsler fra denne tilkoblingen. Creelbox starter ingen nedlasting fra {{site}} før {{time}}, slik at begrensningen kan oppheves."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "Venter på tempoet for innloggede forespørsler på {{site}} frem til {{time}} for å beskytte kontoen din."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2401,6 +2493,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Hvorfor profilen valgte dette"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Setter nedlastinger på pause på mobildata med forbruksmåling og fortsetter dem automatisk på Wi-Fi."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Last ned bare på Wi-Fi"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "Versjon og lisens, deling og å fortelle oss hva som er galt."
@@ -2711,6 +2811,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "Flere: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "Verktøy"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "Tilbakestill til standard"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "Egendefinert sti"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "Miljøoverstyring"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "Administrert av Creelbox"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "System"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "Ikke sjekket ennå"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "Kopiert!"
@@ -2816,6 +2944,14 @@ msgstr "Forbereder nedlastinger …"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "Oppsettet feilet. Åpne oppsettloggen for detaljer."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "Innstillinger"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "Prøv på nytt"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -4693,6 +4829,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "Lagre profil"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "Rett opp de uthevede feltene før du lagrer"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "Angi profiloverstyring"
@@ -4732,6 +4872,10 @@ msgstr "Opptil 128K"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "Opptil 192K"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "Opptil 256K"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -4804,6 +4948,22 @@ msgstr "Nedlastingsprofil"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "Rediger profil – {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "Du har ulagrede endringer i denne profilen. Vil du fortsette å redigere eller forkaste dem?"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "Forkast endringer"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "Fortsett å redigere"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "Forkaste ulagrede endringer?"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -5671,6 +5831,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "Profilmappe (valgfritt)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "For Snap- eller Flatpak-nettlesere velger du den sandkasseisolerte profilmappen deres (for eksempel ~/snap/chromium/common/chromium eller ~/.var/app/com.google.Chrome/config/google-chrome). I Creelbox sin Flatpak gir valg av en mappe også tilgang til den."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "Nettleserens standardprofil"
@@ -5682,6 +5846,10 @@ msgstr "Anbefalt"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "Risiko: en cookies.txt inneholder alle påloggede økter for den nettleseren – hold den privat."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "På macOS krever lesing av informasjonskapsler fra Safari at du gir Creelbox Full disktilgang i Systeminnstillinger → Personvern og sikkerhet → Full disktilgang."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -5885,6 +6053,16 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "YouTube og 2000+ nettsteder klare"
 
+#. Plural form "one" for nb: used for counts like 1.
+msgctxt "wizard.url.deck.skipped_one"
+msgid "{{count}} skipped"
+msgstr "{{count}} hoppet over"
+
+#. Plural form "other" for nb: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "{{count}} hoppet over"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "Gruppevisning forblir på så lenge det er flere lenker i feltet."
@@ -6033,6 +6211,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "Kopier en videolenke i hvilken som helst app og trykk på snarveien: Creelbox legger den i køen med den aktive profilen din, uten å bytte vindu. En lenke til en video i en spilleliste laster ned videoen."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "Venter på det første trykket på Wayland. Hvis snarveien ikke utløses, kan du aktivere eller binde den i innstillingene for tastatursnarveier på skrivebordet ditt."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "Interaktiv nedlasting"
@@ -6140,6 +6322,10 @@ msgstr "Egendefinert"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "Av"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "Skriv inn et tall mellom {{min}} og {{max}} sekunder."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -6581,13 +6767,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "Forhåndsvis på URL-skjermen"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "Fjern"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "Fjern {{profileName}}"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "Tilbakestill"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "Tilbakestill {{profileName}}"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**El descarregador universal de vídeo per a escriptori** per a YouTube i més de 2.000 llocs més — amb un navegador real integrat.<br />Gratuït, de codi obert i teu per sempre a **Windows, macOS i Linux**.
+**El descarregador universal de vídeo** per a YouTube i més de 2.000 llocs més — amb un navegador real integrat.<br />Gratuït, de codi obert i teu per sempre a **Windows, macOS, Linux i Android**.
 
 **Sense anuncis. Sense comptes. Sense pagaments ocults. Res no surt del teu equip excepte la descàrrega mateixa.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox per a Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Experiència mòbil nativa per a **Android 8.0+ (64 bits: `arm64-v8a`, `x86_64`)** — creada amb Capacitor, `yt-dlp` + QuickJS-ng integrats, fusió HD sense pèrdua al dispositiu amb `MediaMuxer`, recepció des del menú de compartir (`Share → Creelbox`), navegador Explora integrat sense anuncis amb detecció en directe d'enllaços de la pàgina, selector de carpeta SAF i descàrregues en segon pla mitjançant un servei en primer pla. Els dispositius Android de 32 bits no són compatibles.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Baixada i perfils ràpids" /><br/>
+      <sub><strong>Baixada i perfils ràpids</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Explora i detector en directe" /><br/>
+      <sub><strong>Explora i detector en directe</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Descàrregues i progrés en directe" /><br/>
+      <sub><strong>Descàrregues i progrés en directe</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Perfils personalitzats" /><br/>
+      <sub><strong>Perfils personalitzats</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox descarrega de **YouTube** i de **més de 2.000 llocs de vídeo, àudio 
 
 ## <a id="install"></a>📥 Instal·lació
 
-**Requisits:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon i Intel) · Linux (AppImage, Flatpak o tar.gz) — no cal Python, FFmpeg ni eines de línia d'ordres.
+**Requisits:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon i Intel) · Linux x86_64 (AppImage, Flatpak o tar.gz) · Android 8.0+ (APK de 64 bits) — no cal Python, FFmpeg ni eines CLI.
 
 | Plataforma | Descàrrega | Notes |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Instal·lador NSIS estàndard (`Setup.exe`) o versió portàtil sense instal·lació (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Instal·lador NSIS estàndard (`Setup.exe`), versió portàtil (`.exe`, comparteix `%APPDATA%\creelbox`) o Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Arrossega a `Applications` (Apple Silicon i Intel), o instal·la-ho mitjançant el cask de Homebrew. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), paquet Flatpak o arxiu portàtil `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), paquet Flatpak o arxiu portàtil `.tar.gz`. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK de 64 bits per a Android 8.0+ (`arm64-v8a`, `x86_64` o `universal` de 64 bits) amb actualitzador integrat; Android de 32 bits no és compatible. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Obtén l'última versió**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-L'script d'instal·lació tria la compilació adequada per al teu equip i l'afegeix al PATH.
+L'script d'instal·lació de Linux instal·la la compilació `x86_64` a `~/.local/bin` i avisa si `~/.local/bin` encara no és al teu PATH.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox encara no té signatura de codi, així que Windows SmartScreen t'avisar
 
 <br/>
 
-El cask de Homebrew se n'encarrega automàticament. Si has baixat el `.dmg` directament, macOS dirà que no es pot comprovar l'aplicació; obre-la des del Finder amb **Control + clic → Obre**, o elimina la marca de quarantena:
+El cask de Homebrew se n'encarrega automàticament. Si has descarregat el `.dmg` directament, macOS bloquejarà el primer inici; obre **Configuració del sistema → Privadesa i seguretat** i tria **Obre igualment**, o elimina el senyalador de quarantena:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-L'AppImage necessita el permís d'execució (`chmod +x`). Les compilacions Flatpak i tar.gz s'executen tal qual. A Wayland, Creelbox fa servir el portal per als diàlegs de fitxers.
+L'AppImage necessita el permís d'execució (`chmod +x`). Les compilacions Flatpak i tar.gz s'executen tal qual. A Wayland, Creelbox utilitza el portal per als diàlegs de fitxers i les dreceres globals (confirma o assigna la drecera a la configuració de dreceres de teclat del teu escriptori si cal); el desxifratge de galetes del navegador utilitza el Secret Service de l'escriptori (`org.freedesktop.secrets`). Si la finestra s'obre en blanc per un problema de controlador de GPU, crea `argv.json` a la carpeta de dades d'usuari amb `{"disable-hardware-acceleration": true}` i reinicia.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Local per disseny.** Creelbox no té comptes d'usuari, ni anuncis, ni seguiment. Les teves descàrregues, perfils i sessions del navegador Explora es queden estrictament al teu equip.
 
-- **Res no surt sense demanar-ho.** L'únic trànsit que genera Creelbox per defecte és cap als llocs que li indiques i cap a GitHub per a les seves pròpies actualitzacions i les eines `yt-dlp` / `FFmpeg` en temps d'execució.
+- **Res no surt sense demanar permís.** L'únic trànsit que fa Creelbox per defecte és cap als llocs que indiques, cap a GitHub per a les seves pròpies actualitzacions i les eines `yt-dlp` / `FFmpeg` en temps d'execució, i una sol·licitud a YouTube en iniciar per preparar els testimonis de sessió.
 - **Senyal anònim d'activitat opcional (desactivat per defecte):** si s'activa a *Configuració → Comportament*, envia un avís diari només amb la versió de l'aplicació, el canal d'instal·lació, el sistema operatiu, l'idioma, el país i l'estat de configuració del motor — **mai identificadors, URL, títols de vídeos ni noms de fitxers**.
-- **Els inicis de sessió es mantenen aïllats.** Les sessions a Explora viuen en un perfil de navegador aïllat al disc; Creelbox no les llegeix, copia ni puja mai.
-- **La teva biblioteca són fitxers normals.** L'estat de la cua i els perfils es desen a la carpeta de dades d'usuari; suprimeix-los i Creelbox se n'oblidarà. *Desa el fitxer de diagnòstic* elimina el nom d'usuari i la ruta del sistema abans d'empaquetar els registres.
+- **Els inicis de sessió es mantenen aïllats.** Les sessions d'Explora viuen en un perfil de navegador aïllat al disc; quan descarregues des d'un lloc on tens la sessió iniciada, les galetes es llegeixen i es copien en aquest ordinador, s'envien només al lloc des d'on descarregues i mai no s'envien a Creelbox.
+- **La teva biblioteca són fitxers normals.** La configuració, l'estat de la cua, els inicis de sessió d'Explora i les eines descarregades es guarden a la carpeta de dades d'usuari (`%APPDATA%\creelbox` a Windows incloent-hi Portàtil/Scoop, `~/Library/Application Support/creelbox` a macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` a Linux i `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` a Flatpak); desinstal·lar deixa aquesta carpeta intacta tret que triïs eliminar-la. *Desa els diagnòstics* elimina el teu nom d'usuari i ruta del sistema operatiu abans d'empaquetar els registres.
 
 > [!WARNING]
 > **Avís sobre el compte en fer servir galetes o l'inici de sessió a Explora:** Llocs com YouTube poden marcar —i de vegades restringir— els comptes les galetes dels quals fan servir eines de descàrrega. Si inicies la sessió dins d'Explora per a vídeos privats o amb restricció d'edat, fes servir un compte secundari sempre que sigui possible.
@@ -407,7 +407,7 @@ Els informes d'error, les traduccions (50 idiomes), les millores d'interfície i
 
 Creelbox és una eina d'escriptori d'ús general per a ús personal. Allò que hi descarreguis, i si tens dret a fer-ho, és responsabilitat teva — incloses les condicions de cada lloc i la llei de drets d'autor del teu país. No la facis servir per copiar ni redistribuir obres sobre les quals no tinguis drets; els autors no accepten cap responsabilitat per un mal ús.
 
-Publicat sota la [**GNU General Public License v3.0 o posterior (GPLv3)**](../../LICENSE) — gratuït, de codi obert i teu per sempre. Creelbox va començar com una bifurcació d'un projecte GPLv3 d'Antonio Orionus, els avisos de drets d'autor del qual es mantenen a `LICENSE` i `THIRD_PARTY_NOTICES.txt` tal com exigeix la llicència; Creelbox no és aquell projecte, no en porta cap marca i no té l'aval ni el suport del seu autor. Els errors d'aquesta aplicació s'han d'informar en [aquest repositori](https://github.com/MFayizE/creelbox/issues).
+Publicat sota la [**GNU General Public License v3.0 o posterior (GPLv3)**](../../LICENSE) — gratuït, de codi obert i teu per sempre. Creelbox va començar com una bifurcació d'[Arroxy](https://github.com/Arroxy/Arroxy), d'[Antonio Orionus](https://github.com/antonio-orionus), els avisos de drets d'autor del qual es mantenen a `LICENSE` i `THIRD_PARTY_NOTICES.txt` tal com exigeix la llicència; Creelbox no és aquell projecte, no en porta cap marca i no té l'aval ni el suport del seu autor. Els errors d'aquesta aplicació s'han d'informar en [aquest repositori](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Publicat sota la [**GNU General Public License v3.0 o posterior (GPLv3)**](../..
 
 GPLv3 · Desenvolupat per <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Torna a dalt</a>
 
-<sub>Última actualització: 2026-12-25.</sub>
+<sub>Última actualització: 2026-12-26.</sub>
 
 </div>

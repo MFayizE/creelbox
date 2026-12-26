@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Nástroj ke stahování s vestavěným prohlížečem",
 		"licenseLine": "GPLv3 · od Mohameda Fayise Elayodatha",
+		"licenseLink": "Licence GPLv3",
 		"meta": "Verze {{version}} • Zdarma a s otevřeným zdrojovým kódem • Windows, macOS a Linux",
 		"openTitle": "O aplikaci Creelbox",
 		"reportIssue": "Nahlásit problém",
+		"sourceCodeLink": "Zdrojový kód (v{{version}})",
 		"tagline": "Vložte odkaz, nebo k němu projděte v prohlížeči. YouTube a více než 2000 dalších webů.",
 		"thirdPartyNotices": "Zobrazit upozornění ke komponentám třetích stran",
 		"websiteLink": "Web"
@@ -35,7 +37,9 @@
 		"continue": "Pokračovat",
 		"loading": "Načítání",
 		"retry": "Zkusit znovu",
-		"startOver": "Začít znovu"
+		"startOver": "Začít znovu",
+		"undo": "Zpět",
+		"unknownError": "Neznámá chyba"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -63,6 +67,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Toto video nemá titulky v jazycích: {{languages}}.",
+		"sourceItemMissing": "Tato položka už v příspěvku není tam, kde byla. Vložte odkaz znovu a vyberte z toho, co příspěvek obsahuje nyní.",
 		"ytdlp": {
 			"ageRestricted": "Toto video je omezeno věkem a nelze jej stáhnout bez přihlášeného účtu.",
 			"botBlock": "Ochrana webu proti botům toto stahování zastavila. Chvíli počkejte a zkuste to znovu, nebo stahujte najednou méně videí. Pokud to stále selhává, může jít o dočasnou změnu na straně webu – Creelbox aktualizuje svůj stahovací modul při spuštění, takže oprava se objeví automaticky, jakmile bude vydána.",
@@ -323,11 +328,20 @@
 			"submissionFailed": "Odkaz se nepodařilo přidat – zkuste to znovu v Creelbox"
 		},
 		"playlistFolderRejected": "Tuto složku nelze pro tento playlist použít.",
+		"profileDeleted": "Profil smazán",
 		"queue": {
+			"commandFailed": "Tuto akci ve frontě se nepodařilo dokončit.",
+			"removedUndo_few": "Odebrána {{count}} stahování",
+			"removedUndo_many": "Odebráno {{count}} stahování",
+			"removedUndo_one": "Odebráno {{count}} stahování",
+			"removedUndo_other": "Odebráno {{count}} stahování",
+			"saveFailed": "Creelbox nemohl uložit vaši frontu stahování. Nedávné změny mohou po restartu chybět.",
 			"skippedAlreadyQueued_few": "{{count}} videa už jsou ve frontě – přeskočena",
 			"skippedAlreadyQueued_many": "{{count}} videa už je ve frontě – přeskočeno",
 			"skippedAlreadyQueued_one": "{{count}} video už je ve frontě – přeskočeno",
-			"skippedAlreadyQueued_other": "{{count}} videí už je ve frontě – přeskočeno"
+			"skippedAlreadyQueued_other": "{{count}} videí už je ve frontě – přeskočeno",
+			"waitingForConnection": "Stahování se nyní nemůže připojit. Čekající stahování se znovu spustí po obnovení připojení. Chcete-li to zkusit hned, pozastavte frontu a znovu ji spusťte.",
+			"waitingForTool": "Stahování se nespouští. Creelbox ponechá ostatní ve frontě a brzy to zkusí znovu. Chcete-li to zkusit hned, pozastavte frontu a znovu ji spusťte."
 		},
 		"quickDownload": {
 			"added": "Přidáno: {{title}}",
@@ -442,6 +456,12 @@
 			"hint": "Odebere každé stahování ze seznamu několik sekund po dokončení. Soubory zůstanou ve vaší složce.",
 			"label": "Automaticky vymazat"
 		},
+		"cancelAllConfirmAction": "Zrušit stahování",
+		"cancelAllConfirmDescription_few": "Tímto zastavíte {{count}} aktivní nebo čekající stahování a odstraníte jejich částečné soubory.",
+		"cancelAllConfirmDescription_many": "Tímto zastavíte {{count}} aktivního nebo čekajícího stahování a odstraníte jeho částečné soubory.",
+		"cancelAllConfirmDescription_one": "Tímto zastavíte {{count}} aktivní nebo čekající stahování a odstraníte jeho částečné soubory.",
+		"cancelAllConfirmDescription_other": "Tímto zastavíte {{count}} aktivních nebo čekajících stahování a odstraníte jejich částečné soubory.",
+		"cancelAllConfirmTitle": "Zrušit všechna stahování?",
 		"cancelAllTitle": "Zrušit všechna aktivní a čekající stahování",
 		"choice": {
 			"all": "Všechna videa",
@@ -474,6 +494,7 @@
 				"watchLater": "Tento odkaz ukazuje na video ve vašem seznamu „Přehrát později“. Stáhnout jen video, nebo celý seznam?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Vymazat neúspěšná a zrušená",
 		"clearTitle": "Vymazat dokončená stahování",
 		"empty": "Zde se zobrazí stahování ve frontě",
 		"emptyDescription": "Zde se objeví stahování spuštěná z pole URL, z Procházení nebo pomocí globální klávesové zkratky.",
@@ -498,6 +519,8 @@
 		"globalActionsLabel": "Všechny položky",
 		"inspector": {
 			"added": "Přidáno",
+			"alreadyDownloaded": "Již staženo",
+			"alreadyDownloadedDescription": "Soubor s tímto názvem už ve složce existoval, takže ho Creelbox ponechal beze změny.",
 			"copied": "Zkopírováno",
 			"copyLink": "Kopírovat odkaz",
 			"copyLogs": "Kopírovat diagnostický protokol",
@@ -520,6 +543,7 @@
 			"progress": "Průběh",
 			"remove": "Odebrat",
 			"retryNow": "Zkusit znovu hned",
+			"saveUnderAnotherName": "Uložit pod jiným názvem",
 			"savingTo": "Ukládá se do",
 			"source": "Zdroj",
 			"sponsorBlock": "SponsorBlock",
@@ -529,6 +553,7 @@
 		},
 		"inspectorToggle": "Zobrazit nebo skrýt panel podrobností",
 		"item": {
+			"alreadyDownloaded": "Již staženo",
 			"audioKept": "Zvuk nebyl odstraněn",
 			"audioKeptSubtitlesFailed": "Zvuk nebyl odstraněn · některé titulky se nezdařily",
 			"cancel": "Zrušit",
@@ -559,7 +584,8 @@
 			"subtitleLanguagesMissing": "Žádné titulky v jazycích: {{languages}}",
 			"waitingForSite": "Čeká na {{site}} do {{time}}",
 			"waitingHint": "{{site}} omezuje počet požadavků z tohoto připojení. Creelbox načte podrobnosti tohoto odkazu po {{time}}, aby se limit mohl uvolnit.",
-			"waitingHintDownload": "{{site}} omezuje toto připojení. Creelbox nespustí žádné stahování z {{site}} před {{time}}, aby se limit mohl uvolnit."
+			"waitingHintDownload": "{{site}} omezuje toto připojení. Creelbox nespustí žádné stahování z {{site}} před {{time}}, aby se limit mohl uvolnit.",
+			"waitingHintSignedIn": "Čeká se na tempo požadavků přihlášeného účtu na webu {{site}} do {{time}}, aby byl váš účet chráněn."
 		},
 		"listOffer": {
 			"dismiss": "Zavřít",
@@ -855,6 +881,10 @@
 		"whyTitle": "Proč profil vybral tento"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Pozastaví stahování přes měřená mobilní data a na Wi-Fi je automaticky obnoví.",
+			"label": "Stahovat jen přes Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Verze a licence, sdílení a nahlášení případné chyby.",
 			"language": "Jazyk",
@@ -975,6 +1005,17 @@
 		"stepper": {
 			"decrease": "Méně: {{label}}",
 			"increase": "Více: {{label}}"
+		},
+		"tools": {
+			"heading": "Nástroje",
+			"resetDefault": "Obnovit výchozí",
+			"source": {
+				"custom": "Vlastní cesta",
+				"env": "Přepsání prostředím",
+				"managed": "Spravováno aplikací Creelbox",
+				"system": "Systém",
+				"unknown": "Zatím nezkontrolováno"
+			}
 		}
 	},
 	"share": {
@@ -1014,7 +1055,9 @@
 		"verifyFirstCheck": "První kontrola této verze – ta trvá déle. Obvykle asi minutu.",
 		"verifying": "Kontrola: {{binary}}…",
 		"warmup": "Příprava stahování…",
-		"warmupFailedNoDiag": "Nastavení se nezdařilo. Podrobnosti najdete v protokolu nastavení."
+		"warmupFailedNoDiag": "Nastavení se nezdařilo. Podrobnosti najdete v protokolu nastavení.",
+		"warmupOpenSettings": "Nastavení",
+		"warmupTryAgain": "Zkusit znovu"
 	},
 	"status": {
 		"audioKept": "Video uloženo se zvukem – zvuk se nepodařilo odstranit",
@@ -1630,6 +1673,7 @@
 				"resetDisabledHint": "Tento profil už používá vestavěné nastavení",
 				"resetHint": "Obnoví vestavěné nastavení profilu",
 				"save": "Uložit profil",
+				"saveDisabledHint": "Před uložením opravte zvýrazněná pole",
 				"setOverride": "Nastavit přepsání profilu",
 				"setOverrideShort": "Nastavit přepsání",
 				"useGlobalDefault": "Použít globální výchozí",
@@ -1644,6 +1688,7 @@
 			"audioQuality": {
 				"128": "Až 128K",
 				"192": "Až 192K",
+				"256": "Až 256K",
 				"320": "Až 320K",
 				"best": "Nejlepší kvalita"
 			},
@@ -1665,6 +1710,12 @@
 			"dialogDescription": "Jedno opakovaně použitelné nastavení pro Rychlé stahování, Hromadné URL a playlisty.",
 			"dialogTitle": "Profil stahování",
 			"dialogTitleNamed": "Upravit profil — {{profileName}}",
+			"discard": {
+				"description": "V tomto profilu máte neuložené změny. Chcete pokračovat v úpravách, nebo je zahodit?",
+				"discard": "Zahodit změny",
+				"keepEditing": "Pokračovat v úpravách",
+				"title": "Zahodit neuložené změny?"
+			},
 			"error": {
 				"changeGlobalDestination": "Globální cíl se nepodařilo změnit.",
 				"folderPicker": "Nepodařilo se otevřít výběr složky. Zadejte cestu ručně.",
@@ -1986,9 +2037,11 @@
 				"profileHelp": "U prohlížeče, který není v seznamu, například Floorp, Helium nebo Falkon, vyberte ten, na kterém je postaven (Firefox nebo Chromium), a zvolte jeho složku profilu. Pokud složku nevidíte, zadejte její cestu v dialogu složky.",
 				"profileHiddenLinux": "Složky profilů jsou skryté: v dialogu složky je zobrazíte stisknutím Ctrl+H.",
 				"profileLabel": "Složka profilu (volitelné)",
+				"profileLinuxSnapFlatpakHint": "U prohlížečů Snap nebo Flatpak vyberte jejich izolovanou složku profilu (například ~/snap/chromium/common/chromium nebo ~/.var/app/com.google.Chrome/config/google-chrome). Uvnitř Flatpaku aplikace Creelbox výběr složky zároveň udělí přístup k ní.",
 				"profilePlaceholder": "Výchozí profil prohlížeče",
 				"recommended": "Doporučeno",
 				"risk": "Riziko: soubor cookies.txt obsahuje všechna přihlášená sezení daného prohlížeče – udržujte jej v soukromí.",
+				"safariFullDiskAccess": "V macOS vyžaduje čtení cookies ze Safari udělení úplného přístupu k disku pro Creelbox v Nastavení systému → Soukromí a zabezpečení → Úplný přístup k disku.",
 				"signInStoppedWorking": "{{site}} přestal s vaším přihlášením fungovat",
 				"signInStoppedWorkingDetail": "Stahování z {{site}} nyní běží bez přihlášení. Přihlaste se k {{site}} znovu v <explore>Procházení</explore> a Creelbox jej použije.",
 				"sourceBrowser": "Prohlížeč",
@@ -2049,6 +2102,10 @@
 				"pullsTitle": "Aktivní a nedávná stahování",
 				"quickProfiles": "Rychlé profily — přepnutí jedním kliknutím",
 				"ready": "YouTube a přes 2 000 webů připraveno",
+				"skipped_few": "{{count}} přeskočena",
+				"skipped_many": "{{count}} přeskočeno",
+				"skipped_one": "{{count}} přeskočeno",
+				"skipped_other": "{{count}} přeskočeno",
 				"smartDisabledHint": "Hromadný režim zůstává zapnutý, dokud je v poli více odkazů.",
 				"subtitle": "Vložte jedno video, playlist nebo více adres URL — Creelbox se přizpůsobí automaticky.",
 				"switchProfile": "Přepnout profil",
@@ -2099,7 +2156,8 @@
 				"reset": "Obnovit výchozí",
 				"test": "Vyzkoušet",
 				"toggle": "Povolit globální klávesovou zkratku",
-				"toggleDescriptionDetail": "Zkopírujte odkaz na video v libovolné aplikaci a stiskněte zkratku: Creelbox ho zařadí do fronty s vaším aktivním profilem, bez přepínání oken. Odkaz na video v playlistu stáhne jen toto video."
+				"toggleDescriptionDetail": "Zkopírujte odkaz na video v libovolné aplikaci a stiskněte zkratku: Creelbox ho zařadí do fronty s vaším aktivním profilem, bez přepínání oken. Odkaz na video v playlistu stáhne jen toto video.",
+				"waylandWaiting": "Čeká se na první stisknutí ve Waylandu. Pokud se zkratka nespustí, povolte ji nebo ji přiřaďte v nastavení klávesových zkratek vašeho pracovního prostředí."
 			},
 			"interactiveDownload": "Interaktivní stahování",
 			"interactiveDownloadAsks": "Interaktivní stahování…",
@@ -2137,6 +2195,7 @@
 					"custom": "Vlastní",
 					"off": "Vypnuto"
 				},
+				"rangeError": "Zadejte číslo mezi {{min}} a {{max}} sekundami.",
 				"summary": "Čekání: {{requests}} mezi kontrolami, {{downloads}} před začátkem médií, {{subtitles}} před soubory titulků.",
 				"tooltip": "Tyto prodlevy probíhají uvnitř každého stahování. Kolik stahování běží současně, se nastavuje zvlášť v části Současná stahování.",
 				"tooltips": {
@@ -2267,8 +2326,9 @@
 				"pinAria": "Připnout {{profileName}} na obrazovku URL",
 				"pinnedFull": "Obrazovka URL zobrazuje {{count}} najednou. Připněte další a budou čekat na volné místo.",
 				"previewOnUrl": "Náhled na obrazovce URL",
-				"remove": "Odebrat",
+				"removeNamed": "Odebrat {{profileName}}",
 				"reset": "Obnovit",
+				"resetNamed": "Obnovit {{profileName}}",
 				"resetOrder": "Obnovit pořadí",
 				"savesTo": "Ukládá do",
 				"searchLabel": "Hledat profily",

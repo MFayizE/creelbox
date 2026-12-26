@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Trình tải xuống với trình duyệt tích hợp",
 		"licenseLine": "GPLv3 · bởi Mohamed Fayis Elayodath",
+		"licenseLink": "Giấy phép GPLv3",
 		"meta": "Phiên bản {{version}} • Phần mềm tự do & mã nguồn mở • Windows, macOS & Linux",
 		"openTitle": "Giới thiệu về Creelbox",
 		"reportIssue": "Báo cáo sự cố",
+		"sourceCodeLink": "Mã nguồn (v{{version}})",
 		"tagline": "Dán liên kết hoặc duyệt đến đó. YouTube và hơn 2000 trang web khác.",
 		"thirdPartyNotices": "Xem thông báo bên thứ ba",
 		"websiteLink": "Trang web"
@@ -35,7 +37,9 @@
 		"continue": "Tiếp tục",
 		"loading": "Đang tải…",
 		"retry": "Thử lại",
-		"startOver": "Bắt đầu lại"
+		"startOver": "Bắt đầu lại",
+		"undo": "Hoàn tác",
+		"unknownError": "Lỗi không xác định"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -60,6 +64,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Video này không có phụ đề bằng {{languages}}.",
+		"sourceItemMissing": "Mục này không còn ở vị trí cũ trong bài đăng. Hãy dán lại liên kết để chọn trong những gì bài đăng hiện có.",
 		"ytdlp": {
 			"ageRestricted": "Video này bị giới hạn độ tuổi và không thể tải xuống nếu không có tài khoản đã đăng nhập.",
 			"botBlock": "Cơ chế chống bot của trang web đã chặn lượt tải này. Hãy chờ một lúc rồi thử lại, hoặc tải ít video cùng lúc hơn. Nếu vẫn thất bại, đây có thể là thay đổi tạm thời từ phía trang web — Creelbox cập nhật bộ máy tải xuống khi khởi động, vì vậy bản sửa lỗi sẽ tự động áp dụng ngay khi được phát hành.",
@@ -305,8 +310,14 @@
 			"submissionFailed": "Không thể thêm liên kết đó — thử lại trong Creelbox"
 		},
 		"playlistFolderRejected": "Không thể dùng thư mục đó cho danh sách phát này.",
+		"profileDeleted": "Đã xóa hồ sơ",
 		"queue": {
-			"skippedAlreadyQueued_other": "{{count}} video đã có trong hàng đợi — đã bỏ qua"
+			"commandFailed": "Không thể hoàn tất thao tác đó trên hàng đợi.",
+			"removedUndo_other": "Đã xóa {{count}} lượt tải xuống",
+			"saveFailed": "Creelbox không thể lưu hàng đợi tải xuống của bạn. Các thay đổi gần đây có thể bị mất sau khi khởi động lại.",
+			"skippedAlreadyQueued_other": "{{count}} video đã có trong hàng đợi — đã bỏ qua",
+			"waitingForConnection": "Các lượt tải xuống hiện không thể kết nối. Những mục đang chờ sẽ tự bắt đầu lại khi có kết nối trở lại. Để thử ngay bây giờ, hãy tạm dừng rồi tiếp tục hàng đợi.",
+			"waitingForTool": "Các lượt tải xuống chưa thể bắt đầu. Creelbox giữ các mục còn lại trong trạng thái chờ và sẽ thử lại sớm. Để thử ngay bây giờ, hãy tạm dừng rồi tiếp tục hàng đợi."
 		},
 		"quickDownload": {
 			"added": "Đã thêm: {{title}}",
@@ -400,6 +411,9 @@
 			"hint": "Gỡ từng mục tải xuống khỏi danh sách vài giây sau khi hoàn tất. Tệp vẫn nằm trong thư mục của bạn.",
 			"label": "Tự động xóa"
 		},
+		"cancelAllConfirmAction": "Hủy tải xuống",
+		"cancelAllConfirmDescription_other": "Thao tác này sẽ dừng {{count}} lượt tải xuống đang hoạt động hoặc đang chờ và xóa các tệp tải dở của chúng.",
+		"cancelAllConfirmTitle": "Hủy tất cả lượt tải xuống?",
 		"cancelAllTitle": "Hủy tất cả các tải xuống đang hoạt động và đang chờ",
 		"choice": {
 			"all": "Tất cả video",
@@ -426,6 +440,7 @@
 				"watchLater": "Liên kết này là một video trong danh sách Xem sau của bạn. Chỉ tải video, hay tải cả danh sách?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Xóa mục lỗi và đã hủy",
 		"clearTitle": "Xóa các tải xuống đã hoàn tất",
 		"empty": "Các lượt tải đã xếp hàng sẽ xuất hiện ở đây",
 		"emptyDescription": "Các nội dung tải xuống bạn bắt đầu từ hộp URL, từ Khám phá hoặc bằng phím tắt toàn cục sẽ xuất hiện tại đây.",
@@ -450,6 +465,8 @@
 		"globalActionsLabel": "Tất cả mục",
 		"inspector": {
 			"added": "Đã thêm",
+			"alreadyDownloaded": "Đã tải xuống trước đó",
+			"alreadyDownloadedDescription": "Đã có một tệp trùng tên trong thư mục nên Creelbox giữ nguyên tệp đó.",
 			"copied": "Đã sao chép",
 			"copyLink": "Sao chép liên kết",
 			"copyLogs": "Sao chép nhật ký chẩn đoán",
@@ -472,6 +489,7 @@
 			"progress": "Tiến trình",
 			"remove": "Xóa",
 			"retryNow": "Thử lại ngay",
+			"saveUnderAnotherName": "Lưu bằng tên khác",
 			"savingTo": "Đang lưu vào",
 			"source": "Nguồn",
 			"sponsorBlock": "SponsorBlock",
@@ -481,6 +499,7 @@
 		},
 		"inspectorToggle": "Hiện hoặc ẩn bảng chi tiết",
 		"item": {
+			"alreadyDownloaded": "Đã tải xuống trước đó",
 			"audioKept": "Không xóa được âm thanh",
 			"audioKeptSubtitlesFailed": "Không xóa được âm thanh · một số phụ đề bị lỗi",
 			"cancel": "Hủy",
@@ -511,7 +530,8 @@
 			"subtitleLanguagesMissing": "Không có phụ đề bằng {{languages}}",
 			"waitingForSite": "Chờ {{site}} đến {{time}}",
 			"waitingHint": "{{site}} đang giới hạn tốc độ yêu cầu của kết nối này. Creelbox sẽ lấy chi tiết của liên kết này sau {{time}}, để giới hạn có thể được gỡ.",
-			"waitingHintDownload": "{{site}} đang giới hạn tốc độ kết nối này. Creelbox sẽ không bắt đầu tải xuống từ {{site}} trước {{time}} để giới hạn có thể được xóa bỏ."
+			"waitingHintDownload": "{{site}} đang giới hạn tốc độ kết nối này. Creelbox sẽ không bắt đầu tải xuống từ {{site}} trước {{time}} để giới hạn có thể được xóa bỏ.",
+			"waitingHintSignedIn": "Đang chờ nhịp gửi yêu cầu đã đăng nhập trên {{site}} đến {{time}} để bảo vệ tài khoản của bạn."
 		},
 		"listOffer": {
 			"dismiss": "Đóng",
@@ -798,6 +818,10 @@
 		"whyTitle": "Vì sao hồ sơ chọn cái này"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Tạm dừng tải xuống khi dùng dữ liệu di động có giới hạn và tự động tiếp tục khi có Wi-Fi.",
+			"label": "Chỉ tải xuống qua Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Phiên bản và giấy phép, chia sẻ và báo cáo sự cố.",
 			"language": "Ngôn ngữ",
@@ -915,6 +939,17 @@
 		"stepper": {
 			"decrease": "Ít hơn: {{label}}",
 			"increase": "Nhiều hơn: {{label}}"
+		},
+		"tools": {
+			"heading": "Công cụ",
+			"resetDefault": "Đặt lại về mặc định",
+			"source": {
+				"custom": "Đường dẫn tùy chỉnh",
+				"env": "Ghi đè bằng biến môi trường",
+				"managed": "Do Creelbox quản lý",
+				"system": "Hệ thống",
+				"unknown": "Chưa kiểm tra"
+			}
 		}
 	},
 	"share": {
@@ -951,7 +986,9 @@
 		"verifyFirstCheck": "Lần kiểm tra đầu tiên của phiên bản này — lần này chậm. Thường mất khoảng một phút.",
 		"verifying": "Đang kiểm tra {{binary}}…",
 		"warmup": "Đang chuẩn bị tải xuống…",
-		"warmupFailedNoDiag": "Thiết lập thất bại. Mở nhật ký thiết lập để xem chi tiết."
+		"warmupFailedNoDiag": "Thiết lập thất bại. Mở nhật ký thiết lập để xem chi tiết.",
+		"warmupOpenSettings": "Cài đặt",
+		"warmupTryAgain": "Thử lại"
 	},
 	"status": {
 		"audioKept": "Đã lưu video kèm âm thanh — không thể xóa âm thanh",
@@ -1507,6 +1544,7 @@
 				"resetDisabledHint": "Hồ sơ này đã dùng cài đặt tích hợp",
 				"resetHint": "Khôi phục cài đặt hồ sơ tích hợp",
 				"save": "Lưu hồ sơ",
+				"saveDisabledHint": "Sửa các trường được tô sáng trước khi lưu",
 				"setOverride": "Đặt ghi đè hồ sơ",
 				"setOverrideShort": "Đặt ghi đè",
 				"useGlobalDefault": "Dùng mặc định chung",
@@ -1521,6 +1559,7 @@
 			"audioQuality": {
 				"128": "Tối đa 128K",
 				"192": "Tối đa 192K",
+				"256": "Tối đa 256K",
 				"320": "Tối đa 320K",
 				"best": "Chất lượng tốt nhất"
 			},
@@ -1542,6 +1581,12 @@
 			"dialogDescription": "Một thiết lập dùng lại được cho Tải nhanh, URL hàng loạt và danh sách phát.",
 			"dialogTitle": "Hồ sơ tải xuống",
 			"dialogTitleNamed": "Chỉnh sửa hồ sơ — {{profileName}}",
+			"discard": {
+				"description": "Bạn có các thay đổi chưa lưu trong hồ sơ này. Bạn muốn tiếp tục chỉnh sửa hay hủy bỏ chúng?",
+				"discard": "Hủy bỏ thay đổi",
+				"keepEditing": "Tiếp tục chỉnh sửa",
+				"title": "Hủy bỏ các thay đổi chưa lưu?"
+			},
 			"error": {
 				"changeGlobalDestination": "Không thể đổi đích chung.",
 				"folderPicker": "Không thể mở trình chọn thư mục. Hãy nhập đường dẫn thủ công.",
@@ -1860,9 +1905,11 @@
 				"profileHelp": "Đối với trình duyệt không được liệt kê, như Floorp, Helium hoặc Falkon, hãy chọn trình duyệt mà nó dựa trên (Firefox hoặc Chromium) và chọn thư mục hồ sơ của nó. Nếu bạn không thấy thư mục, hãy nhập đường dẫn của nó vào hộp thoại thư mục.",
 				"profileHiddenLinux": "Thư mục hồ sơ bị ẩn: nhấn Ctrl+H trong hộp thoại thư mục để hiển thị chúng.",
 				"profileLabel": "Thư mục hồ sơ (tùy chọn)",
+				"profileLinuxSnapFlatpakHint": "Với trình duyệt Snap hoặc Flatpak, hãy chọn thư mục hồ sơ nằm trong vùng hộp cát của chúng (ví dụ: ~/snap/chromium/common/chromium hoặc ~/.var/app/com.google.Chrome/config/google-chrome). Bên trong bản Flatpak của Creelbox, việc chọn thư mục cũng đồng thời cấp quyền truy cập vào thư mục đó.",
 				"profilePlaceholder": "Hồ sơ mặc định của trình duyệt",
 				"recommended": "Khuyên dùng",
 				"risk": "Rủi ro: một cookies.txt chứa mọi phiên đăng nhập của trình duyệt đó — hãy giữ bí mật.",
+				"safariFullDiskAccess": "Trên macOS, việc đọc cookie của Safari yêu cầu cấp Toàn quyền truy cập ổ đĩa cho Creelbox trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Toàn quyền truy cập ổ đĩa.",
 				"signInStoppedWorking": "{{site}} đã ngừng hoạt động với thông tin đăng nhập của bạn",
 				"signInStoppedWorkingDetail": "Các nội dung tải xuống từ {{site}} hiện chạy khi đã đăng xuất. Hãy đăng nhập lại vào {{site}} trong <explore>Khám phá</explore> và Creelbox sẽ sử dụng nó.",
 				"sourceBrowser": "Trình duyệt",
@@ -1908,6 +1955,7 @@
 				"pullsTitle": "Các mục tải xuống đang hoạt động & gần đây",
 				"quickProfiles": "Hồ sơ nhanh — chuyển đổi 1 lần nhấp",
 				"ready": "YouTube & hơn 2.000 trang web đã sẵn sàng",
+				"skipped_other": "Đã bỏ qua {{count}}",
 				"smartDisabledHint": "Chế độ theo lô vẫn bật khi có nhiều liên kết trong hộp.",
 				"subtitle": "Dán một video, danh sách phát hoặc nhiều URL — Creelbox tự động thích ứng.",
 				"switchProfile": "Chuyển hồ sơ",
@@ -1958,7 +2006,8 @@
 				"reset": "Đặt lại về mặc định",
 				"test": "Kiểm tra",
 				"toggle": "Bật phím tắt toàn cục",
-				"toggleDescriptionDetail": "Sao chép liên kết video ở bất kỳ ứng dụng nào rồi nhấn phím tắt: Creelbox sẽ xếp nó vào hàng đợi bằng hồ sơ đang dùng của bạn, không cần chuyển cửa sổ. Liên kết tới một video trong danh sách phát sẽ tải video đó."
+				"toggleDescriptionDetail": "Sao chép liên kết video ở bất kỳ ứng dụng nào rồi nhấn phím tắt: Creelbox sẽ xếp nó vào hàng đợi bằng hồ sơ đang dùng của bạn, không cần chuyển cửa sổ. Liên kết tới một video trong danh sách phát sẽ tải video đó.",
+				"waylandWaiting": "Đang chờ lần nhấn đầu tiên trên Wayland. Nếu phím tắt không hoạt động, hãy bật hoặc gán nó trong cài đặt Phím tắt bàn phím của môi trường desktop."
 			},
 			"interactiveDownload": "Tải tương tác",
 			"interactiveDownloadAsks": "Tải tương tác…",
@@ -1996,6 +2045,7 @@
 					"custom": "Tùy chỉnh",
 					"off": "Tắt"
 				},
+				"rangeError": "Nhập một số từ {{min}} đến {{max}} giây.",
 				"summary": "Chờ: {{requests}} giữa các lần kiểm tra, {{downloads}} trước khi media bắt đầu, {{subtitles}} trước các tệp phụ đề.",
 				"tooltip": "Các khoảng chờ này diễn ra bên trong mỗi lần tải. Số lượng tải chạy cùng lúc được đặt riêng, ở «Tải cùng lúc».",
 				"tooltips": {
@@ -2126,8 +2176,9 @@
 				"pinAria": "Ghim {{profileName}} vào màn hình URL",
 				"pinnedFull": "Màn hình URL hiển thị {{count}} mục cùng lúc. Ghim thêm và chúng sẽ chờ khe trống.",
 				"previewOnUrl": "Xem trước trên màn hình URL",
-				"remove": "Xóa",
+				"removeNamed": "Xóa {{profileName}}",
 				"reset": "Đặt lại",
+				"resetNamed": "Đặt lại {{profileName}}",
 				"resetOrder": "Đặt lại thứ tự",
 				"savesTo": "Lưu vào",
 				"searchLabel": "Tìm kiếm hồ sơ",

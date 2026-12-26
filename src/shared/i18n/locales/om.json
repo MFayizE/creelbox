@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Buufataa biraawzara keessaa qabu",
 		"licenseLine": "GPLv3 · Mohamed Fayis Elayodath tiin hojjetame",
+		"licenseLink": "Hayyama GPLv3",
 		"meta": "Vershinii {{version}} • Bilisa & Madda Banaa • Windows, macOS & Linux",
 		"openTitle": "Waa'ee Creelbox",
 		"reportIssue": "Rakkoo gabaasi",
+		"sourceCodeLink": "Koodii madda (v{{version}})",
 		"tagline": "Liinkii maxxansi, yookaan itti daawwadhu. YouTube fi marsariitiiwwan 2000+ biroo.",
 		"thirdPartyNotices": "Beeksisa seera-biroo ilaali",
 		"websiteLink": "Marsariitii"
@@ -35,7 +37,9 @@
 		"continue": "Itti fufi",
 		"loading": "Fe'amaa jira…",
 		"retry": "Irra deebi'i",
-		"startOver": "Jalqabbii irra deebi'i"
+		"startOver": "Jalqabbii irra deebi'i",
+		"undo": "Deebisi",
+		"unknownError": "Dogoggora hin beekamne"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Viidiyoon kun afaanota {{languages}} keessatti axxiinnota hin qabu.",
+		"sourceItemMissing": "Wanti kun maxxansa keessatti bakka dur ture hin jiru. Waan maxxansichi amma qabu keessaa filachuuf linkii deebisii maxxansi.",
 		"ytdlp": {
 			"ageRestricted": "Viidiyoon kun umuriin-daangeffamee seensa malee buufachuu hin danda'u.",
 			"botBlock": "Eegumsi bot saayitii kanaa buufata kana dhaabse. Yeroo muraasa eegiitii irra deebi'ii yaali, yookaan yeroo tokkotti viidiyoo xiqqaa buusi. Yoo itti fufee kufaa jiraate, kun jijjiirama yeroo gabaabaa gama saayitii ta'uu danda'a — Creelbox jalqabbii irratti injinii buusuu isaa haaromsa, kanaaf fooyya'iinsi yeroo ba'u ofumaan ni dhufa.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Hidhanni kun dabaluu hin dandeenye — Creelbox keessaa irra deebi'i yaali"
 		},
 		"playlistFolderRejected": "Galeen sun tarree taphannaa kanaaf itti fayyadamuun hin danda'amu.",
+		"profileDeleted": "Piroofaayiliin haqameera",
 		"queue": {
+			"commandFailed": "Tarkaanfiin tarree sun hin raawwatamne.",
+			"removedUndo_one": "Buufata {{count}} haqame",
+			"removedUndo_other": "Buufatoota {{count}} haqaman",
+			"saveFailed": "Creelbox tarree buufataa kee olkaa'uu hin dandeenye. Jijjiiramoonni dhihoo appii irra deebi'amee yeroo banamu baduu danda'u.",
 			"skippedAlreadyQueued_one": "Viidiyoon {{count}} duraan tarree keessa jira — dhiifameera",
-			"skippedAlreadyQueued_other": "Viidiyoonni {{count}} duraan tarree keessa jiru — dhiifamaniiru"
+			"skippedAlreadyQueued_other": "Viidiyoonni {{count}} duraan tarree keessa jiru — dhiifamaniiru",
+			"waitingForConnection": "Buufatootni amma walqunnamuu hin danda'an. Buufatootni eegaa jiran yeroo walqunnamtiin deebi'u ofiin jalqabu. Amma yaaluuf tarree dhaabiitii itti fufsiisi.",
+			"waitingForTool": "Buufatootni hin jalqabamne. Creelbox kanneen hafan eegsisee dhiyootti irra deebi'ee yaala. Amma yaaluuf tarree dhaabiitii itti fufsiisi."
 		},
 		"quickDownload": {
 			"added": "Dabalameera: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Buufanni tokkoon tokkoon isaa erga xumuramee sekondii muraasa booda tarree irraa ni haqama. Faayiloonni galmee keessan keessa ni hafu.",
 			"label": "Ofumaan qulqulleessi"
 		},
+		"cancelAllConfirmAction": "Buufatoota haqi",
+		"cancelAllConfirmDescription_one": "Kun buufata hojjechaa yookiin eegaa jiru {{count}} dhaaba, faayiloota isaa walakkaas ni haqa.",
+		"cancelAllConfirmDescription_other": "Kun buufatoota hojjechaa yookiin eegaa jiran {{count}} dhaaba, faayiloota isaanii walakkaas ni haqa.",
+		"cancelAllConfirmTitle": "Buufatoota hunda haquu?",
 		"cancelAllTitle": "Daawniloodoonni hunda qabsoo jiran fi eegaa jiran addaan kuti",
 		"choice": {
 			"all": "Viidiyoowwan hundaa",
@@ -442,6 +458,7 @@
 				"watchLater": "Hidhaan kun viidiyoo tarree “Booda ilaali” kee keessa jiru dha. Viidiyoo qofa buusuu barbaaddaa, moo tarree guutuu?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Kan kufanii fi haqaman qulqulleessi",
 		"clearTitle": "Daawniloodoonni xumuraman haquu",
 		"empty": "Buusawwan tarreeffaman asitti ni mulʼatu",
 		"emptyDescription": "Buufannoowwan saanduqa URL irraa, Daawwannaa irraa, yookaan furtuu addunyaatiin jalqabdu asitti dhufu.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Wantoota hunda",
 		"inspector": {
 			"added": "Dabalame",
+			"alreadyDownloaded": "Dursee buufameera",
+			"alreadyDownloadedDescription": "Faayiliin maqaa kanaan qabaatu dursee qindaayina keessa ture, kanaaf Creelbox osoo hin tuqin dhiise.",
 			"copied": "Waraabame",
 			"copyLink": "Liinkii waraabi",
 			"copyLogs": "Galmee qorannoo waraabi",
@@ -488,6 +507,7 @@
 			"progress": "Adeemsa",
 			"remove": "Balleessi",
 			"retryNow": "Amma irra deebi'i",
+			"saveUnderAnotherName": "Maqaa biraatiin olkaa'i",
 			"savingTo": "Kuusi gara",
 			"source": "Madda",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Paanaalii bal'inaa agarsiisi yookaan dhoksi",
 		"item": {
+			"alreadyDownloaded": "Dursee buufameera",
 			"audioKept": "Sagaleen hin balleeffamne",
 			"audioKeptSubtitlesFailed": "Sagaleen hin balleeffamne · axxiinnota tokko tokko hin milkoofne",
 			"cancel": "Haqi",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Afaanota {{languages}} keessatti axxiinnotni hin jiru",
 			"waitingForSite": "{{site}} hanga {{time}} eegaa jira",
 			"waitingHint": "{{site}} walqunnamtii kana daangessaa jira. Creelbox ibsa hidhaa kanaa {{time}} booda fidda, akka daangaan bu'u.",
-			"waitingHintDownload": "{{site}} walqunnamtii kana daangessaa jira. Creelbox daangaan akka ka'uuf {{time}} dura {{site}} irraa buufata hin jalqabu."
+			"waitingHintDownload": "{{site}} walqunnamtii kana daangessaa jira. Creelbox daangaan akka ka'uuf {{time}} dura {{site}} irraa buufata hin jalqabu.",
+			"waitingHintSignedIn": "Herrega kee eeguuf saffisa gaaffii seensa {{site}} irratti hanga {{time}}tti eegaa jira."
 		},
 		"listOffer": {
 			"dismiss": "Dhiisi",
@@ -817,6 +839,10 @@
 		"whyTitle": "Piroofaayiliin maaliif kana filate"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Daataa moobaayilaa safaramu irratti buufata ni dhaaba, Wi-Fi irratti immoo ofumaan itti fufa.",
+			"label": "Wi-Fi qofaan buusi"
+		},
 		"appearance": {
 			"aboutDesc": "Vershinii fi hayyama, qooduu, fi waan dogoggoraa nutti himuu.",
 			"language": "Afaan",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Xiqqeessi: {{label}}",
 			"increase": "Dabali: {{label}}"
+		},
+		"tools": {
+			"heading": "Meeshaalee",
+			"resetDefault": "Durtii irra deebi'i",
+			"source": {
+				"custom": "Karaa ofii",
+				"env": "Bakka bu'iinsa naannoo",
+				"managed": "Creelbox tiin kan bulfamu",
+				"system": "Sirna",
+				"unknown": "Hamma ammaatti hin mirkanoofne"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Sakatta jalqabaa gosa kanaa — kun suuta jedha. Yeroo baayʼee daqiiqaa tokko fudhata.",
 		"verifying": "{{binary}} qoratamaa jira…",
 		"warmup": "Buufannoowwan qopheessaa jira…",
-		"warmupFailedNoDiag": "Qindaa'inni hin milkoofne. Bal'ina argachuuf galmee qindaa'inaa bani."
+		"warmupFailedNoDiag": "Qindaa'inni hin milkoofne. Bal'ina argachuuf galmee qindaa'inaa bani.",
+		"warmupOpenSettings": "Qindaaʼinoota",
+		"warmupTryAgain": "Irra deebi'ii yaali"
 	},
 	"status": {
 		"audioKept": "Viidiyoon sagalee isaa wajjin kuufame — sagalee balleessuu hin danda'amne",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Piroofaayiliin kun duraanuu qindaa'ina keessaa jiru fayyadamaa jira",
 				"resetHint": "Qindaa'ina piroofaayilii keessaa jiru deebisi",
 				"save": "Piroofaayilii olkaa'i",
+				"saveDisabledHint": "Olkaa'uun dura dirreewwan mallatteeffaman sirreessi",
 				"setOverride": "Bakka bu'iinsa piroofaayilii qindeessi",
 				"setOverrideShort": "Bakka bu'iinsa qindeessi",
 				"useGlobalDefault": "Durtii waliigalaa fayyadami",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Hanga 128K",
 				"192": "Hanga 192K",
+				"256": "Hanga 256K",
 				"320": "Hanga 320K",
 				"best": "Qulqullina gaarii"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Buufata Saffisaa, URL Baay'ee fi tarree taphaatiif qindaa'ina irra deebi'anii fayyadamuu danda'an tokko.",
 			"dialogTitle": "Piroofaayilii buufataa",
 			"dialogTitleNamed": "Piroofaayilii gulaali — {{profileName}}",
+			"discard": {
+				"description": "Piroofaayilii kana irratti jijjiirama hin olkaa'amne qabda. Gulaaluu itti fufuu moo dhiisuu barbaadda?",
+				"discard": "Jijjiiramoota dhiisi",
+				"keepEditing": "Gulaaluu itti fufi",
+				"title": "Jijjiiramoota hin olkaa'amne dhiisuu?"
+			},
 			"error": {
 				"changeGlobalDestination": "Ga'umsa waliigalaa jijjiiruun hin danda'amne.",
 				"folderPicker": "Filannoo galee banuun hin danda'amne. Daandii harkaan galchi.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Biraawzara hin tarreeffamneef, akka Floorp, Helium yookaan Falkon, kan inni irratti ijaarame (Firefox yookaan Chromium) filadhuutii galee piroofaayilii isaa filadhu. Yoo galee hin argine, saanduqa galee keessatti daandii isaa barreessi.",
 				"profileHiddenLinux": "Galmeewwan piroofaayilii dhokatoo dha: isaan agarsiisuuf saanduqa galee keessatti Ctrl+H dhiibi.",
 				"profileLabel": "Galee piroofaayilii (dirqama miti)",
+				"profileLinuxSnapFlatpakHint": "Biraawuzaroota Snap yookiin Flatpak tiif, foldera piroofaayilii isaanii kan daangeffame fili (fakkeenyaaf ~/snap/chromium/common/chromium yookiin ~/.var/app/com.google.Chrome/config/google-chrome). Flatpak Creelbox keessatti, foldera filachuun hayyama isaas ni kenna.",
 				"profilePlaceholder": "Piroofaayilii durtii biraawzaraa",
 				"recommended": "Kan gorfamu",
 				"risk": "Balaa: cookies.txt seensa browser sanaa hunda qaba — dhuunfaa ta'ee eegi.",
+				"safariFullDiskAccess": "macOS irratti, kuukii Safari dubbisuun Qindaa'ina Sirnaa → Dhuunfaa fi Nageenya → Hayyama Diskii Guutuu keessatti Creelbox tiif Hayyama Diskii Guutuu kennuu barbaada.",
 				"signInStoppedWorking": "{{site}} seensa keetiin hojjechuu dhaabe",
 				"signInStoppedWorkingDetail": "Buufannoon {{site}} irraa amma osoo hin seenin hojjeta. <explore>Daawwannaa</explore> keessatti {{site}} tti irra deebi'ii seeni, Creelboxis itti fayyadama.",
 				"sourceBrowser": "Browser",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Buufataa hojii irraa fi dhiyoo",
 				"quickProfiles": "Piroofaayiloota ariifataa — jijjiirraa cuqaasa-1",
 				"ready": "YouTube & saayitiiwwan 2,000+ qophii dha",
+				"skipped_one": "{{count}} irra darbame",
+				"skipped_other": "{{count}} irra darbaman",
 				"smartDisabledHint": "Hanga liinkiiwwan hedduun saanduqa keessa jiranitti haalli garee banaa ta'ee tura.",
 				"subtitle": "Viidiyoo tokkicha, tarree taphachiisaa, yookaan URL hedduu maxxansi — Creelbox ofumaan walsimsiisa.",
 				"switchProfile": "Piroofaayilii jijjiiri",
@@ -2005,7 +2056,8 @@
 				"reset": "Durtii irra deebi'i",
 				"test": "Qormeessi",
 				"toggle": "Hotkey addunyaa bani",
-				"toggleDescriptionDetail": "Appii kamiyyuu keessatti hidhaa viidiyoo kooppii godhi, hotkey kana dhiibi: Creelbox piroofaayilii kee sochii irra jiru fayyadamuun tarree keessa galcha, foddaa jijjiiruun malee. Hidhaan viidiyoo tarree taphachiisaa keessa jiru viidiyoo sana buusa."
+				"toggleDescriptionDetail": "Appii kamiyyuu keessatti hidhaa viidiyoo kooppii godhi, hotkey kana dhiibi: Creelbox piroofaayilii kee sochii irra jiru fayyadamuun tarree keessa galcha, foddaa jijjiiruun malee. Hidhaan viidiyoo tarree taphachiisaa keessa jiru viidiyoo sana buusa.",
+				"waylandWaiting": "Wayland irratti dhiibbaa jalqabaa eegaa jira. Yoo qaxxaamurri hin hojjenne, qindaa'ina Qaxxaamura Kiiboordii deeskitooppii kee keessatti banii yookiin hidhi."
 			},
 			"interactiveDownload": "Buufata walnaqqee",
 			"interactiveDownloadAsks": "Buufata walnaqqee…",
@@ -2043,6 +2095,7 @@
 					"custom": "Ofiin qindi'i",
 					"off": "Dhaabbi"
 				},
+				"rangeError": "Lakkoofsa sekondii {{min}} fi {{max}} gidduu jiru galchi.",
 				"summary": "Eegumsa: {{requests}} qorannoo gidduutti, {{downloads}} miidiyaa jalqabuuf, {{subtitles}} axxiinni faayiloota dura.",
 				"tooltip": "Turtiiwwan kunneen buufata tokko tokko keessatti raawwatamu. Buufanni meeqa yeroo tokkotti akka deemu «Buufata yeroo tokkotti» jalatti adda qindeeffama.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "{{profileName}} gara iskiriinii URLtti qabsiisi",
 				"pinnedFull": "Iskiriiniin URL yeroo tokkotti {{count}} agarsiisa. Dabalata qabsiisiitii bakka duwwaa eegu.",
 				"previewOnUrl": "Iskiriinii URL irratti dursee ilaali",
-				"remove": "Haqi",
+				"removeNamed": "{{profileName}} haqi",
 				"reset": "Deebisi",
+				"resetNamed": "{{profileName}} deebisi",
 				"resetOrder": "Tartiiba deebisi",
 				"savesTo": "Kuufama gara",
 				"searchLabel": "Piroofaayiloota barbaadi",
