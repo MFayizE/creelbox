@@ -6,7 +6,6 @@ export const knownAccessibilityFaultSchema = z.object({rule: z.string().min(1), 
 export const knownAccessibilityFaultsFileSchema = z.object({entries: z.array(knownAccessibilityFaultSchema)})
 
 export type KnownAccessibilityFault = z.infer<typeof knownAccessibilityFaultSchema>
-export type KnownAccessibilityFaultsFile = z.infer<typeof knownAccessibilityFaultsFileSchema>
 
 export async function runAxeAudit(context: axe.ElementContext = document.body, options: RunOptions = {}): Promise<AxeResults> {
 	return axe.run(context, {

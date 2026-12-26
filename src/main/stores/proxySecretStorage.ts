@@ -26,7 +26,7 @@ const defaultCipher: ProxyCipher = {
 	decryptString: buf => safeStorage.decryptString(buf)
 }
 
-export function isEncryptedProxyUrl(value: string | undefined): boolean {
+function isEncryptedProxyUrl(value: string | undefined): boolean {
 	return typeof value === 'string' && value.startsWith(SAFE_PREFIX)
 }
 

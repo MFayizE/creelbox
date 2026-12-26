@@ -19,8 +19,8 @@ export interface DiskSpaceResult {
 const DEFAULT_MIN_FREE_BYTES = 200 * 1024 * 1024
 // Linux MSDOS_SUPER_MAGIC (shared by FAT12/FAT16/FAT32 via statfs `type`).
 const MSDOS_SUPER_MAGIC = 0x4d44
-export const FAT32_MAX_FILE_BYTES = 4 * 1024 * 1024 * 1024 - 1
-export const FAT32_LIMIT_WARNING = 'This drive cannot hold files larger than 4 GB.'
+const FAT32_MAX_FILE_BYTES = 4 * 1024 * 1024 * 1024 - 1
+const FAT32_LIMIT_WARNING = 'This drive cannot hold files larger than 4 GB.'
 
 async function statfsWalkUp(dir: string): Promise<{bavail: number; bsize: number; type?: number}> {
 	let current = dir

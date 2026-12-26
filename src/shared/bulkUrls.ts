@@ -32,7 +32,7 @@ export interface BulkUrlParseResult {
 const URL_RE = /https?:\/\/(?:[^\s,;|<>"'`]|'(?=[^\s,;|<>"'`)\]])|[,;](?!\s*['"]?https?:\/\/))+/gi
 const TRAILING_PUNCTUATION_CHARS = new Set([')', ']', '.', ',', ';', ':', "'"])
 const MAX_BULK_URL_INPUT_CHARS = 512 * 1024
-export const MAX_URL_LENGTH = 8192
+const MAX_URL_LENGTH = 8192
 const KNOWN_VIDEO_HOST_SUFFIXES = ['vimeo.com', 'twitch.tv', 'tiktok.com', 'instagram.com', 'x.com', 'twitter.com', 'reddit.com', 'soundcloud.com', 'dailymotion.com', 'bilibili.com', 'facebook.com'] as const
 const OBVIOUS_NON_MEDIA_FILE_EXTENSIONS = new Set([
 	'7z',

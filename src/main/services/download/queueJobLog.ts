@@ -15,10 +15,10 @@ import {sanitizeLogLine} from './progressParser.js'
 
 // Enough to carry the format choice, the destination and the failure that
 // followed, which is what a log is read for. Older lines fall off the front.
-export const QUEUE_LOG_MAX_LINES = 400
+const QUEUE_LOG_MAX_LINES = 400
 // A ceiling on the jobs held at once, so a long session cannot grow without
 // bound; the least recently written job goes first.
-export const QUEUE_LOG_MAX_JOBS = 40
+const QUEUE_LOG_MAX_JOBS = 40
 
 export class QueueJobLog {
 	// Insertion order is recency of write: re-recording a job moves it to the end.

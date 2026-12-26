@@ -5,7 +5,7 @@ const emptyObjectToUndefined = (value: unknown): unknown => (typeof value === 'o
 
 const WINDOWS_DRIVE_ABSOLUTE = /^[a-zA-Z]:[\\/]/
 
-export function isSafeLocalPath(value: string): boolean {
+function isSafeLocalPath(value: string): boolean {
 	if (value.includes('\0')) return false
 	if (value.trim().length === 0) return false
 	if (value.startsWith('\\\\') || value.startsWith('//')) return false

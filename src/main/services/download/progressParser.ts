@@ -86,7 +86,7 @@ const SIGNED_URL_PART = /[?&/](?:ip|sig|signature|lsig|pot)[=/]/i
 // What the line itself puts after the URL: `':`. The lookbehind keeps it linear.
 const TRAILING_PUNCTUATION = /(?<!['":,;)])['":,;)]+$/
 
-export function shortenUrls(line: string): string {
+function shortenUrls(line: string): string {
 	const keepsPageLinks = YT_DLP_LINE.test(line)
 	return line.replace(URL_TO_NEXT_SPACE, match => {
 		if (keepsPageLinks && !SIGNED_URL_PART.test(match)) return match

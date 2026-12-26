@@ -21,16 +21,16 @@ import type {LocalizedError, ProgressEvent, QueueItem} from '@shared/types.js'
 
 const logger = log.scope('queue')
 
-export const FAILURES_TO_HOLD = 3
-export const HOLD_BACKOFF_MS = [15_000, 30_000, 60_000] as const
+const FAILURES_TO_HOLD = 3
+const HOLD_BACKOFF_MS = [15_000, 30_000, 60_000] as const
 // Electron's main process gets no event when the connection returns.
-export const OFFLINE_CHECK_MS = 5_000
+const OFFLINE_CHECK_MS = 5_000
 
 // What Node reports when the system refuses to run a program at all.
 const SPAWN_REFUSED = /^spawn (?:.* )?[A-Z]+$/
 
 // Why a download's failure says the next one would fail too; null when it does not.
-export function startFailureReason(error: LocalizedError): QueueStartsHeldReason | null {
+function startFailureReason(error: LocalizedError): QueueStartsHeldReason | null {
 	if (error.kind === 'network' || error.kind === 'chunkTransferFailure') return 'connection'
 	return error.kind === 'unknown' && SPAWN_REFUSED.test(error.raw) ? 'tool' : null
 }

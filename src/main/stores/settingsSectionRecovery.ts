@@ -4,7 +4,7 @@ import type {ZodObject} from 'zod'
 import log from 'electron-log/main.js'
 
 const logger = log.scope('settings')
-export const CORRUPT_SETTINGS_BACKUP_FILE = 'settings.corrupt-backup.json'
+const CORRUPT_SETTINGS_BACKUP_FILE = 'settings.corrupt-backup.json'
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value)
