@@ -28,6 +28,19 @@ describe('IMP-002 dedicated Flatpak repository (M-001)', () => {
 		}
 	})
 
+	// The address written into the .flatpakref, the .flatpakrepo and the bundle.
+	// A bundle on a published release can never be corrected.
+	it('builds the Flatpak files with the address the repo is published at', () => {
+		const release = read('.github/workflows/release.yml')
+		const site = 'https://mfayize.github.io/creelbox-flatpak'
+		expect([...release.matchAll(/^\s*FLATPAK_REPO_URL: (\S+)$/gm)].map(match => match[1])).toEqual([site])
+		expect(release).toContain(`BASE="${site}"`)
+		for (const file of ['scripts/flatpak/publish-repo.sh', 'scripts/install.sh', 'dev-docs/flatpak-repo.md', 'dev-docs/release-pipeline.md']) {
+			expect(read(file), file).toContain(site)
+			expect(read(file), file).not.toContain('github.io/creelbox/flatpak')
+		}
+	})
+
 	it('points scripts/install.sh and flatpak-repo-health.yml at creelbox-flatpak', () => {
 		expect(read('scripts/install.sh')).toContain('https://mfayize.github.io/creelbox-flatpak/')
 		const healthPath = path.join(ROOT, '.github/workflows/flatpak-repo-health.yml')

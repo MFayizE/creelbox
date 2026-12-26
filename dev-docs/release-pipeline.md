@@ -54,7 +54,7 @@ which WinGet passes on every `winget install` and `winget upgrade`; `build/insta
 
 - [`MFayizE/scoop-bucket`](https://github.com/MFayizE/scoop-bucket) — single `bucket/creelbox.json` manifest, auto-bumped per release
 - [`MFayizE/homebrew-creelbox`](https://github.com/MFayizE/homebrew-creelbox) — single `Casks/creelbox.rb` cask with `on_arm`/`on_intel` stanzas, auto-bumped per release
-- This repo's GitHub Pages — Creelbox's Flatpak repo at https://mfayize.github.io/creelbox/flatpak/, replaced by every stable release (`publish-flatpak-repo`). See [`flatpak-repo.md`](flatpak-repo.md); never rotate its signing key casually — installed copies reject updates signed by another key.
+- [`MFayizE/creelbox-flatpak`](https://github.com/MFayizE/creelbox-flatpak) — Creelbox's Flatpak repo, served by GitHub Pages at https://mfayize.github.io/creelbox-flatpak/, replaced by every stable release (`publish-flatpak-repo`). See [`flatpak-repo.md`](flatpak-repo.md); never rotate its signing key casually — installed copies reject updates signed by another key.
 
 GitHub Releases ships: NSIS installer, portable `.exe`, arm64 DMG, x64 DMG, AppImage, tar.gz source, and a Flatpak bundle (stable bundles carry the Flatpak repo as their remote, so `flatpak update` works after installing one). No Snap. An AUR `creelbox-bin` package (repackaging the x64 tar.gz, auto-published like Scoop/Homebrew) is on the roadmap for Arch/Omarchy users, blocked until AUR reopens new-account registration (closed as of 2026-10).
 

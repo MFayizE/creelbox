@@ -14,7 +14,7 @@
 #
 #   --repo DIR          OSTree repo from flatpak-builder --repo (signed in place)
 #   --site DIR          output: static files to host at URL
-#   --url URL           where the site is served, e.g. https://mfayize.github.io/creelbox/flatpak
+#   --url URL           where the site is served, e.g. https://mfayize.github.io/creelbox-flatpak
 #   --gpg-key ID        key that signs commits and the repo summary
 #   --gpg-homedir DIR   GnuPG home holding that key (default: gpg's own)
 #   --bundle FILE       also write a single-file bundle
