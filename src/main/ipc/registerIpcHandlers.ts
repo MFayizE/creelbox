@@ -75,9 +75,10 @@ let activeProbeBridge: ProbeEventBridge | null = null
 export function registerIpcHandlers(deps: IpcDependencies): void {
 	const {mainWindow, downloadService, probeService, settingsStore, queueService, binaryManager, tokenService, languageRef, clipboardWatcher, hotkeyService, playlistManifestStore, exploreView, launchGate, probeSlots, suspectSignIns, intakeService, refreshAppMenu, warmupObserver} = deps
 
-	setTrustedIpcSender(mainWindow.webContents)
-	mainWindow.once?.('closed', () => clearTrustedIpcSender(mainWindow.webContents))
-	const mainSessionProxy = applyMainWindowProxy(session.defaultSession, mainWindow.webContents, () => settingsStore.getSync().common.proxyUrl)
+	const mainWebContents = mainWindow.webContents
+	setTrustedIpcSender(mainWebContents)
+	mainWindow.once?.('closed', () => clearTrustedIpcSender(mainWebContents))
+	const mainSessionProxy = applyMainWindowProxy(session.defaultSession, mainWebContents, () => settingsStore.getSync().common.proxyUrl)
 	// Load the full ClearURLs catalog lazily in main (matching App.tsx) so main/renderer clean identically.
 	setTimeout(() => void ensureCleanUrlReady(), 1200).unref()
 

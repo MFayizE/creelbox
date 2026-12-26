@@ -782,5 +782,29 @@ describe('registerIpcHandlers', () => {
 			const cleared = (await updateHandler(null, {common: {binaryOverrides: {ytDlp: undefined}}})) as {ok: boolean}
 			expect(cleared.ok).toBe(true)
 		})
+
+		it('clears the trusted IPC sender on window closed without reading webContents from a destroyed BrowserWindow', () => {
+			const deps = makeDeps()
+			const capturedWebContents = deps._raw.mainWindow.webContents
+			let destroyed = false
+			let onClosed: (() => void) | undefined
+			const windowWithDestroyedGetter = {
+				...deps._raw.mainWindow,
+				once: vi.fn((event: string, listener: () => void) => {
+					if (event === 'closed') onClosed = listener
+				})
+			}
+			Object.defineProperty(windowWithDestroyedGetter, 'webContents', {
+				get() {
+					if (destroyed) throw new TypeError('Object has been destroyed')
+					return capturedWebContents
+				}
+			})
+
+			registerIpcHandlers({...deps, mainWindow: windowWithDestroyedGetter as never})
+			destroyed = true
+			expect(onClosed).toBeTypeOf('function')
+			expect(() => onClosed?.()).not.toThrow()
+		})
 	})
 })
