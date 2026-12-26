@@ -8,6 +8,17 @@ Unreleased changes are not written here. Each pull request adds a fragment to [`
 
 Creelbox has not had a release yet; the first section will appear above this line when it does. The project began as a fork of a GPLv3 codebase whose own release history stays with it — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) for the attribution that licence requires.
 
+## 1.0.2
+
+## Fixes
+
+- On Android, downloads and link checks work again on Instagram, Facebook, TikTok, X and other sites. In 1.0.1 they failed right away on every site except YouTube.
+- On Android, a link that you share to Creelbox while it is closed no longer fails its first check.
+- On Android, videos on X, TED and other sites that offer picture and sound separately download again instead of being refused, and Pinterest and Bluesky videos come in their full size.
+- On Android, videos that a site sends in pieces are saved as real MP4 files that players and galleries can open.
+- On Android, "Audio only" gives you a sound file also where the site has the sound only inside the video, and the sound of long recordings no longer stops after a few seconds.
+- On Android, YouTube videos that also have dubbed sound are saved in their original language.
+
 ## 1.0.1
 
 ## Highlights
