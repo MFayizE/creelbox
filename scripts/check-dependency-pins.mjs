@@ -19,6 +19,7 @@ const PROTOCOL_PREFIXES = ['workspace:', 'file:', 'link:', 'portal:', 'git+', 'g
 const EXACT_SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
 
 const offenders = []
+const overrideMismatches = []
 
 // "npm:@scope/name@1.2.3" — the version follows the last "@" (a scoped name
 // has its own leading "@"). An alias is a registry fetch, so it pins like one.
@@ -35,6 +36,7 @@ function isPinned(range) {
 for (const pkgPath of PKG_PATHS) {
 	const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
 	const catalog = pkg.catalog ?? {}
+	const overrides = pkg.overrides ?? {}
 
 	for (const [name, range] of Object.entries(catalog)) {
 		if (typeof range !== 'string' || !isPinned(range)) offenders.push({pkgPath, section: 'catalog', name, range})
@@ -45,6 +47,9 @@ for (const pkgPath of PKG_PATHS) {
 		if (!deps) continue
 		for (const [name, range] of Object.entries(deps)) {
 			if (typeof range !== 'string') continue
+			if (Object.hasOwn(overrides, name) && typeof overrides[name] === 'string' && overrides[name] !== range) {
+				overrideMismatches.push({pkgPath, section, name, range, override: overrides[name]})
+			}
 			if (isPinned(range)) continue
 			if (range === 'catalog:' && Object.hasOwn(catalog, name)) continue
 			offenders.push({pkgPath, section, name, range})
@@ -52,14 +57,22 @@ for (const pkgPath of PKG_PATHS) {
 	}
 }
 
-if (offenders.length === 0) {
+if (offenders.length === 0 && overrideMismatches.length === 0) {
 	console.log(`[check:pins] OK — all dependencies exact-pinned`)
 	process.exit(0)
 }
 
-console.error(`[check:pins] FAIL — ${offenders.length} dependency/ies use ranges:`)
-for (const {pkgPath, section, name, range} of offenders) {
-	console.error(`  ${pkgPath}\t${section}\t${name}\t${range}`)
+if (offenders.length > 0) {
+	console.error(`[check:pins] FAIL — ${offenders.length} dependency/ies use ranges:`)
+	for (const {pkgPath, section, name, range} of offenders) {
+		console.error(`  ${pkgPath}\t${section}\t${name}\t${range}`)
+	}
+	console.error(`\nReplace with exact versions (look up resolved version in bun.lock).` + `\nSupply-chain posture requires exact pins — see bunfig.toml.`)
 }
-console.error(`\nReplace with exact versions (look up resolved version in bun.lock).` + `\nSupply-chain posture requires exact pins — see bunfig.toml.`)
+if (overrideMismatches.length > 0) {
+	console.error(`[check:pins] FAIL — ${overrideMismatches.length} direct pin(s) disagree with override:`)
+	for (const {pkgPath, section, name, range, override} of overrideMismatches) {
+		console.error(`  ${pkgPath}\t${section}\t${name}\tpin=${range}\toverride=${override}`)
+	}
+}
 process.exit(1)

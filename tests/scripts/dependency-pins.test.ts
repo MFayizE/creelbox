@@ -55,4 +55,12 @@ describe('check:pins', () => {
 		expect(result.status).toBe(1)
 		expect(result.output).toContain('apps/android/package.json\tdependencies\t@capacitor/core')
 	})
+
+	it('rejects a direct dependency pin that disagrees with its override (M-168)', async () => {
+		const result = await runPins({devDependencies: {'js-yaml': '4.3.3'}, overrides: {'js-yaml': '4.3.2'}})
+
+		expect(result.status).toBe(1)
+		expect(result.output).toContain('js-yaml')
+		expect(result.output).toContain('override')
+	})
 })
