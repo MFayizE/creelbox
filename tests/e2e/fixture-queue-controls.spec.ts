@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import {expect, test} from '@playwright/test'
 import {FIXTURE_PLAYLIST_VIDEO_IDS} from './fixtureHarness.js'
 import {withFixtureProductApp} from './fixtureProductE2E.js'
@@ -74,8 +75,21 @@ test('Electron quit while downloading keeps the whole queue and continues it on 
 		await expect(rows).toHaveCount(FIXTURE_PLAYLIST_VIDEO_IDS.length, {timeout: 60_000})
 		// The held first video keeps one row running while the others wait.
 		await expect(page.locator('[data-testid^="queue-manager-row-"][data-status="running"]')).toHaveCount(1, {timeout: 60_000})
-		// Ensure the first media GET has started so partial bytes exist on disk before quitting.
+		// Ensure the first media GET has written real partial bytes to tempDir before quitting.
 		await expect.poll(() => fixtureServer.telemetry().requests.some(req => req.kind === 'media' && req.videoId === FIRST_VIDEO_ID && req.method === 'GET'), {timeout: 30_000}).toBe(true)
+		await expect
+			.poll(
+				async () => {
+					const snap = await page.evaluate(() => window.appApi.queue.cmd.getSnapshot())
+					if (!snap.ok) return false
+					const running = snap.data.items.find(item => item.status === 'running')
+					const tempDir = running?.resumeContext?.tempDir
+					if (!tempDir || !fs.existsSync(tempDir)) return false
+					return files.listRecursive(tempDir).some(filePath => fs.statSync(filePath).size > 0)
+				},
+				{timeout: 30_000}
+			)
+			.toBe(true)
 
 		// Quit mid-download (app.quit, as Cmd+Q does), confirming the quit dialog.
 		const requestsBeforeRelaunch = fixtureServer.telemetry().requests.length
