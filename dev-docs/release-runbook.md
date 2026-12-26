@@ -151,6 +151,9 @@ Download the pre-release artifacts from GitHub Releases to test them. Afterwards
 
 A version number is never reused (`OD-004` default `(a)`): never delete or move a published tag.
 
+- **Named Android release owner (`OA-08` / `OA-16`):** `@MFayizE`
+- **Immutable releases verified (`OA-01`):** enabled on `2026-12-26` (`MFayizE/creelbox`)
+
 1. **Failed draft job (not yet published):** Fix the transient issue and re-run the failed job in GitHub Actions (`gh run rerun <id> --failed`). `prepare-release` removes stale draft assets before uploading new ones, and `scripts/assert-draft-release.sh` refuses to upload if the release is already public.
 2. **Code defect found after tagging/publishing:** Fix forward on `main`, bump `package.json` to the next version number, assemble changelog fragments, and cut a fresh tag with `bun run release:stable`.
 3. **Withdraw a bad published release per channel:**
