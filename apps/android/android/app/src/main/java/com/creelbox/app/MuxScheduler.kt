@@ -77,6 +77,17 @@ internal object MuxScheduler {
     }
 
     /**
+     * Whether a file was read to its end. Android's readers stop without a word at bytes they do not know.
+     * Every track that was written has to reach about [durationS]. Where nobody knows that (0), at least half
+     * of the file has to be samples: containers of small files are wasteful, but not that much.
+     */
+    fun isWhole(durationS: Double, endsUs: LongArray, sampleBytes: Long, fileBytes: Long): Boolean {
+        if (durationS <= 0.0) return sampleBytes * 2 >= fileBytes
+        val shortest = durationS - maxOf(5.0, durationS / 10)
+        return endsUs.all { it / 1_000_000.0 >= shortest }
+    }
+
+    /**
      * Builds from [first]. If that fails, [alternative] may give one other input, which is tried once.
      * When both fail, the first failure is the one that is thrown.
      */

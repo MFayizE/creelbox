@@ -10,6 +10,7 @@ import functools
 import itertools
 import json
 import mimetypes
+import mmap
 import os
 import re
 import shutil
@@ -807,6 +808,73 @@ def _name_files(info: dict[str, Any], media_ext: str, subtitles: list[dict[str, 
     return stem + media_ext, [{"filePath": sub["filePath"], "filename": stem + sub["suffix"], "mimeType": sub["mimeType"]} for sub in subtitles]
 
 
+def _is_transport_stream(path: str) -> bool:
+    """MPEG-TS, whatever the file is called: packets of 188 bytes that all start with the same byte."""
+    with open(path, "rb") as media:
+        head = media.read(3 * 188)
+    return len(head) == 3 * 188 and all(head[at] == 0x47 for at in (0, 188, 376))
+
+
+def _repack(path: str, audio_only: bool, fmt: dict[str, Any], info: dict[str, Any]) -> dict[str, Any] | None:
+    """What the phone has to make of a file, or None when it is fine as it is.
+
+    yt-dlp leaves it to FFmpeg to turn the pieces of a stream into a real MP4, and to take the sound out of a video.
+    """
+    ext = os.path.splitext(path)[1].lower()
+    in_pieces = _is_hls(fmt) or _is_transport_stream(path)
+    if audio_only:
+        wanted = ext in (".mp4", ".m4v", ".ts") or (ext in (".m4a", ".aac") and in_pieces)
+    else:
+        wanted = ext in (".mp4", ".m4v", ".ts") and in_pieces
+    if not wanted:
+        return None
+    duration = info.get("duration")
+    return {
+        "video": not audio_only,
+        "audio": audio_only or fmt.get("acodec") != "none",
+        "filename": _name_files(info, ".m4a" if audio_only else ".mp4", [])[0],
+        "mimeType": "audio/mp4" if audio_only else "video/mp4",
+        "duration": float(duration) if isinstance(duration, (int, float)) else 0.0,
+    }
+
+
+def _sound_without_notes(data: mmap.mmap) -> list[tuple[int, int]] | None:
+    """Where the frames of bare AAC are, or None when this is something else, or has no notes in it."""
+    ranges: list[tuple[int, int]] = []
+    at, notes = 0, 0
+    while at < len(data):
+        head = data[at : at + 10]
+        if head[:3] == b"ID3" and len(head) == 10:
+            at += 10 + (head[6] << 21 | head[7] << 14 | head[8] << 7 | head[9])
+            notes += 1
+            continue
+        size = (head[3] & 3) << 11 | head[4] << 3 | head[5] >> 5 if len(head) >= 7 and head[0] == 0xFF and head[1] & 0xF6 == 0xF0 else 0
+        if size < 7:
+            return None
+        end = min(at + size, len(data))
+        if ranges and ranges[-1][1] == at:
+            ranges[-1] = (ranges[-1][0], end)
+        else:
+            ranges.append((at, end))
+        at = end
+    return ranges if ranges and notes else None
+
+
+def _drop_notes_in_sound(path: str) -> None:
+    """The sound of some streams is bare AAC with ID3 notes between its frames. Android stops reading at the first."""
+    if os.path.getsize(path) == 0:
+        return
+    clean = f"{path}.clean"
+    with open(path, "rb") as media, mmap.mmap(media.fileno(), 0, access=mmap.ACCESS_READ) as data:
+        ranges = _sound_without_notes(data)
+        if ranges is None:
+            return
+        with open(clean, "wb") as out:
+            for start, end in ranges:
+                out.write(data[start:end])
+    os.replace(clean, path)
+
+
 def _track_id(fmt: dict[str, Any]) -> list[Any]:
     """Tells one file on the server from another."""
     return [str(fmt["format_id"]), fmt.get("ext"), fmt.get("vcodec"), fmt.get("acodec"), fmt.get("filesize")]
@@ -1173,6 +1241,8 @@ def download(
             fetch({"format": str(a_fmt["format_id"]), "outtmpl": a_target, "progress_hooks": [make_hook(78.0, 0.18, a_expected)]}, a_fmt)
             if stopped():
                 return json.dumps({"ok": False, "code": "cancelled", "message": "Download cancelled"})
+            if _is_hls(a_fmt):
+                _drop_notes_in_sound(a_target)
 
             emit({"status": "saving", "percent": 98.0, "speedBps": 0}, force=True)
 
@@ -1261,7 +1331,11 @@ def download(
             subs, subs_failed = fetch_subtitles()
             # A playlist is read as a whole, but the saved file is the last video of it.
             named = known or final_path["info"] or info
-            filename, sub_files = _name_files(named if isinstance(named, dict) else {}, os.path.splitext(resolved)[1], subs)
+            named = named if isinstance(named, dict) else {}
+            filename, sub_files = _name_files(named, os.path.splitext(resolved)[1], subs)
+            repack = _repack(resolved, audio_only, final_path["info"] or {}, named)
+            if repack is not None and audio_only:
+                _drop_notes_in_sound(resolved)
             mime_type = mimetypes.guess_type(filename)[0] or ("audio/mp4" if audio_only else "video/mp4")
             size_bytes = os.path.getsize(resolved)
             raw_title = str((info.get("title") if isinstance(info, dict) else None) or "Creelbox Video")
@@ -1277,6 +1351,7 @@ def download(
                     "thumbnail": thumb_url,
                     "mimeType": mime_type,
                     "fileSize": size_bytes,
+                    "repack": repack,
                     "subtitleFiles": sub_files,
                     "subtitlesFailed": subs_failed,
                 }
