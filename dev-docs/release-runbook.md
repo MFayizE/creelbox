@@ -121,11 +121,11 @@ bash scripts/release.sh stable --verify-only
 
 The tag workflow also runs its own `quality-gate` job (`bun run check`) before creating the draft release or building artifacts, so a manually pushed tag cannot publish from a commit that fails the full local gate.
 
-Release graph summary: `release.yml` runs `verify-version` -> `quality-gate` -> `prepare-release` -> mac/linux builds -> `publish-release`; Flatpak builds after the mac/linux build and uploads separately; Scoop/Homebrew publish after `publish-release`; Winget runs from `release_to_winget.yml` when the release is un-drafted. Windows artifacts are still produced by `installer-smoke.yml` and `publish-release` waits for them before checksums and publish. The `startup-gate` job runs startup verification on all 3 platforms on every tag, alongside the builds; `publish-release` needs it, so a red gate leaves the release a draft. Fix forward and re-run the failed job, or cut a new tag.
+Release graph summary: `release.yml` runs `verify-version` -> `quality-gate` -> `prepare-release` -> `build-windows` (calling reusable `installer-smoke.yml`), mac/linux builds -> `publish-release`; Flatpak builds after the mac/linux build and uploads via `flatpak.yml`; Scoop and Homebrew publish via `scripts/publish-channel.ts` after `publish-release`; Winget runs from `release_to_winget.yml` when the release is un-drafted. The `startup-gate` job runs startup verification on all 3 platforms on every tag, alongside the builds; `publish-release` needs it, so a red gate leaves the release a draft. Fix forward and re-run the failed job, or cut a new tag.
 
 ## Optional: a beta, only when the maintainer asks for one
 
-Cut a beta only on an explicit request for one; no release plan or rollout depends on it. A `-beta.N` tag publishes a GitHub pre-release that skips Scoop, Homebrew, Winget and the Flatpak repo and never auto-updates installed copies ([`release-pipeline.md`](release-pipeline.md#pre-release-flow-test-pipeline-wo-auto-updating-users)).
+Cut a beta only on an explicit request for one; no release plan or rollout depends on it. A `-beta.N` tag publishes a GitHub pre-release that skips package-manager channels (Scoop, Homebrew, Winget, and the Flatpak repo) and never auto-updates installed copies ([`release-pipeline.md`](release-pipeline.md#pre-release-flow-test-pipeline-wo-auto-updating-users)).
 
 Land the translation sync first ([step 0](#0-translation-sync)): `release:beta` runs `check:i18n:complete` on the commit it tags, as a stable release does, and refuses an untranslated one.
 
@@ -143,7 +143,7 @@ bun run release:beta
 
 Do not add a `## 0.3.2-beta.1` section to `CHANGELOG.md`: the stable release assembles the same fragments into `## 0.3.2`, so the changelog would list every entry twice. Without a section, the beta's release notes fall back to the PR titles, with a `::warning::` in the workflow log.
 
-The beta pushes `main` and its tag together, atomically. If the push is rejected (main moved), the script deletes the local tag again: `git pull --rebase origin main` and run `release:beta` again.
+`release:beta` pushes only the annotated tag after `check:i18n:complete` and version checks pass (`main` is pushed beforehand). If pushing the tag is rejected, delete the local tag, verify `HEAD` is on `origin/main`, and run `release:beta` again.
 
 Download the pre-release artifacts from GitHub Releases to test them. Afterwards, the stable release is the normal path above (`0.3.2-beta.1` -> `0.3.2`); do not leave `main` on a new pre-release version.
 

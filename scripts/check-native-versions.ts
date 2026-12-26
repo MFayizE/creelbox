@@ -36,6 +36,16 @@ export function parseGradleProperty(gradleText: string, propertyName: string): s
 	return null
 }
 
+export function parseChaquopyVersion(gradleText: string): string | null {
+	const match = /classpath\s+['"]com\.chaquo\.python:gradle:([^'"]+)['"]/.exec(gradleText)
+	return match?.[1] ?? null
+}
+
+export function parseQuickJsVersion(scriptText: string): string | null {
+	const match = /const\s+QUICKJS_VERSION\s*=\s*['"]([^'"]+)['"]/.exec(scriptText)
+	return match?.[1] ?? null
+}
+
 export function summarizeNativePins(input: NativePinInput): NativePin[] {
 	return [
 		{name: 'electron', version: input.electron},
@@ -55,7 +65,8 @@ function main(): number {
 	const nodeVersion = readFileSync(path.join(root, '.node-version'), 'utf8').trim()
 	const androidGradle = readFileSync(path.join(root, 'apps/android/android/app/build.gradle'), 'utf8')
 	const rootGradle = readFileSync(path.join(root, 'apps/android/android/build.gradle'), 'utf8')
-	const pins = summarizeNativePins({electron: pkg.devDependencies.electron, node: nodeVersion, ytDlpDesktop: YT_DLP_PIN.version, ytDlpAndroid: parsePythonRequirement(androidGradle, 'yt-dlp'), quickJs: parseGradleProperty(androidGradle, 'quickjsVersion'), chaquopy: parseGradleProperty(rootGradle, 'chaquopyVersion')})
+	const fetchQuickJs = readFileSync(path.join(root, 'apps/android/scripts/fetch-quickjs.ts'), 'utf8')
+	const pins = summarizeNativePins({electron: pkg.devDependencies.electron, node: nodeVersion, ytDlpDesktop: YT_DLP_PIN.version, ytDlpAndroid: parsePythonRequirement(androidGradle, 'yt-dlp'), quickJs: parseQuickJsVersion(fetchQuickJs), chaquopy: parseChaquopyVersion(rootGradle)})
 	for (const pin of pins) console.log(`${pin.name}: ${pin.version}`)
 	return 0
 }

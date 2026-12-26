@@ -125,7 +125,6 @@ Desktop assumptions measured in the renderer, each needing a touch & TalkBack an
 3. Active Explore tab web history (`canGoBack`)
 4. Non-root tab (returns to the `Pull` tab)
 5. Minimize app (`CapApp.minimizeApp()`)
-Android 14+ predictive back). It dismisses whatever is on top, in exact order:
 
 ```
 confirm dialog → notification shade → bottom sheet → settings sub-page → settings root

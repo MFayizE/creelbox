@@ -77,6 +77,7 @@
 		"knip:test-only": "node scripts/find-test-only-exports.mjs",
 		"check:loc": "node scripts/check-ts-max-loc.mjs",
 		"check:selection-parity": "bun scripts/check-selection-parity.ts",
+		"check:shared-boundary": "bun scripts/check-shared-boundary.ts",
 		"check:pins": "node scripts/check-dependency-pins.mjs",
 		"check:filename-parity": "bun scripts/check-filename-parity.ts",
 		"check:changelog": "bun scripts/changelog.ts check",

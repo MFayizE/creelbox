@@ -86,7 +86,8 @@ import {reportDownloadSmokeConfigError, runDownloadSmokeMode} from '@main/downlo
 import {readRuntimeSmokeEnabled, runRuntimeSmokeMode, exitWithCode} from '@main/runtimeSmoke.js'
 import {createQuitGate} from '@main/quitGate.js'
 import {decideRendererCrashAction, revealMainWindow} from '@main/windowLifecycle.js'
-import {applyNativeThemeSource, resolveMainWindowBackgroundColor, watchSystemThemeBackground} from '@main/windowPresentation.js'
+import {applyNativeThemeSource, buildMainWindowOptions, watchSystemThemeBackground} from '@main/windowPresentation.js'
+import type {MainWindowPresentationOptions} from '@main/windowPresentation.js'
 import {restrictMainWindowPermissions} from '@main/mainWindowPermissions.js'
 import {registerPreloadDiagnostics, resolveMainWindowPreloadPath} from '@main/preloadDiagnostics.js'
 import {registerResponsivenessDiagnostics} from '@main/windowResponsiveness.js'
@@ -232,7 +233,7 @@ const linkInbox = hasSingleInstanceLock
 
 const HEARTBEAT_CHECK_INTERVAL_MS = 60 * 60 * 1000
 
-function createMainWindow(backgroundColor: string, systemLanguage: SupportedLang): BrowserWindow {
+function createMainWindow(presentation: MainWindowPresentationOptions, systemLanguage: SupportedLang): BrowserWindow {
 	const winState = windowStateKeeper({defaultWidth: WINDOW_DEFAULT_WIDTH, defaultHeight: WINDOW_DEFAULT_HEIGHT})
 	const preloadPath = resolveMainWindowPreloadPath(import.meta.dirname)
 
@@ -262,7 +263,7 @@ function createMainWindow(backgroundColor: string, systemLanguage: SupportedLang
 		frame: false,
 		titleBarStyle: 'hidden',
 		autoHideMenuBar: true,
-		backgroundColor,
+		...presentation,
 		show: !headless,
 		webPreferences: mainWindowWebPreferences({preloadPath, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage)]})
 	})
@@ -466,7 +467,7 @@ if (hasSingleInstanceLock) {
 			// Before the window exists, so the first paint and the Explore view agree with the saved theme.
 			applyNativeThemeSource(nativeTheme, initialSettings.common.uiTheme)
 			restrictMainWindowPermissions(session.defaultSession)
-			const mainWindow = createMainWindow(resolveMainWindowBackgroundColor(initialSettings.common.uiTheme, nativeTheme.shouldUseDarkColors), systemLanguage)
+			const mainWindow = createMainWindow(buildMainWindowOptions(initialSettings.common.uiTheme, nativeTheme.shouldUseDarkColors), systemLanguage)
 
 			// Linux resolves the desktop colour scheme through xdg-desktop-portal over
 			// D-Bus, which is activated on demand, so a cold start can create the window
