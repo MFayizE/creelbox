@@ -808,8 +808,7 @@ jobs:
       contents: read
     environment: release-signing
     container:
-      # TODO(IMP-060 / M-158 / OA-15): pin by @sha256: digest from ghcr.io when online.
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08@sha256:e952c544b365d7233ff81ad24980d90683464c72db220b176534933190eeb936
       options: --privileged
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

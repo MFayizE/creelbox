@@ -108,6 +108,14 @@ describe('IMP-061 unified release graph and repeatable channels', () => {
 		expect(flatpakYml).toContain('flatpak-builder')
 	})
 
+	it('M-158: pins the Flatpak build container image by @sha256: digest in release.yml and flatpak.yml', () => {
+		const buildFlatpak = jobSection(RELEASE_YML, 'build-flatpak')
+		expect(buildFlatpak).toMatch(/image:\s*ghcr\.io\/flathub-infra\/flatpak-github-actions:freedesktop-24\.08@sha256:[0-9a-f]{64}/)
+		expect(buildFlatpak).not.toContain('TODO(IMP-060 / M-158 / OA-15)')
+		const flatpakYml = readFileSync(FLATPAK_YML_PATH, 'utf8')
+		expect(flatpakYml).toMatch(/image:\s*ghcr\.io\/flathub-infra\/flatpak-github-actions:freedesktop-24\.08@sha256:[0-9a-f]{64}/)
+	})
+
 	it('M-318 & M-321: release.sh checks required status checks for beta too and pushes only the tag', () => {
 		expect(RELEASE_SH).not.toMatch(/PUSH=\(git push --atomic origin "HEAD:refs\/heads\/\$BRANCH" "refs\/tags\/\$TAG"\)/)
 		const checksIdx = RELEASE_SH.indexOf('release-gate.ts" checks --commit "$TARGET"')
