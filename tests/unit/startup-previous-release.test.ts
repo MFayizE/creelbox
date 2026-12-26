@@ -38,6 +38,16 @@ describe('publishedTags', () => {
 	})
 })
 
+describe('how a packaged build is started', () => {
+	// Packaged builds since 1.0.1 have Node's inspector off, which Playwright's Electron launch waits for.
+	it('goes through Chromium, for this build and for the previous release', () => {
+		const dir = path.resolve('scripts/startup')
+		const sources = fs.readdirSync(dir).map(name => ({name, text: fs.readFileSync(path.join(dir, name), 'utf8')}))
+		expect(sources.filter(({text}) => /_electron as|electron\.launch\(\{/.test(text)).map(({name}) => name)).toEqual([])
+		expect(sources.filter(({text}) => text.includes('await launchPackagedOverCdp(')).map(({name}) => name)).toEqual(['fetchPreviousRelease.ts', 'runJourney.ts'])
+	})
+})
+
 describe('assetNameFor', () => {
 	it('uses the portable form per platform so no installer is required', () => {
 		expect(assetNameFor('linux', 'x64')).toMatch(/AppImage$/)
