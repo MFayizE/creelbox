@@ -56,7 +56,7 @@ export function StatusStrip({className}: {className?: string}): ReactNode {
 				<Popover open={menuOpen} onOpenChange={setMenuOpen}>
 					<PopoverTrigger
 						render={
-							<Button type="button" variant="ghost" size="sm" className="h-auto max-w-44 truncate px-1.5 py-0.5 text-xs font-normal sm:max-w-none" aria-label={t('queue.statusStrip.switchProfile', {name: profileName})} data-testid="console-status-profile">
+							<Button type="button" variant="ghost" size="sm" className="h-auto max-w-44 truncate px-1.5 py-0.5 text-xs font-normal text-foreground sm:max-w-none" title={t('queue.statusStrip.switchProfile', {name: profileName})} data-testid="console-status-profile">
 								{t('queue.statusStrip.profile', {name: profileName})}
 							</Button>
 						}

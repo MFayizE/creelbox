@@ -326,12 +326,11 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 													type="button"
 													variant="ghost"
 													className="inline-flex items-center gap-2 rounded-deck-control border border-border-strong bg-card px-[11px] py-[7px] text-deck-action font-bold transition-colors hover:border-primary"
-													aria-label={t('wizard.url.profile.switchAria', {profileName})}
+													aria-label={`${t('wizard.url.profile.switchAria', {profileName})} ${profileSpecLabel(activeProfile, t)}`.trim()}
 													data-testid="profiles-active-profile-trigger"
 												>
 													<ActiveProfileIcon profile={activeProfile} />
-													<span className="max-w-44 shrink-0 truncate">{profileName}</span>
-													<span className="hidden shrink-0 text-deck-micro font-medium text-subtle-foreground @xl:inline">{profileSpecLabel(activeProfile, t)}</span>
+													<span className="max-w-44 shrink-0 truncate">{profileName}</span> <span className="hidden shrink-0 text-deck-micro font-medium text-subtle-foreground @xl:inline">{profileSpecLabel(activeProfile, t)}</span>
 													<ChevronDown aria-hidden className="size-3.5 text-subtle-foreground" />
 												</Button>
 											}

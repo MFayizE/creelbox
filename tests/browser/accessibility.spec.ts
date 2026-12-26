@@ -27,13 +27,23 @@ test.describe('rendered accessibility (axe-core, M-140)', () => {
 				await page.goto(`/?${query.toString()}`)
 				await page.waitForLoadState('domcontentloaded')
 				await expect(page.getByTestId('app-root')).toBeVisible({timeout: 15_000})
+				// Wait for theme-switch and mount transitions (e.g. Button transition-all) to settle
+				// so axe-core measures final rendered colors rather than t=0 transition frames.
+				await page.evaluate(async () => {
+					await Promise.all(
+						document
+							.getAnimations()
+							.filter(animation => animation.effect?.getTiming().iterations !== Infinity)
+							.map(animation => animation.finished.catch(() => undefined))
+					)
+				})
 				await page.addScriptTag({content: axeSource})
 				const results = await page.evaluate(async () => {
-					const win = window as unknown as {axe: {run: (ctx: Element) => Promise<{violations: Array<{id: string; impact?: string | null; help: string; nodes: unknown[]}>}>}}
+					const win = window as unknown as {axe: {run: (ctx: Element) => Promise<{violations: Array<{id: string; impact?: string | null; help: string; nodes: Array<{target: string[]; html: string; failureSummary?: string}>}>}>}}
 					return win.axe.run(document.body)
 				})
 				const unexpected = unexpectedAxeViolations(results.violations as never, known, {scenario, theme})
-				expect(unexpected.map(v => `${v.id}: ${v.help} (${v.nodes.length} nodes)`)).toEqual([])
+				expect(unexpected.map(v => `${v.id}: ${v.help} (${v.nodes.length} nodes: ${v.nodes.map(n => `${n.target.join(' ')} | ${n.failureSummary ?? ''}`).join('; ')})`)).toEqual([])
 			})
 		}
 	}

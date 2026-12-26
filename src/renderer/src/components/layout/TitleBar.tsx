@@ -39,7 +39,7 @@ export function TitleBar(): ReactNode {
 	if (android) return null
 
 	return (
-		<div className={cn('chrome-glass flex h-9 shrink-0 select-none items-center border-b border-border', isMac ? 'ps-0 pe-2' : 'ps-4 pe-0')} style={drag} data-testid="title-bar">
+		<header className={cn('chrome-glass flex h-9 shrink-0 select-none items-center border-b border-border', isMac ? 'ps-0 pe-2' : 'ps-4 pe-0')} style={drag} data-testid="title-bar">
 			{isMac && <div aria-hidden="true" className="w-20 shrink-0" data-testid="native-window-controls-spacer" />}
 
 			<span className={cn('flex-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground tracking-wide', isMac ? 'justify-center' : 'ps-1 text-start')}>
@@ -48,6 +48,6 @@ export function TitleBar(): ReactNode {
 			</span>
 
 			{!isMac && <WinLinuxControls isMaximized={isMaximized} />}
-		</div>
+		</header>
 	)
 }

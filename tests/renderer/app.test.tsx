@@ -11,7 +11,7 @@ import {BUILTIN_DOWNLOAD_PROFILES} from '@shared/downloadProfiles.js'
 const mockAppApi = buildMockAppApi()
 
 async function openProfileMenu(): Promise<void> {
-	const profileMenuTrigger = await screen.findByRole('button', {name: 'Switch download profile: Balanced 720p'})
+	const profileMenuTrigger = await screen.findByRole('button', {name: /Switch download profile: Balanced 720p/})
 	fireEvent.click(profileMenuTrigger)
 	expect(await screen.findByTestId('profiles-profile-menu')).toBeInTheDocument()
 }
@@ -144,7 +144,7 @@ describe('App renderer', () => {
 		expect(screen.getByRole('button', {name: 'Edit active profile'})).toBeInTheDocument()
 		// Read-only: the profile editor changes where it saves.
 		expect(screen.queryByRole('button', {name: 'Change global destination'})).not.toBeInTheDocument()
-		const profileMenuTrigger = screen.getByRole('button', {name: 'Switch download profile: Balanced 720p'})
+		const profileMenuTrigger = screen.getByRole('button', {name: /Switch download profile: Balanced 720p/})
 		expect(profileMenuTrigger).toBeInTheDocument()
 		// aria-disabled, so its hint still opens; a click does nothing.
 		expect(quick).toHaveAttribute('aria-disabled', 'true')
