@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · de Mohamed Fayis Elayodath"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "Licența GPLv3"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "Versiunea {{version}} • Gratuit și open-source • Windows, macOS și Linux"
@@ -38,6 +42,10 @@ msgstr "Despre Creelbox"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "Raportează o problemă"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "Cod sursă (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "Reluați de la început"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "Anulați"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "Eroare necunoscută"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "Creelbox rămâne pornit și termină descărcările active. Puteți schimba asta mai târziu în setările avansate."
@@ -193,6 +209,10 @@ msgstr "Reîncarcă"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Acest videoclip nu are subtitrări în {{languages}}."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Acest element nu mai este unde era în postare. Lipiți din nou linkul pentru a alege din ce conține postarea acum."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -1005,6 +1025,33 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "Acest folder nu poate fi folosit pentru această listă de redare."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "Profil șters"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "Acea acțiune asupra cozii nu a putut fi finalizată."
+
+#. Plural form "few" for ro: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "notifications.queue.removedUndo_few"
+msgid "Removed {{count}} downloads"
+msgstr "Au fost eliminate {{count}} descărcări"
+
+#. Plural form "one" for ro: used for counts like 1.
+msgctxt "notifications.queue.removedUndo_one"
+msgid "Removed {{count}} download"
+msgstr "A fost eliminată {{count}} descărcare"
+
+#. Plural form "other" for ro: used for counts like 20, 21, 22, 23, 24, 25.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "Au fost eliminate {{count}} de descărcări"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "Creelbox nu a putut salva coada de descărcare. Modificările recente ar putea lipsi după repornire."
+
 #. Plural form "few" for ro: used for counts like 0, 2, 3, 4, 5, 6.
 msgctxt "notifications.queue.skippedAlreadyQueued_few"
 msgid "{{count}} videos are already in the queue — skipped"
@@ -1019,6 +1066,14 @@ msgstr "{{count}} videoclip este deja în coadă — omis"
 msgctxt "notifications.queue.skippedAlreadyQueued_other"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "{{count}} de videoclipuri sunt deja în coadă — omise"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "Descărcările nu se pot conecta acum. Descărcările în așteptare repornesc când revine conexiunea. Pentru a încerca acum, puneți coada pe pauză și reluați-o."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "Descărcările nu pornesc. Creelbox păstrează restul în așteptare și încearcă din nou în curând. Pentru a încerca acum, puneți coada pe pauză și reluați-o."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1361,6 +1416,29 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "Curăță automat"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "Anulați descărcările"
+
+#. Plural form "few" for ro: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "queue.cancelAllConfirmDescription_few"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Aceasta oprește {{count}} descărcări active sau în așteptare și le elimină fișierele parțiale."
+
+#. Plural form "one" for ro: used for counts like 1.
+msgctxt "queue.cancelAllConfirmDescription_one"
+msgid "This stops {{count}} active or waiting download and removes its partial files."
+msgstr "Aceasta oprește {{count}} descărcare activă sau în așteptare și îi elimină fișierele parțiale."
+
+#. Plural form "other" for ro: used for counts like 20, 21, 22, 23, 24, 25.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Aceasta oprește {{count}} de descărcări active sau în așteptare și le elimină fișierele parțiale."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "Anulați toate descărcările?"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "Anulează toate descărcările active și în așteptare"
@@ -1463,6 +1541,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "Acest link este un videoclip din lista dvs. „Redă mai târziu”. Descărcați doar videoclipul sau întreaga listă?"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "Ștergeți eșuatele și anulatele"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "Șterge descărcările finalizate"
@@ -1538,6 +1620,14 @@ msgstr "Toate elementele"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "Adăugat"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Deja descărcat"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "Un fișier cu acest nume exista deja în folder, așa că Creelbox nu l-a atins."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1627,6 +1717,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "Reîncearcă acum"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "Salvați sub alt nume"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "Salvare în"
@@ -1654,6 +1748,10 @@ msgstr "Necunoscut"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "Afișează sau ascunde panoul de detalii"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Deja descărcat"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -1778,6 +1876,10 @@ msgstr "{{site}} limitează cererile din această conexiune. Creelbox preia deta
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} limitează cererile din această conexiune. Creelbox nu pornește nicio descărcare de pe {{site}} înainte de {{time}}, astfel încât limita să poată dispărea."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "Se așteaptă ritmul solicitărilor autentificate pe {{site}} până la {{time}} pentru a vă proteja contul."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2496,6 +2598,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "De ce a ales profilul acest flux"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Întrerupe descărcările pe date mobile contorizate și le reia automat pe Wi-Fi."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Descarcă doar pe Wi-Fi"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "Versiune și licență, distribuire și raportarea problemelor."
@@ -2811,6 +2921,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "Mai multe: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "Instrumente"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "Resetați la valoarea implicită"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "Cale personalizată"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "Suprascriere de mediu"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "Gestionat de Creelbox"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "Sistem"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "Neverificat încă"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "Copiat!"
@@ -2921,6 +3059,14 @@ msgstr "Se pregătesc descărcările…"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "Configurarea a eșuat. Deschideți jurnalul de configurare pentru detalii."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "Setări"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "Încercați din nou"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -4898,6 +5044,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "Salvează profilul"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "Corectați câmpurile evidențiate înainte de a salva"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "Setează o suprascriere de profil"
@@ -4937,6 +5087,10 @@ msgstr "Până la 128K"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "Până la 192K"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "Până la 256K"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -5009,6 +5163,22 @@ msgstr "Profil de descărcare"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "Editați profilul — {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "Aveți modificări nesalvate la acest profil. Doriți să continuați editarea sau să renunțați la ele?"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "Renunțați la modificări"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "Continuați editarea"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "Renunțați la modificările nesalvate?"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -5881,6 +6051,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "Folder de profil (opțional)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "Pentru browserele Snap sau Flatpak, alegeți folderul lor de profil izolat (de exemplu ~/snap/chromium/common/chromium sau ~/.var/app/com.google.Chrome/config/google-chrome). În versiunea Flatpak a Creelbox, alegerea unui folder oferă și acces la acesta."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "Profilul implicit al browserului"
@@ -5892,6 +6066,10 @@ msgstr "Recomandat"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "Risc: un fișier cookies.txt conține toate sesiunile conectate din acel browser — păstrați-l privat."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "Pe macOS, citirea cookie-urilor Safari necesită acordarea accesului complet la disc pentru Creelbox în Configurări sistem → Intimitate și securitate → Acces complet la disc."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -6120,6 +6298,21 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "Pregătit pentru YouTube și peste 2.000 de site-uri"
 
+#. Plural form "few" for ro: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "wizard.url.deck.skipped_few"
+msgid "{{count}} skipped"
+msgstr "{{count}} omise"
+
+#. Plural form "one" for ro: used for counts like 1.
+msgctxt "wizard.url.deck.skipped_one"
+msgid "{{count}} skipped"
+msgstr "{{count}} omis"
+
+#. Plural form "other" for ro: used for counts like 20, 21, 22, 23, 24, 25.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "{{count}} de omise"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "Modul în bloc rămâne activ cât timp sunt mai multe linkuri în casetă."
@@ -6268,6 +6461,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "Copiați un link de videoclip în orice aplicație și apăsați comanda rapidă: Creelbox îl pune în coadă cu profilul activ, fără a schimba ferestrele. Un link către un videoclip dintr-o listă de redare descarcă videoclipul."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "Se așteaptă prima apăsare pe Wayland. Dacă comanda rapidă nu se declanșează, activați-o sau asociați-o în setările de Comenzi rapide de tastatură ale mediului dumneavoastră desktop."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "Descărcare interactivă"
@@ -6375,6 +6572,10 @@ msgstr "Personalizat"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "Dezactivat"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "Introduceți un număr între {{min}} și {{max}} secunde."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -6816,13 +7017,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "Previzualizare pe ecranul URL"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "Elimină"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "Eliminați {{profileName}}"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "Resetează"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "Resetați {{profileName}}"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

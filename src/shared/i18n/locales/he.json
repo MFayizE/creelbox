@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "מוריד עם דפדפן מובנה",
 		"licenseLine": "GPLv3 · מאת Mohamed Fayis Elayodath",
+		"licenseLink": "רישיון GPLv3",
 		"meta": "גרסה {{version}} • חופשי וקוד פתוח • Windows, macOS ו-Linux",
 		"openTitle": "אודות Creelbox",
 		"reportIssue": "דיווח על בעיה",
+		"sourceCodeLink": "קוד מקור (v{{version}})",
 		"tagline": "הדביקו קישור, או גלשו אליו. YouTube ומעל 2000 אתרים נוספים.",
 		"thirdPartyNotices": "הצגת הודעות צד שלישי",
 		"websiteLink": "אתר"
@@ -35,7 +37,9 @@
 		"continue": "המשך",
 		"loading": "טוען",
 		"retry": "ניסיון חוזר",
-		"startOver": "התחלה מחדש"
+		"startOver": "התחלה מחדש",
+		"undo": "ביטול פעולה",
+		"unknownError": "שגיאה לא ידועה"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -62,6 +66,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "לסרטון זה אין כתוביות בשפות הבאות: {{languages}}.",
+		"sourceItemMissing": "הפריט הזה כבר לא נמצא במקום שבו היה בפוסט. הדביקו שוב את הקישור כדי לבחור ממה שיש בפוסט עכשיו.",
 		"ytdlp": {
 			"ageRestricted": "סרטון זה מוגבל לפי גיל ואי אפשר להוריד אותו ללא חשבון מחובר.",
 			"botBlock": "ההגנה מפני בוטים של האתר עצרה את ההורדה הזו. המתינו מעט ונסו שוב, או הורידו פחות סרטונים בו-זמנית. אם הבעיה נמשכת, ייתכן שמדובר בשינוי זמני בצד האתר — Creelbox מעדכן את מנוע ההורדה בכל הפעלה, ולכן התיקון יגיע אוטומטית ברגע שיפורסם.",
@@ -317,10 +322,18 @@
 			"submissionFailed": "לא ניתן היה להוסיף את הקישור — נסו שוב ב-Creelbox"
 		},
 		"playlistFolderRejected": "אי אפשר להשתמש בתיקייה הזו עבור רשימת ההשמעה.",
+		"profileDeleted": "הפרופיל נמחק",
 		"queue": {
+			"commandFailed": "לא ניתן היה להשלים את פעולת התור הזו.",
+			"removedUndo_one": "הוסרה הורדה {{count}}",
+			"removedUndo_other": "הוסרו {{count}} הורדות",
+			"removedUndo_two": "הוסרו {{count}} הורדות",
+			"saveFailed": "Creelbox לא הצליחה לשמור את תור ההורדות. שינויים אחרונים עשויים להיעלם לאחר הפעלה מחדש.",
 			"skippedAlreadyQueued_one": "סרטון אחד כבר בתור — דולג",
 			"skippedAlreadyQueued_other": "{{count}} סרטונים כבר בתור — דולגו",
-			"skippedAlreadyQueued_two": "{{count}} סרטונים כבר בתור — דולגו"
+			"skippedAlreadyQueued_two": "{{count}} סרטונים כבר בתור — דולגו",
+			"waitingForConnection": "ההורדות לא מצליחות להתחבר כרגע. ההורדות הממתינות יתחילו מחדש כשהחיבור יחזור. כדי לנסות עכשיו, השהו את התור וחדשו אותו.",
+			"waitingForTool": "ההורדות לא מתחילות. Creelbox שומרת את השאר בהמתנה ותנסה שוב בקרוב. כדי לנסות עכשיו, השהו את התור וחדשו אותו."
 		},
 		"quickDownload": {
 			"added": "נוסף: {{title}}",
@@ -428,6 +441,11 @@
 			"hint": "הסרת כל הורדה מהרשימה כמה שניות אחרי שהסתיימה. הקבצים נשארים בתיקייה שלכם.",
 			"label": "ניקוי אוטומטי"
 		},
+		"cancelAllConfirmAction": "ביטול הורדות",
+		"cancelAllConfirmDescription_one": "פעולה זו עוצרת הורדה פעילה או ממתינה ({{count}}) ומוחקת את הקבצים החלקיים שלה.",
+		"cancelAllConfirmDescription_other": "פעולה זו עוצרת {{count}} הורדות פעילות או ממתינות ומוחקת את הקבצים החלקיים שלהן.",
+		"cancelAllConfirmDescription_two": "פעולה זו עוצרת {{count}} הורדות פעילות או ממתינות ומוחקת את הקבצים החלקיים שלהן.",
+		"cancelAllConfirmTitle": "לבטל את כל ההורדות?",
 		"cancelAllTitle": "ביטול כל ההורדות הפעילות והממתינות",
 		"choice": {
 			"all": "כל הסרטונים",
@@ -458,6 +476,7 @@
 				"watchLater": "הקישור הזה הוא סרטון ברשימה “לצפייה בהמשך” שלכם. להוריד רק את הסרטון או את הרשימה כולה?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "ניקוי שנכשלו ובוטלו",
 		"clearTitle": "ניקוי הורדות שהושלמו",
 		"empty": "הורדות שבתור יופיעו כאן",
 		"emptyDescription": "הורדות שתתחילו מתיבת ה-URL, מתוך גילוי, או עם קיצור הדרך הגלובלי יופיעו כאן.",
@@ -482,6 +501,8 @@
 		"globalActionsLabel": "כל הפריטים",
 		"inspector": {
 			"added": "נוסף",
+			"alreadyDownloaded": "כבר הורד",
+			"alreadyDownloadedDescription": "קובץ בשם הזה כבר היה בתיקייה, ולכן Creelbox השאירה אותו ללא שינוי.",
 			"copied": "הועתק",
 			"copyLink": "העתקת קישור",
 			"copyLogs": "העתקת יומן אבחון",
@@ -504,6 +525,7 @@
 			"progress": "התקדמות",
 			"remove": "הסרה",
 			"retryNow": "ניסיון חוזר כעת",
+			"saveUnderAnotherName": "שמירה בשם אחר",
 			"savingTo": "שמירה ב-",
 			"source": "מקור",
 			"sponsorBlock": "SponsorBlock",
@@ -513,6 +535,7 @@
 		},
 		"inspectorToggle": "הצגה או הסתרה של לוח הפרטים",
 		"item": {
+			"alreadyDownloaded": "כבר הורד",
 			"audioKept": "השמע לא הוסר",
 			"audioKeptSubtitlesFailed": "השמע לא הוסר · חלק מהכתוביות נכשלו",
 			"cancel": "ביטול",
@@ -543,7 +566,8 @@
 			"subtitleLanguagesMissing": "אין כתוביות בשפות הבאות: {{languages}}",
 			"waitingForSite": "ממתין ל-{{site}} עד {{time}}",
 			"waitingHint": "{{site}} מגביל את קצב הבקשות מהחיבור הזה. Creelbox יאחזר את פרטי הקישור הזה אחרי {{time}}, כדי שההגבלה תוסר.",
-			"waitingHintDownload": "{{site}} מגביל את מהירות החיבור הזה. Creelbox לא תתחיל הורדה מ-{{site}} לפני {{time}}, כדי שההגבלה תוכל להתאפס."
+			"waitingHintDownload": "{{site}} מגביל את מהירות החיבור הזה. Creelbox לא תתחיל הורדה מ-{{site}} לפני {{time}}, כדי שההגבלה תוכל להתאפס.",
+			"waitingHintSignedIn": "ממתינים לקצב הבקשות המחוברות באתר {{site}} עד {{time}} כדי להגן על החשבון."
 		},
 		"listOffer": {
 			"dismiss": "סגירה",
@@ -836,6 +860,10 @@
 		"whyTitle": "למה הפרופיל בחר בזה"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "משהה הורדות בחיבור סלולרי מוגבל וממשיך אותן אוטומטית ב-Wi-Fi.",
+			"label": "הורדה ב-Wi-Fi בלבד"
+		},
 		"appearance": {
 			"aboutDesc": "גרסה ורישיון, שיתוף, ודיווח על בעיות.",
 			"language": "שפה",
@@ -955,6 +983,17 @@
 		"stepper": {
 			"decrease": "פחות: {{label}}",
 			"increase": "יותר: {{label}}"
+		},
+		"tools": {
+			"heading": "כלים",
+			"resetDefault": "איפוס לברירת מחדל",
+			"source": {
+				"custom": "נתיב מותאם אישית",
+				"env": "דריסת משתנה סביבה",
+				"managed": "מנוהל על ידי Creelbox",
+				"system": "מערכת",
+				"unknown": "טרם נבדק"
+			}
 		}
 	},
 	"share": {
@@ -993,7 +1032,9 @@
 		"verifyFirstCheck": "בדיקה ראשונה של גרסה זו — היא איטית. בדרך כלל כדקה.",
 		"verifying": "בודק את {{binary}}…",
 		"warmup": "מכין הורדות…",
-		"warmupFailedNoDiag": "ההגדרה נכשלה. פתחו את יומן ההגדרה לפרטים."
+		"warmupFailedNoDiag": "ההגדרה נכשלה. פתחו את יומן ההגדרה לפרטים.",
+		"warmupOpenSettings": "הגדרות",
+		"warmupTryAgain": "ניסיון חוזר"
 	},
 	"status": {
 		"audioKept": "הווידאו נשמר עם השמע שלו — לא ניתן היה להסיר את השמע",
@@ -1589,6 +1630,7 @@
 				"resetDisabledHint": "פרופיל זה כבר משתמש בהגדרות המובנות",
 				"resetHint": "שחזור הגדרות הפרופיל המובנות",
 				"save": "שמירת פרופיל",
+				"saveDisabledHint": "תקנו את השדות המסומנים לפני השמירה",
 				"setOverride": "הגדרת עקיפת פרופיל",
 				"setOverrideShort": "הגדרת עקיפה",
 				"useGlobalDefault": "שימוש בברירת המחדל הגלובלית",
@@ -1603,6 +1645,7 @@
 			"audioQuality": {
 				"128": "עד 128K",
 				"192": "עד 192K",
+				"256": "עד 256K",
 				"320": "עד 320K",
 				"best": "איכות מיטבית"
 			},
@@ -1624,6 +1667,12 @@
 			"dialogDescription": "הגדרה אחת לשימוש חוזר עבור הורדה מהירה, כתובות URL מרובות ורשימות השמעה.",
 			"dialogTitle": "פרופיל הורדה",
 			"dialogTitleNamed": "עריכת פרופיל — {{profileName}}",
+			"discard": {
+				"description": "יש לכם שינויים שלא נשמרו בפרופיל הזה. להמשיך לערוך או למחוק אותם?",
+				"discard": "ביטול השינויים",
+				"keepEditing": "המשך עריכה",
+				"title": "לבטל שינויים שלא נשמרו?"
+			},
 			"error": {
 				"changeGlobalDestination": "לא ניתן היה לשנות את היעד הגלובלי.",
 				"folderPicker": "לא ניתן היה לפתוח את בורר התיקיות. הזינו נתיב ידנית.",
@@ -1944,9 +1993,11 @@
 				"profileHelp": "עבור דפדפן שלא מופיע ברשימה, כמו Floorp, Helium או Falkon, בחרו את זה שהוא מבוסס עליו (Firefox או Chromium) ובחרו את תיקיית הפרופיל שלו. אם אינכם רואים את התיקייה, הקלידו את הנתיב שלה בתיבת הדו-שיח של התיקייה.",
 				"profileHiddenLinux": "תיקיות פרופיל מוסתרות: לחצו על Ctrl+H בתיבת הדו-שיח של התיקייה כדי להציג אותן.",
 				"profileLabel": "תיקיית פרופיל (אופציונלי)",
+				"profileLinuxSnapFlatpakHint": "עבור דפדפני Snap או Flatpak, בחרו את תיקיית הפרופיל המבודדת שלהם (לדוגמה ~/snap/chromium/common/chromium או ~/.var/app/com.google.Chrome/config/google-chrome). בתוך ה-Flatpak של Creelbox, בחירת תיקייה מעניקה לה גם גישה.",
 				"profilePlaceholder": "פרופיל ברירת המחדל של הדפדפן",
 				"recommended": "מומלץ",
 				"risk": "סיכון: קובץ cookies.txt מכיל כל הפעלה מחוברת של הדפדפן הזה — שמרו עליו פרטי.",
+				"safariFullDiskAccess": "ב-macOS, קריאת קובצי Cookie של Safari דורשת הענקת גישה מלאה לדיסק ל-Creelbox תחת הגדרות המערכת ← פרטיות ואבטחה ← גישה מלאה לדיסק.",
 				"signInStoppedWorking": "{{site}} הפסיק לעבוד עם החיבור שלך",
 				"signInStoppedWorkingDetail": "הורדות מ-{{site}} רצות כעת ללא חיבור. התחברו ל-{{site}} שוב ב-<explore>גילוי</explore>, ו-Creelbox תשתמש בזה.",
 				"sourceBrowser": "דפדפן",
@@ -2002,6 +2053,9 @@
 				"pullsTitle": "משיכות פעילות ואחרונות",
 				"quickProfiles": "פרופילים מהירים — מעבר בלחיצה אחת",
 				"ready": "YouTube ומעל 2,000 אתרים מוכנים",
+				"skipped_one": "{{count}} דולג",
+				"skipped_other": "{{count}} דולגו",
+				"skipped_two": "{{count}} דולגו",
 				"smartDisabledHint": "מצב קבוצתי נשאר פעיל בזמן שיש מספר קישורים בתיבה.",
 				"subtitle": "הדביקו סרטון בודד, רשימת השמעה, או מספר כתובות URL — Creelbox מסתגלת אוטומטית.",
 				"switchProfile": "החלפת פרופיל",
@@ -2052,7 +2106,8 @@
 				"reset": "איפוס לברירת המחדל",
 				"test": "בדיקה",
 				"toggle": "הפעלת מקש קיצור גלובלי",
-				"toggleDescriptionDetail": "העתיקו קישור לסרטון בכל יישום והקישו על הקיצור: Creelbox יוסיף אותו לתור עם הפרופיל הפעיל, בלי לעבור בין חלונות. קישור לסרטון ברשימת השמעה מוריד את הסרטון."
+				"toggleDescriptionDetail": "העתיקו קישור לסרטון בכל יישום והקישו על הקיצור: Creelbox יוסיף אותו לתור עם הפרופיל הפעיל, בלי לעבור בין חלונות. קישור לסרטון ברשימת השמעה מוריד את הסרטון.",
+				"waylandWaiting": "ממתינים ללחיצה הראשונה ב-Wayland. אם הקיצור לא מופעל, הפעילו או קשרו אותו בהגדרות קיצורי המקלדת של שולחן העבודה."
 			},
 			"interactiveDownload": "הורדה אינטראקטיבית",
 			"interactiveDownloadAsks": "הורדה אינטראקטיבית…",
@@ -2090,6 +2145,7 @@
 					"custom": "מותאם אישית",
 					"off": "כבוי"
 				},
+				"rangeError": "הזינו מספר בין {{min}} ל-{{max}} שניות.",
 				"summary": "המתנות: {{requests}} בין בדיקות, {{downloads}} לפני תחילת המדיה, {{subtitles}} לפני קובצי כתוביות.",
 				"tooltip": "ההמתנות האלה מתרחשות בתוך כל הורדה. כמה הורדות רצות בו זמנית נקבע בנפרד, תחת “הורדות בו זמנית”.",
 				"tooltips": {
@@ -2220,8 +2276,9 @@
 				"pinAria": "הצמדת {{profileName}} למסך ה-URL",
 				"pinnedFull": "מסך ה-URL מציג {{count}} בכל פעם. הצמידו עוד והם יחכו למשבצת פנויה.",
 				"previewOnUrl": "תצוגה מקדימה במסך ה-URL",
-				"remove": "הסרה",
+				"removeNamed": "הסרת {{profileName}}",
 				"reset": "איפוס",
+				"resetNamed": "איפוס {{profileName}}",
 				"resetOrder": "איפוס סדר",
 				"savesTo": "נשמר אל",
 				"searchLabel": "חיפוש פרופילים",

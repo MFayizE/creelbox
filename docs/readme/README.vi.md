@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Trình tải xuống video máy tính đa năng** cho YouTube và hơn 2.000 trang web khác — với trình duyệt thực được tích hợp sẵn.<br />Miễn phí, mã nguồn mở và thuộc quyền sở hữu của bạn trên **Windows, macOS và Linux**.
+**Trình tải xuống video đa năng** cho YouTube và hơn 2.000 trang web khác — với trình duyệt thực được tích hợp sẵn.<br />Miễn phí, mã nguồn mở và thuộc quyền sở hữu của bạn trên **Windows, macOS, Linux và Android**.
 
 **Không quảng cáo. Không tài khoản. Không chào mời nâng cấp. Không có gì rời khỏi máy của bạn ngoại trừ chính tệp tải xuống.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox cho Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Trải nghiệm di động gốc cho **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — xây dựng bằng Capacitor, tích hợp sẵn `yt-dlp` + QuickJS-ng, ghép HD không suy hao ngay trên thiết bị bằng `MediaMuxer`, tiếp nhận qua menu chia sẻ (`Chia sẻ → Creelbox`), trình duyệt Khám phá không quảng cáo tích hợp sẵn có khả năng phát hiện liên kết trực tiếp trên trang, trình chọn thư mục lưu SAF và tải xuống nền bằng dịch vụ tiền cảnh. Không hỗ trợ thiết bị Android 32-bit.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Tải xuống & Hồ sơ nhanh" /><br/>
+      <sub><strong>Tải xuống & Hồ sơ nhanh</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Khám phá & Phát hiện trực tiếp" /><br/>
+      <sub><strong>Khám phá & Phát hiện trực tiếp</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Tải xuống & Tiến trình trực tiếp" /><br/>
+      <sub><strong>Tải xuống & Tiến trình trực tiếp</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Hồ sơ tùy chỉnh" /><br/>
+      <sub><strong>Hồ sơ tùy chỉnh</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox tải xuống từ **YouTube** và **hơn 2.000 trang web video, âm th
 
 ## <a id="install"></a>📥 Cài đặt
 
-**Yêu cầu:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak hoặc tar.gz) — không cần Python, FFmpeg hoặc công cụ CLI.
+**Yêu cầu:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux x86_64 (AppImage, Flatpak hoặc tar.gz) · Android 8.0+ (APK 64-bit) — không cần Python, FFmpeg hay công cụ CLI.
 
 | Nền tảng | Tải xuống | Ghi chú |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Trình cài đặt NSIS tiêu chuẩn (`Setup.exe`) hoặc bản Portable không cần cài đặt (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Trình cài đặt NSIS tiêu chuẩn (`Setup.exe`), bản di động Portable (`.exe`, dùng chung `%APPDATA%\creelbox`), hoặc Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Kéo vào `Applications` (Apple Silicon & Intel) hoặc cài đặt qua Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), gói Flatpak hoặc tệp lưu trữ `.tar.gz` portable. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage `x86_64` (`chmod +x`), gói Flatpak hoặc kho lưu trữ `.tar.gz` di động. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK 64-bit cho Android 8.0+ (`arm64-v8a`, `x86_64` hoặc `universal` 64-bit) kèm trình cập nhật trong ứng dụng; không hỗ trợ Android 32-bit. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Tải phiên bản mới nhất**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Tập lệnh cài đặt sẽ chọn bản dựng phù hợp cho máy của bạn và đưa nó vào PATH.
+Tập lệnh cài đặt Linux cài bản `x86_64` vào `~/.local/bin` và sẽ cảnh báo nếu `~/.local/bin` chưa có trong PATH của bạn.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox chưa được ký mã, vì vậy Windows SmartScreen sẽ cảnh báo 
 
 <br/>
 
-Homebrew cask sẽ xử lý việc này cho bạn. Nếu bạn đã tải xuống tệp `.dmg` trực tiếp, macOS sẽ thông báo ứng dụng không thể kiểm tra; hãy mở ứng dụng từ Finder bằng **Control-click → Mở**, hoặc xóa cờ kiểm dịch:
+Homebrew cask sẽ tự động xử lý việc này cho bạn. Nếu bạn tải trực tiếp tệp `.dmg`, macOS sẽ chặn lần mở đầu tiên; hãy mở **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** rồi chọn **Vẫn mở**, hoặc xóa cờ kiểm dịch:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage cần bit thực thi (`chmod +x`). Các bản dựng Flatpak và tar.gz chạy bình thường. Trên Wayland, Creelbox sử dụng cổng cho các hộp thoại tệp.
+AppImage cần quyền thực thi (`chmod +x`). Các bản Flatpak và tar.gz chạy trực tiếp được ngay. Trên Wayland, Creelbox dùng portal cho hộp thoại tệp và phím tắt toàn cục (xác nhận hoặc gán phím tắt trong cài đặt Phím tắt bàn phím của môi trường desktop nếu cần); việc giải mã cookie trình duyệt dùng Secret Service của desktop (`org.freedesktop.secrets`). Nếu cửa sổ mở lên bị trống do lỗi trình điều khiển GPU, hãy tạo `argv.json` trong thư mục dữ liệu người dùng với nội dung `{"disable-hardware-acceleration": true}` rồi khởi động lại.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Ưu tiên cục bộ theo thiết kế.** Creelbox không có tài khoản người dùng, không quảng cáo và không theo dõi. Các lượt tải xuống, hồ sơ và phiên trình duyệt Khám phá của bạn được giữ nghiêm ngặt trên máy của riêng bạn.
 
-- **Không có gì rời đi mà không được hỏi.** Lưu lượng truy cập duy nhất mà Creelbox tạo ra theo mặc định là đến các trang web bạn chỉ định và đến GitHub để tự cập nhật và cập nhật các công cụ `yt-dlp` / `FFmpeg`.
+- **Không có gì rời khỏi máy khi chưa hỏi.** Theo mặc định, lưu lượng mạng duy nhất Creelbox tạo ra là tới các trang web bạn chỉ định, tới GitHub để cập nhật ứng dụng và các công cụ chạy `yt-dlp` / `FFmpeg`, cùng một yêu cầu tới YouTube khi khởi động để khởi tạo mã phiên.
 - **Nhịp tim ẩn danh tùy chọn (mặc định tắt):** Nếu được bật trong *Cài đặt → Hành vi*, ứng dụng sẽ gửi một ping hàng ngày chỉ chứa phiên bản ứng dụng, kênh cài đặt, hệ điều hành, ngôn ngữ, quốc gia và tình trạng thiết lập bộ máy — **không bao giờ gửi ID, URL, tiêu đề video hoặc tên tệp**.
-- **Đăng nhập được phân vùng.** Các phiên trong Khám phá nằm trong một hồ sơ trình duyệt cô lập trên đĩa; Creelbox không bao giờ đọc, sao chép hoặc tải chúng lên.
-- **Thư viện của bạn là các tệp thuần túy.** Trạng thái hàng đợi và hồ sơ nằm trong thư mục dữ liệu người dùng của bạn; xóa chúng và Creelbox sẽ quên. *Lưu chẩn đoán* sẽ xóa tên người dùng/đường dẫn hệ điều hành của bạn trước khi đóng gói nhật ký.
+- **Phiên đăng nhập luôn được tách biệt.** Các phiên trong Khám phá nằm trong hồ sơ trình duyệt cô lập trên ổ đĩa; khi bạn tải xuống từ trang đã đăng nhập, cookie được đọc và sao chép ngay trên máy tính này, chỉ gửi tới đúng trang đang tải xuống và không bao giờ gửi về Creelbox.
+- **Thư viện của bạn chỉ là các tệp thông thường.** Cài đặt, trạng thái hàng đợi, phiên đăng nhập Khám phá và công cụ đã tải đều nằm trong thư mục dữ liệu người dùng (`%APPDATA%\creelbox` trên Windows bao gồm cả Portable/Scoop, `~/Library/Application Support/creelbox` trên macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` trên Linux, và `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` trên Flatpak); gỡ cài đặt sẽ giữ nguyên thư mục này trừ khi bạn chọn xóa nó. *Lưu tệp chẩn đoán* sẽ lược bỏ tên người dùng/đường dẫn hệ điều hành trước khi đóng gói nhật ký.
 
 > [!WARNING]
 > **Thông báo tài khoản khi sử dụng Cookie / Đăng nhập Khám phá:** Các trang web như YouTube có thể gắn cờ — và đôi khi hạn chế — các tài khoản có cookie được sử dụng bởi các công cụ tải xuống. Nếu bạn đăng nhập trong Khám phá để xem các video riêng tư hoặc video giới hạn độ tuổi, hãy sử dụng tài khoản phụ nếu có thể.
@@ -407,7 +407,7 @@ Báo cáo lỗi, bản dịch (50 ngôn ngữ), cải thiện UI và các pull r
 
 Creelbox là công cụ máy tính để bàn đa năng dành cho mục đích sử dụng cá nhân. Những gì bạn tải xuống bằng công cụ này và liệu bạn có quyền tải xuống hay không là trách nhiệm của bạn — bao gồm các điều khoản của trang web và luật bản quyền nơi bạn sinh sống. Không sử dụng nó để sao chép hoặc phân phối lại tác phẩm mà bạn không có quyền; các tác giả không chịu trách nhiệm về việc lạm dụng.
 
-Được phát hành theo [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — miễn phí, mã nguồn mở và thuộc quyền sở hữu của bạn. Creelbox bắt đầu như một bản fork của dự án GPLv3 bởi Antonio Orionus, các thông báo bản quyền của dự án đó vẫn nằm trong `LICENSE` và `THIRD_PARTY_NOTICES.txt` theo yêu cầu của giấy phép đó; Creelbox không phải là dự án đó, không mang thương hiệu của dự án đó và không được xác nhận hay hỗ trợ bởi tác giả của dự án đó. Các lỗi ở đây thuộc về [kho lưu trữ này](https://github.com/MFayizE/creelbox/issues).
+Được phát hành theo [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — miễn phí, mã nguồn mở và thuộc quyền sở hữu của bạn. Creelbox bắt đầu như một bản fork của [Arroxy](https://github.com/Arroxy/Arroxy) của [Antonio Orionus](https://github.com/antonio-orionus), các thông báo bản quyền của dự án đó vẫn nằm trong `LICENSE` và `THIRD_PARTY_NOTICES.txt` theo yêu cầu của giấy phép đó; Creelbox không phải là dự án đó, không mang thương hiệu của dự án đó và không được xác nhận hay hỗ trợ bởi tác giả của dự án đó. Các lỗi ở đây thuộc về [kho lưu trữ này](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox là công cụ máy tính để bàn đa năng dành cho mục đích s
 
 GPLv3 · Được xây dựng bởi <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Quay lại đầu trang</a>
 
-<sub>Cập nhật lần cuối: 2026-12-25.</sub>
+<sub>Cập nhật lần cuối: 2026-12-26.</sub>
 
 </div>

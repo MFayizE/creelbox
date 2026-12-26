@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "ブラウザ内蔵ダウンローダー",
 		"licenseLine": "GPLv3 · 作者 Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3 ライセンス",
 		"meta": "バージョン {{version}} • フリー＆オープンソース • Windows, macOS & Linux",
 		"openTitle": "Creelbox について",
 		"reportIssue": "問題を報告",
+		"sourceCodeLink": "ソースコード (v{{version}})",
 		"tagline": "リンクを貼り付けるか、ブラウザで開いてください。YouTube や 2000 以上のサイトに対応しています。",
 		"thirdPartyNotices": "サードパーティ通知を表示",
 		"websiteLink": "公式サイト"
@@ -35,7 +37,9 @@
 		"continue": "続行",
 		"loading": "読み込み中…",
 		"retry": "再試行",
-		"startOver": "最初からやり直す"
+		"startOver": "最初からやり直す",
+		"undo": "元に戻す",
+		"unknownError": "不明なエラー"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -60,6 +64,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "この動画には、{{languages}}の字幕がありません。",
+		"sourceItemMissing": "この項目は、投稿内の元の位置に見つかりません。リンクをもう一度貼り付けて、現在の投稿の内容から選択してください。",
 		"ytdlp": {
 			"ageRestricted": "この動画は年齢制限があり、ログインアカウントなしではダウンロードできません。",
 			"botBlock": "サイトのボット対策により、このダウンロードが停止されました。しばらく待ってからもう一度お試しいただくか、一度にダウンロードする動画の数を減らしてください。それでも失敗する場合は、サイト側の一時的な変更の可能性があります。Creelbox は起動時にダウンロードエンジンを更新するため、修正がリリースされれば自動的に適用されます。",
@@ -305,8 +310,14 @@
 			"submissionFailed": "そのリンクを追加できませんでした — Creelboxでもう一度お試しください"
 		},
 		"playlistFolderRejected": "このフォルダーはこのプレイリストには使用できません。",
+		"profileDeleted": "プロフィールを削除しました",
 		"queue": {
-			"skippedAlreadyQueued_other": "{{count}} 件の動画はすでにキューにあるため、スキップしました"
+			"commandFailed": "そのキュー操作を完了できませんでした。",
+			"removedUndo_other": "{{count}} 件のダウンロードを削除しました",
+			"saveFailed": "Creelbox はダウンロードキューを保存できませんでした。再起動後に最近の変更が失われる可能性があります。",
+			"skippedAlreadyQueued_other": "{{count}} 件の動画はすでにキューにあるため、スキップしました",
+			"waitingForConnection": "現在ダウンロードに接続できません。接続が回復すると待機中のダウンロードが再開されます。今すぐ試すには、キューを一時停止してから再開してください。",
+			"waitingForTool": "ダウンロードが開始されていません。Creelbox は残りを待機させ、まもなく再試行します。今すぐ試すには、キューを一時停止してから再開してください。"
 		},
 		"quickDownload": {
 			"added": "追加しました: {{title}}",
@@ -400,6 +411,9 @@
 			"hint": "各ダウンロードを完了の数秒後に一覧から外します。ファイルはフォルダーに残ります。",
 			"label": "自動クリア"
 		},
+		"cancelAllConfirmAction": "ダウンロードをキャンセル",
+		"cancelAllConfirmDescription_other": "実行中または待機中の {{count}} 件のダウンロードを停止し、部分ファイルを削除します。",
+		"cancelAllConfirmTitle": "すべてのダウンロードをキャンセルしますか？",
 		"cancelAllTitle": "すべてのアクティブおよび保留中のダウンロードをキャンセル",
 		"choice": {
 			"all": "すべての動画",
@@ -426,6 +440,7 @@
 				"watchLater": "このリンクは「後で見る」リスト内の動画です。動画だけをダウンロードしますか？ それともリスト全体をダウンロードしますか？"
 			}
 		},
+		"clearFailedAndCancelledTitle": "失敗とキャンセル済みをクリア",
 		"clearTitle": "完了したダウンロードをクリア",
 		"empty": "キューに入れたダウンロードがここに表示されます",
 		"emptyDescription": "URL ボックス、探索、またはグローバルホットキーから開始したダウンロードがここに表示されます。",
@@ -450,6 +465,8 @@
 		"globalActionsLabel": "すべての項目",
 		"inspector": {
 			"added": "追加日時",
+			"alreadyDownloaded": "ダウンロード済み",
+			"alreadyDownloadedDescription": "同じ名前のファイルがすでにフォルダにあるため、Creelbox はそのまま残しました。",
 			"copied": "コピー日時",
 			"copyLink": "リンクをコピー",
 			"copyLogs": "診断ログをコピー",
@@ -472,6 +489,7 @@
 			"progress": "進捗",
 			"remove": "削除",
 			"retryNow": "今すぐ再試行",
+			"saveUnderAnotherName": "別の名前で保存",
 			"savingTo": "保存先",
 			"source": "ソース",
 			"sponsorBlock": "SponsorBlock",
@@ -481,6 +499,7 @@
 		},
 		"inspectorToggle": "詳細パネルの表示/非表示を切り替え",
 		"item": {
+			"alreadyDownloaded": "ダウンロード済み",
 			"audioKept": "音声は削除されていません",
 			"audioKeptSubtitlesFailed": "音声は削除されていません · 一部の字幕が失敗",
 			"cancel": "キャンセル",
@@ -511,7 +530,8 @@
 			"subtitleLanguagesMissing": "{{languages}}の字幕がありません",
 			"waitingForSite": "{{site}} のため {{time}} まで待機",
 			"waitingHint": "{{site}} がこの接続のリクエストを制限しています。制限が解除されるよう、Creelbox は {{time}} 以降にこのリンクの詳細を取得します。",
-			"waitingHintDownload": "{{site}} がこの接続をレート制限しています。制限を解除するため、Creelbox は {{time}} まで {{site}} からのダウンロードを開始しません。"
+			"waitingHintDownload": "{{site}} がこの接続をレート制限しています。制限を解除するため、Creelbox は {{time}} まで {{site}} からのダウンロードを開始しません。",
+			"waitingHintSignedIn": "アカウントを保護するため、{{site}} でのログイン済みリクエスト間隔を {{time}} まで待機しています。"
 		},
 		"listOffer": {
 			"dismiss": "閉じる",
@@ -798,6 +818,10 @@
 		"whyTitle": "プロフィールがこれを選んだ理由"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "従量制のモバイルデータ通信中はダウンロードを一時停止し、Wi-Fi に接続すると自動的に再開します。",
+			"label": "Wi-Fi でのみダウンロード"
+		},
 		"appearance": {
 			"aboutDesc": "バージョン、ライセンス、共有、および問題の報告について。",
 			"language": "言語",
@@ -915,6 +939,17 @@
 		"stepper": {
 			"decrease": "少なめ: {{label}}",
 			"increase": "増やす: {{label}}"
+		},
+		"tools": {
+			"heading": "ツール",
+			"resetDefault": "デフォルトに戻す",
+			"source": {
+				"custom": "カスタムパス",
+				"env": "環境変数で上書き",
+				"managed": "Creelbox が管理",
+				"system": "システム",
+				"unknown": "未確認"
+			}
 		}
 	},
 	"share": {
@@ -951,7 +986,9 @@
 		"verifyFirstCheck": "このバージョンの初回チェックです。これは時間がかかり、通常は1分ほどです。",
 		"verifying": "{{binary}} を確認中…",
 		"warmup": "ダウンロードを準備中…",
-		"warmupFailedNoDiag": "セットアップに失敗しました。セットアップログを開いて詳細を確認してください。"
+		"warmupFailedNoDiag": "セットアップに失敗しました。セットアップログを開いて詳細を確認してください。",
+		"warmupOpenSettings": "設定",
+		"warmupTryAgain": "再試行"
 	},
 	"status": {
 		"audioKept": "ビデオは音声付きで保存されました — 音声を削除できませんでした",
@@ -1507,6 +1544,7 @@
 				"resetDisabledHint": "このプロフィールはすでに組み込みの設定を使用しています",
 				"resetHint": "組み込みのプロフィール設定に戻す",
 				"save": "プロフィールを保存",
+				"saveDisabledHint": "保存する前に強調表示された項目を修正してください",
 				"setOverride": "プロフィール個別設定を指定",
 				"setOverrideShort": "個別設定を指定",
 				"useGlobalDefault": "全体の既定値を使う",
@@ -1521,6 +1559,7 @@
 			"audioQuality": {
 				"128": "最大 128K",
 				"192": "最大 192K",
+				"256": "最大 256K",
 				"320": "最大 320K",
 				"best": "最高品質"
 			},
@@ -1542,6 +1581,12 @@
 			"dialogDescription": "クイックダウンロード、一括URL、プレイリストで使い回せる設定です。",
 			"dialogTitle": "ダウンロードプロフィール",
 			"dialogTitleNamed": "プロフィールを編集 — {{profileName}}",
+			"discard": {
+				"description": "このプロフィールに未保存の変更があります。編集を続けますか、それとも変更を破棄しますか？",
+				"discard": "変更を破棄",
+				"keepEditing": "編集を続ける",
+				"title": "未保存の変更を破棄しますか？"
+			},
 			"error": {
 				"changeGlobalDestination": "全体の保存先を変更できませんでした。",
 				"folderPicker": "フォルダー選択を開けませんでした。パスを手動で入力してください。",
@@ -1860,9 +1905,11 @@
 				"profileHelp": "Floorp、Helium、Falkon など、リストにないブラウザの場合は、ベースとなっているブラウザ（Firefox または Chromium）を選択し、そのプロフィールフォルダーを指定してください。フォルダーが見つからない場合は、フォルダーダイアログにパスを直接入力してください。",
 				"profileHiddenLinux": "プロフィールフォルダーは非表示です。フォルダーダイアログで Ctrl+H を押すと表示されます。",
 				"profileLabel": "プロフィールフォルダー (オプション)",
+				"profileLinuxSnapFlatpakHint": "Snap または Flatpak のブラウザでは、サンドボックス化されたプロフィールフォルダ（例: ~/snap/chromium/common/chromium や ~/.var/app/com.google.Chrome/config/google-chrome）を選択してください。Flatpak 版 Creelbox では、フォルダを選択するとアクセス許可も付与されます。",
 				"profilePlaceholder": "ブラウザのデフォルトプロフィール",
 				"recommended": "おすすめ",
 				"risk": "注意: cookies.txt にはそのブラウザのすべてのログイン情報が含まれます — 取り扱いに注意してください。",
+				"safariFullDiskAccess": "macOS で Safari の Cookie を読み取るには、「システム設定」→「プライバシーとセキュリティ」→「フルディスクアクセス」で Creelbox にフルディスクアクセスを許可する必要があります。",
 				"signInStoppedWorking": "{{site}} でのサインインが機能しなくなりました",
 				"signInStoppedWorkingDetail": "{{site}} からのダウンロードは現在サインアウト状態で実行されています。<explore>探索</explore> で再度 {{site}} にサインインすれば、Creelbox がそれを使用します。",
 				"sourceBrowser": "ブラウザ",
@@ -1908,6 +1955,7 @@
 				"pullsTitle": "アクティブおよび最近の取得",
 				"quickProfiles": "クイックプロフィール — 1 クリック切り替え",
 				"ready": "YouTube および 2,000 以上のサイトに対応",
+				"skipped_other": "{{count}} 件スキップ",
 				"smartDisabledHint": "ボックス内に複数のリンクがある間はバッチモードが有効になります。",
 				"subtitle": "動画、プレイリスト、または複数の URL を貼り付けると、Creelbox が自動的に適応します。",
 				"switchProfile": "プロフィールを切り替え",
@@ -1958,7 +2006,8 @@
 				"reset": "デフォルトにリセット",
 				"test": "テスト",
 				"toggle": "グローバルホットキーを有効にする",
-				"toggleDescriptionDetail": "どのアプリでも動画リンクをコピーしてこのショートカットを押すと、ウィンドウを切り替えずに、Creelbox が現在のプロフィールでキューに追加します。プレイリスト内の動画へのリンクは、その動画だけをダウンロードします。"
+				"toggleDescriptionDetail": "どのアプリでも動画リンクをコピーしてこのショートカットを押すと、ウィンドウを切り替えずに、Creelbox が現在のプロフィールでキューに追加します。プレイリスト内の動画へのリンクは、その動画だけをダウンロードします。",
+				"waylandWaiting": "Wayland で最初のキー入力を待機しています。ショートカットが反応しない場合は、デスクトップの「キーボードショートカット」設定で有効化または割り当てを行ってください。"
 			},
 			"interactiveDownload": "インタラクティブダウンロード",
 			"interactiveDownloadAsks": "インタラクティブダウンロード…",
@@ -1996,6 +2045,7 @@
 					"custom": "カスタム",
 					"off": "オフ"
 				},
+				"rangeError": "{{min}} から {{max}} 秒の間の数値を入力してください。",
 				"summary": "待機：{{requests}} チェック間、{{downloads}} メディア開始前、{{subtitles}} 字幕ファイル前。",
 				"tooltip": "これらの待機は各ダウンロードの内部で発生します。同時に実行するダウンロード数は「同時ダウンロード数」で別に設定します。",
 				"tooltips": {
@@ -2126,8 +2176,9 @@
 				"pinAria": "{{profileName}} を URL 画面にピン留め",
 				"pinnedFull": "URL 画面には一度に {{count}} 件表示されます。さらにピン留めすると、空きスロットができるまで待機します。",
 				"previewOnUrl": "URL 画面でプレビュー",
-				"remove": "削除",
+				"removeNamed": "{{profileName}} を削除",
 				"reset": "リセット",
+				"resetNamed": "{{profileName}} をリセット",
 				"resetOrder": "順序をリセット",
 				"savesTo": "保存先",
 				"searchLabel": "プロフィールを検索",

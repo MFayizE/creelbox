@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Den universelle videonedlasteren for skrivebordet** for YouTube og over 2000 andre nettsteder — med en ekte innebygd nettleser.<br />Gratis, åpen kildekode og din til odel og eie på **Windows, macOS og Linux**.
+**Den universelle videonedlasteren** for YouTube og over 2000 andre nettsteder — med en ekte innebygd nettleser.<br />Gratis, åpen kildekode og din til odel og eie på **Windows, macOS, Linux og Android**.
 
 **Ingen reklame. Ingen kontoer. Ingen mersalg. Ingenting forlater maskinen din bortsett fra selve nedlastingen.**
 
@@ -116,25 +116,25 @@
 
 ## <a id="android"></a>Creelbox for Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Egen mobilopplevelse for **Android 8.0+ (64-biters: `arm64-v8a`, `x86_64`)** — bygget med Capacitor, innebygd `yt-dlp` + QuickJS-ng, tapsfri HD-sammenslåing med `MediaMuxer` på enheten, mottak fra delingsarket (`Share → Creelbox`), innebygd reklamefri Utforsk-nettleser med sanntids lenkegjenkjenning på siden, SAF-mappevelger og bakgrunnsnedlastinger med forgrunnstjeneste. 32-biters Android-enheter støttes ikke.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Nedlasting og hurtigprofiler" /><br/>
+      <sub><strong>Nedlasting og hurtigprofiler</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Utforsk og direkte oppdaging" /><br/>
+      <sub><strong>Utforsk og direkte oppdaging</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Nedlastinger og direkte fremdrift" /><br/>
+      <sub><strong>Nedlastinger og direkte fremdrift</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Egne profiler" /><br/>
+      <sub><strong>Egne profiler</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox laster ned fra **YouTube** og **over 2000 andre video-, lyd- og kringka
 
 ## <a id="install"></a>📥 Installer
 
-**Krav:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon og Intel) · Linux (AppImage, Flatpak eller tar.gz) — ingen Python, FFmpeg eller CLI-verktøy kreves.
+**Krav:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon og Intel) · Linux x86_64 (AppImage, Flatpak eller tar.gz) · Android 8.0+ (64-biters APK) — ingen Python, FFmpeg eller CLI-verktøy kreves.
 
 | Plattform | Nedlasting | Merknader |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standard NSIS-installasjonsprogram (`Setup.exe`) eller bærbar versjon uten installasjon (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standard NSIS-installasjonsprogram (`Setup.exe`), bærbar (`.exe`, deler `%APPDATA%\creelbox`) eller Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Dra til `Applications` (Apple Silicon og Intel), eller installer via Homebrew-cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak-pakke eller bærbart `.tar.gz`-arkiv. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), Flatpak-pakke eller bærbart `.tar.gz`-arkiv. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | 64-biters APK-er for Android 8.0+ (`arm64-v8a`, `x86_64` eller 64-biters `universal`) med innebygd oppdatering; 32-biters Android støttes ikke. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Hent nyeste utgivelse**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Installasjonsskriptet velger riktig bygg for maskinen din og legger det i PATH.
+Linux-installasjonsskriptet installerer `x86_64`-bygget i `~/.local/bin` og advarer hvis `~/.local/bin` ikke er i PATH ennå.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox er ikke kodesignert ennå, så Windows SmartScreen vil advare deg førs
 
 <br/>
 
-Homebrew-casken ordner dette for deg. Hvis du lastet ned `.dmg`-filen direkte, vil macOS si at appen ikke kan kontrolleres; åpne den fra Finder med **Control-klikk → Åpne**, eller fjern karanteneflagget:
+Homebrew-casken ordner dette for deg. Hvis du lastet ned `.dmg` direkte, vil macOS blokkere første oppstart; åpne **Systeminnstillinger → Personvern og sikkerhet** og velg **Åpne likevel**, eller fjern karanteneflagget:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage trenger kjørbar-biten (`chmod +x`). Flatpak- og tar.gz-bygg kjører som de er. På Wayland bruker Creelbox portalen for fildialoger.
+AppImage trenger kjørerettigheter (`chmod +x`). Flatpak- og tar.gz-bygg kjører som de er. På Wayland bruker Creelbox portalen for fildialoger og globale snarveier (bekreft eller bind snarveien i skrivebordets innstillinger for tastatursnarveier ved behov); dekryptering av nettleserkapsler bruker skrivebordets Secret Service (`org.freedesktop.secrets`). Hvis vinduet åpnes blankt på grunn av en GPU-driverfeil, oppretter du `argv.json` i brukerdatamappen med `{"disable-hardware-acceleration": true}` og starter på nytt.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Lokalt først, av design.** Creelbox har ingen brukerkontoer, ingen reklame og ingen sporing. Nedlastingene, profilene og nettleserøktene dine i Utforsk forblir utelukkende på din egen maskin.
 
-- **Ingenting forlater maskinen uten å spørre.** Den eneste trafikken Creelbox lager som standard er til nettstedene du peker den mot, og til GitHub for egne oppdateringer og kjøretidsverktøyene `yt-dlp` / `FFmpeg`.
+- **Ingenting sendes ut uten å spørre.** Den eneste trafikken Creelbox gjør som standard er til nettstedene du peker den mot, til GitHub for egne oppdateringer og kjøretidsverktøyene `yt-dlp` / `FFmpeg`, samt en forespørsel til YouTube ved oppstart for å varme opp økttokens.
 - **Valgfritt anonymt hjerteslag (av som standard):** Hvis slått på under *Innstillinger → Atferd*, sendes et daglig ping med bare appversjon, installasjonskanal, OS, språk, land og tilstanden til nedlastingsmotorens oppsett — **aldri ID-er, URL-er, videotitler eller filnavn**.
-- **Pålogginger holdes adskilt.** Økter i Utforsk ligger i en isolert nettleserprofil på disken; Creelbox leser, kopierer eller laster dem aldri opp.
-- **Biblioteket ditt er rene filer.** Køtilstand og profiler ligger i brukerdatamappen din; sletter du dem, glemmer Creelbox. *Lagre diagnosefil* fjerner OS-brukernavn og bane før loggene pakkes.
+- **Innlogginger forblir adskilt.** Økter i Utforsk lagres i en isolert nettleserprofil på disken; når du laster ned fra et nettsted du er logget inn på, leses og kopieres informasjonskapslene på denne datamaskinen, sendes bare til nettstedet som lastes ned, og sendes aldri til Creelbox.
+- **Biblioteket ditt er vanlige filer.** Innstillinger, køtilstand, Utforsk-innlogginger og nedlastede verktøy ligger i brukerdatamappen din (`%APPDATA%\creelbox` på Windows inkludert bærbar/Scoop, `~/Library/Application Support/creelbox` på macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` på Linux og `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` på Flatpak); avinstallering lar denne mappen stå med mindre du velger å slette den. *Lagre diagnosefil* fjerner OS-brukernavnet og stien din før logger pakkes.
 
 > [!WARNING]
 > **Kontovarsel ved bruk av informasjonskapsler / Utforsk-pålogging:** Nettsteder som YouTube kan flagge — og noen ganger begrense — kontoer hvis informasjonskapsler brukes av nedlastingsverktøy. Hvis du logger på inne i Utforsk for private eller aldersbegrensede videoer, bruk helst en sekundær konto når det er mulig.
@@ -407,7 +407,7 @@ Feilrapporter, oversettelser (50 språk), finpuss av grensesnittet og pull-fores
 
 Creelbox er et generelt skrivebordsverktøy til personlig bruk. Hva du laster ned med det, og om du har rett til det, er ditt eget ansvar — inkludert nettstedsvilkår og opphavsrettslovene der du bor. Ikke bruk det til å kopiere eller videredistribuere arbeid du ikke har rett til; utviklerne påtar seg intet ansvar for misbruk.
 
-Utgitt under [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — gratis, åpen kildekode og din til odel og eie. Creelbox begynte som en fork av et GPLv3-prosjekt av Antonio Orionus, hvis opphavsrettsmerknader forblir i `LICENSE` og `THIRD_PARTY_NOTICES.txt` slik lisensen krever; Creelbox er ikke det prosjektet, bærer ingen av dets merkevarebygging, og er verken anbefalt eller støttet av opphavsmannen. Feil her hører hjemme i [dette repositoriet](https://github.com/MFayizE/creelbox/issues).
+Utgitt under [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — gratis, åpen kildekode og din til odel og eie. Creelbox begynte som en fork av [Arroxy](https://github.com/Arroxy/Arroxy) av [Antonio Orionus](https://github.com/antonio-orionus), hvis opphavsrettsmerknader forblir i `LICENSE` og `THIRD_PARTY_NOTICES.txt` slik lisensen krever; Creelbox er ikke det prosjektet, bærer ingen av dets merkevarebygging, og er verken anbefalt eller støttet av opphavsmannen. Feil her hører hjemme i [dette repositoriet](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Utgitt under [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENS
 
 GPLv3 · Bygget av <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Tilbake til toppen</a>
 
-<sub>Sist oppdatert: 2026-12-25.</sub>
+<sub>Sist oppdatert: 2026-12-26.</sub>
 
 </div>

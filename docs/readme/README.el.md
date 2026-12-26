@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Το καθολικό πρόγραμμα λήψης βίντεο για επιτραπέζιους υπολογιστές** για το YouTube και 2.000+ άλλους ιστότοπους — με ενσωματωμένο πραγματικό πρόγραμμα περιήγησης.<br />Δωρεάν, ανοιχτού κώδικα και δικό σας για χρήση σε **Windows, macOS και Linux**.
+**Το καθολικό πρόγραμμα λήψης βίντεο** για το YouTube και 2.000+ άλλους ιστότοπους — με ενσωματωμένο πραγματικό πρόγραμμα περιήγησης.<br />Δωρεάν, ανοιχτού κώδικα και δικό σας για χρήση σε **Windows, macOS, Linux και Android**.
 
 **Χωρίς διαφημίσεις. Χωρίς λογαριασμούς. Χωρίς upsell. Τίποτα δεν φεύγει από το μηχάνημά σας εκτός από την ίδια τη λήψη.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox για Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Εγγενής εμπειρία κινητού για **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — φτιαγμένη με Capacitor, ενσωματωμένο `yt-dlp` + QuickJS-ng, συγχώνευση HD χωρίς απώλειες στη συσκευή με `MediaMuxer`, λήψη από το μενού κοινοποίησης (`Share → Creelbox`), ενσωματωμένο πρόγραμμα περιήγησης Εξερεύνηση χωρίς διαφημίσεις με ζωντανή ανίχνευση συνδέσμων σελίδας, επιλογέα φακέλου αποθήκευσης SAF και λήψεις στο παρασκήνιο μέσω υπηρεσίας προσκηνίου. Οι συσκευές Android 32-bit δεν υποστηρίζονται.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Λήψη και γρήγορα προφίλ" /><br/>
+      <sub><strong>Λήψη και γρήγορα προφίλ</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Εξερεύνηση και ζωντανός εντοπισμός" /><br/>
+      <sub><strong>Εξερεύνηση και ζωντανός εντοπισμός</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Λήψεις και ζωντανή πρόοδος" /><br/>
+      <sub><strong>Λήψεις και ζωντανή πρόοδος</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Προσαρμοσμένα προφίλ" /><br/>
+      <sub><strong>Προσαρμοσμένα προφίλ</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** �
 
 ## <a id="install"></a>📥 Εγκατάσταση
 
-**Απαιτήσεις:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak ή tar.gz) — δεν απαιτούνται Python, FFmpeg ή εργαλεία CLI.
+**Απαιτήσεις:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux x86_64 (AppImage, Flatpak ή tar.gz) · Android 8.0+ (64-bit APK) — δεν απαιτούνται Python, FFmpeg ή εργαλεία CLI.
 
 | Πλατφόρμα | Λήψη | Σημειώσεις |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Τυπικό πρόγραμμα εγκατάστασης NSIS (`Setup.exe`) ή φορητή έκδοση χωρίς εγκατάσταση (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Τυπικό πρόγραμμα εγκατάστασης NSIS (`Setup.exe`), φορητή έκδοση (`.exe`, μοιράζεται το `%APPDATA%\creelbox`) ή Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Σύρε στις `Εφαρμογές` (Apple Silicon & Intel) ή εγκατάστησε μέσω Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), πακέτο Flatpak ή φορητό αρχείο `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), πακέτο Flatpak ή φορητό αρχείο `.tar.gz`. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK 64-bit για Android 8.0+ (`arm64-v8a`, `x86_64` ή 64-bit `universal`) με ενσωματωμένο πρόγραμμα ενημέρωσης· το Android 32-bit δεν υποστηρίζεται. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Απόκτησε την τελευταία έκδοση**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Το σενάριο εγκατάστασης επιλέγει τη σωστή έκδοση για το μηχάνημά σου και την τοποθετεί στο PATH σου.
+Το σενάριο εγκατάστασης Linux εγκαθιστά την έκδοση `x86_64` στο `~/.local/bin` και προειδοποιεί αν το `~/.local/bin` δεν βρίσκεται ακόμη στο PATH σου.
 
 </details>
 
@@ -200,7 +200,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 
 <br/>
 
-Το Homebrew cask το διαχειρίζεται για εσένα. Αν κατέβασες το `.dmg` απευθείας, το macOS θα πει ότι η εφαρμογή δεν μπορεί να ελεγχθεί· άνοιξέ την από το Finder με **Control-κλικ → Άνοιγμα** ή καθάρισε τη σημαία καραντίνας:
+Το cask του Homebrew το αναλαμβάνει αυτόματα. Αν κατέβασες απευθείας το `.dmg`, το macOS θα μπλοκάρει την πρώτη εκκίνηση· άνοιξε **Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια** και επίλεξε **Άνοιγμα ούτως ή άλλως**, ή καθάρισε τη σημαία καραντίνας:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-Το AppImage χρειάζεται το bit εκτέλεσης (`chmod +x`). Τα πακέτα Flatpak και tar.gz εκτελούνται ως έχουν. Στο Wayland, το Creelbox χρησιμοποιεί το portal για τα παράθυρα διαλόγου αρχείων.
+Το AppImage χρειάζεται το δικαίωμα εκτέλεσης (`chmod +x`). Οι εκδόσεις Flatpak και tar.gz εκτελούνται ως έχουν. Στο Wayland, το Creelbox χρησιμοποιεί το portal για διαλόγους αρχείων και καθολικές συντομεύσεις (επιβεβαίωσε ή αντιστοίχισε τη συντόμευση στις ρυθμίσεις συντομεύσεων πληκτρολογίου του γραφικού περιβάλλοντος αν χρειαστεί)· η αποκρυπτογράφηση cookies προγράμματος περιήγησης χρησιμοποιεί το Secret Service του περιβάλλοντος εργασίας (`org.freedesktop.secrets`). Αν το παράθυρο ανοίξει κενό λόγω προβλήματος προγράμματος οδήγησης GPU, δημιούργησε το `argv.json` στον φάκελο δεδομένων χρήστη με `{"disable-hardware-acceleration": true}` και κάνε επανεκκίνηση.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Τοπική προτεραιότητα από τον σχεδιασμό.** Το Creelbox δεν έχει λογαριασμούς χρηστών, διαφημίσεις ή παρακολούθηση. Οι λήψεις, τα προφίλ και οι συνεδρίες περιήγησης στην Εξερεύνηση παραμένουν αυστηρά στο δικό σου μηχάνημα.
 
-- **Τίποτα δεν φεύγει χωρίς ερώτηση.** Η μόνη κίνηση που κάνει το Creelbox από προεπιλογή είναι προς τους ιστότοπους στους οποίους το κατευθύνεις και προς το GitHub για τις δικές του ενημερώσεις και τα εργαλεία runtime `yt-dlp` / `FFmpeg`.
+- **Τίποτα δεν φεύγει χωρίς να ρωτήσει.** Η μόνη κίνηση που κάνει το Creelbox από προεπιλογή είναι προς τους ιστότοπους που ορίζεις, προς το GitHub για τις δικές του ενημερώσεις και τα εργαλεία `yt-dlp` / `FFmpeg` κατά την εκτέλεση, και ένα αίτημα προς το YouTube κατά την εκκίνηση για προθέρμανση των διακριτικών συνεδρίας.
 - **Προαιρετικός ανώνυμος παλμός (απενεργοποιημένος από προεπιλογή):** Αν ενεργοποιηθεί στις *Ρυθμίσεις → Συμπεριφορά*, στέλνει ένα καθημερινό ping μόνο με την έκδοση της εφαρμογής, το κανάλι εγκατάστασης, το λειτουργικό σύστημα, τη γλώσσα, τη χώρα και την υγεία της μηχανής λήψης — **ποτέ IDs, URL, τίτλους βίντεο ή ονόματα αρχείων**.
-- **Οι συνδέσεις παραμένουν διαχωρισμένες.** Οι συνεδρίες στην Εξερεύνηση ζουν σε ένα απομονωμένο προφίλ περιήγησης στον δίσκο· το Creelbox δεν τις διαβάζει, δεν τις αντιγράφει και δεν τις ανεβάζει ποτέ.
-- **Η βιβλιοθήκη σου είναι απλά αρχεία.** Η κατάσταση της ουράς και τα προφίλ βρίσκονται στον φάκελο δεδομένων χρήστη· διέγραψέ τα και το Creelbox τα ξεχνάει. Η *Αποθήκευση διαγνωστικών* αφαιρεί το όνομα χρήστη/διαδρομή του λειτουργικού σου συστήματος πριν συγκεντρώσει τα αρχεία καταγραφής.
+- **Οι συνδέσεις παραμένουν διαχωρισμένες.** Οι συνεδρίες στην Εξερεύνηση ζουν σε ένα απομονωμένο προφίλ περιηγητή στον δίσκο· όταν κατεβάζεις από έναν ιστότοπο στον οποίο είσαι συνδεδεμένος, τα cookies διαβάζονται και αντιγράφονται σε αυτόν τον υπολογιστή, αποστέλλονται μόνο στον ιστότοπο λήψης και ποτέ στο Creelbox.
+- **Η βιβλιοθήκη σου είναι απλά αρχεία.** Οι ρυθμίσεις, η κατάσταση της ουράς, οι συνδέσεις της Εξερεύνησης και τα ληφθέντα εργαλεία βρίσκονται στον φάκελο δεδομένων χρήστη (`%APPDATA%\creelbox` στα Windows συμπεριλαμβανομένων των Portable/Scoop, `~/Library/Application Support/creelbox` στο macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` στο Linux και `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` στο Flatpak)· η απεγκατάσταση αφήνει αυτόν τον φάκελο ανέπαφο, εκτός αν επιλέξεις να τον διαγράψεις. Η *Αποθήκευση διαγνωστικών* αφαιρεί το όνομα χρήστη/διαδρομή του λειτουργικού σου πριν τη συσκευασία των αρχείων καταγραφής.
 
 > [!WARNING]
 > **Ειδοποίηση λογαριασμού κατά τη χρήση Cookies / Σύνδεσης στην Εξερεύνηση:** Ιστότοποι όπως το YouTube ενδέχεται να επισημάνουν — και μερικές φορές να περιορίσουν — λογαριασμούς των οποίων τα cookies χρησιμοποιούνται από εργαλεία λήψης. Αν συνδεθείς στην Εξερεύνηση για ιδιωτικά βίντεο ή βίντεο με περιορισμό ηλικίας, χρησιμοποίησε έναν δευτερεύοντα λογαριασμό όταν είναι δυνατόν.
@@ -407,7 +407,7 @@ bun run dist:win     # πακετάρισμα Windows targets όταν εκτε�
 
 Το Creelbox είναι ένα εργαλείο επιτραπέζιου υπολογιστή γενικής χρήσης για προσωπική χρήση. Το τι κατεβάζεις με αυτό και αν έχεις το δικαίωμα να το κάνεις, είναι δική σου ευθύνη — συμπεριλαμβανομένων των όρων του ιστότοπου και της νομοθεσίας περί πνευματικών δικαιωμάτων όπου ζεις. Μην το χρησιμοποιείς για να αντιγράψεις ή να αναδιανείμεις έργο για το οποίο δεν έχεις δικαίωμα· οι συγγραφείς δεν αποδέχονται καμία ευθύνη για κακή χρήση.
 
-Κυκλοφορεί υπό την [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — δωρεάν, ανοιχτού κώδικα και δικό σου για χρήση. Το Creelbox ξεκίνησε ως fork ενός έργου GPLv3 από τον Antonio Orionus, του οποίου οι σημειώσεις πνευματικών δικαιωμάτων παραμένουν στο `LICENSE` και στο `THIRD_PARTY_NOTICES.txt` όπως απαιτεί η άδεια· το Creelbox δεν είναι εκείνο το έργο, δεν φέρει κανένα από τα branding του και δεν υποστηρίζεται ούτε εγκρίνεται από τον συγγραφέα του. Σφάλματα εδώ ανήκουν σε [αυτό το αποθετήριο](https://github.com/MFayizE/creelbox/issues).
+Κυκλοφορεί υπό την [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — δωρεάν, ανοιχτού κώδικα και δικό σου για χρήση. Το Creelbox ξεκίνησε ως fork του [Arroxy](https://github.com/Arroxy/Arroxy) από τον [Antonio Orionus](https://github.com/antonio-orionus), του οποίου οι σημειώσεις πνευματικών δικαιωμάτων παραμένουν στο `LICENSE` και στο `THIRD_PARTY_NOTICES.txt` όπως απαιτεί η άδεια· το Creelbox δεν είναι εκείνο το έργο, δεν φέρει κανένα από τα branding του και δεν υποστηρίζεται ούτε εγκρίνεται από τον συγγραφέα του. Σφάλματα εδώ ανήκουν σε [αυτό το αποθετήριο](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ bun run dist:win     # πακετάρισμα Windows targets όταν εκτε�
 
 GPLv3 · Δημιουργήθηκε από τον <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Επιστροφή στην κορυφή</a>
 
-<sub>Τελευταία ενημέρωση: 2026-12-25.</sub>
+<sub>Τελευταία ενημέρωση: 2026-12-26.</sub>
 
 </div>

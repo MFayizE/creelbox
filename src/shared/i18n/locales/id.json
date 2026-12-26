@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Pengunduh dengan peramban bawaan",
 		"licenseLine": "GPLv3 · oleh Mohamed Fayis Elayodath",
+		"licenseLink": "Lisensi GPLv3",
 		"meta": "Versi {{version}} • Gratis & Sumber Terbuka • Windows, macOS & Linux",
 		"openTitle": "Tentang Creelbox",
 		"reportIssue": "Laporkan masalah",
+		"sourceCodeLink": "Kode sumber (v{{version}})",
 		"tagline": "Tempel tautan, atau jelajahi saja. YouTube dan 2.000+ situs lainnya.",
 		"thirdPartyNotices": "Lihat pemberitahuan pihak ketiga",
 		"websiteLink": "Situs web"
@@ -35,7 +37,9 @@
 		"continue": "Melanjutkan",
 		"loading": "Memuat…",
 		"retry": "Mencoba kembali",
-		"startOver": "Mulai dari awal"
+		"startOver": "Mulai dari awal",
+		"undo": "Urungkan",
+		"unknownError": "Kesalahan tidak diketahui"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -60,6 +64,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Video ini tidak memiliki subtitle dalam bahasa: {{languages}}.",
+		"sourceItemMissing": "Item ini sudah tidak ada di posisi semula dalam postingan. Tempel tautannya lagi untuk memilih dari isi postingan saat ini.",
 		"ytdlp": {
 			"ageRestricted": "Video ini dikenai pembatasan usia dan tidak dapat diunduh tanpa akun yang masuk.",
 			"botBlock": "Perlindungan bot situs menghentikan unduhan ini. Tunggu beberapa saat lalu coba lagi, atau unduh lebih sedikit video sekaligus. Jika terus gagal, ini mungkin perubahan sementara di sisi situs — Creelbox memperbarui mesin pengunduhnya saat peluncuran, sehingga perbaikan diterapkan secara otomatis setelah dirilis.",
@@ -305,8 +310,14 @@
 			"submissionFailed": "Tautan itu tidak bisa ditambahkan — coba lagi di Creelbox"
 		},
 		"playlistFolderRejected": "Folder itu tidak dapat digunakan untuk playlist ini.",
+		"profileDeleted": "Profil dihapus",
 		"queue": {
-			"skippedAlreadyQueued_other": "{{count}} video sudah ada di antrean — dilewati"
+			"commandFailed": "Tindakan antrean tersebut tidak dapat diselesaikan.",
+			"removedUndo_other": "{{count}} unduhan dihapus",
+			"saveFailed": "Creelbox tidak dapat menyimpan antrean unduhan Anda. Perubahan terbaru mungkin hilang setelah mulai ulang.",
+			"skippedAlreadyQueued_other": "{{count}} video sudah ada di antrean — dilewati",
+			"waitingForConnection": "Unduhan tidak dapat terhubung saat ini. Unduhan yang menunggu akan dimulai kembali saat koneksi pulih. Untuk mencoba sekarang, jeda lalu lanjutkan antrean.",
+			"waitingForTool": "Unduhan belum dimulai. Creelbox menahan sisanya dalam antrean dan akan segera mencoba lagi. Untuk mencoba sekarang, jeda lalu lanjutkan antrean."
 		},
 		"quickDownload": {
 			"added": "Ditambahkan: {{title}}",
@@ -400,6 +411,9 @@
 			"hint": "Menghapus setiap unduhan dari daftar beberapa detik setelah selesai. File tetap ada di folder Anda.",
 			"label": "Bersihkan otomatis"
 		},
+		"cancelAllConfirmAction": "Batalkan unduhan",
+		"cancelAllConfirmDescription_other": "Tindakan ini menghentikan {{count}} unduhan yang aktif atau menunggu dan menghapus file parsialnya.",
+		"cancelAllConfirmTitle": "Batalkan semua unduhan?",
 		"cancelAllTitle": "Batalkan semua unduhan yang aktif dan tertunda",
 		"choice": {
 			"all": "Semua video",
@@ -426,6 +440,7 @@
 				"watchLater": "Tautan ini adalah video dalam daftar Tonton nanti Anda. Unduh videonya saja, atau seluruh daftarnya?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Hapus yang gagal dan dibatalkan",
 		"clearTitle": "Hapus unduhan yang sudah selesai",
 		"empty": "Unduhan yang antri akan muncul di sini",
 		"emptyDescription": "Unduhan yang Anda mulai dari kotak URL, dari Jelajahi, atau dengan pintasan global masuk ke sini.",
@@ -450,6 +465,8 @@
 		"globalActionsLabel": "Semua item",
 		"inspector": {
 			"added": "Ditambahkan",
+			"alreadyDownloaded": "Sudah diunduh",
+			"alreadyDownloadedDescription": "File dengan nama ini sudah ada di folder tersebut, jadi Creelbox tidak mengubahnya.",
 			"copied": "Disalin",
 			"copyLink": "Salin tautan",
 			"copyLogs": "Salin log diagnostik",
@@ -472,6 +489,7 @@
 			"progress": "Kemajuan",
 			"remove": "Hapus",
 			"retryNow": "Coba lagi sekarang",
+			"saveUnderAnotherName": "Simpan dengan nama lain",
 			"savingTo": "Menyimpan ke",
 			"source": "Sumber",
 			"sponsorBlock": "SponsorBlock",
@@ -481,6 +499,7 @@
 		},
 		"inspectorToggle": "Tampilkan atau sembunyikan panel detail",
 		"item": {
+			"alreadyDownloaded": "Sudah diunduh",
 			"audioKept": "Suara tidak dihapus",
 			"audioKeptSubtitlesFailed": "Suara tidak dihapus · beberapa subtitle gagal",
 			"cancel": "Membatalkan",
@@ -511,7 +530,8 @@
 			"subtitleLanguagesMissing": "Tidak ada subtitle dalam bahasa: {{languages}}",
 			"waitingForSite": "Menunggu {{site}} hingga {{time}}",
 			"waitingHint": "{{site}} membatasi permintaan dari koneksi ini. Creelbox mengambil detail tautan ini setelah {{time}}, agar batasnya bisa hilang.",
-			"waitingHintDownload": "{{site}} membatasi kecepatan koneksi ini. Creelbox tidak memulai unduhan dari {{site}} sebelum {{time}}, agar batasnya dapat pulih."
+			"waitingHintDownload": "{{site}} membatasi kecepatan koneksi ini. Creelbox tidak memulai unduhan dari {{site}} sebelum {{time}}, agar batasnya dapat pulih.",
+			"waitingHintSignedIn": "Menunggu jeda permintaan akun yang masuk di {{site}} hingga {{time}} untuk melindungi akun Anda."
 		},
 		"listOffer": {
 			"dismiss": "Tutup",
@@ -798,6 +818,10 @@
 		"whyTitle": "Mengapa profil memilih ini"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Menjeda unduhan saat memakai data seluler berkuota dan melanjutkannya otomatis saat terhubung ke Wi-Fi.",
+			"label": "Unduh hanya lewat Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Versi dan lisensi, berbagi, dan melaporkan masalah.",
 			"language": "Bahasa",
@@ -915,6 +939,17 @@
 		"stepper": {
 			"decrease": "Kurangi: {{label}}",
 			"increase": "Tambah: {{label}}"
+		},
+		"tools": {
+			"heading": "Alat",
+			"resetDefault": "Kembalikan ke bawaan",
+			"source": {
+				"custom": "Jalur kustom",
+				"env": "Penggantian lingkungan",
+				"managed": "Dikelola oleh Creelbox",
+				"system": "Sistem",
+				"unknown": "Belum diperiksa"
+			}
 		}
 	},
 	"share": {
@@ -951,7 +986,9 @@
 		"verifyFirstCheck": "Pemeriksaan pertama versi ini — yang ini lambat. Biasanya sekitar satu menit.",
 		"verifying": "Memeriksa {{binary}}…",
 		"warmup": "Mempersiapkan unduhan…",
-		"warmupFailedNoDiag": "Penyiapan gagal. Buka log pengaturan untuk mengetahui detailnya."
+		"warmupFailedNoDiag": "Penyiapan gagal. Buka log pengaturan untuk mengetahui detailnya.",
+		"warmupOpenSettings": "Pengaturan",
+		"warmupTryAgain": "Coba lagi"
 	},
 	"status": {
 		"audioKept": "Video disimpan beserta suaranya — audio tidak dapat dihapus",
@@ -1507,6 +1544,7 @@
 				"resetDisabledHint": "Profil ini sudah menggunakan pengaturan bawaan",
 				"resetHint": "Pulihkan pengaturan profil bawaan",
 				"save": "Simpan profil",
+				"saveDisabledHint": "Perbaiki kolom yang disorot sebelum menyimpan",
 				"setOverride": "Atur penggantian profil",
 				"setOverrideShort": "Atur penggantian",
 				"useGlobalDefault": "Gunakan default global",
@@ -1521,6 +1559,7 @@
 			"audioQuality": {
 				"128": "Hingga 128K",
 				"192": "Hingga 192K",
+				"256": "Hingga 256K",
 				"320": "Hingga 320K",
 				"best": "Kualitas terbaik"
 			},
@@ -1542,6 +1581,12 @@
 			"dialogDescription": "Satu pengaturan yang dapat dipakai ulang untuk Unduh Cepat, URL Massal, dan playlist.",
 			"dialogTitle": "Profil unduhan",
 			"dialogTitleNamed": "Edit profil — {{profileName}}",
+			"discard": {
+				"description": "Anda memiliki perubahan yang belum disimpan pada profil ini. Apakah Anda ingin terus mengedit atau membuangnya?",
+				"discard": "Buang perubahan",
+				"keepEditing": "Terus mengedit",
+				"title": "Buang perubahan yang belum disimpan?"
+			},
 			"error": {
 				"changeGlobalDestination": "Tidak dapat mengubah tujuan global.",
 				"folderPicker": "Tidak dapat membuka pemilih folder. Masukkan jalur secara manual.",
@@ -1860,9 +1905,11 @@
 				"profileHelp": "Untuk peramban yang tidak tercantum, seperti Floorp, Helium, atau Falkon, pilih dasar pembuatannya (Firefox atau Chromium) lalu pilih folder profilnya. Jika folder tidak terlihat, ketik jalurnya di dialog folder.",
 				"profileHiddenLinux": "Folder profil tersembunyi: tekan Ctrl+H di dialog folder untuk menampilkannya.",
 				"profileLabel": "Folder profil (opsional)",
+				"profileLinuxSnapFlatpakHint": "Untuk peramban Snap atau Flatpak, pilih folder profil terisolasinya (misalnya ~/snap/chromium/common/chromium atau ~/.var/app/com.google.Chrome/config/google-chrome). Di dalam Flatpak Creelbox, memilih folder juga memberikan akses ke folder tersebut.",
 				"profilePlaceholder": "Profil bawaan peramban",
 				"recommended": "Disarankan",
 				"risk": "Risiko: cookies.txt berisi setiap sesi login untuk browser tersebut — jaga kerahasiaannya.",
+				"safariFullDiskAccess": "Di macOS, membaca cookie Safari mengharuskan Anda memberikan Akses Disk Penuh kepada Creelbox di Pengaturan Sistem → Privasi & Keamanan → Akses Disk Penuh.",
 				"signInStoppedWorking": "{{site}} berhenti berfungsi dengan sesi masuk Anda",
 				"signInStoppedWorkingDetail": "Unduhan dari {{site}} kini berjalan tanpa masuk akun. Masuk ke {{site}} lagi di <explore>Jelajahi</explore>, dan Creelbox akan menggunakannya.",
 				"sourceBrowser": "Peramban",
@@ -1908,6 +1955,7 @@
 				"pullsTitle": "Unduhan aktif & terbaru",
 				"quickProfiles": "Profil cepat — ganti 1-klik",
 				"ready": "YouTube & 2.000+ situs siap",
+				"skipped_other": "{{count}} dilewati",
 				"smartDisabledHint": "Mode massal tetap aktif selama ada beberapa tautan di dalam kotak.",
 				"subtitle": "Tempel satu video, daftar putar, atau beberapa URL — Creelbox menyesuaikan secara otomatis.",
 				"switchProfile": "Ganti profil",
@@ -1958,7 +2006,8 @@
 				"reset": "Atur ulang ke default",
 				"test": "Uji",
 				"toggle": "Aktifkan pintasan global",
-				"toggleDescriptionDetail": "Salin tautan video di aplikasi mana pun lalu tekan pintasan: Creelbox memasukkannya ke antrean dengan profil aktif Anda, tanpa berpindah jendela. Tautan ke video dalam daftar putar mengunduh videonya."
+				"toggleDescriptionDetail": "Salin tautan video di aplikasi mana pun lalu tekan pintasan: Creelbox memasukkannya ke antrean dengan profil aktif Anda, tanpa berpindah jendela. Tautan ke video dalam daftar putar mengunduh videonya.",
+				"waylandWaiting": "Menunggu penekanan pertama di Wayland. Jika pintasan tidak aktif, aktifkan atau tetapkan di pengaturan Pintasan Papan Ketik desktop Anda."
 			},
 			"interactiveDownload": "Unduhan Interaktif",
 			"interactiveDownloadAsks": "Unduhan Interaktif…",
@@ -1996,6 +2045,7 @@
 					"custom": "Kebiasaan",
 					"off": "Mati"
 				},
+				"rangeError": "Masukkan angka antara {{min}} dan {{max}} detik.",
 				"summary": "Menunggu: {{requests}} di antara pemeriksaan, {{downloads}} sebelum media dimulai, {{subtitles}} sebelum file subtitle.",
 				"tooltip": "Waktu tunggu ini terjadi di dalam setiap unduhan. Berapa banyak unduhan yang berjalan bersamaan diatur terpisah, di «Unduhan sekaligus».",
 				"tooltips": {
@@ -2126,8 +2176,9 @@
 				"pinAria": "Sematkan {{profileName}} ke layar URL",
 				"pinnedFull": "Layar URL menampilkan {{count}} sekaligus. Jika menyematkan lebih banyak, profil akan menunggu slot kosong.",
 				"previewOnUrl": "Pratinjau di layar URL",
-				"remove": "Menghapus",
+				"removeNamed": "Hapus {{profileName}}",
 				"reset": "Mengatur ulang",
+				"resetNamed": "Atur ulang {{profileName}}",
 				"resetOrder": "Atur ulang urutan",
 				"savesTo": "Disimpan ke",
 				"searchLabel": "Cari profil",

@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Univerzální desktopový stahovač videí** pro YouTube a více než 2 000 dalších webů — se skutečným vestavěným prohlížečem.<br />Zdarma, s otevřeným zdrojovým kódem a navždy váš pro **Windows, macOS a Linux**.
+**Univerzální stahovač videí** pro YouTube a více než 2 000 dalších webů — se skutečným vestavěným prohlížečem.<br />Zdarma, s otevřeným zdrojovým kódem a navždy váš pro **Windows, macOS, Linux a Android**.
 
 **Žádné reklamy. Žádné účty. Žádné vnucování placených funkcí. Vaše zařízení neopustí nic kromě samotného stahování.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox pro Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Nativní mobilní prostředí pro **Android 8.0+ (64bitový: `arm64-v8a`, `x86_64`)** — postavené na Capacitoru, s vestavěným `yt-dlp` + QuickJS-ng, bezztrátovým slučováním HD přímo v zařízení přes `MediaMuxer`, příjmem přes sdílení (`Share → Creelbox`), vestavěným prohlížečem Procházení bez reklam s živou detekcí odkazů na stránce, výběrem složky SAF a stahováním na pozadí pomocí služby na popředí. 32bitová zařízení Android nejsou podporována.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Stahování a rychlé profily" /><br/>
+      <sub><strong>Stahování a rychlé profily</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Procházení a živá detekce" /><br/>
+      <sub><strong>Procházení a živá detekce</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Stahování a živý průběh" /><br/>
+      <sub><strong>Stahování a živý průběh</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Vlastní profily" /><br/>
+      <sub><strong>Vlastní profily</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox stahuje z **YouTube** a **více než 2 000 dalších webů s videem, zv
 
 ## <a id="install"></a>📥 Instalace
 
-**Požadavky:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon a Intel) · Linux (AppImage, Flatpak nebo tar.gz) — bez potřeby Pythonu, FFmpeg nebo nástrojů příkazového řádku.
+**Požadavky:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon a Intel) · Linux x86_64 (AppImage, Flatpak nebo tar.gz) · Android 8.0+ (64bitový APK) — není potřeba Python, FFmpeg ani nástroje příkazového řádku.
 
 | Platforma | Stažení | Poznámky |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standardní instalátor NSIS (`Setup.exe`) nebo přenosná verze bez instalace (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standardní instalátor NSIS (`Setup.exe`), přenosná verze (`.exe`, sdílí `%APPDATA%\creelbox`) nebo Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Přetáhněte do `Applications` (Apple Silicon a Intel), nebo nainstalujte přes Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), balíček Flatpak nebo přenosný archiv `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), balíček Flatpak nebo přenosný archiv `.tar.gz`. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | 64bitové balíčky APK pro Android 8.0+ (`arm64-v8a`, `x86_64` nebo 64bitový `universal`) s aktualizátorem přímo v aplikaci; 32bitový Android není podporován. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Získat nejnovější vydání**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Instalační skript vybere správné sestavení pro váš počítač a přidá jej do PATH.
+Instalační skript pro Linux nainstaluje sestavení `x86_64` do `~/.local/bin` a upozorní vás, pokud `~/.local/bin` ještě není v proměnné PATH.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox zatím není podepsáno kódem, takže vás Windows SmartScreen při pr
 
 <br/>
 
-Instalace přes Homebrew cask to vyřeší za vás. Pokud jste stáhli `.dmg` přímo, macOS oznámí, že aplikaci nelze ověřit; otevřete ji ve Finderu pomocí **Control+kliknutí → Otevřít**, nebo odstraňte příznak karantény:
+O toto se postará cask v Homebrew. Pokud jste stáhli `.dmg` přímo, macOS zablokuje první spuštění; otevřete **Nastavení systému → Soukromí a zabezpečení** a zvolte **Přesto otevřít**, nebo odeberte příznak karantény:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage vyžaduje příznak spustitelnosti (`chmod +x`). Sestavení Flatpak a tar.gz fungují rovnou. Na Waylandu používá Creelbox pro dialogy souborů systémový portál.
+AppImage vyžaduje spustitelný příznak (`chmod +x`). Sestavení Flatpak a tar.gz fungují rovnou. Na Waylandu používá Creelbox portál pro dialogy souborů a globální zkratky (v případě potřeby zkratku potvrďte nebo přiřaďte v nastavení klávesových zkratek pracovního prostředí); dešifrování cookies prohlížeče využívá systémovou službu Secret Service (`org.freedesktop.secrets`). Pokud se okno otevře prázdné kvůli problému s ovladačem GPU, vytvořte ve složce uživatelských dat soubor `argv.json` s obsahem `{"disable-hardware-acceleration": true}` a aplikaci restartujte.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Od základu lokální.** Creelbox nemá žádné uživatelské účty, žádné reklamy a žádné sledování. Vaše stahování, profily a relace prohlížeče v Procházení zůstávají výhradně ve vašem počítači.
 
-- **Nic neodchází bez vašeho vědomí.** Jediný síťový provoz, který Creelbox ve výchozím nastavení vytváří, směřuje na weby, které mu zadáte, a na GitHub pro vlastní aktualizace a běhové nástroje `yt-dlp` / `FFmpeg`.
+- **Nic neodchází bez zeptání.** Jediný provoz, který Creelbox ve výchozím nastavení vytváří, směřuje na weby, které mu zadáte, na GitHub pro vlastní aktualizace a běhové nástroje `yt-dlp` / `FFmpeg`, a jeden požadavek na YouTube při spuštění pro přípravu tokenů relace.
 - **Volitelný anonymní signál o aktivitě (ve výchozím stavu vypnutý):** Pokud jej zapnete v *Nastavení → Chování*, odešle jednou denně pouze verzi aplikace, instalační kanál, OS, jazyk, zemi a stav nastavení stahovacího modulu — **nikdy ID, adresy URL, názvy videí ani názvy souborů**.
-- **Přihlášení zůstávají oddělená.** Relace v Procházení žijí v izolovaném profilu prohlížeče na disku; Creelbox je nikdy nečte, nekopíruje ani nikam nenahrává.
-- **Vaše knihovna jsou obyčejné soubory.** Stav fronty a profily leží ve složce uživatelských dat; smažete je a Creelbox zapomene. Funkce *Uložit diagnostický soubor* před zabalením protokolů odstraní vaše uživatelské jméno a cestu v OS.
+- **Přihlášení zůstávají oddělená.** Relace v Procházení jsou uloženy v izolovaném profilu prohlížeče na disku; když stahujete z webu, na kterém jste přihlášeni, cookies se přečtou a zkopírují na tomto počítači, odešlou se pouze stahovanému webu a nikdy se neodesílají do aplikace Creelbox.
+- **Vaše knihovna jsou obyčejné soubory.** Nastavení, stav fronty, přihlášení v Procházení a stažené nástroje jsou uloženy ve složce uživatelských dat (`%APPDATA%\creelbox` ve Windows včetně přenosné verze/Scoop, `~/Library/Application Support/creelbox` v macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` v Linuxu a `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` ve Flatpaku); odinstalace tuto složku ponechá beze změny, pokud ji sami nezvolíte smazat. Funkce *Uložit diagnostiku* před zabalením protokolů odstraní vaše uživatelské jméno a cestu OS.
 
 > [!WARNING]
 > **Upozornění k účtům při používání Cookies / přihlášení v Procházení:** Weby jako YouTube mohou účty, jejichž cookies používají nástroje ke stahování, označit — a někdy i omezit. Pokud se v Procházení přihlašujete kvůli soukromým videím nebo videím s věkovým omezením, použijte pokud možno vedlejší účet.
@@ -407,7 +407,7 @@ Hlášení chyb, překlady (50 jazyků), vylepšení uživatelského rozhraní a
 
 Creelbox je univerzální desktopový nástroj pro osobní použití. Za to, co s ním stahujete a zda na to máte právo, odpovídáte vy — včetně podmínek jednotlivých webů a autorského zákona ve vaší zemi. Nepoužívejte jej ke kopírování ani šíření děl, k nimž nemáte oprávnění; autoři nenesou žádnou odpovědnost za zneužití.
 
-Vydáno pod licencí [**GNU General Public License v3.0 nebo novější (GPLv3)**](../../LICENSE) — zdarma, s otevřeným zdrojovým kódem a navždy vaše. Creelbox vznikl jako fork projektu pod licencí GPLv3 od Antonia Orionuse, jehož autorská upozornění zůstávají v souborech `LICENSE` a `THIRD_PARTY_NOTICES.txt`, jak tato licence vyžaduje; Creelbox není tímto projektem, nenese žádnou jeho značku a není jeho autorem podporováno ani schváleno. Chyby zde patří do [tohoto repozitáře](https://github.com/MFayizE/creelbox/issues).
+Vydáno pod licencí [**GNU General Public License v3.0 nebo novější (GPLv3)**](../../LICENSE) — zdarma, s otevřeným zdrojovým kódem a navždy vaše. Creelbox vznikl jako fork projektu [Arroxy](https://github.com/Arroxy/Arroxy) od [Antonia Orionuse](https://github.com/antonio-orionus), jehož autorská upozornění zůstávají v souborech `LICENSE` a `THIRD_PARTY_NOTICES.txt`, jak tato licence vyžaduje; Creelbox není tímto projektem, nenese žádnou jeho značku a není jeho autorem podporováno ani schváleno. Chyby zde patří do [tohoto repozitáře](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Vydáno pod licencí [**GNU General Public License v3.0 nebo novější (GPLv3)*
 
 GPLv3 · Vytvořil <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Zpět nahoru</a>
 
-<sub>Poslední aktualizace: 2026-12-25.</sub>
+<sub>Poslední aktualizace: 2026-12-26.</sub>
 
 </div>

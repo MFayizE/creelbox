@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Atsisiuntimo programa su integruota naršykle",
 		"licenseLine": "GPLv3 · sukūrė Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3 licencija",
 		"meta": "Versija {{version}} • Nemokama ir atvirojo kodo • Windows, macOS ir Linux",
 		"openTitle": "Apie „Creelbox“",
 		"reportIssue": "Pranešti apie problemą",
+		"sourceCodeLink": "Šaltinio kodas (v{{version}})",
 		"tagline": "Įklijuokite nuorodą arba tiesiog naršykite. YouTube ir daugiau nei 2000 kitų svetainių.",
 		"thirdPartyNotices": "Peržiūrėti trečiųjų šalių pranešimus",
 		"websiteLink": "Svetainė"
@@ -35,7 +37,9 @@
 		"continue": "Tęsti",
 		"loading": "Įkeliama",
 		"retry": "Bandyti dar kartą",
-		"startOver": "Pradėti iš naujo"
+		"startOver": "Pradėti iš naujo",
+		"undo": "Atšaukti",
+		"unknownError": "Nežinoma klaida"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -63,6 +67,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Šiame vaizdo įraše nėra subtitrų šiomis kalbomis: {{languages}}.",
+		"sourceItemMissing": "Šio elemento įraše nebėra ten, kur jis buvo. Dar kartą įklijuokite nuorodą ir pasirinkite iš to, kas įraše yra dabar.",
 		"ytdlp": {
 			"ageRestricted": "Šis vaizdo įrašas turi amžiaus apribojimą, todėl jo negalima atsisiųsti be prisijungusios paskyros.",
 			"botBlock": "Svetainės apsauga nuo robotų sustabdė šį atsisiuntimą. Šiek tiek palaukite ir bandykite dar kartą arba atsisiųskite vienu metu mažiau vaizdo įrašų. Jei vis tiek nepavyksta, tai gali būti laikinas svetainės pusės pakeitimas – Creelbox atnaujina atsisiuntimo variklį paleidžiant, todėl pataisa atsiras automatiškai, vos tik bus išleista.",
@@ -323,11 +328,20 @@
 			"submissionFailed": "Nepavyko pridėti tos nuorodos – bandykite dar kartą Creelbox"
 		},
 		"playlistFolderRejected": "Šio aplanko negalima naudoti šiam grojaraščiui.",
+		"profileDeleted": "Profilis ištrintas",
 		"queue": {
+			"commandFailed": "Šio eilės veiksmo nepavyko užbaigti.",
+			"removedUndo_few": "Pašalinti {{count}} atsisiuntimai",
+			"removedUndo_many": "Pašalinta {{count}} atsisiuntimo",
+			"removedUndo_one": "Pašalintas {{count}} atsisiuntimas",
+			"removedUndo_other": "Pašalinta {{count}} atsisiuntimų",
+			"saveFailed": "„Creelbox“ nepavyko įrašyti Jūsų atsisiuntimų eilės. Po paleidimo iš naujo naujausi pakeitimai gali dingti.",
 			"skippedAlreadyQueued_few": "{{count}} vaizdo įrašai jau eilėje – praleista",
 			"skippedAlreadyQueued_many": "{{count}} vaizdo įrašo jau eilėje – praleista",
 			"skippedAlreadyQueued_one": "{{count}} vaizdo įrašas jau eilėje – praleista",
-			"skippedAlreadyQueued_other": "{{count}} vaizdo įrašų jau eilėje – praleista"
+			"skippedAlreadyQueued_other": "{{count}} vaizdo įrašų jau eilėje – praleista",
+			"waitingForConnection": "Šiuo metu atsisiuntimams nepavyksta prisijungti. Laukiantys atsisiuntimai bus pradėti iš naujo, kai ryšys atsistatys. Norėdami pabandyti dabar, pristabdykite ir atnaujinkite eilę.",
+			"waitingForTool": "Atsisiuntimai neprasideda. „Creelbox“ laiko likusius laukiančius ir netrukus bandys dar kartą. Norėdami pabandyti dabar, pristabdykite ir atnaujinkite eilę."
 		},
 		"quickDownload": {
 			"added": "Pridėta: {{title}}",
@@ -442,6 +456,12 @@
 			"hint": "Pašalinti kiekvieną atsisiuntimą iš sąrašo praėjus kelioms sekundėms po jo pabaigos. Failai lieka jūsų aplanke.",
 			"label": "Automatinis valymas"
 		},
+		"cancelAllConfirmAction": "Atšaukti atsisiuntimus",
+		"cancelAllConfirmDescription_few": "Tai sustabdo {{count}} aktyvius arba laukiančius atsisiuntimus ir pašalina jų dalinius failus.",
+		"cancelAllConfirmDescription_many": "Tai sustabdo {{count}} aktyvaus arba laukiančio atsisiuntimo ir pašalina jų dalinius failus.",
+		"cancelAllConfirmDescription_one": "Tai sustabdo {{count}} aktyvų arba laukiantį atsisiuntimą ir pašalina jo dalinius failus.",
+		"cancelAllConfirmDescription_other": "Tai sustabdo {{count}} aktyvių arba laukiančių atsisiuntimų ir pašalina jų dalinius failus.",
+		"cancelAllConfirmTitle": "Atšaukti visus atsisiuntimus?",
 		"cancelAllTitle": "Atšaukti visus aktyvius ir laukiančius atsisiuntimus",
 		"choice": {
 			"all": "Visi vaizdo įrašai",
@@ -474,6 +494,7 @@
 				"watchLater": "Ši nuoroda yra vaizdo įrašas iš jūsų „Žiūrėti vėliau“ sąrašo. Atsisiųsti tik vaizdo įrašą ar visą sąrašą?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Išvalyti nepavykusius ir atšauktus",
 		"clearTitle": "Išvalyti baigtus atsisiuntimus",
 		"empty": "Eilėje esantys atsisiuntimai bus rodomi čia",
 		"emptyDescription": "Čia patenka atsisiuntimai, kuriuos pradedate iš URL lauko, Naršymo arba visuotiniu sparčiuoju klavišu.",
@@ -498,6 +519,8 @@
 		"globalActionsLabel": "Visi elementai",
 		"inspector": {
 			"added": "Pridėta",
+			"alreadyDownloaded": "Jau atsisiųsta",
+			"alreadyDownloadedDescription": "Failas tokiu pavadinimu aplanke jau buvo, todėl „Creelbox“ jo nelietė.",
 			"copied": "Nukopijuota",
 			"copyLink": "Kopijuoti nuorodą",
 			"copyLogs": "Kopijuoti diagnostikos žurnalą",
@@ -520,6 +543,7 @@
 			"progress": "Eiga",
 			"remove": "Pašalinti",
 			"retryNow": "Bandyti dabar",
+			"saveUnderAnotherName": "Įrašyti kitu pavadinimu",
 			"savingTo": "Įrašoma į",
 			"source": "Šaltinis",
 			"sponsorBlock": "SponsorBlock",
@@ -529,6 +553,7 @@
 		},
 		"inspectorToggle": "Rodyti arba slėpti išsamios informacijos skydelį",
 		"item": {
+			"alreadyDownloaded": "Jau atsisiųsta",
 			"audioKept": "Garsas nepašalintas",
 			"audioKeptSubtitlesFailed": "Garsas nepašalintas · kai kurių subtitrų nepavyko gauti",
 			"cancel": "Atšaukti",
@@ -559,7 +584,8 @@
 			"subtitleLanguagesMissing": "Nėra subtitrų šiomis kalbomis: {{languages}}",
 			"waitingForSite": "Laukia {{site}} iki {{time}}",
 			"waitingHint": "{{site}} riboja šio ryšio užklausų skaičių. Creelbox gaus šios nuorodos informaciją po {{time}}, kad apribojimas galėtų išnykti.",
-			"waitingHintDownload": "{{site}} riboja šio ryšio užklausų skaičių. Creelbox nepradės jokio atsisiuntimo iš {{site}} iki {{time}}, kad apribojimas galėtų išnykti."
+			"waitingHintDownload": "{{site}} riboja šio ryšio užklausų skaičių. Creelbox nepradės jokio atsisiuntimo iš {{site}} iki {{time}}, kad apribojimas galėtų išnykti.",
+			"waitingHintSignedIn": "Laukiama prisijungto naudotojo užklausų intervalo svetainėje {{site}} iki {{time}}, kad būtų apsaugota Jūsų paskyra."
 		},
 		"listOffer": {
 			"dismiss": "Atmesti",
@@ -855,6 +881,10 @@
 		"whyTitle": "Kodėl profilis pasirinko šį"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Pristabdo atsisiuntimus naudojant ribojamus mobiliuosius duomenis ir automatiškai tęsia prisijungus prie „Wi-Fi“.",
+			"label": "Atsisiųsti tik per „Wi-Fi“"
+		},
 		"appearance": {
 			"aboutDesc": "Versija ir licencija, dalijimasis ir pranešimas, jei kas nors neveikia.",
 			"language": "Kalba",
@@ -975,6 +1005,17 @@
 		"stepper": {
 			"decrease": "Mažiau: {{label}}",
 			"increase": "Daugiau: {{label}}"
+		},
+		"tools": {
+			"heading": "Įrankiai",
+			"resetDefault": "Atkurti numatytuosius",
+			"source": {
+				"custom": "Pasirinktinis kelias",
+				"env": "Aplinkos kintamasis",
+				"managed": "Tvarko „Creelbox“",
+				"system": "Sistema",
+				"unknown": "Dar nepatikrinta"
+			}
 		}
 	},
 	"share": {
@@ -1014,7 +1055,9 @@
 		"verifyFirstCheck": "Pirmasis šios versijos tikrinimas – jis lėtas. Paprastai apie minutę.",
 		"verifying": "Tikrinama: {{binary}}…",
 		"warmup": "Ruošiami atsisiuntimai…",
-		"warmupFailedNoDiag": "Sąranka nepavyko. Išsamią informaciją rasite sąrankos žurnale."
+		"warmupFailedNoDiag": "Sąranka nepavyko. Išsamią informaciją rasite sąrankos žurnale.",
+		"warmupOpenSettings": "Parametrai",
+		"warmupTryAgain": "Bandyti dar kartą"
 	},
 	"status": {
 		"audioKept": "Vaizdo įrašas įrašytas kartu su garsu – garso pašalinti nepavyko",
@@ -1630,6 +1673,7 @@
 				"resetDisabledHint": "Šis profilis jau naudoja integruotus parametrus",
 				"resetHint": "Atkurti integruoto profilio parametrus",
 				"save": "Įrašyti profilį",
+				"saveDisabledHint": "Prieš įrašydami pataisykite paryškintus laukus",
 				"setOverride": "Nustatyti profilio pakeitimą",
 				"setOverrideShort": "Nustatyti pakeitimą",
 				"useGlobalDefault": "Naudoti bendrąjį numatytąjį",
@@ -1644,6 +1688,7 @@
 			"audioQuality": {
 				"128": "Iki 128K",
 				"192": "Iki 192K",
+				"256": "Iki 256K",
 				"320": "Iki 320K",
 				"best": "Geriausia kokybė"
 			},
@@ -1665,6 +1710,12 @@
 			"dialogDescription": "Viena pakartotinai naudojama sąranka greitajam atsisiuntimui, kelioms nuorodoms ir grojaraščiams.",
 			"dialogTitle": "Atsisiuntimo profilis",
 			"dialogTitleNamed": "Redaguoti profilį – {{profileName}}",
+			"discard": {
+				"description": "Šiame profilyje yra neįrašytų pakeitimų. Ar norite tęsti redagavimą, ar juos atmesti?",
+				"discard": "Atmesti pakeitimus",
+				"keepEditing": "Tęsti redagavimą",
+				"title": "Atmesti neįrašytus pakeitimus?"
+			},
 			"error": {
 				"changeGlobalDestination": "Nepavyko pakeisti bendrosios paskirties.",
 				"folderPicker": "Nepavyko atverti aplanko parinkiklio. Įveskite kelią rankiniu būdu.",
@@ -1986,9 +2037,11 @@
 				"profileHelp": "Naršyklei, kurios nėra sąraše, pavyzdžiui, Floorp, Helium ar Falkon, pasirinkite tą, kurios pagrindu ji sukurta (Firefox arba Chromium), ir nurodykite jos profilio aplanką. Jei aplanko nematote, įveskite jo kelią aplanko dialogo lange.",
 				"profileHiddenLinux": "Profilio aplankai yra paslėpti: paspauskite Ctrl+H aplanko dialogo lange, kad juos parodytumėte.",
 				"profileLabel": "Profilio aplankas (nebūtina)",
+				"profileLinuxSnapFlatpakHint": "Snap arba Flatpak naršyklėms pasirinkite jų izoliuotą profilio aplanką (pavyzdžiui, ~/snap/chromium/common/chromium arba ~/.var/app/com.google.Chrome/config/google-chrome). „Creelbox“ Flatpak versijoje pasirinkus aplanką suteikiama ir prieiga prie jo.",
 				"profilePlaceholder": "Numatytasis naršyklės profilis",
 				"recommended": "Rekomenduojama",
 				"risk": "Rizika: cookies.txt turi visas tos naršyklės prisijungusias sesijas – laikykite jį privatų.",
+				"safariFullDiskAccess": "„macOS“ sistemoje, norint skaityti „Safari“ slapukus, reikia suteikti „Creelbox“ visišką disko prieigą skiltyje Sistemos parametrai → Privatumas ir sauga → Visiška disko prieiga.",
 				"signInStoppedWorking": "{{site}} nustojo veikti su jūsų prisijungimu",
 				"signInStoppedWorkingDetail": "Atsisiuntimai iš {{site}} dabar vykdomi atsijungus. Prisijunkite prie {{site}} iš naujo skirtuke <explore>Naršymas</explore>, ir Creelbox juo pasinaudos.",
 				"sourceBrowser": "Naršyklė",
@@ -2049,6 +2102,10 @@
 				"pullsTitle": "Aktyvūs ir naujausi atsisiuntimai",
 				"quickProfiles": "Spartieji profiliai – perjungimas 1 spustelėjimu",
 				"ready": "YouTube ir 2000+ svetainių paruošta",
+				"skipped_few": "Praleisti {{count}}",
+				"skipped_many": "Praleista {{count}}",
+				"skipped_one": "Praleistas {{count}}",
+				"skipped_other": "Praleista {{count}}",
 				"smartDisabledHint": "Paketo režimas lieka įjungtas, kol lauke yra kelios nuorodos.",
 				"subtitle": "Įklijuokite vieną vaizdo įrašą, grojaraštį arba kelis URL – Creelbox prisitaiko automatiškai.",
 				"switchProfile": "Perjungti profilį",
@@ -2099,7 +2156,8 @@
 				"reset": "Atkurti numatytąjį",
 				"test": "Išbandyti",
 				"toggle": "Įjungti visuotinį spartųjį klavišą",
-				"toggleDescriptionDetail": "Nukopijuokite vaizdo įrašo nuorodą bet kurioje programoje ir paspauskite spartųjį klavišą: Creelbox įtrauks ją į eilę su jūsų aktyviu profiliu, nekeisdama lango. Nuoroda į grojaraščio vaizdo įrašą atsisiunčia tą vaizdo įrašą."
+				"toggleDescriptionDetail": "Nukopijuokite vaizdo įrašo nuorodą bet kurioje programoje ir paspauskite spartųjį klavišą: Creelbox įtrauks ją į eilę su jūsų aktyviu profiliu, nekeisdama lango. Nuoroda į grojaraščio vaizdo įrašą atsisiunčia tą vaizdo įrašą.",
+				"waylandWaiting": "Laukiama pirmojo paspaudimo „Wayland“ aplinkoje. Jei spartusis klavišas neveikia, įjunkite arba priskirkite jį darbalaukio sparčiųjų klavišų parametruose."
 			},
 			"interactiveDownload": "Interaktyvus atsisiuntimas",
 			"interactiveDownloadAsks": "Interaktyvus atsisiuntimas…",
@@ -2137,6 +2195,7 @@
 					"custom": "Pasirinktinė",
 					"off": "Išjungta"
 				},
+				"rangeError": "Įveskite skaičių nuo {{min}} iki {{max}} sekundžių.",
 				"summary": "Pauzės: {{requests}} tarp patikrų, {{downloads}} prieš pradedant mediją, {{subtitles}} prieš subtitrų failus.",
 				"tooltip": "Šios pauzės vyksta kiekvieno atsisiuntimo viduje. Kiek atsisiuntimų vykdoma vienu metu, nustatoma atskirai, skiltyje „Atsisiuntimų vienu metu“.",
 				"tooltips": {
@@ -2267,8 +2326,9 @@
 				"pinAria": "Prisegti {{profileName}} prie URL ekrano",
 				"pinnedFull": "URL ekrane vienu metu rodoma {{count}}. Prisegus daugiau, jie lauks laisvos vietos.",
 				"previewOnUrl": "Peržiūra URL ekrane",
-				"remove": "Pašalinti",
+				"removeNamed": "Pašalinti {{profileName}}",
 				"reset": "Atkurti",
+				"resetNamed": "Atkurti {{profileName}}",
 				"resetOrder": "Atkurti tvarką",
 				"savesTo": "Išsaugoma į",
 				"searchLabel": "Ieškoti profilių",

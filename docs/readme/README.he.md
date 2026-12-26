@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**כלי הורדת הווידאו האוניברסלי לשולחן העבודה** עבור YouTube ומעל 2,000 אתרים נוספים — עם דפדפן אמיתי מובנה.<br />חינמי, בקוד פתוח, ושלכם לשימוש על **Windows, macOS ו-Linux**.
+**כלי הורדת הווידאו האוניברסלי** עבור YouTube ומעל 2,000 אתרים נוספים — עם דפדפן אמיתי מובנה.<br />חינמי, בקוד פתוח, ושלכם לשימוש על **Windows, macOS, Linux ו-Android**.
 
 **ללא פרסומות. ללא חשבונות. ללא ניסיונות מכירה. שום דבר לא עוזב את המחשב שלכם מלבד ההורדה עצמה.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox ל-Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+חוויית מובייל טבעית עבור **Android 8.0+ (64 סיביות: `arm64-v8a`, `x86_64`)** — בנויה עם Capacitor, עם `yt-dlp` + QuickJS-ng מוטמעים, מיזוג HD ללא איבוד איכות על המכשיר עם `MediaMuxer`, קליטה מתפריט השיתוף (`Share → Creelbox`), דפדפן גילוי מובנה ללא פרסומות עם זיהוי קישורים חי בדף, בוחר תיקיית שמירה SAF והורדות ברקע באמצעות שירות חזית. מכשירי Android של 32 סיביות אינם נתמכים.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="הורדה ופרופילים מהירים" /><br/>
+      <sub><strong>הורדה ופרופילים מהירים</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="גילוי וזיהוי חי" /><br/>
+      <sub><strong>גילוי וזיהוי חי</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="הורדות והתקדמות חיה" /><br/>
+      <sub><strong>הורדות והתקדמות חיה</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="פרופילים מותאמים אישית" /><br/>
+      <sub><strong>פרופילים מותאמים אישית</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox מוריד מ-**YouTube** וממעל **2,000 אתרי וידאו, שמ�
 
 ## <a id="install"></a>📥 התקנה
 
-**דרישות:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak או tar.gz) — ללא צורך ב-Python, FFmpeg או כלי CLI.
+**דרישות:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ו-Intel) · Linux x86_64 (AppImage, Flatpak או tar.gz) · Android 8.0+ (APK של 64 סיביות) — אין צורך ב-Python, ב-FFmpeg או בכלי שורת פקודה.
 
 | פלטפורמה | הורדה | הערות |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | מתקין NSIS סטנדרטי (`Setup.exe`) או גרסה ניידת ללא התקנה (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | מתקין NSIS רגיל (`Setup.exe`), גרסה ניידת (`.exe`, משתפת את `%APPDATA%\creelbox`), או Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | גררו ל-`Applications` (Apple Silicon ו-Intel), או התקינו דרך Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), חבילת Flatpak, או ארכיון `.tar.gz` נייד. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), חבילת Flatpak, או ארכיון `.tar.gz` נייד. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | קובצי APK של 64 סיביות ל-Android 8.0+ (`arm64-v8a`, `x86_64`, או `universal` של 64 סיביות) עם מעדכן מובנה; Android של 32 סיביות אינו נתמך. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**קבלו את הגרסה האחרונה**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-סקריפט ההתקנה בוחר את הבנייה המתאימה למחשב שלכם ומציב אותה ב-PATH שלכם.
+סקריפט ההתקנה ללינוקס מתקין את גרסת `x86_64` בתיקייה `~/.local/bin` ומזהיר אם `~/.local/bin` עדיין לא נמצאת ב-PATH.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox עדיין לא חתום דיגיטלית, לכן Windows SmartScreen �
 
 <br/>
 
-ה-Homebrew cask מטפל בזה עבורכם. אם הורדתם את ה-`.dmg` ישירות, macOS תגיד שלא ניתן לבדוק את האפליקציה; פתחו אותה מ-Finder באמצעות **Control-click → Open**, או נקו את דגל ההסגר:
+ה-cask של Homebrew מטפל בכך עבורכם. אם הורדתם את קובץ ה-`.dmg` ישירות, macOS תחסום את ההפעלה הראשונה; פתחו את **הגדרות המערכת ← פרטיות ואבטחה** ובחרו **פתח בכל זאת**, או נקו את דגל ההסגר:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-ה-AppImage זקוק לביט ההרצה (`chmod +x`). בנייות Flatpak ו-tar.gz פועלות כפי שהן. ב-Wayland, Creelbox משתמש בפורטל עבור תיבות דו-שיח של קבצים.
+ה-AppImage דורש הרשאת הרצה (`chmod +x`). גרסאות Flatpak ו-tar.gz רצות כפי שהן. ב-Wayland, Creelbox משתמשת בפורטל עבור חלונות בחירת קבצים וקיצורים גלובליים (אשרו או קשרו את הקיצור בהגדרות קיצורי המקלדת של שולחן העבודה במידת הצורך); פענוח קובצי ה-Cookie של הדפדפן משתמש ב-Secret Service של שולחן העבודה (`org.freedesktop.secrets`). אם החלון נפתח ריק בגלל תקלת מנהל התקן GPU, צרו קובץ `argv.json` בתיקיית נתוני המשתמש עם `{"disable-hardware-acceleration": true}` והפעילו מחדש.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **מתוכנן עם עדיפות לפרטיות מקומית.** ל-Creelbox אין חשבונות משתמש, אין פרסומות ואין מעקב. ההורדות, הפרופילים וכרטיסיות הדפדפן של 'גילוי' נשארים אך ורק על המחשב שלכם.
 
-- **שום דבר לא עוזב את המחשב ללא אישור.** התעבורה היחידה ש-Creelbox מייצר כברירת מחדל היא לאתרים שאליהם אתם מפנים אותו, ול-GitHub עבור עדכוני האפליקציה וכלי ה-`yt-dlp` / `FFmpeg` שלו.
+- **שום דבר לא יוצא בלי לשאול.** התעבורה היחידה ש-Creelbox מבצעת כברירת מחדל היא לאתרים שאליהם אתם מכוונים אותה, ל-GitHub עבור עדכונים שלה עצמה וכלי זמן ריצה של `yt-dlp` / `FFmpeg`, ובקשה ל-YouTube בהפעלה כדי להכין אסימוני סשן.
 - **דופק אנונימי אופציונלי (כבוי כברירת מחדל):** אם מופעל תחת *הגדרות → התנהגות*, נשלח פינג יומי עם גרסת האפליקציה בלבד, ערוץ ההתקנה, מערכת ההפעלה, השפה, המדינה ובריאות מנוע ההורדה — **לעולם לא מזהים, כתובות URL, כותרות וידאו או שמות קבצים**.
-- **התחברויות נשארות מופרדות.** הפעלות ב'גילוי' חיות בפרופיל דפדפן מבודד על הדיסק; Creelbox לעולם לא קורא, מעתיק או מעלה אותן.
-- **הספרייה שלכם היא קבצים רגילים.** מצב התור והפרופילים יושבים בתיקיית נתוני המשתמש שלכם; מחקו אותם ו-Creelbox ישכח הכל. *שמירת אבחון* מסירה את שם המשתמש/נתיב מערכת ההפעלה שלכם לפני אריזת היומנים.
+- **הכניסות נשארות מופרדות.** סשנים בגילוי נשמרים בפרופיל דפדפן מבודד בדיסק; כשאתם מורידים מאתר שאתם מחוברים אליו, קובצי ה-Cookie נקראים ומועתקים במחשב הזה, נשלחים רק לאתר שממנו מורידים ולעולם אינם נשלחים ל-Creelbox.
+- **הספרייה שלכם היא קבצים פשוטים.** ההגדרות, מצב התור, ההתחברויות בגילוי והכלים שהורדו נשמרים בתיקיית נתוני המשתמש (`%APPDATA%\creelbox` ב-Windows כולל גרסה ניידת/Scoop, `~/Library/Application Support/creelbox` ב-macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` ב-Linux, ו-`~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` ב-Flatpak); הסרת ההתקנה משאירה את התיקייה הזו במקומה אלא אם תבחרו למחוק אותה. *שמירת קובץ אבחון* מסירה את שם המשתמש והנתיב של מערכת ההפעלה לפני אריזת היומנים.
 
 > [!WARNING]
 > **הערת חשבון בעת שימוש ב-Cookies / התחברות ב'גילוי':** אתרים כמו YouTube עשויים לסמן — ולעיתים להגביל — חשבונות שה-Cookies שלהם משמשים כלי הורדה. אם אתם מתחברים בתוך 'גילוי' עבור סרטונים פרטיים או מוגבלי גיל, השתמשו בחשבון משני במידת האפשר.
@@ -407,7 +407,7 @@ bun run dist:win     # אריזה עבור יעדי Windows בעת הרצה על
 
 Creelbox הוא כלי שולחני לשימוש כללי לשימוש אישי. מה שאתם מורידים איתו, והאם יש לכם זכות לכך, היא אחריות שלכם — כולל תנאי האתר וחוקי זכויות היוצרים במקום מגוריכם. אל תשתמשו בו כדי להעתיק או להפיץ מחדש עבודה שאין לכם זכות עליה; המחברים אינם מקבלים אחריות לשימוש לרעה.
 
-מופץ תחת [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — חינמי, בקוד פתוח, ושלכם לשימוש. Creelbox החל כ-fork של פרויקט GPLv3 מאת Antonio Orionus, שהודעות זכויות היוצרים שלו נשארות ב-`LICENSE` וב-`THIRD_PARTY_NOTICES.txt` כפי שהרישיון דורש; Creelbox אינו אותו פרויקט, אינו נושא את המיתוג שלו, ואינו מאושר או נתמך על ידי המחבר שלו. באגים כאן שייכים ל-[מאגר זה](https://github.com/MFayizE/creelbox/issues).
+מופץ תחת [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) — חינמי, בקוד פתוח, ושלכם לשימוש. Creelbox החל כ-fork של [Arroxy](https://github.com/Arroxy/Arroxy) מאת [Antonio Orionus](https://github.com/antonio-orionus), שהודעות זכויות היוצרים שלו נשארות ב-`LICENSE` וב-`THIRD_PARTY_NOTICES.txt` כפי שהרישיון דורש; Creelbox אינו אותו פרויקט, אינו נושא את המיתוג שלו, ואינו מאושר או נתמך על ידי המחבר שלו. באגים כאן שייכים ל-[מאגר זה](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox הוא כלי שולחני לשימוש כללי לשימוש אישי.
 
 GPLv3 · נוצר על ידי <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ חזרה למעלה</a>
 
-<sub>עודכן לאחרונה: 2026-12-25.</sub>
+<sub>עודכן לאחרונה: 2026-12-26.</sub>
 
 </div>
