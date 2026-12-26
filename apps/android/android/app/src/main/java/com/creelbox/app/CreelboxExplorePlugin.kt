@@ -11,7 +11,6 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -79,6 +78,7 @@ class CreelboxExplorePlugin : Plugin() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun createTab(id: String, initialUrl: String?): ExploreTab {
         val wv = WebView(context)
+        ExploreProfile.applyTo(wv)
         val settings = wv.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
@@ -88,8 +88,9 @@ class CreelboxExplorePlugin : Plugin() {
         settings.builtInZoomControls = true
         settings.displayZoomControls = false
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-        CookieManager.getInstance().setAcceptCookie(true)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true)
+        val cookies = ExploreProfile.cookieManager()
+        cookies.setAcceptCookie(true)
+        cookies.setAcceptThirdPartyCookies(wv, true)
 
         val tab = ExploreTab(
             id = id,
@@ -249,7 +250,7 @@ class CreelboxExplorePlugin : Plugin() {
     private fun buildViewStateJson(tab: ExploreTab): JSObject {
         val atHome = tab.atHome
         val cookies = try {
-            CookieManager.getInstance().getCookie("https://www.youtube.com") ?: ""
+            ExploreProfile.cookieManager().getCookie("https://www.youtube.com") ?: ""
         } catch (_: Exception) {
             ""
         }
@@ -592,7 +593,12 @@ class CreelboxExplorePlugin : Plugin() {
                         clearFormData()
                     }
                 }
-                val cookies = CookieManager.getInstance()
+                try {
+                    ExploreProfile.webStorage().deleteAllData()
+                } catch (e: Exception) {
+                    Log.w(TAG, "signOut webStorage clear failed", e)
+                }
+                val cookies = ExploreProfile.cookieManager()
                 cookies.removeAllCookies { _ ->
                     try {
                         cookies.flush()
