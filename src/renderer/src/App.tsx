@@ -191,9 +191,11 @@ export function App(): ReactNode {
 
 	if (UiKit && isUiKitStage()) return <UiKitStage kit={UiKit} />
 
+	const zoomedRootStyle = uiZoom === 1 ? undefined : {width: `${100 / uiZoom}vw`, height: `${100 / uiZoom}vh`}
+
 	return (
 		<TooltipProvider>
-			<div className="relative flex flex-col h-screen w-screen overflow-hidden" data-testid="app-root">
+			<div className="relative flex flex-col h-screen w-screen overflow-hidden" style={zoomedRootStyle} data-testid="app-root">
 				<TitleBar />
 
 				{update.info && <UpdateBanner info={update.info} installing={update.installing} installError={update.error} progress={update.progress} onInstall={update.install} onDownload={update.download} onDismiss={update.dismiss} />}
