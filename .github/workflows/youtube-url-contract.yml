@@ -67,6 +67,10 @@ jobs:
             exit 0
           fi
           latest=$(gh api repos/yt-dlp/yt-dlp/releases/latest --jq .tag_name)
+          if ! [[ "$latest" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ ]]; then
+            echo "::error::Unexpected yt-dlp tag format: ${latest}"
+            exit 1
+          fi
           recorded=$(jq -er .ytDlp.version "$SNAPSHOT")
           echo "Latest yt-dlp: ${latest} (snapshot: ${recorded})"
           if [ "$latest" = "$recorded" ]; then
@@ -81,7 +85,9 @@ jobs:
 
       - name: Regenerate the snapshot
         if: steps.release.outputs.changed == 'true'
-        run: bun run youtube:url-contract --version "${{ steps.release.outputs.latest }}"
+        env:
+          LATEST: ${{ steps.release.outputs.latest }}
+        run: bun run youtube:url-contract --version "$LATEST"
 
       - name: Format generated data
         if: steps.release.outputs.changed == 'true'
@@ -89,9 +95,12 @@ jobs:
 
       - name: Write the PR body
         if: steps.release.outputs.changed == 'true'
+        env:
+          LATEST: ${{ steps.release.outputs.latest }}
+          RECORDED: ${{ steps.release.outputs.recorded }}
         run: |
           {
-            echo "Automated weekly regeneration of the YouTube URL contract from yt-dlp ${{ steps.release.outputs.latest }} (was ${{ steps.release.outputs.recorded }})."
+            echo "Automated weekly regeneration of the YouTube URL contract from yt-dlp ${LATEST} (was ${RECORDED})."
             echo
             echo 'Triage:'
             echo '1. Run `bun run test tests/unit/youtube-url-contract.test.ts`. Each failure is a YouTube link yt-dlp now reads differently from Creelbox: a new URL in its test cases, a shape claimed by another extractor, or a new list id.'

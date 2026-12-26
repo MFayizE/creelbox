@@ -159,4 +159,29 @@ describe('all .github/workflows/*.yml satisfy repository policies', () => {
 		})
 		expect(unmonitored.map(w => w.file)).toEqual([])
 	})
+
+	it('no run: block interpolates untrusted step outputs, inputs, or event data directly (M-156)', () => {
+		const bad: string[] = []
+		for (const w of workflows) {
+			const jobs = isRecord(w.doc.jobs) ? w.doc.jobs : {}
+			for (const [jobName, job] of Object.entries(jobs)) {
+				if (!isRecord(job) || !Array.isArray(job.steps)) continue
+				for (const step of job.steps) {
+					if (!isRecord(step) || typeof step.run !== 'string') continue
+					if (/\$\{\{\s*(?:steps\.|inputs\.|github\.event\.)/.test(step.run)) {
+						bad.push(`${w.file}:${jobName}:${typeof step.name === 'string' ? step.name : 'unnamed'}`)
+					}
+				}
+			}
+		}
+		expect(bad).toEqual([])
+	})
+
+	it('release.yml verifies channel-prefixed mac and linux update manifests before publishing (M-314)', () => {
+		const release = workflows.find(w => w.file === 'release.yml')
+		expect(release).toBeDefined()
+		expect(release?.text).toContain('Verify required update manifests')
+		expect(release?.text).toContain('${channel}-mac.yml')
+		expect(release?.text).toContain('${channel}-linux.yml')
+	})
 })
