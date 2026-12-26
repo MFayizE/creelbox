@@ -1,6 +1,7 @@
+import {spawn, type ChildProcess} from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import {_electron as electron, type ElectronApplication} from '@playwright/test'
+import {chromium, type Browser, type Page} from '@playwright/test'
 import type {ExpectedOutcome, StartupJourney} from './journeys.js'
 import {packagedLaunchEnv} from './launchEnv.js'
 import {inspectStartupLog, type LogViolation} from './logOracle.js'
@@ -11,6 +12,8 @@ import {awaitWarmupSettled} from './warmupSettled.js'
 // machine and much longer on a loaded runner; the budget is deliberately far
 // above the observed cost so a slow runner is not read as a hang.
 const MILESTONE_TIMEOUT_MS = 10 * 60 * 1000
+const CDP_READY_TIMEOUT_MS = 60_000
+const DEVTOOLS_WS_RE = /DevTools listening on (ws:\/\/[^\s]+)/
 
 export interface RunContext {
 	packagedExe: string
@@ -48,6 +51,83 @@ export async function readStartupLogAfterClose(closeApp: () => Promise<void>, re
 	return readLog()
 }
 
+// Packaged builds disable the enableNodeCliInspectArguments fuse (M-211), so
+// Playwright's _electron.launch() (which hardcodes --inspect=0 and waits for the
+// Node inspector socket) times out. Launch over Chromium CDP instead so the
+// packaged security fuse stays off.
+async function launchPackagedOverCdp(executablePath: string, env: NodeJS.ProcessEnv): Promise<{browser: Browser; page: Page; close: () => Promise<void>}> {
+	const args = ['--remote-debugging-port=0']
+	if (process.platform === 'linux') args.unshift('--no-sandbox')
+	const child: ChildProcess = spawn(executablePath, args, {env, stdio: ['ignore', 'pipe', 'pipe']})
+	const outputTail: string[] = []
+	const record = (chunk: Buffer): void => {
+		for (const line of chunk.toString('utf8').split(/\r?\n/)) {
+			if (!line) continue
+			outputTail.push(line)
+			if (outputTail.length > 40) outputTail.shift()
+		}
+	}
+
+	const wsUrl = await new Promise<string>((resolve, reject) => {
+		const timer = setTimeout(() => {
+			child.kill('SIGKILL')
+			reject(new Error(`Timed out after ${CDP_READY_TIMEOUT_MS}ms waiting for DevTools endpoint.\n${outputTail.join('\n')}`))
+		}, CDP_READY_TIMEOUT_MS)
+		const onData = (chunk: Buffer): void => {
+			record(chunk)
+			const match = DEVTOOLS_WS_RE.exec(chunk.toString('utf8'))
+			if (match) {
+				clearTimeout(timer)
+				child.stderr?.off('data', onData)
+				resolve(match[1])
+			}
+		}
+		child.stdout?.on('data', record)
+		child.stderr?.on('data', onData)
+		child.once('error', err => {
+			clearTimeout(timer)
+			reject(err)
+		})
+		child.once('exit', (code, signal) => {
+			clearTimeout(timer)
+			reject(new Error(`Packaged app exited before DevTools was ready (code=${String(code)}, signal=${String(signal)}).\n${outputTail.join('\n')}`))
+		})
+	})
+
+	const browser = await chromium.connectOverCDP(wsUrl)
+	const deadline = Date.now() + CDP_READY_TIMEOUT_MS
+	let page: Page | undefined
+	while (!page && Date.now() < deadline) {
+		page = browser.contexts().flatMap(ctx => ctx.pages())[0]
+		if (!page) await new Promise(r => setTimeout(r, 100))
+	}
+	if (!page) {
+		await browser.close().catch(() => undefined)
+		child.kill('SIGKILL')
+		throw new Error(`No page appeared after connecting to ${wsUrl}`)
+	}
+
+	const close = async (): Promise<void> => {
+		await browser.close().catch(() => undefined)
+		if (child.exitCode === null && !child.killed) {
+			const exited = new Promise<void>(resolve => {
+				const timer = setTimeout(() => {
+					child.kill('SIGKILL')
+					resolve()
+				}, 10_000)
+				child.once('exit', () => {
+					clearTimeout(timer)
+					resolve()
+				})
+			})
+			child.kill('SIGTERM')
+			await exited
+		}
+	}
+
+	return {browser, page, close}
+}
+
 export async function runJourney(journey: StartupJourney, ctx: RunContext): Promise<JourneyVerdict> {
 	const startedAt = Date.now()
 	const base: JourneyVerdict = {id: journey.id, outcome: 'fail', observed: 'none', violations: [], elapsedMs: 0}
@@ -63,23 +143,23 @@ export async function runJourney(journey: StartupJourney, ctx: RunContext): Prom
 	// failed verdict for this journey — so verdict accounting stays complete
 	// and the remaining journeys still report — not a rejection that skips
 	// the verdict archive.
-	let app: ElectronApplication | null = null
+	let closeApp: (() => Promise<void>) | null = null
 	try {
-		app = await electron.launch({executablePath: ctx.packagedExe, env: buildJourneyEnv(journey, ctx, profileDir) as Record<string, string>})
-		const page = await app.firstWindow()
-		const observed = await awaitWarmupSettled(page, MILESTONE_TIMEOUT_MS)
+		const launched = await launchPackagedOverCdp(ctx.packagedExe, buildJourneyEnv(journey, ctx, profileDir))
+		closeApp = launched.close
+		const observed = await awaitWarmupSettled(launched.page, MILESTONE_TIMEOUT_MS)
 
 		if (observed === 'main-screen') {
-			await page.locator('[data-testid="profiles-main-input"]').waitFor({state: 'visible', timeout: 15_000})
+			await launched.page.locator('[data-testid="profiles-main-input"]').waitFor({state: 'visible', timeout: 15_000})
 		}
 
 		const logPath = path.join(profileDir, 'logs', 'main.log')
 		const logText = await readStartupLogAfterClose(
 			async () => {
-				if (app) {
-					const closing = app
-					app = null
-					await closing.close()
+				if (closeApp) {
+					const closing = closeApp
+					closeApp = null
+					await closing()
 				}
 			},
 			() => (fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '')
@@ -91,6 +171,6 @@ export async function runJourney(journey: StartupJourney, ctx: RunContext): Prom
 	} catch (err) {
 		return {...base, error: err instanceof Error ? err.message : String(err), elapsedMs: Date.now() - startedAt}
 	} finally {
-		if (app) await app.close()
+		if (closeApp) await closeApp()
 	}
 }
