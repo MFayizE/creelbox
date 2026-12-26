@@ -133,13 +133,16 @@ export class HiddenWindowTokenProvider implements TokenProvider {
 	private async loadUntilReady(): Promise<void> {
 		const win = this.getWindow()
 		await this.applyProxy()
+		if (win.isDestroyed()) throw new Error('Hidden token window was destroyed before loading')
+		const webContents = win.webContents
 
 		await new Promise<void>((resolve, reject) => {
 			let settled = false
 			const cleanup = (): void => {
-				win.webContents.removeListener('did-finish-load', finish)
-				win.webContents.removeListener('did-fail-load', onFail)
-				win.webContents.removeListener?.('render-process-gone', onGone)
+				if (win.isDestroyed() || webContents.isDestroyed?.()) return
+				webContents.removeListener('did-finish-load', finish)
+				webContents.removeListener('did-fail-load', onFail)
+				webContents.removeListener?.('render-process-gone', onGone)
 			}
 			const finish = (): void => {
 				if (settled) return
@@ -163,9 +166,9 @@ export class HiddenWindowTokenProvider implements TokenProvider {
 				logger.warn('PoT scrape: YouTube page crashed', {reason: details.reason})
 				reject(new Error(`YouTube page crashed: ${details.reason}`))
 			}
-			win.webContents.once('did-finish-load', finish)
-			win.webContents.once('did-fail-load', onFail)
-			win.webContents.once?.('render-process-gone', onGone)
+			webContents.once('did-finish-load', finish)
+			webContents.once('did-fail-load', onFail)
+			webContents.once?.('render-process-gone', onGone)
 			Promise.resolve(win.loadURL(YOUTUBE_URL)).catch((err: unknown) => {
 				if (settled) return
 				settled = true
