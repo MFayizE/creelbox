@@ -1,9 +1,9 @@
 import {execFileSync} from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import {_electron as electron} from '@playwright/test'
 import {z} from 'zod'
 import {packagedLaunchEnv} from './launchEnv.js'
+import {launchPackagedOverCdp} from './launchPackaged.js'
 import {WARMUP_COMPLETED} from './logOracle.js'
 import {awaitWarmupSettled} from './warmupSettled.js'
 
@@ -83,13 +83,16 @@ function downloadAsset(tag: string, assetName: string, intoDir: string): string 
 
 /**
  * Unpacks the downloaded asset to a runnable executable path, per platform.
- * Each branch reconstructs an unpacked app so playwright attaches to the real
+ * Each branch reconstructs an unpacked app so the launch attaches to the real
  * executable — never to a wrapper whose stdio it cannot see.
  */
 function unpackAsset(assetPath: string, workDir: string): string {
 	if (process.platform === 'linux') {
+		// Started as it is, the AppImage would be a parent process of the app: a
+		// signal to it leaves the app running, and runners have no libfuse2 to mount it.
 		fs.chmodSync(assetPath, 0o755)
-		return assetPath
+		execFileSync(path.resolve(assetPath), ['--appimage-extract'], {cwd: workDir, stdio: 'ignore'})
+		return path.join(workDir, 'squashfs-root', 'creelbox')
 	}
 	if (process.platform === 'darwin') {
 		const mount = path.join(workDir, 'mnt')
@@ -105,7 +108,7 @@ function unpackAsset(assetPath: string, workDir: string): string {
 			execFileSync('hdiutil', ['detach', mount, '-quiet'])
 		}
 	}
-	// The Windows portable target is an NSIS self-extractor: playwright resolves
+	// The Windows portable target is an NSIS self-extractor: the launch reads
 	// the CDP endpoint from the launched process's stderr ("DevTools listening
 	// on ws://…"), and the inner app's stderr does not survive the wrapper's
 	// ExecWait — the beta.3 gate timed out there after the pid was spawned.
@@ -160,21 +163,11 @@ export async function generateInheritedProfile(tag: string, workDir: string): Pr
 	const profileDir = path.join(workDir, 'inherited-profile')
 	fs.mkdirSync(profileDir, {recursive: true})
 
-	const env = packagedLaunchEnv(profileDir)
-	if (process.platform === 'linux') {
-		// CI runners ship without libfuse2, so the AppImage cannot mount itself —
-		// beta.3's gate died in "Process failed to launch!" exactly there. The
-		// AppImageKit runtime honours this switch by extracting and exec'ing
-		// AppRun instead (runtime.c), which keeps the launch attachable.
-		env.APPIMAGE_EXTRACT_AND_RUN = '1'
-	}
-
-	const app = await electron.launch({executablePath: exe, env: env as Record<string, string>})
+	const app = await launchPackagedOverCdp(exe, packagedLaunchEnv(profileDir))
 	try {
-		const page = await app.firstWindow()
 		// Wait for the previous version to finish warmup, so the profile it leaves
 		// behind is the one a real user would carry into the update.
-		const observed = await awaitWarmupSettled(page, PROFILE_WRITE_TIMEOUT_MS)
+		const observed = await awaitWarmupSettled(app.page, PROFILE_WRITE_TIMEOUT_MS)
 		if (observed !== 'main-screen') throw new Error(`${tag} ended warmup on the ${observed} instead of the main screen, so it wrote no usable inherited profile`)
 	} finally {
 		await app.close()
