@@ -10,10 +10,12 @@ afterEach(async () => {
 	await Promise.all(tempDirs.splice(0).map(dir => fs.rm(dir, {recursive: true, force: true})))
 })
 
-async function runPins(manifest: Record<string, unknown>): Promise<{status: number | null; output: string}> {
+async function runPins(manifest: Record<string, unknown>, androidManifest: Record<string, unknown> = {dependencies: {'@capacitor/core': '9.2.0'}}): Promise<{status: number | null; output: string}> {
 	const root = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-pins-'))
 	tempDirs.push(root)
 	await fs.writeFile(path.join(root, 'package.json'), JSON.stringify(manifest))
+	await fs.mkdir(path.join(root, 'apps/android'), {recursive: true})
+	await fs.writeFile(path.join(root, 'apps/android/package.json'), JSON.stringify(androidManifest))
 	const result = spawnSync(process.execPath, [path.join(process.cwd(), 'scripts/check-dependency-pins.mjs')], {cwd: root, encoding: 'utf8'})
 	return {status: result.status, output: `${result.stdout}${result.stderr}`}
 }
@@ -45,5 +47,12 @@ describe('check:pins', () => {
 
 		expect(result.status).toBe(1)
 		expect(result.output).toContain('devDependencies\tvite')
+	})
+
+	it('rejects an unpinned range in apps/android/package.json (M-179)', async () => {
+		const result = await runPins({dependencies: {}}, {dependencies: {'@capacitor/core': '^9.2.0'}})
+
+		expect(result.status).toBe(1)
+		expect(result.output).toContain('apps/android/package.json\tdependencies\t@capacitor/core')
 	})
 })

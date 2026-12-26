@@ -259,9 +259,13 @@ describe('release asset names', () => {
 				.map(step => /- name: (.+)/.exec(step)?.[1] ?? step.trim().split('\n')[0])
 
 		expect(stepsWithToken(installer)).toEqual([])
-		for (const workflow of [release, coldStart, nightly]) {
+		for (const workflow of [release, coldStart]) {
 			expect(stepsWithToken(workflow)).toEqual([expect.stringMatching(/^Verify startup /)])
 		}
+		// startup-nightly.yml also runs macos-e2e-core (`test:e2e:fixtures:ci`),
+		// which calls `embed:fetch:host` (same as e2e-fixtures.yml) and never builds
+		// a release artifact.
+		expect(stepsWithToken(nightly)).toEqual([expect.stringMatching(/^Verify startup /), 'Run core E2E suite on macOS (M-017, OD-034 default (a))'])
 		for (const workflow of [release, installer, coldStart]) {
 			expect(workflow).not.toMatch(/^\s+GITHUB_TOKEN:\s+\$\{\{\s*github\.token\s*\}\}/m)
 		}
