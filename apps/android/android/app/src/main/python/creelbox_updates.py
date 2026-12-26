@@ -205,13 +205,17 @@ def _clean(root: str, state: dict[str, Any]) -> None:
 
 
 def start(root: str | None) -> bool:
-    """Chooses the yt-dlp of this process, the first time it is asked. True when it is an update."""
+    """Chooses and loads the yt-dlp of this process, the first time it is asked. True when it is an update.
+
+    Everything that uses yt-dlp comes here first. Threads that load it at the same time get half of it, or an error.
+    """
     global _started, _running
     with _lock:
         if not _started and root and os.path.isdir(root):
             _started = True
             if _PACKAGE not in sys.modules:
                 _running = _choose(root)
+        importlib.import_module(_PACKAGE)
         return _running is not None
 
 
