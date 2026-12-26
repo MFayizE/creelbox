@@ -888,7 +888,7 @@ jobs:
         # Prerelease bundles leave the repo out: the repo carries stable
         # releases only, and `flatpak update` must not move a beta tester onto it.
         env:
-          FLATPAK_REPO_URL: https://mfayize.github.io/creelbox/flatpak
+          FLATPAK_REPO_URL: https://mfayize.github.io/creelbox-flatpak
         run: |
           set -euo pipefail
           extra=()
