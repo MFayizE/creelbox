@@ -114,6 +114,31 @@ function findEngineTestsWithoutYtDlp(file: string, doc: Record<string, unknown>)
 	})
 }
 
+// Packages a script needs before it can start: every import that is neither a
+// built-in nor a type, followed through the script's own relative imports.
+function packageImports(script: string, seen = new Set<string>()): string[] {
+	if (seen.has(script)) return []
+	seen.add(script)
+	const imports = readFileSync(script, 'utf8').matchAll(/^(?:import|export)\s+(?!type\b)(?:[^'"]*?\sfrom\s+)?['"]([^'"]+)['"]/gm)
+	return [...imports].flatMap(([, specifier]) => {
+		if (specifier.startsWith('.')) return packageImports(path.resolve(path.dirname(script), specifier.replace(/\.js$/, '.ts')), seen)
+		return /^(?:node|bun):/.test(specifier) ? [] : [specifier]
+	})
+}
+
+// A job that runs a script with a package import before `bun install` stops with
+// "Cannot find package"; for the publish jobs that is after every build is done.
+function findScriptsRunBeforeInstall(file: string, doc: Record<string, unknown>, importsOf: (script: string) => string[]): string[] {
+	const jobs = isRecord(doc.jobs) ? doc.jobs : {}
+	return Object.entries(jobs).flatMap(([jobName, job]) => {
+		if (!isRecord(job) || !Array.isArray(job.steps)) return []
+		const commands = job.steps.map(step => (isRecord(step) && typeof step.run === 'string' ? step.run : '')).join('\n')
+		const installAt = commands.search(/\bbun (?:install|run bootstrap)\b/)
+		const beforeInstall = installAt < 0 ? commands : commands.slice(0, installAt)
+		return [...beforeInstall.matchAll(/\bbun (?:[\w./-]*\/)?(scripts\/[\w./-]+\.ts)\b/g)].flatMap(([, script]) => importsOf(script).map(name => `${file}:${jobName} ${script} needs ${name}`))
+	})
+}
+
 describe('workflow policy rules catch bad samples (M-163)', () => {
 	it('detects missing timeout-minutes', () => {
 		expect(findMissingTimeouts('bad.yml', {jobs: {build: {steps: []}}})).toEqual(['bad.yml:build'])
@@ -141,6 +166,19 @@ describe('workflow policy rules catch bad samples (M-163)', () => {
 		const tests = {run: `python -m ${ENGINE_TESTS} -v`}
 		const install = {run: `python -m pip install --require-hashes --no-deps -r ${ENGINE_TEST_REQUIREMENTS}`}
 		expect(findEngineTestsWithoutYtDlp('bad.yml', {jobs: {none: {steps: [tests]}, late: {steps: [tests, install]}, good: {steps: [install, tests]}}})).toEqual(['bad.yml:none', 'bad.yml:late'])
+	})
+
+	it('detects a script that needs a package before bun install', () => {
+		const script = {run: 'ACTION=$(bun release-scripts/scripts/a.ts check)'}
+		const install = {run: 'bun install --frozen-lockfile'}
+		const jobs = {none: {steps: [script]}, late: {steps: [script, install]}, good: {steps: [install, script]}}
+		expect(findScriptsRunBeforeInstall('bad.yml', {jobs}, () => ['zod'])).toEqual(['bad.yml:none scripts/a.ts needs zod', 'bad.yml:late scripts/a.ts needs zod'])
+		expect(findScriptsRunBeforeInstall('good.yml', {jobs}, () => [])).toEqual([])
+	})
+
+	it('follows relative imports to the packages a script needs', () => {
+		expect(packageImports('scripts/main-health.ts')).toEqual([])
+		expect(packageImports('scripts/startup/fetchPreviousRelease.ts')).toContain('zod')
 	})
 })
 
@@ -189,6 +227,10 @@ describe('all .github/workflows/*.yml satisfy repository policies', () => {
 	it('every job that runs the Android engine tests installs the pinned yt-dlp first', () => {
 		expect(workflows.filter(w => w.text.includes(ENGINE_TESTS)).map(w => w.file)).toEqual(['android-ci.yml', 'release.yml'])
 		expect(workflows.flatMap(w => findEngineTestsWithoutYtDlp(w.file, w.doc))).toEqual([])
+	})
+
+	it('every script that runs before bun install needs no package', () => {
+		expect(workflows.flatMap(w => findScriptsRunBeforeInstall(w.file, w.doc, packageImports))).toEqual([])
 	})
 
 	it('every scheduled workflow is monitored or reports failures (M-320)', () => {

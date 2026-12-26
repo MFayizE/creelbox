@@ -7,7 +7,7 @@ What happens after `bun run release:stable` (or, on an explicit request for a be
 | `.github/workflows/release.yml` | Tag-triggered build (calls `installer-smoke.yml` for Windows), checksum verification, SBOM, publish, package-manager bumps |
 | `.github/workflows/flatpak.yml` | PR and weekly Flatpak build check (no signing key, no publish) |
 | `scripts/release.sh`, `scripts/release-gate.ts` | Tag guards: branch, clean tree, version, required checks (rulesets + classic protection) for stable and beta tags |
-| `scripts/publish-channel.ts`, `scripts/generate-sbom.ts` | Idempotent no-downgrade channel guard and CycloneDX 1.5 SBOM generator |
+| `scripts/publish-channel.ts`, `scripts/generate-sbom.ts` | Idempotent no-downgrade channel guard and CycloneDX 1.5 SBOM generator. The publish jobs run both without `bun install`, so they import only `node:` built-ins |
 
 ## Which commit a stable release tags
 
