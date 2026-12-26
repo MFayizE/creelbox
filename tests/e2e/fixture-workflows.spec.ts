@@ -95,8 +95,8 @@ test('Electron quick download applies the active Download Profile to a fixture v
 
 			const profileOutputDir = smallFileProfileDir(outputDir)
 			files.expectMp4Count(1, profileOutputDir)
-			const mediaRequest = fixtureServer.telemetry().requests.find(request => request.kind === 'media' && request.videoId === videoId && request.status === 200)
-			expect(mediaRequest).toMatchObject({kind: 'media', videoId, formatId: '18', status: 200})
+			const mediaRequest = fixtureServer.telemetry().requests.find(request => request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206))
+			expect(mediaRequest).toMatchObject({kind: 'media', videoId, formatId: '18'})
 		}
 	)
 })
@@ -176,8 +176,8 @@ test('Electron Interactive Download from the Format screen matches the profile Q
 		await queue.expectStatus('Fixture Video 8', 'done', 120_000)
 
 		files.expectMp4Count(1, smallFileProfileDir(outputDir))
-		const mediaRequest = fixtureServer.telemetry().requests.find(request => request.kind === 'media' && request.videoId === videoId && request.status === 200)
-		expect(mediaRequest).toMatchObject({kind: 'media', videoId, formatId: '18', status: 200})
+		const mediaRequest = fixtureServer.telemetry().requests.find(request => request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206))
+		expect(mediaRequest).toMatchObject({kind: 'media', videoId, formatId: '18'})
 	})
 })
 

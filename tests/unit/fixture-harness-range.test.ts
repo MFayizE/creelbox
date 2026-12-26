@@ -20,13 +20,19 @@ describe('fixtureHarness media range telemetry', () => {
 		await fullRes.arrayBuffer()
 		expect(fullRes.status).toBe(200)
 
+		const zeroRangeRes = await fetch(url, {headers: {Range: 'bytes=0-'}})
+		await zeroRangeRes.arrayBuffer()
+		expect(zeroRangeRes.status).toBe(206)
+
 		const rangeRes = await fetch(url, {headers: {Range: 'bytes=128-'}})
 		await rangeRes.arrayBuffer()
 		expect(rangeRes.status).toBe(206)
 
 		const mediaRequests = server.telemetry().requests.filter(req => req.kind === 'media' && req.videoId === videoId)
-		expect(mediaRequests).toHaveLength(2)
+		expect(mediaRequests).toHaveLength(3)
 		expect(mediaRequests[0]).toMatchObject({status: 200, rangeStart: 0})
-		expect(mediaRequests[1]).toMatchObject({status: 206, rangeStart: 128})
+		// yt-dlp sends Range: bytes=0- on normal initial GETs, which records 206 with rangeStart 0.
+		expect(mediaRequests[1]).toMatchObject({status: 206, rangeStart: 0})
+		expect(mediaRequests[2]).toMatchObject({status: 206, rangeStart: 128})
 	})
 })

@@ -184,9 +184,9 @@ test('Electron split media failure preserves temp artifacts and retries from res
 			.telemetry()
 			.requests.filter(request => isMediaRequestFor(videoId, request))
 			.filter(request => request.method === 'GET')
-		expect(mediaGets.filter(request => request.formatId === '137' && request.status === 200)).toHaveLength(1)
+		expect(mediaGets.filter(request => request.formatId === '137' && (request.status === 200 || request.status === 206))).toHaveLength(1)
 		expect(mediaGets.some(request => request.formatId === '140' && request.status === 599)).toBe(true)
-		expect(mediaGets.some(request => request.formatId === '140' && request.status === 200)).toBe(true)
+		expect(mediaGets.some(request => request.formatId === '140' && (request.status === 200 || request.status === 206))).toBe(true)
 	})
 })
 
@@ -234,7 +234,7 @@ test('Electron quick download flags a download YouTube limited below the profile
 		await expect(queue.cardByTitle('Fixture Video 9').getByTestId('queue-quality-warning')).toHaveCount(0)
 
 		files.expectMp4Count(2)
-		const mediaFormats = (videoId: string): string[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && request.status === 200 ? [request.formatId] : []))
+		const mediaFormats = (videoId: string): string[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206) ? [request.formatId] : []))
 		expect(mediaFormats(SABR_LIMITED_VIDEO_ID)).toEqual(['18'])
 		expect(mediaFormats(controlId)).toEqual(['22'])
 	})
@@ -268,7 +268,7 @@ test('Electron quick download retries a cookie-limited download without cookies 
 				}
 				// One entry per yt-dlp extraction: the probe, then any download that re-extracts.
 				const extractionsSignedIn = (videoId: string): boolean[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'probe-start' && request.videoId === videoId ? [request.signedIn] : []))
-				const completedFormats = (videoId: string): string[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && request.status === 200 ? [request.formatId] : []))
+				const completedFormats = (videoId: string): string[] => fixtureServer.telemetry().requests.flatMap(request => (request.kind === 'media' && request.videoId === videoId && (request.status === 200 || request.status === 206) ? [request.formatId] : []))
 
 				// The probe (with cookies) finds 720p withheld, so the download skips the
 				// signed-in run and fetches without cookies, getting 720p and no notice.
