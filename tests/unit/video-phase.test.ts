@@ -782,7 +782,7 @@ describe('VideoPhase — signal callbacks', () => {
 	it('onSpawn → assigns process to active and registers SIGKILL disposable (no preemptive status)', async () => {
 		const fakeProc = Object.assign(new EventEmitter(), {kill: vi.fn()})
 		const runMock = vi.fn().mockImplementation(async (_req, signal) => {
-			signal?.onSpawn?.(fakeProc as never)
+			signal?.onSpawn?.(fakeProc)
 			return SUCCESS
 		})
 		const active = makeActive()

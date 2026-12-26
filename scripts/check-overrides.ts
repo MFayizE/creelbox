@@ -14,26 +14,14 @@ export interface OverrideMeta {
 }
 
 export const OVERRIDE_REASONS: Record<string, OverrideMeta> = {
-	'@babel/core': {reason: 'Pin patched Babel core for build toolchain', pendingRemoval: true},
-	'@hono/node-server': {reason: 'Security override pending audit against current lockfile', pendingRemoval: true},
 	'app-builder-lib': {reason: 'Keep electron-builder subpackages aligned to 26.18.1'},
-	'body-parser': {reason: 'Transitive security override pending audit', pendingRemoval: true},
-	'brace-expansion': {reason: 'M-175: breaks three installed minimatch versions; remove when online', pendingRemoval: true},
 	'builder-util': {reason: 'Keep electron-builder subpackages aligned to 26.18.1'},
 	'dmg-builder': {reason: 'Keep electron-builder subpackages aligned to 26.18.1'},
-	'electron-builder-squirrel-windows': {reason: 'M-329: unused squirrel target override; remove when online', pendingRemoval: true},
 	'electron-publish': {reason: 'Keep electron-builder subpackages aligned to 26.18.1'},
-	esbuild: {reason: 'Transitive override pending audit', pendingRemoval: true},
-	'form-data': {reason: 'Transitive override pending audit', pendingRemoval: true},
-	hono: {reason: 'Transitive override pending audit', pendingRemoval: true},
-	'http-cache-semantics': {reason: 'Transitive override pending audit', pendingRemoval: true},
 	'js-yaml': {reason: 'Aligned with direct devDependency pin 4.3.3 (M-168)'},
-	nanoid: {reason: 'M-175: remove when online', pendingRemoval: true},
 	postcss: {reason: 'Aligned with direct devDependency pin 8.5.35 (M-168)'},
-	qs: {reason: 'Transitive override pending audit', pendingRemoval: true},
 	tar: {reason: 'Security pin for tar extraction'},
 	tmp: {reason: 'Security pin for temp file handling'},
-	undici: {reason: 'M-175: remove when online', pendingRemoval: true},
 	vite: {reason: 'Catalog pin to @voidzero-dev/vite-plus-core'},
 	vitest: {reason: 'Catalog pin to vite-plus Vitest version'}
 }
