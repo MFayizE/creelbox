@@ -8,7 +8,7 @@ Unreleased changes are not written here. Each pull request adds a fragment to [`
 
 Creelbox has not had a release yet; the first section will appear above this line when it does. The project began as a fork of a GPLv3 codebase whose own release history stays with it — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) for the attribution that licence requires.
 
-## 1.0.1
+## 1.0.2
 
 ## Highlights
 
