@@ -1,12 +1,29 @@
 Creelbox — Third-party software notices
 ======================================
 
-Creelbox itself is licensed under the GNU General Public License v3.0 or
-later. The third-party tools listed below are used by Creelbox. Tools 1
-and 2 are downloaded by Creelbox and invoked as separate subprocesses;
-their licenses do not propagate to Creelbox's source code.
-Libraries 3 to 5 are bundled, unmodified, into Creelbox for its optional
-Explore ad blocker.
+NOTICE (Origin & Modifications)
+-------------------------------
+Creelbox is licensed under the GNU General Public License v3.0 or later
+(GPL-3.0-or-later). See LICENSE in the repository root and packaged with
+each release for the full GPLv3 text.
+
+Creelbox is derived from the GPLv3 project Arroxy by Antonio Orionus,
+starting from commit 6df64a06 (2026-11-07), and has been modified since
+that date. It is independent of and not endorsed by the original author.
+
+Historical MIT notice (for Arroxy commits prior to fb0a59a07):
+  Copyright (c) 2026 Antonio Orionus
+
+-----------------------------------------------------------------------
+Scope of this file
+-----------------------------------------------------------------------
+Tools 1 and 2 are invoked as separate subprocesses; their licenses do not
+propagate to Creelbox's source code. Libraries 3 to 5 are the Explore
+ad-blocker packages listed explicitly below. Additional bundled npm
+runtime dependencies — including React, zod, i18next, bundled fonts, and
+@url-sanitize/clearurls (whose ruleset is licensed under LGPL-3.0-only) —
+are also shipped; full automated npm notice generation is tracked under
+scripts/check-licences.ts (M-165 step b).
 
 -----------------------------------------------------------------------
 1. FFmpeg + FFprobe (https://ffmpeg.org/)
@@ -37,7 +54,8 @@ License: The Unlicense (public domain dedication)
 
 yt-dlp is downloaded at runtime from https://github.com/yt-dlp/yt-dlp
 (stable channel) or https://github.com/yt-dlp/yt-dlp-nightly-builds
-(nightly channel). It is not bundled with Creelbox's installer.
+(nightly channel). On desktop it is not bundled with Creelbox's
+installer. On Android it is bundled via Chaquopy (yt-dlp and yt-dlp-ejs).
 
 Full Unlicense text: https://unlicense.org/
 
@@ -95,8 +113,3 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
  WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
------------------------------------------------------------------------
-Arroxy License (MIT)
------------------------------------------------------------------------
-See LICENSE in the project root.

@@ -37,7 +37,8 @@ modules:
       - install -Dm644 ${FLATPAK_ID}.metainfo.xml share/metainfo/${FLATPAK_ID}.metainfo.xml
       - install -Dm755 creelbox.sh bin/creelbox.sh
       - install -Dm644 LICENSE share/licenses/${FLATPAK_ID}/LICENSE
-      - rm -rf icons ${FLATPAK_ID}.desktop ${FLATPAK_ID}.metainfo.xml creelbox.sh LICENSE
+      - install -Dm644 THIRD_PARTY_NOTICES.txt share/licenses/${FLATPAK_ID}/THIRD_PARTY_NOTICES.txt
+      - rm -rf icons ${FLATPAK_ID}.desktop ${FLATPAK_ID}.metainfo.xml creelbox.sh LICENSE THIRD_PARTY_NOTICES.txt
       - cp -r * ${FLATPAK_DEST}
     sources:
       - type: archive
@@ -56,3 +57,5 @@ modules:
         dest: icons
       - type: file
         path: ../LICENSE
+      - type: file
+        path: ../THIRD_PARTY_NOTICES.txt

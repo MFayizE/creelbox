@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Downloader with a browser built in",
 		"licenseLine": "GPLv3 · by Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3 licence",
 		"meta": "Version {{version}} • Free & Open Source • Windows, macOS & Linux",
 		"openTitle": "About Creelbox",
 		"reportIssue": "Report an issue",
+		"sourceCodeLink": "Source code (v{{version}})",
 		"tagline": "Paste a link, or browse to it. YouTube and 2000+ other sites.",
 		"thirdPartyNotices": "View third-party notices",
 		"websiteLink": "Website"

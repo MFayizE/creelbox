@@ -87,4 +87,12 @@ dependencies {
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }
 
+tasks.register("copyLicenceAssets", Copy) {
+    from("${rootDir}/../../..") {
+        include "LICENSE", "THIRD_PARTY_NOTICES.txt"
+    }
+    into("src/main/assets")
+}
+preBuild.dependsOn("copyLicenceAssets")
+
 apply from: 'capacitor.build.gradle'

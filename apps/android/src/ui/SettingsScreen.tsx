@@ -298,7 +298,14 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 									<br />
 									Muxer: Android <code className="cb-mono">MediaMuxer</code> + QuickJS-ng
 									<br />
-									Licence: GNU GPL-3.0-or-later
+									Licence: GNU GPL-3.0-or-later · Derived from Arroxy by Antonio Orionus (<code className="cb-mono">6df64a06</code>)
+									<br />
+									Bundled offline: <code className="cb-mono">LICENSE</code> &amp; <code className="cb-mono">THIRD_PARTY_NOTICES.txt</code>
+									<br />
+									Source:{' '}
+									<a href={`https://github.com/MFayizE/creelbox/tree/v${window.appVersion}`} target="_blank" rel="noreferrer" className="cb-mono">
+										creelbox v{window.appVersion}
+									</a>
 								</div>
 								<div style={{fontSize: '13px', color: 'var(--fg-2)'}}>
 									{updateStatus.kind === 'checking' ? 'Checking GitHub Releases…' : updateStatus.kind === 'upToDate' ? 'You are on the latest release.' : updateStatus.kind === 'available' ? `v${updateStatus.info.version} is available.` : updateStatus.kind === 'error' ? updateStatus.message : null}

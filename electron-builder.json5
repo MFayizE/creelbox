@@ -33,6 +33,10 @@
       "to": "icon.png"
     },
     {
+      "from": "LICENSE",
+      "to": "LICENSE"
+    },
+    {
       "from": "THIRD_PARTY_NOTICES.txt",
       "to": "THIRD_PARTY_NOTICES.txt"
     }
