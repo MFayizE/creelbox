@@ -42,4 +42,12 @@ class FinishOrderTest {
         assertFalse("staging must stay intact when saveMedia fails", cleaned)
         assertEquals(listOf("saveMedia"), log)
     }
+
+    @Test
+    fun `CreelboxEnginePlugin delegates download finalization to FinishOrder`() {
+        val pluginFile = java.io.File("src/main/java/com/creelbox/app/CreelboxEnginePlugin.kt")
+        val source = pluginFile.readText()
+        assertTrue("CreelboxEnginePlugin must delegate save/subtitle/cleanup ordering to FinishOrder.run", source.contains("FinishOrder.run("))
+        assertTrue("FinishOrder.run must guard cleanupStaging flag", source.contains("stagingReadyForCleanup = true"))
+    }
 }

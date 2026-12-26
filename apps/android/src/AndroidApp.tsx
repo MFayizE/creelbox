@@ -424,7 +424,11 @@ export function AndroidApp(): ReactNode {
 		})
 
 		void window.appApi.queue.cmd.getSnapshot().then(res => {
-			if (res.ok) setQueueItems(res.data.items)
+			if (res.ok) {
+				setQueueItems(res.data.items)
+				const activeJobIds = res.data.items.filter(item => item.status !== QUEUE_STATUS.done && item.status !== QUEUE_STATUS.cancelled).map(item => item.id)
+				void CreelboxEngine.pruneOrphanStaging?.({activeJobIds}).catch(() => undefined)
+			}
 		})
 
 		const splashEngineTimer = window.setTimeout(() => {

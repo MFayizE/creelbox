@@ -45,7 +45,7 @@ describe('fixtureHarness segmented & SponsorBlock routes (M-148 / TEST-017)', ()
 		const res = await fetch(`${server.baseUrl}/sponsorblock/ARXSB000001/segments.json`)
 		expect(res.status).toBe(200)
 		expect(res.headers.get('content-type')).toContain('application/json')
-		const payload = (await res.json()) as {category: string; segment: [number, number]; actionType: string}[]
+		const payload: {category: string; segment: [number, number]; actionType: string}[] = await res.json()
 		expect(Array.isArray(payload)).toBe(true)
 		expect(payload.length).toBeGreaterThan(0)
 		expect(payload[0]).toMatchObject({category: 'sponsor', actionType: 'skip'})

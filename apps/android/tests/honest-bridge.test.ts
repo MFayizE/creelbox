@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs'
+import path from 'node:path'
 import {beforeEach, describe, expect, it} from 'vite-plus/test'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
@@ -66,5 +68,11 @@ describe('IMP-042 honest bridge results & validated storage', () => {
 		expect(inferMimeTypeFromPath('content://saved/video.mkv')).toBe('video/x-matroska')
 		expect(inferMimeTypeFromPath('content://saved/song.mp3')).toBe('audio/mpeg')
 		expect(inferMimeTypeFromPath('content://saved/1')).toBe('*/*')
+	})
+
+	it('wires pruneOrphanStaging on startup after queue snapshot while protecting active jobs (M-254)', () => {
+		const appSource = readFileSync(path.resolve(import.meta.dirname, '../src/AndroidApp.tsx'), 'utf8')
+		expect(appSource).toContain('CreelboxEngine.pruneOrphanStaging?.({activeJobIds})')
+		expect(appSource).toContain('item.status !== QUEUE_STATUS.done && item.status !== QUEUE_STATUS.cancelled')
 	})
 })

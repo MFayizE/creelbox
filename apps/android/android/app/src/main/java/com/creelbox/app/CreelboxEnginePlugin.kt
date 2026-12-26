@@ -431,15 +431,27 @@ class CreelboxEnginePlugin : Plugin() {
                 if (!saveCheck.ok) {
                     throw NotDownloaded(failure(FreeSpace.LOW_STORAGE_CODE, FreeSpace.LOW_STORAGE_MESSAGE))
                 }
-                val saved = try {
-                    saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
+                var savedOutcome: SaveOutcome? = null
+                var savedSubCount = 0
+                var stagingReadyForCleanup = false
+                try {
+                    FinishOrder.run(
+                        saveMedia = {
+                            savedOutcome = saveOutputFile(finalStagedFile, filename, mimeType, subfolder, treeUri)
+                        },
+                        saveSubtitles = {
+                            // Copy any soft phase-2 sidecar subtitle files alongside the media
+                            savedSubCount = copySubtitleSidecars(json.optJSONArray("subtitleFiles"), subfolder, treeUri)
+                        },
+                        cleanupStaging = {
+                            stagingReadyForCleanup = true
+                        }
+                    )
                 } catch (e: Exception) {
-                    saveFailed = true
+                    if (savedOutcome == null) saveFailed = true
                     throw e
                 }
-
-                // Copy any soft phase-2 sidecar subtitle files alongside the media
-                val savedSubCount = copySubtitleSidecars(json.optJSONArray("subtitleFiles"), subfolder, treeUri)
+                val saved = savedOutcome ?: error("saveOutputFile did not produce an outcome")
                 CreelboxDownloadService.notifyFinished(context, displayTitle, saved.displayPath)
 
                 result = JSObject().apply {
