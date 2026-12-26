@@ -30,6 +30,7 @@ Invocation: `CREELBOX_STARTUP_TIER=<tier> PACKAGED_EXE=<exe> bun run verify:star
 8. **Profile copies preserve mtime and drop copied logs.** `ProbeVerdictCache` keys on mtime, so `cp -R` silently invalidates the cache under test; a copied `main.log` would let a stale "Warmup completed" satisfy the oracle for the wrong session.
 9. **`CREELBOX_E2E` / `MOCK_BACKEND` are stripped from journey env.** Those flags swap in mock providers and would mock away the exact branches the journeys exist to verify.
 10. **Warm seeders are named, not positional.** A `warm` profile names the journey it clones (`{kind: 'warm', from: 'fresh-cold'}`) and every tier is preflighted by `validateTier` before any launch. The nightly once silently declared three warm journeys with no seeder — an array-order convention guarded by a comment — and it took three CI runners to find out.
+11. **The app is closed only after the token branch settles.** `WarmupService` never awaits the `token` branch, so the splash can leave while the hidden token window is still loading. `runJourney.ts` therefore waits for `Warmup branch settled { branch: 'token' … }` in `main.log` before it quits, and a branch that never settles is an `unsettled-branch` violation. Never allowlist the token warning instead: that would hide a warm-up that really failed.
 
 ## Known defects (open)
 
@@ -44,4 +45,5 @@ Fixed or resolved: wiring `startup-gate` into the release (it now gates `publish
 ## Incidents
 
 - 2026-06 → 2026-08: fake-`node` PATH leak made macOS/Linux cold start report green without launching Electron. Fixed structurally by decisions 1–2.
+- 2026-12-26: the `v1.0.1` macOS gate failed `warm-restart` on `Render frame was disposed before the request completed`: the harness quit the app while its token warm-up was running. Linux passed the same journey only because it quit before the warning was written. Fixed by decision 11.
 - 2026-08-30: stale required contexts (`Cold start (windows)` / `(macos-arm64)`) blocked every PR with phantom pending after the tier went Linux-only. Fixed; contract in `ci-cd-strategy.md`.
