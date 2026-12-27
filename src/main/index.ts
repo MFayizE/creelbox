@@ -20,7 +20,7 @@ import {counterscaleSender, createHeartbeat, HEARTBEAT_SITE_ID, heartbeatUrl, os
 import {holdQuitForWarmupReport, startWarmupReporting, warmupReportCollector} from '@main/warmupReporting.js'
 import {sharedQuitHooks} from '@main/sharedQuitHooks.js'
 import {detectInstallChannel} from '@main/installChannel.js'
-import {installChannelArg, systemLanguageArg} from '@shared/runtimeInfo.js'
+import {installChannelArg, osSandboxArgs, systemLanguageArg} from '@shared/runtimeInfo.js'
 import {BinaryManager} from '@main/services/BinaryManager.js'
 import {configureDownloadProxy} from '@main/services/binary/downloadProxy.js'
 import {DownloadService} from '@main/services/DownloadService.js'
@@ -54,6 +54,7 @@ import type {YtDlpFormat} from 'yt-dlp-bridge/info'
 import {ProbeInfoJsonCache} from '@main/services/ProbeInfoJsonCache.js'
 import {TokenService} from '@main/services/TokenService.js'
 import {YtDlp} from '@main/services/YtDlp.js'
+import {sweepCookiesFileCopies} from '@main/services/cookiesFileCopy.js'
 import {redactLinks} from '@main/services/diagnosticRedaction.js'
 import {SiteRequestState} from '@main/services/SiteRequestState.js'
 import {ProbeSlots} from '@main/services/ProbeSlots.js'
@@ -78,6 +79,7 @@ import {safeStorageCipher} from '@main/control/clients/secretCipher.js'
 import {autoAllowsClients, localClientCipher, startAgentControl, stopAgentControlOnQuit} from '@main/control/startAgentControl.js'
 import {HiddenWindowTokenProvider} from '@main/token/providers/HiddenWindowTokenProvider.js'
 import {configureLogFile, mainLogPath} from '@main/utils/logFile.js'
+import {isOsSandboxMissing} from '@main/utils/osSandbox.js'
 import {hardenProgramSearch} from '@main/utils/systemToolPath.js'
 import {applyUserDataOverride} from '@main/userDataOverride.js'
 import {resolveAppIconPath} from '@main/appIcon.js'
@@ -151,6 +153,7 @@ const e2eMode = ((): ReturnType<typeof resolveE2eHarnessMode> => {
 	}
 })()
 const gpuMode = process.env.CREELBOX_GPU_MODE
+const osSandboxMissing = isOsSandboxMissing(process.env, app.commandLine)
 
 for (const commandLineSwitch of e2eMode.commandLineSwitches) {
 	app.commandLine.appendSwitch(commandLineSwitch)
@@ -271,7 +274,7 @@ function createMainWindow(presentation: MainWindowPresentationOptions, systemLan
 		autoHideMenuBar: true,
 		...presentation,
 		show: !headless,
-		webPreferences: mainWindowWebPreferences({preloadPath, zoomFactor, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage)]})
+		webPreferences: mainWindowWebPreferences({preloadPath, zoomFactor, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage), ...osSandboxArgs({missing: osSandboxMissing})]})
 	})
 
 	registerPreloadDiagnostics(mainWindow, preloadPath)
@@ -310,7 +313,8 @@ if (hasSingleInstanceLock) {
 			lifecyclePhase = 'ready'
 			log.info('Session started', sessionContext())
 			const baseSettings = defaultAppSettings(app.getPath('downloads'))
-			const settingsStore = new SettingsStore(userDataPath, e2eMode.applyAppSettingsDefaults(baseSettings))
+			// Linux E2E runs always start without the sandbox and need the tab they test.
+			const settingsStore = new SettingsStore(userDataPath, e2eMode.applyAppSettingsDefaults(baseSettings), {exploreOffByDefault: osSandboxMissing && !e2eMode.enabled})
 			let initialSettings = await settingsStore.get()
 			void settingsStore.keepGoodCopy()
 			const e2eShouldDisableClipboardWatch = e2eMode.enabled && !e2eMode.allowClipboardWatch && initialSettings.common.clipboardWatchEnabled
@@ -360,7 +364,7 @@ if (hasSingleInstanceLock) {
 			// Jars never outlive their spawn; anything left is from a crashed session.
 			// Awaited (it never rejects and is cheap) so the sweep is over before the
 			// queue's boot-time spawn pass can write a live jar it would delete.
-			await exploreSession.sweepJars()
+			await Promise.all([exploreSession.sweepJars(), sweepCookiesFileCopies()])
 			if (e2eMode.exploreCookies) await exploreSession.seedForE2e(e2eMode.exploreCookies)
 			const signIns = await createExploreSignIns({userDataPath, session: exploreSession, settings: () => settingsStore.getSync().common, ...(e2eMode.extraSignIns ? {extraSignIns: e2eMode.extraSignIns} : {})})
 			const exploreGate = createExploreGate({settings: settingsStore, session: exploreSession, suspects: signIns.suspects})
@@ -410,6 +414,7 @@ if (hasSingleInstanceLock) {
 			// here on, and the sweep deletes the record of the last session when done.
 			await sweepOrphanedChildGroups(configureChildGroupRegistry(userDataPath)).catch((err: unknown) => log.warn('Orphaned child-group sweep failed', err))
 			await queueService.init()
+			playlistManifestStore.keepOnlyFor(queueService.snapshot())
 
 			// Reclaim scratch directories a crashed or force-quit session left behind.
 			// Deliberately not awaited: nothing downstream depends on it, and an

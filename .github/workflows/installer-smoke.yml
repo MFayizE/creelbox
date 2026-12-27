@@ -1,7 +1,7 @@
 name: Windows Installer
 
 # Single workflow for the Windows installer lifecycle: build, smoke test,
-# and (on tag push) publish to the GitHub Release. Each windows-latest
+# and (when release.yml calls it) upload to the draft GitHub Release. Each windows-latest
 # runner is a fresh VM, which is exactly the cold-heap condition that
 # exposes bugs like the multiUser.nsh `SHGetKnownFolderPath` over-read
 # fixed in eb 26.9.0.
@@ -131,7 +131,7 @@ jobs:
             dist/Creelbox-win-x64-Setup.exe
             dist/Creelbox-win-x64-Setup.exe.blockmap
             dist/Creelbox-win-x64-Portable.exe
-            dist/*.yml
+            dist/latest*.yml
           if-no-files-found: warn
           retention-days: 7
 
@@ -408,9 +408,9 @@ jobs:
           set -euo pipefail
           bash scripts/assert-draft-release.sh "${{ github.ref_name }}" "${{ github.repository }}"
           shopt -s nullglob
-          ymls=(./dist/*.yml)
+          ymls=(./dist/latest*.yml)
           if [ ${#ymls[@]} -eq 0 ]; then
-            echo "::error::Missing Windows update manifest (*.yml) in ./dist"
+            echo "::error::Missing Windows update manifest (latest*.yml) in ./dist"
             exit 1
           fi
           gh release upload "${{ github.ref_name }}" \

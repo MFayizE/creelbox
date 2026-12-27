@@ -45,6 +45,14 @@ updates:
       # so a 5.x bump of the direct pin installs nothing new.
       - dependency-name: js-yaml
         update-types: ["version-update:semver-major"]
+      # The app runs on the Node of Electron and of .node-version, both 24. The
+      # types of a later Node offer functions that do not exist there.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 has no JavaScript API, which the bundler inside vite-plus
+      # calls. It moves together with vite-plus.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 10
 
   # GitHub Actions

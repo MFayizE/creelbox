@@ -255,6 +255,19 @@ describe('release asset names', () => {
 		expect(release).toContain('gh release edit "$REF_NAME" --draft=false $EXTRA')
 	})
 
+	it('publishes the Windows update manifest and no other build file', () => {
+		const installer = read('.github/workflows/installer-smoke.yml')
+
+		expect(installer).toContain('dist/latest*.yml')
+		expect(installer).not.toContain('dist/*.yml')
+	})
+
+	it('reports a nightly job that got no runner like one that failed', () => {
+		const nightly = read('.github/workflows/startup-nightly.yml')
+
+		expect(nightly).toContain("contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')")
+	})
+
 	it('builds release artifacts without contacting the upstream FFmpeg hosts', () => {
 		const release = read('.github/workflows/release.yml')
 		const installer = read('.github/workflows/installer-smoke.yml')

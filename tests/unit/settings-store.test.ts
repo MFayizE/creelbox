@@ -836,3 +836,44 @@ describe('SettingsStore full round-trip (M-143)', () => {
 		expect(reloaded.profiles.active).toEqual({kind: 'builtin', id: 'audio-only'})
 	})
 })
+
+describe('the Explore default on a system without the OS sandbox (S-F3)', () => {
+	const defaults = defaultAppSettings('/tmp')
+	const newFolder = (): Promise<string> => fs.mkdtemp(path.join(os.tmpdir(), 'settings-explore-default-'))
+
+	async function savedCommon(userData: string): Promise<Record<string, unknown>> {
+		const saved: unknown = JSON.parse(await fs.readFile(path.join(userData, 'settings.json'), 'utf-8'))
+		return z.object({common: z.record(z.string(), z.unknown())}).parse(saved).common
+	}
+
+	it('is off there until the user decides, and stays on everywhere else', async () => {
+		const userData = await newFolder()
+		expect(new SettingsStore(userData, defaults, {exploreOffByDefault: true}).getSync().common.exploreEnabled).toBe(false)
+		expect(new SettingsStore(userData, defaults).getSync().common.exploreEnabled).toBeUndefined()
+	})
+
+	// Written down, it would look like the user's own choice and would keep
+	// Explore off after the system gets its sandbox back.
+	it('never saves the default, not even with another change', async () => {
+		const userData = await newFolder()
+		const store = new SettingsStore(userData, defaults, {exploreOffByDefault: true})
+		const updated = await store.update({common: {hotkeyEnabled: true}})
+		const {settings: launched} = await store.recordLaunch()
+		expect(updated.common.exploreEnabled).toBe(false)
+		expect(launched.common.exploreEnabled).toBe(false)
+		expect(await savedCommon(userData)).not.toHaveProperty('exploreEnabled')
+	})
+
+	it('leaves Explore on for someone who already uses it', async () => {
+		const userData = await newFolder()
+		await new SettingsStore(userData, defaults).update({common: {exploreNoticeSeen: true}})
+		expect((await new SettingsStore(userData, defaults, {exploreOffByDefault: true}).get()).common.exploreEnabled).toBeUndefined()
+	})
+
+	it('keeps Explore on once the user turned it on', async () => {
+		const userData = await newFolder()
+		const store = new SettingsStore(userData, defaults, {exploreOffByDefault: true})
+		expect((await store.update({common: {exploreEnabled: true}})).common.exploreEnabled).toBe(true)
+		expect((await new SettingsStore(userData, defaults, {exploreOffByDefault: true}).get()).common.exploreEnabled).toBe(true)
+	})
+})

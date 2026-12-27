@@ -70,7 +70,7 @@
 		"pack:dry-run": "bun pm pack --dry-run"
 	},
 	"devDependencies": {
-		"@types/node": "26.6.12",
+		"@types/node": "24.19.5",
 		"typescript": "6.0.3",
 		"vite-plus": "catalog:"
 	},

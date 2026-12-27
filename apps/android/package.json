@@ -6,7 +6,7 @@
 	"license": "GPL-3.0-or-later",
 	"type": "module",
 	"scripts": {
-		"dev": "cd ../.. && bunx vp dev apps/android --mode android --host",
+		"dev": "cd ../.. && bunx vp dev apps/android --mode android",
 		"build": "cd ../.. && bunx vp build apps/android --mode android",
 		"typecheck": "cd ../.. && bunx tsc --noEmit -p apps/android/tsconfig.json",
 		"test": "cd ../.. && bunx vp test run --config apps/android/vite.config.ts",

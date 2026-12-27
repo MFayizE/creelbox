@@ -598,8 +598,9 @@ export function classifyDownloadError(err: unknown): DependencyFailureKind {
 // package is not kept on disk twice.
 export async function removeCachedArtifact(cacheRoot: string, key: string): Promise<void> {
 	const info = await cacache.get.info(cacheRoot, key, {memoize: false})
+	if (!info) return
 	await cacache.rm.entry(cacheRoot, key)
-	if (info) await cacache.rm.content(cacheRoot, info.integrity)
+	await cacache.rm.content(cacheRoot, info.integrity)
 }
 
 // Streams a cached artifact, re-checking its integrity as it is read.

@@ -58,7 +58,7 @@ PRs change English only (ADR 0017), so a release starts with one sync PR that tr
 4. `bun run i18n:compile`, then `bun readme-src/build.mjs --record-translated`, which records the English the README locales now match.
 5. `bun run check:i18n:complete` and `bun run check` must pass. Open `i18n: sync translations` and land it.
 
-`scripts/release.sh` and the `quality-gate` job both run `bun run check:i18n:complete` and refuse an untranslated release.
+`scripts/release.sh` and the `quality-gate` job both run `bun run check:i18n:complete` and refuse an untranslated release. Both also run `bun run deps:vuln`: an advisory published after the last merge has to stop a release before its tag exists.
 
 ## 1. Bump `main` to the release version
 
