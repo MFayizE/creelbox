@@ -44,6 +44,7 @@ export function QueueTransferPill(): ReactNode {
 
 	const current = history.at(-1) ?? 0
 	const capped = limitRate?.trim() ? limitRate : undefined
+	const limitLabel = capped ? formatLimitRateLabel(capped) : t('wizard.url.limitRate.off')
 
 	return (
 		<span className="inline-flex max-w-full items-center gap-2 rounded-deck-control border border-border bg-card px-2.5 py-1" data-testid="queue-transfer-pill">
@@ -56,9 +57,9 @@ export function QueueTransferPill(): ReactNode {
 			<Popover>
 				<PopoverTrigger
 					render={
-						<Button type="button" variant="outline" size="xs" className="gap-1 bg-secondary px-2 text-caption font-semibold whitespace-nowrap" aria-label={t('wizard.url.limitRate.label')} data-testid="queue-speed-limit">
+						<Button type="button" variant="outline" size="xs" className="gap-1 bg-secondary px-2 text-caption font-semibold whitespace-nowrap" aria-label={`${t('wizard.url.limitRate.label')}: ${limitLabel}`} data-testid="queue-speed-limit">
 							<Gauge aria-hidden />
-							{capped ? formatLimitRateLabel(capped) : t('wizard.url.limitRate.off')}
+							{limitLabel}
 						</Button>
 					}
 				/>

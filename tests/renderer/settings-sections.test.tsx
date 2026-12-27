@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {fireEvent, render, screen} from '@testing-library/react'
+import {fireEvent, render, screen, within} from '@testing-library/react'
 import {describe, expect, it} from 'vite-plus/test'
 import {DownloadProfilesSettingsTab} from '@renderer/components/wizard/DownloadProfilesSettingsTab.js'
 
@@ -21,7 +21,7 @@ describe('Settings sections', () => {
 		expect(shown()).toEqual(['appearance'])
 		expect(screen.getByTestId('settings-heading-appearance')).toBeInTheDocument()
 
-		fireEvent.click(screen.getByRole('button', {name: 'Cookies'}))
+		fireEvent.click(screen.getByRole('button', {name: /^Cookies/}))
 
 		expect(shown()).toEqual(['cookies'])
 		expect(screen.getByTestId('cookies-source')).toBeInTheDocument()
@@ -30,8 +30,9 @@ describe('Settings sections', () => {
 	it('reaches every section from the nav', () => {
 		render(<DownloadProfilesSettingsTab />)
 
+		const nav = within(screen.getByTestId('settings-sections'))
 		for (const name of NAV) {
-			fireEvent.click(screen.getByRole('button', {name}))
+			fireEvent.click(nav.getByRole('button', {name: new RegExp(`^${name}`)}))
 			const section = [...document.querySelectorAll<HTMLElement>('[data-settings-section]')].find(candidate => !candidate.hidden)
 			expect(section?.querySelector('.settings-group'), name).not.toBeNull()
 		}

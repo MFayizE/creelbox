@@ -17,6 +17,7 @@ import {playlistSelectionProducesVideo} from '@shared/mediaIntent.js'
 import {SPONSORBLOCK_MODES} from '@shared/schemas.js'
 import {KeyValue, KeyValueList} from '../console/KeyValue.js'
 import {Button} from '../ui/button.js'
+import {ScrollArea} from '../ui/scroll-area.js'
 import {Hint} from '../shared/Hint.js'
 import {blockerHintKey, singleDownloadBlocker} from '../../store/wizard/singleDownloadReadiness.js'
 import {formatDuration} from '@renderer/lib/formatDuration.js'
@@ -168,22 +169,25 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 				</div>
 			</div>
 
-			<div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-				<KeyValueList testId="wizard-summary-rows">
-					<KeyValue label={t('wizard.blueprint.items')} value={isBatch ? t('wizard.blueprint.itemsCount', {selected: selectedCount, total: totalCount}) : t('wizard.blueprint.singleItem')} testId="wizard-summary-items" />
-					<KeyValue label={t('wizard.summary.format')} value={<span className="font-bold text-selected-foreground">{formatValue}</span>} testId="wizard-summary-format" />
-					<KeyValue label={t('wizard.summary.subtitles')} value={isBatch ? batchSubtitlesText : singleSummary.subtitlesOn ? singleSummary.subtitles : t('wizard.blueprint.off')} testId="wizard-summary-subtitles" />
-					{(isBatch ? batchHasSponsorBlock : sponsorBlockApplies(state) && validSb) ? <KeyValue label={t('wizard.summary.sponsorBlock')} value={sponsorBlockSummary(state, t)} testId="wizard-summary-sponsorblock" /> : null}
-					<KeyValue label={t('wizard.summary.extras')} value={isBatch ? batchExtrasText : extrasSummaryList(state, wizardWriteM3u, t, i18n.language)} testId="wizard-summary-extras" />
-					<KeyValue label={t('wizard.summary.savingTo')} value={<span className="font-mono text-deck-micro wrap-anywhere">{isBatch && review.inMultiProfile ? t('wizard.blueprint.perProfileFolders') : <PathText>{review.shortPath}</PathText>}</span>} testId="wizard-summary-saveto" />
-					<KeyValue
-						label={t('wizard.summary.estimated')}
-						value={isBatch ? (batchEstimate === null ? t('wizard.summary.unknownSize') : `~${humanSize(batchEstimate, i18n.language)}`) : formatView.selectedFilesize === undefined ? null : humanSize(formatView.selectedFilesize, i18n.language)}
-						placeholder={t('wizard.summary.unknownSize')}
-						testId="wizard-summary-size"
-					/>
-				</KeyValueList>
-			</div>
+			{/* Holds text only: the scroll area is a tab stop while it overflows, so the arrow keys can scroll it. */}
+			<ScrollArea className="min-h-0 flex-1">
+				<div className="py-3 ps-4 pe-1.5">
+					<KeyValueList testId="wizard-summary-rows">
+						<KeyValue label={t('wizard.blueprint.items')} value={isBatch ? t('wizard.blueprint.itemsCount', {selected: selectedCount, total: totalCount}) : t('wizard.blueprint.singleItem')} testId="wizard-summary-items" />
+						<KeyValue label={t('wizard.summary.format')} value={<span className="font-bold text-selected-foreground">{formatValue}</span>} testId="wizard-summary-format" />
+						<KeyValue label={t('wizard.summary.subtitles')} value={isBatch ? batchSubtitlesText : singleSummary.subtitlesOn ? singleSummary.subtitles : t('wizard.blueprint.off')} testId="wizard-summary-subtitles" />
+						{(isBatch ? batchHasSponsorBlock : sponsorBlockApplies(state) && validSb) ? <KeyValue label={t('wizard.summary.sponsorBlock')} value={sponsorBlockSummary(state, t)} testId="wizard-summary-sponsorblock" /> : null}
+						<KeyValue label={t('wizard.summary.extras')} value={isBatch ? batchExtrasText : extrasSummaryList(state, wizardWriteM3u, t, i18n.language)} testId="wizard-summary-extras" />
+						<KeyValue label={t('wizard.summary.savingTo')} value={<span className="font-mono text-deck-micro wrap-anywhere">{isBatch && review.inMultiProfile ? t('wizard.blueprint.perProfileFolders') : <PathText>{review.shortPath}</PathText>}</span>} testId="wizard-summary-saveto" />
+						<KeyValue
+							label={t('wizard.summary.estimated')}
+							value={isBatch ? (batchEstimate === null ? t('wizard.summary.unknownSize') : `~${humanSize(batchEstimate, i18n.language)}`) : formatView.selectedFilesize === undefined ? null : humanSize(formatView.selectedFilesize, i18n.language)}
+							placeholder={t('wizard.summary.unknownSize')}
+							testId="wizard-summary-size"
+						/>
+					</KeyValueList>
+				</div>
+			</ScrollArea>
 
 			<footer className="flex shrink-0 flex-col gap-2 border-t border-border bg-secondary/75 p-4">
 				{isBatch ? (
