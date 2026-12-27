@@ -99,6 +99,32 @@ describe('proxy address', () => {
 	})
 })
 
+describe('a proxy address nothing can use', () => {
+	it('is not saved, and says what an address looks like until it is one', async () => {
+		const user = setupUser()
+		const input = renderProxyField()
+
+		await user.type(input, 'ftp://host.example:21{Enter}')
+
+		expect(input).toHaveValue('ftp://host.example:21')
+		expect(input).toHaveAttribute('aria-invalid', 'true')
+		expect(input).toHaveAccessibleDescription(/socks5:\/\/host:port/)
+		expect(window.appApi.settings.update).not.toHaveBeenCalled()
+
+		await user.clear(input)
+		await user.type(input, 'socks5://host.example:1080{Enter}')
+		await waitFor(() => expect(window.appApi.settings.update).toHaveBeenCalledWith({common: {proxyUrl: 'socks5://host.example:1080'}}))
+		expect(screen.queryByTestId('profiles-settings-proxy-url-error')).not.toBeInTheDocument()
+	})
+
+	it('is named as the fault when it was saved by an earlier version', () => {
+		const base = defaultAppSettings('/tmp')
+		useAppStore.setState({settings: {...base, common: {...base.common, proxyUrl: 'not a proxy'}}})
+		renderProxyField()
+		expect(screen.getByTestId('profiles-settings-proxy-url-error')).toBeVisible()
+	})
+})
+
 describe('number settings', () => {
 	it('saves on Enter, and brings the stored number back on Escape', async () => {
 		const user = setupUser()

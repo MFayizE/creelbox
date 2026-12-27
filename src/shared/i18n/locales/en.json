@@ -2247,6 +2247,7 @@
 			"proxy": {
 				"clear": "Clear",
 				"description": "Route traffic through a proxy server.",
+				"invalid": "This is not a proxy address. Write it as http://host:port or socks5://host:port.",
 				"label": "Proxy URL",
 				"placeholder": "http://host:port"
 			},
