@@ -294,6 +294,9 @@ def _with_client_fallback(url: str, opts: dict[str, Any], run: Callable[[dict[st
 # As many entries as one link may put in the queue.
 _MAX_ENTRIES = 200
 
+# The page draws each report. More of them than this keep a slow phone from doing anything else.
+_REPORT_SECONDS = 0.25
+
 
 def _playlist_details(info: dict[str, Any], url: str) -> dict[str, Any]:
     extractor = str(info.get("extractor") or "generic")
@@ -544,7 +547,7 @@ def probe(
                     "duration": int(info["duration"]) if isinstance(info.get("duration"), (int, float)) else None,
                     "uploader": str(info.get("uploader") or info.get("channel") or info.get("creator") or "") or None,
                     "uploadDate": str(info.get("upload_date") or "") or None,
-                    "isLive": bool(info.get("is_live")),
+                    "isLive": _is_running_stream(info),
                     "hasDrm": bool(info.get("has_drm")),
                     "formats": formats,
                     "subtitles": _map_subtitles(info.get("subtitles")),
@@ -636,6 +639,13 @@ def _has(track: Any) -> bool:
 
 def _is_hls(fmt: dict[str, Any]) -> bool:
     return str(fmt.get("protocol") or "").startswith("m3u8")
+
+
+def _is_running_stream(info: dict[str, Any]) -> bool:
+    """A stream that still runs. yt-dlp leaves its pieces to FFmpeg, which is not on the phone; one endless file is no trouble."""
+    # YouTube also lists pictures of the video, with neither.
+    media = [f for f in info.get("formats") or [info] if not (f.get("vcodec") == "none" and f.get("acodec") == "none")]
+    return bool(info.get("is_live")) and all(_is_hls(f) or "dash" in str(f.get("protocol") or "") for f in media)
 
 
 def _is_unnamed_hls_sound(fmt: dict[str, Any]) -> bool:
@@ -993,7 +1003,7 @@ def download(
         if progress_cb is None:
             return
         now = time.monotonic()
-        if not force and (now - last_emit) < 0.08:
+        if not force and (now - last_emit) < _REPORT_SECONDS:
             return
         last_emit = now
         message = {"jobId": job_id, "runId": run_id, **payload}
@@ -1149,6 +1159,8 @@ def download(
             usable = [entry for entry in listed[:_MAX_ENTRIES] if isinstance(entry, dict)]
             if usable and (not audio_only or len(usable) == 1):
                 extracted = usable[0]
+        if isinstance(extracted, dict) and _is_running_stream(extracted):
+            return json.dumps({"ok": False, "code": "live_stream", "message": "This stream is still running. Try again once it has ended."})
         if isinstance(extracted, dict):
             info_meta = extracted
             emit(

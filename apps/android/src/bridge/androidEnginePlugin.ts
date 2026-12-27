@@ -102,7 +102,7 @@ export interface CreelboxEnginePlugin {
 	/** Ends the download service once no download runs. It stays up between downloads until then. */
 	stopDownloadService(): Promise<void>
 	openDownloadsFolder(options?: {treeUri?: string}): Promise<{opened: boolean}>
-	openSavedUri(options: {uri: string; mimeType?: string}): Promise<{opened: boolean}>
+	openSavedUri(options: {uri: string; mimeType?: string}): Promise<{opened: boolean; reason?: string}>
 	installApkFromUrl(options: {url: string}): Promise<{ok: boolean; needsPermission?: boolean; message?: string}>
 	saveDiagnostics(options: {summary?: string}): Promise<{ok: boolean; savedUri?: string; savedPath?: string; message?: string}>
 	addListener(eventName: 'downloadProgress', listenerFunc: (event: NativeDownloadProgressEvent) => void): Promise<PluginListenerHandle>

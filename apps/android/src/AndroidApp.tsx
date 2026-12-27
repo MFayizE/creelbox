@@ -16,6 +16,8 @@ import {folderLabel, setWifiOnly} from './bridge/savePreferences.js'
 import {buildQueueItemForUrl, createUuid} from './ui/androidQueueBuilders.js'
 import {ACTIVE_PROFILE_KEY, applyThemeToDocument, LAST_CLIPBOARD_KEY, ONBOARDED_KEY, PINNED_PROFILES_KEY, PREFS_STORAGE_KEY, PROFILES_STORAGE_KEY, readStoredPrefs, readStoredProfiles, readStoredText, readStoredTheme, RES_TO_TIER, storeText, THEME_STORAGE_KEY, type ThemeMode} from './ui/androidStorage.js'
 import {BottomSheet} from './ui/BottomSheet.js'
+import {BulkActionsSheet} from './ui/BulkActionsSheet.js'
+import {ConfirmDialog, type ConfirmRequest} from './ui/ConfirmDialog.js'
 import {CreelboxMark} from './ui/CreelboxMark.js'
 import {DownloadsScreen} from './ui/DownloadsScreen.js'
 import {probeFailure} from './ui/errorGuidance.js'
@@ -29,17 +31,10 @@ import {ProfilesScreen} from './ui/ProfilesScreen.js'
 import {newestFirst, withAddedRows} from './ui/queueRows.js'
 import {statusLabel} from './ui/queueStatus.js'
 import {ProfileIcon, PullScreen, type AndroidProfileSummary} from './ui/PullScreen.js'
+import {useDownloadActions} from './ui/useDownloadActions.js'
 import {SettingsScreen, type AndroidPrefsState, type SettingsSection} from './ui/SettingsScreen.js'
 
 type AndroidTab = 'pull' | 'explore' | 'downloads' | 'profiles'
-
-interface ConfirmDialogState {
-	title: string
-	message: string
-	cancelLabel: string
-	confirmLabel: string
-	onConfirm: () => void
-}
 
 interface ProfileDraft {
 	id: string
@@ -113,6 +108,7 @@ export function AndroidApp(): ReactNode {
 	const [exploreTabsOpen, setExploreTabsOpen] = useState(false)
 	const [sniffSheetOpen, setSniffSheetOpen] = useState(false)
 	const [selectedQueueItemId, setSelectedQueueItemId] = useState<string | null>(null)
+	const [bulkMenuOpen, setBulkMenuOpen] = useState(false)
 	const [queueDetailTab, setQueueDetailTab] = useState<'overview' | 'files' | 'logs'>('overview')
 	const [jobLogs, setJobLogs] = useState<string[]>([])
 	const [interactiveUrl, setInteractiveUrl] = useState<string | null>(null)
@@ -132,7 +128,7 @@ export function AndroidApp(): ReactNode {
 	const askAboutLink = useCallback((url: string) => setSharedLinks(waiting => withWaitingLink(waiting, url)), [])
 	const answerSharedLink = useCallback(() => setSharedLinks(waiting => waiting.slice(1)), [])
 	const [sharedScope, setSharedScope] = useState<'playlist' | 'video'>('playlist')
-	const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null)
+	const [confirmDialog, setConfirmDialog] = useState<ConfirmRequest | null>(null)
 	const [toastState, setToastState] = useState<{msg: string; undo?: () => void; persistent?: boolean} | null>(null)
 	const toastTimerRef = useRef<number | null>(null)
 	const warningUntilRef = useRef(0)
@@ -151,6 +147,14 @@ export function AndroidApp(): ReactNode {
 			toastTimerRef.current = null
 		}
 		setToastState({msg, persistent: true})
+	}, [])
+
+	const downloadActions = useDownloadActions({items: queueItems, showToast, showWarning, askFirst: setConfirmDialog})
+	const openBulkMenu = useCallback(() => setBulkMenuOpen(true), [])
+	const goToPull = useCallback(() => setTab('pull'), [])
+	const openQueueItem = useCallback((item: QueueItem) => {
+		setSelectedQueueItemId(item.id)
+		setQueueDetailTab('overview')
 	}, [])
 
 	const handleToggleAdBlock = useCallback(
@@ -609,6 +613,7 @@ export function AndroidApp(): ReactNode {
 			else if (profileDraft) setProfileDraft(null)
 			else if (interactiveUrl) setInteractiveUrl(null)
 			else if (selectedQueueItemId) setSelectedQueueItemId(null)
+			else if (bulkMenuOpen) setBulkMenuOpen(false)
 			else if (sniffSheetOpen) setSniffSheetOpen(false)
 			else if (profilePickerOpen) setProfilePickerOpen(false)
 			else if (exploreTabsOpen) setExploreTabsOpen(false)
@@ -639,7 +644,7 @@ export function AndroidApp(): ReactNode {
 			unregisterBack()
 			document.removeEventListener('keydown', onKeyDown)
 		}
-	}, [confirmDialog, pullFailure, sharedUrlSheet, answerSharedLink, profileDraft, interactiveUrl, selectedQueueItemId, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab, exploreState.canGoBack])
+	}, [confirmDialog, pullFailure, sharedUrlSheet, answerSharedLink, profileDraft, interactiveUrl, selectedQueueItemId, bulkMenuOpen, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab, exploreState.canGoBack])
 
 	const badgeCount = queueItems.filter(q => q.status === QUEUE_STATUS.running || q.status === QUEUE_STATUS.probing || q.status === QUEUE_STATUS.needsChoice || q.status === QUEUE_STATUS.error).length
 	const activeJob = queueItems.find(q => q.status === QUEUE_STATUS.running) ?? null
@@ -673,7 +678,7 @@ export function AndroidApp(): ReactNode {
 		</div>
 	) : null
 
-	const anyOverlayOpen = showOnboarding || settingsOpen || profilePickerOpen || profileDraft !== null || exploreTabsOpen || sniffSheetOpen || selectedQueueItemId !== null || interactiveUrl !== null || pullFailure !== null || sharedUrlSheet !== null || confirmDialog !== null
+	const anyOverlayOpen = showOnboarding || settingsOpen || profilePickerOpen || profileDraft !== null || exploreTabsOpen || sniffSheetOpen || bulkMenuOpen || selectedQueueItemId !== null || interactiveUrl !== null || pullFailure !== null || sharedUrlSheet !== null || confirmDialog !== null
 
 	const renderError = (error: LocalizedError, url: string | null, close: () => void, options: {title?: string; onRetry?: () => void} = {}): ReactNode => (
 		<ErrorNotice
@@ -765,10 +770,7 @@ export function AndroidApp(): ReactNode {
 								setInteractiveInitialProbe(null)
 								setInteractiveUrl(u)
 							}}
-							onOpenQueueItem={item => {
-								setSelectedQueueItemId(item.id)
-								setQueueDetailTab('overview')
-							}}
+							onOpenQueueItem={openQueueItem}
 						/>
 					) : null}
 
@@ -797,26 +799,7 @@ export function AndroidApp(): ReactNode {
 					) : null}
 
 					{tab === 'downloads' ? (
-						<DownloadsScreen
-							items={queueItems}
-							searchOpen={searchOpen}
-							isOffline={isOffline}
-							onSelectItem={item => {
-								setSelectedQueueItemId(item.id)
-								setQueueDetailTab('overview')
-							}}
-							onPause={id => void window.appApi.queue.cmd.pause({itemId: id})}
-							onResume={id => void window.appApi.queue.cmd.resume({itemId: id})}
-							onRetry={id => void window.appApi.queue.cmd.retry({itemId: id})}
-							onClearFinished={() => {
-								const removed = queueItems.filter(item => item.status === QUEUE_STATUS.done)
-								void window.appApi.queue.cmd.clearCompleted()
-								showToast(`Removed ${removed.length} finished download${removed.length === 1 ? '' : 's'} from the list`, () => {
-									void window.appApi.queue.cmd.add(removed)
-								})
-							}}
-							onGoToPull={() => setTab('pull')}
-						/>
+						<DownloadsScreen items={queueItems} searchOpen={searchOpen} isOffline={isOffline} onSelectItem={openQueueItem} onPause={downloadActions.pause} onResume={downloadActions.resume} onRetry={downloadActions.retry} onBulk={downloadActions.bulk} onOpenBulk={openBulkMenu} onGoToPull={goToPull} />
 					) : null}
 
 					{tab === 'profiles' ? <ProfilesScreen profiles={profiles} activeProfileId={activeProfileId} pinnedIds={pinnedIds} onActivate={handleSelectProfile} onTogglePin={handleTogglePin} onEdit={openEditProfileSheet} onToggleHidden={handleToggleHidden} /> : null}
@@ -1013,6 +996,7 @@ export function AndroidApp(): ReactNode {
 						})
 					}}
 					ytDlpVersion={ytDlpVersion}
+					onOpenFolder={downloadActions.open}
 					onToast={showToast}
 					onClose={() => setSettingsOpen(false)}
 				/>
@@ -1292,6 +1276,8 @@ export function AndroidApp(): ReactNode {
 				}}
 			/>
 
+			<BulkActionsSheet open={bulkMenuOpen} items={queueItems} onBulk={downloadActions.bulk} onClose={() => setBulkMenuOpen(false)} />
+
 			{/* Queue Detail Bottom Sheet (Overview / Files / Logs + Prioritize + Confirm Cancel + Undo Remove) */}
 			<BottomSheet
 				open={selectedQueueItem !== null}
@@ -1340,15 +1326,7 @@ export function AndroidApp(): ReactNode {
 								</button>
 							)}
 							{selectedQueueItem.status === QUEUE_STATUS.done ? (
-								<button
-									type="button"
-									className="cb-btn-cta"
-									style={{flex: 1.35}}
-									onClick={() => {
-										const target = selectedQueueItem.artifacts[0]?.path
-										void window.appApi.shell.openFolder(target)
-									}}
-								>
+								<button type="button" className="cb-btn-cta" style={{flex: 1.35}} onClick={() => downloadActions.open(selectedQueueItem.artifacts[0]?.path)}>
 									<Play size={16} aria-hidden />
 									<span>Open File</span>
 								</button>
@@ -1435,7 +1413,7 @@ export function AndroidApp(): ReactNode {
 										<Zap size={16} aria-hidden />
 										<span>{selectedQueueItem.lane === 'priority' ? 'Normal priority' : 'Prioritize'}</span>
 									</button>
-									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => void window.appApi.shell.openFolder()}>
+									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => downloadActions.open()}>
 										<FolderOpen size={16} aria-hidden />
 										<span>Open folder</span>
 									</button>
@@ -1448,7 +1426,7 @@ export function AndroidApp(): ReactNode {
 										<span className="cb-mono" style={{fontSize: '12px', wordBreak: 'break-all'}}>
 											{art.fileName}
 										</span>
-										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => void window.appApi.shell.openFolder(art.path)}>
+										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => downloadActions.open(art.path)}>
 											<FolderOpen size={15} aria-hidden />
 											<span>Open</span>
 										</button>
@@ -1470,36 +1448,7 @@ export function AndroidApp(): ReactNode {
 			</BottomSheet>
 
 			{/* Destructive Confirmation Dialog */}
-			{confirmDialog ? (
-				<div
-					className="cb-dialog-bg"
-					role="presentation"
-					onClick={e => {
-						if (e.target === e.currentTarget) setConfirmDialog(null)
-					}}
-				>
-					<div className="cb-dialog" role="alertdialog" aria-modal="true" aria-label={confirmDialog.title}>
-						<strong style={{fontSize: '17px', fontWeight: 800}}>{confirmDialog.title}</strong>
-						<p style={{fontSize: '13.5px', color: 'var(--fg-2)', lineHeight: 1.5, margin: 0}}>{confirmDialog.message}</p>
-						<div style={{display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '4px'}}>
-							<button type="button" className="cb-btn-tonal" onClick={() => setConfirmDialog(null)}>
-								{confirmDialog.cancelLabel}
-							</button>
-							<button
-								type="button"
-								className="cb-btn-danger"
-								onClick={() => {
-									const fn = confirmDialog.onConfirm
-									setConfirmDialog(null)
-									fn()
-								}}
-							>
-								{confirmDialog.confirmLabel}
-							</button>
-						</div>
-					</div>
-				</div>
-			) : null}
+			{confirmDialog ? <ConfirmDialog request={confirmDialog} onClose={() => setConfirmDialog(null)} /> : null}
 
 			{/* Snackbar Toast with optional 5s Undo (rendered inside ExploreScreen on Explore tab so native WebView shrinks above it) */}
 			{tab !== 'explore' ? toastNode : null}

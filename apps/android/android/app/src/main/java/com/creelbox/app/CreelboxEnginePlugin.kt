@@ -3,6 +3,7 @@ package com.creelbox.app
 import android.Manifest
 import android.app.Activity
 import android.app.DownloadManager
+import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
@@ -17,6 +18,7 @@ import android.os.Build
 import android.os.Environment
 import android.os.PowerManager
 import android.os.StatFs
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -44,6 +46,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -75,6 +78,11 @@ class CreelboxEnginePlugin : Plugin() {
         CreelboxDownloadService.onRefusedHandler = { message ->
             emit("fgsRefused", JSObject().apply { put("message", message) })
         }
+    }
+
+    override fun handleOnResume() {
+        super.handleOnResume()
+        CreelboxDownloadService.noticesSeen(context)
     }
 
     // The queue goes with the page. A running download goes on, and its result waits in the journal.
@@ -265,7 +273,7 @@ class CreelboxEnginePlugin : Plugin() {
         val audioOnly = call.getBoolean("audioOnly", false) ?: false
         val subfolder = SaveFolder.nameOf(call.getString("subfolder") ?: "")
         val treeUri = call.getString("treeUri")?.trim()?.takeIf { it.isNotEmpty() }
-        val displayTitle = call.getString("title")?.takeIf { it.isNotBlank() } ?: "Creelbox Download"
+        val firstTitle = call.getString("title")?.takeIf { it.isNotBlank() } ?: "Creelbox Download"
         val maxHeight: Int? = call.getInt("maxHeight")?.takeIf { it > 0 }
         val goal = call.getString("goal") ?: ""
         val cookieFile = call.getString("cookieFile")?.trim()?.takeIf { it.isNotEmpty() }
@@ -300,6 +308,10 @@ class CreelboxEnginePlugin : Plugin() {
             val stopped = { session.haltOf(runId) != null }
             var result = failure("download", "Download failed")
             var saveFailed = false
+            // A link has no title until the engine has read it.
+            var title = firstTitle
+            var savedTo = ""
+            var stoppedForWifi = false
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             val networkCallback = if (wifiOnly && cm != null) {
                 object : ConnectivityManager.NetworkCallback() {
@@ -308,6 +320,7 @@ class CreelboxEnginePlugin : Plugin() {
                         val connected = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
                         val metered = cm.isActiveNetworkMetered
                         if (NetworkPolicy.shouldStopForNetwork(wifiOnly, connected, metered)) {
+                            stoppedForWifi = true
                             session.halt(runId, Halt.PAUSE)
                             cancelInEngine(runId)
                         }
@@ -335,7 +348,7 @@ class CreelboxEnginePlugin : Plugin() {
                 }
             CreelboxDownloadService.startOrUpdate(
                 context,
-                displayTitle,
+                title,
                 "Preparing download…",
                 0,
                 indeterminate = true
@@ -355,16 +368,17 @@ class CreelboxEnginePlugin : Plugin() {
                         try {
                             val data = JSObject(payloadJson)
                             emit("downloadProgress", data)
+                            data.optString("title").takeIf { it.isNotBlank() }?.let { title = it }
                             val pct = data.optDouble("percent", 0.0).toInt()
                             val status = data.optString("status", "downloading")
                             val detail = when (status) {
                                 "preparing" -> "Fetching stream…"
-                                "saving" -> "Merging & saving to Downloads…"
+                                "saving" -> "Merging and saving…"
                                 else -> "Downloading $pct%"
                             }
                             CreelboxDownloadService.startOrUpdate(
                                 context,
-                                displayTitle,
+                                title,
                                 detail,
                                 pct,
                                 indeterminate = status == "preparing" || status == "saving"
@@ -410,7 +424,7 @@ class CreelboxEnginePlugin : Plugin() {
 
                 val (json, finalStagedFile) = MuxScheduler.withOneFallback(
                     fetch(""),
-                    build = { answer -> stagedFile(answer, stagingDir, displayTitle, stopped) }
+                    build = { answer -> stagedFile(answer, stagingDir, title, stopped) }
                 ) { failed ->
                     if (!failed.optBoolean("needsMux", false) || stopped()) return@withOneFallback null
                     val mode = if (failed.optBoolean("compatible", false)) "progressive" else "compatible"
@@ -453,7 +467,8 @@ class CreelboxEnginePlugin : Plugin() {
                     throw e
                 }
                 val saved = savedOutcome ?: error("saveOutputFile did not produce an outcome")
-                CreelboxDownloadService.notifyFinished(context, displayTitle, saved.displayPath)
+                title = json.optString("title").ifBlank { title }
+                savedTo = saved.displayPath
 
                 result = JSObject().apply {
                     put("ok", true)
@@ -461,7 +476,7 @@ class CreelboxEnginePlugin : Plugin() {
                     put("savedPath", saved.displayPath)
                     put("fellBack", saved.fellBack)
                     put("filename", filename)
-                    put("title", json.optString("title", displayTitle))
+                    put("title", title)
                     put("thumbnail", json.optString("thumbnail", ""))
                     put("mimeType", mimeType)
                     put("fileSize", fileSize)
@@ -501,11 +516,20 @@ class CreelboxEnginePlugin : Plugin() {
                 } catch (_: Exception) {
                 }
                 CreelboxDownloadService.stopIfIdle()
+                DownloadNotices.kindOf(result.optBoolean("ok", false), result.optString("code"), stoppedForWifi, isConnected())?.let { kind ->
+                    val detail = if (kind == DownloadNotices.Kind.SAVED) savedTo else if (stoppedForWifi) "Waiting for Wi-Fi" else "Waiting for a connection"
+                    CreelboxDownloadService.notifyEnded(context, kind, title, detail)
+                }
                 // Last: the same job may start again at once.
                 call.resolve(result)
                 emit("downloadFinished", result)
             }
         }
+    }
+
+    private fun isConnected(): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
+        return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
 
     private fun stagingRoot() = File(context.filesDir, "staging")
@@ -779,14 +803,20 @@ class CreelboxEnginePlugin : Plugin() {
         activity.runOnUiThread {
             try {
                 if (treeUri != null) {
+                    // What was picked is a tree, and a file manager shows a document: the folder at its root.
+                    val tree = Uri.parse(treeUri)
+                    val folder = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
                     val intent = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(Uri.parse(treeUri), "vnd.android.document/directory")
+                        setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                    if (intent.resolveActivity(context.packageManager) != null) {
+                    // Not asked before: from Android 11 on the question finds no app, even when there is one.
+                    try {
                         context.startActivity(intent)
                         call.resolve(JSObject().apply { put("opened", true) })
                         return@runOnUiThread
+                    } catch (e: Exception) {
+                        Log.w(TAG, "No file manager shows the chosen folder", e)
                     }
                 }
                 val intent = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS).apply {
@@ -1047,25 +1077,32 @@ class CreelboxEnginePlugin : Plugin() {
     fun openSavedUri(call: PluginCall) {
         val uriString = call.getString("uri")
         val mimeType = call.getString("mimeType") ?: "*/*"
-        if (uriString.isNullOrEmpty()) {
-            call.resolve(JSObject().apply { put("opened", false) })
-            return
-        }
-        activity.runOnUiThread {
-            try {
+        fun answer(reason: String?) = call.resolve(JSObject().apply {
+            put("opened", reason == null)
+            if (reason != null) put("reason", reason)
+        })
+        if (uriString.isNullOrEmpty()) return answer("missing")
+        // Reading a file, even only to see whether it is there, stays off the main thread.
+        executor.execute {
+            val reason = try {
                 val saved = Uri.parse(uriString)
                 // Rows saved on Android 8 and 9 by older versions hold a file:// link, which Android refuses to pass on.
                 val uri = if (saved.scheme == "file") shareableUri(File(requireNotNull(saved.path))) else saved
-                val intent = Intent(Intent.ACTION_VIEW).apply {
+                context.contentResolver.openFileDescriptor(uri, "r")?.close()
+                context.startActivity(Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(uri, mimeType)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                context.startActivity(intent)
-                call.resolve(JSObject().apply { put("opened", true) })
+                })
+                null
             } catch (e: Exception) {
                 Log.w(TAG, "openSavedUri failed", e)
-                call.resolve(JSObject().apply { put("opened", false) })
+                when (e) {
+                    is FileNotFoundException -> "missing"
+                    is ActivityNotFoundException -> "no_app"
+                    else -> "failed"
+                }
             }
+            answer(reason)
         }
     }
 

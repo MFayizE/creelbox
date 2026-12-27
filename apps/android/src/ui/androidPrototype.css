@@ -392,6 +392,11 @@ html[data-ime-open='true'] .cb-nav {
 	/* The gaps around it, on top of its own height, would leave a hole. */
 	margin: -12px 0 -10px;
 }
+.cb-q-bulk {
+	display: flex;
+	align-items: center;
+	margin-right: -8px;
+}
 .cb-sec-link {
 	font-family: inherit;
 	font-size: 13px;

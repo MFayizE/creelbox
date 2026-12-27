@@ -168,6 +168,14 @@ describe('Interactive', () => {
 		press(/^Pull$/)
 		expect(input().value).toBe([2, 3].map(link).join('\n'))
 	})
+
+	it('says that a stream which still runs cannot be saved yet', async () => {
+		engine.probe.mockResolvedValue({json: JSON.stringify({...(JSON.parse(video(1)) as object), isLive: true})})
+		start()
+		paste(link(1))
+		press('Interactive')
+		expect(await screen.findByText('This stream is still running')).toBeTruthy()
+	})
 })
 
 describe('Quick Pull on a playlist', () => {

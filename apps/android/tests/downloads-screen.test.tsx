@@ -2,7 +2,7 @@ import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/reac
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import type {QueueItem} from '@shared/types.js'
 
-const engine = vi.hoisted(() => ({cancelJob: vi.fn()}))
+const engine = vi.hoisted(() => ({cancelJob: vi.fn(), openSavedUri: vi.fn(), openDownloadsFolder: vi.fn()}))
 
 vi.mock('@capacitor/core', () => ({
 	Capacitor: {isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: (name: string) => name === 'CreelboxEngine'},
@@ -24,9 +24,10 @@ vi.mock('@capacitor/app', () => ({App: {addListener: vi.fn().mockResolvedValue({
 
 import {AndroidApp} from '../src/AndroidApp.js'
 import {installAndroidBridge} from '../src/bridge/installAndroidBridge.js'
+import {DownloadsScreen} from '../src/ui/DownloadsScreen.js'
 
 const QUEUE_KEY = 'creelbox:android:queue:v1'
-const CLEAR = 'Clear finished'
+const CLEAR = /^Clear finished/
 
 function row(id: string, status: QueueItem['status']): QueueItem {
 	return {
@@ -66,6 +67,18 @@ const stored = (): string[] => {
 	return (items as QueueItem[]).map(item => item.id)
 }
 
+const press = (name: string | RegExp): void => void fireEvent.click(screen.getByRole('button', {name}))
+/** What a long queue can be told as a whole, beside the first of it. */
+const pressMore = async (name: string | RegExp): Promise<void> => {
+	press('More actions')
+	fireEvent.click(await screen.findByRole('button', {name}))
+}
+const queued = async (): Promise<QueueItem[]> => {
+	const res = await window.appApi.queue.cmd.getSnapshot()
+	return res.ok ? res.data.items : []
+}
+const statuses = async (): Promise<string[]> => (await queued()).map(item => item.status)
+
 async function openDownloads(rows: QueueItem[]): Promise<void> {
 	localStorage.setItem(QUEUE_KEY, JSON.stringify(rows))
 	installAndroidBridge()
@@ -78,6 +91,8 @@ beforeEach(() => {
 	localStorage.clear()
 	localStorage.setItem('creelbox.android.onboarded.v1', '1')
 	engine.cancelJob.mockReset().mockResolvedValue(undefined)
+	engine.openSavedUri.mockReset()
+	engine.openDownloadsFolder.mockReset()
 	delete (window as {appApi?: unknown}).appApi
 })
 
@@ -86,16 +101,127 @@ afterEach(() => {
 	vi.restoreAllMocks()
 })
 
+describe('what a long list can be told as a whole', () => {
+	const ALL = [row('one', 'pending'), row('two', 'pending'), row('saved', 'done'), row('failed', 'error'), row('stopped', 'cancelled'), row('held', 'paused-active')]
+
+	it('is paused and resumed', async () => {
+		await openDownloads(ALL)
+		press('Resume all')
+		await waitFor(async () => expect(await statuses()).toEqual(['paused-held', 'paused-held', 'done', 'error', 'cancelled', 'paused-held']))
+		expect((await queued())[0]).toMatchObject({hold: 'network'})
+		await pressMore('Pause all')
+		// Paused by the user now, not until the connection is back.
+		await waitFor(async () => expect((await queued()).filter(item => 'hold' in item)).toEqual([]))
+	})
+
+	it('is cancelled after a question, and what has ended stays as it is', async () => {
+		await openDownloads(ALL)
+		await pressMore('Cancel all (3)')
+		const question = await screen.findByRole('alertdialog', {name: 'Cancel all downloads?'})
+		expect(await statuses()).not.toContain('paused')
+		expect(question.textContent).toContain('3 downloads will stop')
+		press('Keep')
+		expect((await statuses()).filter(status => status === 'cancelled')).toHaveLength(1)
+
+		await pressMore('Cancel all (3)')
+		press('Cancel all')
+		await waitFor(async () => expect(await statuses()).toEqual(['cancelled', 'cancelled', 'done', 'error', 'cancelled', 'cancelled']))
+	})
+
+	it('tries again what failed, not what the user cancelled', async () => {
+		await openDownloads([row('failed-1', 'error'), row('stopped', 'cancelled'), row('failed-2', 'error')])
+		await pressMore('Retry failed (2)')
+		await waitFor(async () => expect(await statuses()).toEqual(['paused-held', 'cancelled', 'paused-held']))
+	})
+
+	it('drops what failed or was cancelled, and brings it back', async () => {
+		await openDownloads(ALL)
+		await pressMore('Clear failed and cancelled (2)')
+		await waitFor(() => expect(shown()).toEqual(['one', 'two', 'saved', 'held']))
+		press('Undo')
+		await waitFor(() => expect(shown().toSorted()).toEqual(['failed', 'held', 'one', 'saved', 'stopped', 'two']))
+	})
+
+	it('stores the list once, not once per download', async () => {
+		await openDownloads(Array.from({length: 40}, (_, n) => row(`row-${n}`, 'paused-held')))
+		const write = vi.spyOn(Storage.prototype, 'setItem')
+		await window.appApi.queue.cmd.cancel({itemId: null})
+		expect(write.mock.calls.filter(([key]) => key === QUEUE_KEY)).toHaveLength(1)
+		expect(new Set(await statuses())).toEqual(new Set(['cancelled']))
+	})
+
+	it('does not keep a later download from starting', async () => {
+		await openDownloads(ALL)
+		await window.appApi.queue.cmd.pauseAll()
+		const snapshot = await window.appApi.queue.cmd.getSnapshot()
+		expect(snapshot.ok && snapshot.data.schedulerPaused).toBe(false)
+	})
+})
+
+describe('a saved file', () => {
+	const SAVED: QueueItem = {...row('saved', 'done'), artifacts: [{id: 'a', kind: 'media', path: 'content://saved/1.mp4', fileName: '1.mp4', discoveredAt: '2026-12-02T00:00:00.000Z'}]}
+
+	it.each([
+		['missing', 'This file is no longer there.'],
+		['no_app', 'No app on this phone can open this file.'],
+		[undefined, 'Creelbox could not open this file.']
+	])('that cannot be opened (%s) says so', async (reason, message) => {
+		engine.openSavedUri.mockResolvedValue({opened: false, reason})
+		await openDownloads([SAVED])
+		press(/^Open details for/)
+		press('Open File')
+		expect(await screen.findByText(message)).toBeTruthy()
+	})
+
+	it('in a folder that cannot be shown says so', async () => {
+		engine.openDownloadsFolder.mockResolvedValue({opened: false})
+		await openDownloads([SAVED])
+		press(/^Open details for/)
+		press('Open folder')
+		expect(await screen.findByText('Creelbox could not open the folder. Look for it in your file manager.')).toBeTruthy()
+	})
+})
+
+describe('progress of one download', () => {
+	/** A row that counts how often its title is read, which is once per drawing or more. */
+	function counted(id: string, status: QueueItem['status']): {item: QueueItem; reads: () => number} {
+		let reads = 0
+		const item = row(id, status)
+		Object.defineProperty(item, 'title', {
+			enumerable: true,
+			get: () => {
+				reads += 1
+				return id
+			}
+		})
+		return {item, reads: () => reads}
+	}
+
+	it('draws no other row again', () => {
+		const others = Array.from({length: 5}, (_, n) => counted(`other-${n}`, 'pending'))
+		const running = row('running', 'running')
+		const props = {searchOpen: false, isOffline: false, onSelectItem: vi.fn(), onPause: vi.fn(), onResume: vi.fn(), onRetry: vi.fn(), onBulk: vi.fn(), onOpenBulk: vi.fn(), onGoToPull: vi.fn()}
+		const {rerender} = render(<DownloadsScreen {...props} items={[running, ...others.map(({item}) => item)]} />)
+		const before = others.map(({reads}) => reads())
+		expect(before.every(reads => reads > 0)).toBe(true)
+		rerender(<DownloadsScreen {...props} items={[{...running, progressPercent: 50}, ...others.map(({item}) => item)]} />)
+		expect(screen.getByText('50%')).toBeTruthy()
+		expect(others.map(({reads}) => reads())).toEqual(before)
+	})
+})
+
 describe('Clear finished', () => {
 	it('removes the saved downloads and leaves every other one', async () => {
 		await openDownloads([row('saved-1', 'done'), row('failed', 'error'), row('paused', 'paused-active'), row('stopped', 'cancelled'), row('saved-2', 'done')])
 		const clear = vi.spyOn(window.appApi.queue.cmd, 'clearCompleted')
-		fireEvent.click(screen.getByRole('button', {name: CLEAR}))
+		await pressMore(CLEAR)
 
 		await waitFor(() => expect(shown()).toEqual(['failed', 'paused', 'stopped']))
 		expect(clear).toHaveBeenCalledOnce()
 		expect(stored()).toEqual(['failed', 'paused', 'stopped'])
 		expect(engine.cancelJob).not.toHaveBeenCalled()
+		press('More actions')
+		expect(screen.getByRole('button', {name: /^Retry failed/})).toBeTruthy()
 		expect(screen.queryByRole('button', {name: CLEAR})).toBeNull()
 	})
 
@@ -112,6 +238,7 @@ describe('Clear finished', () => {
 
 	it('is not offered when nothing was saved', async () => {
 		await openDownloads([row('failed', 'error'), row('stopped', 'cancelled'), row('paused', 'paused-held')])
+		press('More actions')
 		expect(screen.queryByRole('button', {name: CLEAR})).toBeNull()
 	})
 })

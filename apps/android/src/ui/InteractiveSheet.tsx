@@ -339,6 +339,12 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 									{url}
 								</div>
 							) : null}
+							{probeResult?.kind === 'video' && probeResult.isLive ? (
+								<div className="cb-banner" role="status">
+									<strong>This stream is still running</strong>
+									<span>Creelbox can save it once it has ended.</span>
+								</div>
+							) : null}
 
 							{audioOnly ? null : (
 								<>

@@ -26,6 +26,7 @@ interface SettingsScreenProps {
 	onClearCookieFile: () => Promise<void>
 	onRequestSignOutExplore: () => void
 	ytDlpVersion: string
+	onOpenFolder: () => void
 	onToast: (msg: string) => void
 	onClose: () => void
 }
@@ -50,7 +51,23 @@ function nextOf<T>(opts: readonly T[], current: T): T {
 	return opts[(opts.indexOf(current) + 1) % opts.length]
 }
 
-export const SettingsScreen = memo(function SettingsScreen({initialSection = null, themeMode, onThemeModeChange, prefs, onUpdatePrefs, saveFolderLabel, onChooseSaveFolder, cookiesFilePath, onChooseCookieFile, onClearCookieFile, onRequestSignOutExplore, ytDlpVersion, onToast, onClose}: SettingsScreenProps): ReactNode {
+export const SettingsScreen = memo(function SettingsScreen({
+	initialSection = null,
+	themeMode,
+	onThemeModeChange,
+	prefs,
+	onUpdatePrefs,
+	saveFolderLabel,
+	onChooseSaveFolder,
+	cookiesFilePath,
+	onChooseCookieFile,
+	onClearCookieFile,
+	onRequestSignOutExplore,
+	ytDlpVersion,
+	onOpenFolder,
+	onToast,
+	onClose
+}: SettingsScreenProps): ReactNode {
 	const [section, setSection] = useState<SettingsSection>(initialSection)
 	const [search, setSearch] = useState('')
 	const [cacheMb, setCacheMb] = useState<number>(0)
@@ -199,7 +216,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 										<FolderOpen size={16} aria-hidden />
 										<span>Choose save folder</span>
 									</button>
-									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => void window.appApi.shell.openFolder()}>
+									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onOpenFolder()}>
 										<span>Open Downloads</span>
 									</button>
 								</div>
