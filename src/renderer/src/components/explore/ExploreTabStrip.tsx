@@ -43,7 +43,7 @@ export function ExploreTabStrip({tabs, activeId, onSelect, onClose, onOpen}: {ta
 								data-testid={`explore-tab-${tab.id}`}
 							>
 								<span className={cn('size-1.5 shrink-0 rounded-full', active ? 'bg-primary' : 'bg-muted-foreground/45')} aria-hidden />
-								<span className="min-w-0 truncate">{tab.title === '' ? t('explore.tabs.untitled') : tab.title}</span>
+								<span className="outside-text min-w-0 truncate">{tab.title === '' ? t('explore.tabs.untitled') : tab.title}</span>
 							</Button>
 							{tabs.length > 1 ? (
 								<Button type="button" variant="ghost" size="icon-sm" className="size-4 shrink-0 opacity-60 group-hover/tab:opacity-100 data-[selected]:opacity-100" data-selected={active || undefined} aria-label={t('explore.tabs.close')} onClick={() => onClose(tab.id)} data-testid={`explore-tab-close-${tab.id}`}>

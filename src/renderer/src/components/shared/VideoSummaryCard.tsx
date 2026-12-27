@@ -39,7 +39,7 @@ export function VideoSummaryCard({thumbnail, title, duration, resolution, webpag
 				{showThumbnail ? <img src={thumbnail} alt="" aria-hidden referrerPolicy="no-referrer" onError={() => setFailedThumbnail(thumbnail)} className="block h-full w-full object-cover" /> : <div className="thumb-shimmer h-full w-full" aria-hidden />}
 			</div>
 			<div className="flex flex-col gap-[2px] flex-1 min-w-0">
-				<p className="truncate text-sm leading-snug font-bold text-foreground">{title || t('videoCard.titlePlaceholder')}</p>
+				<p className="outside-text truncate text-sm leading-snug font-bold text-foreground">{title || t('videoCard.titlePlaceholder')}</p>
 				<p className="text-xs text-subtle-foreground">{meta}</p>
 			</div>
 			{action}

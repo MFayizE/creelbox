@@ -48,7 +48,7 @@ function ReviewFormatStrip({review, onChangeFormat}: {review: ReturnType<typeof 
 				</div>
 			) : null}
 			<div className="min-w-0 flex-1">
-				<p className="truncate text-sm font-bold text-foreground">{wizardTitle}</p>
+				<p className="outside-text truncate text-sm font-bold text-foreground">{wizardTitle}</p>
 				<p className="truncate text-caption text-subtle-foreground">{formatLine}</p>
 			</div>
 			<Button type="button" variant="link" size="inline" className="shrink-0" onClick={onChangeFormat} data-testid="review-change-format">

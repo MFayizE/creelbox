@@ -54,7 +54,7 @@ function PlaylistItemSubline({entry, isBulk, bulkRowStatus}: {entry: PlaylistEnt
 	const bulkRowStatusKey = bulkRowStatusKeyFor(bulkRowStatus)
 	if (isBulk) {
 		return (
-			<span className="block truncate font-mono text-caption text-muted-foreground" data-testid={`bulk-row-url-${entry.id}`}>
+			<span className="outside-text block truncate font-mono text-caption text-muted-foreground" data-testid={`bulk-row-url-${entry.id}`}>
 				{bulkRowStatusKey ? <span className="font-sans">{t(bulkRowStatusKey)} · </span> : null}
 				{entry.url}
 			</span>
@@ -91,7 +91,9 @@ export function PlaylistItemRow({entry, virtualRow, measureElement, checked, isA
 								<span className="w-5 shrink-0 text-end text-deck-micro font-medium text-subtle-foreground tabular-nums">{entry.playlistIndex}</span>
 								{hasAnyThumbnail ? <PlaylistItemThumbnail thumbnail={entry.thumbnail} /> : null}
 								<span className="min-w-0 flex-1">
-									<span className="block truncate text-deck-action font-semibold text-foreground">{entry.title}</span>
+									<span className="outside-text block truncate text-deck-action font-semibold text-foreground" data-testid="playlist-item-title">
+										{entry.title}
+									</span>
 									<PlaylistItemSubline entry={entry} isBulk={isBulk} bulkRowStatus={bulkRowStatus} />
 								</span>
 							</Label>

@@ -79,11 +79,11 @@ export function UrlPeekCard({peek, profile, onPickTracks}: {peek: UrlPeek; profi
 					{peek.durationSeconds === null ? null : <span className="thumb-chip absolute bottom-1 end-1 rounded px-1 font-mono text-deck-micro font-semibold">{formatDuration(peek.durationSeconds)}</span>}
 				</span>
 				<span className="flex min-w-44 flex-1 flex-col gap-1">
-					<span className="truncate text-deck-body font-bold leading-tight" data-testid="deck-peek-title">
+					<span className="outside-text truncate text-deck-body font-bold leading-tight" data-testid="deck-peek-title">
 						{peek.title}
 					</span>
 					<span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-deck-micro text-muted-foreground">
-						{peek.uploader ? <span className="truncate">{peek.uploader}</span> : null}
+						{peek.uploader ? <span className="outside-text truncate">{peek.uploader}</span> : null}
 						{peek.entryCount === null ? null : <span>{t('wizard.url.deck.peekEntries', {count: peek.entryCount})}</span>}
 						<span className="rounded-md bg-accent px-2 py-0.5 font-semibold text-selected" data-testid="deck-peek-will-pull">
 							{t('wizard.url.deck.peekWillPull', {what: willPull})}

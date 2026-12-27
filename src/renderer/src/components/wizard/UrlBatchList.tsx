@@ -36,7 +36,7 @@ export function UrlBatchList({preview, onRemove}: {preview: BulkUrlPreview; onRe
 				{preview.previewAccepted.map(item => (
 					<li key={item.url} className="flex items-center gap-2 rounded-deck-chip border border-border bg-secondary px-2.5 py-2">
 						<span className="shrink-0 rounded-md bg-accent px-2 py-0.5 text-deck-micro font-semibold text-selected">{templateSite(item.url)}</span>
-						<span className="min-w-0 flex-1 truncate font-mono text-deck-micro text-muted-foreground">{item.url}</span>
+						<span className="outside-text min-w-0 flex-1 truncate font-mono text-deck-micro text-muted-foreground">{item.url}</span>
 						<Button type="button" variant="ghost" size="icon-xs" onClick={() => onRemove(item.url)} aria-label={t('wizard.url.deck.batchRemove', {url: item.url})} className="size-6 shrink-0 rounded-md text-subtle-foreground hover:bg-destructive/15 hover:text-destructive" data-testid={`deck-batch-remove-${item.url}`}>
 							<X aria-hidden className="size-3.5" />
 						</Button>
