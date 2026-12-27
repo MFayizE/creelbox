@@ -705,7 +705,7 @@ describe('submitUrl — playlist probe', () => {
 		expect(selectedPlaylistItemIds).toEqual(playlistItems.map(e => e.id))
 	})
 
-	it('threads playlist scope into playlist probes', async () => {
+	it('starts a new link with the default range, not the one chosen for an earlier list', async () => {
 		const api = buildMockAppApi()
 		vi.mocked(api.downloads.probe).mockResolvedValue(ok(PLAYLIST_PROBE))
 		window.appApi = api
@@ -713,7 +713,18 @@ describe('submitUrl — playlist probe', () => {
 		useAppStore.setState({wizardUrl: 'https://www.youtube.com/playlist?list=PLtest', playlistScope: {items: {kind: 'range', from: 10, to: 20}}})
 		await useAppStore.getState().submitUrl()
 
-		expect(api.downloads.probe).toHaveBeenCalledWith({url: 'https://www.youtube.com/playlist?list=PLtest', playlistMode: 'playlist', playlistScope: {items: {kind: 'range', from: 10, to: 20}}})
+		expect(api.downloads.probe).toHaveBeenLastCalledWith({url: 'https://www.youtube.com/playlist?list=PLtest', playlistMode: 'playlist', playlistScope: {items: {kind: 'app-limit'}}})
+	})
+
+	it('a retry of the same list keeps the chosen range', async () => {
+		const api = buildMockAppApi()
+		vi.mocked(api.downloads.probe).mockResolvedValue(ok(PLAYLIST_PROBE))
+		window.appApi = api
+		useAppStore.setState({wizardUrl: 'https://www.youtube.com/playlist?list=PLtest', wizardMode: 'playlist', wizardStep: 'error', wizardErrorOrigin: 'formats', playlistScope: {items: {kind: 'range', from: 10, to: 20}}})
+
+		await useAppStore.getState().retry()
+
+		expect(api.downloads.probe).toHaveBeenLastCalledWith({url: 'https://www.youtube.com/playlist?list=PLtest', playlistMode: 'playlist', playlistScope: {items: {kind: 'range', from: 10, to: 20}}})
 	})
 
 	it('keeps playlist-step range selection as selection-only', async () => {
@@ -795,8 +806,8 @@ describe('submitUrl — playlist probe', () => {
 		vi.mocked(api.downloads.probe).mockResolvedValue(ok(playlistProbeWithEntries(51)))
 		window.appApi = api
 
-		useAppStore.setState({wizardUrl: 'https://www.youtube.com/playlist?list=PLtest', playlistScope: {items: {kind: 'first', count: 50}}, settings: {...defaultAppSettings('/tmp'), common: {...defaultAppSettings('/tmp').common, rememberLastOutputDir: false, clipboardWatchEnabled: false, playlistProbeLimit: 100}}})
-		await useAppStore.getState().submitUrl()
+		useAppStore.setState({wizardUrl: 'https://www.youtube.com/playlist?list=PLtest', settings: {...defaultAppSettings('/tmp'), common: {...defaultAppSettings('/tmp').common, rememberLastOutputDir: false, clipboardWatchEnabled: false, playlistProbeLimit: 100}}})
+		await useAppStore.getState().reloadPlaylistWithScope({items: {kind: 'first', count: 50}})
 
 		const state = useAppStore.getState()
 		expect(state.playlistItems).toHaveLength(50)
@@ -808,12 +819,8 @@ describe('submitUrl — playlist probe', () => {
 		vi.mocked(api.downloads.probe).mockResolvedValue(ok(playlistProbeWithEntries(102)))
 		window.appApi = api
 
-		useAppStore.setState({
-			wizardUrl: 'https://www.youtube.com/playlist?list=PLtest',
-			playlistScope: {items: {kind: 'range', from: 500, to: 600}},
-			settings: {...defaultAppSettings('/tmp'), common: {...defaultAppSettings('/tmp').common, rememberLastOutputDir: false, clipboardWatchEnabled: false, playlistProbeLimit: 100}}
-		})
-		await useAppStore.getState().submitUrl()
+		useAppStore.setState({wizardUrl: 'https://www.youtube.com/playlist?list=PLtest', wizardMode: 'playlist', settings: {...defaultAppSettings('/tmp'), common: {...defaultAppSettings('/tmp').common, rememberLastOutputDir: false, clipboardWatchEnabled: false, playlistProbeLimit: 100}}})
+		await useAppStore.getState().reloadPlaylistWithScope({items: {kind: 'range', from: 500, to: 600}})
 
 		const state = useAppStore.getState()
 		expect(state.playlistItems).toHaveLength(101)
@@ -1426,7 +1433,7 @@ describe('playlist rows that are themselves playlists', () => {
 })
 
 describe('late probe never pulls user back into the wizard (M-052, OD-016 default a)', () => {
-	it.each(['openHomeTab', 'openSettings', 'openAdvancedSettings', 'openCookiesSettings', 'openExploreSignIn', 'cancelWizardProbe', 'reset'] as const)('%s cancels the active check and ignores its late result', async exit => {
+	it.each(['openHomeTab', 'openSettings', 'openAdvancedSettings', 'openCookiesSettings', 'openExploreSignIn', 'exitWizard', 'reset'] as const)('%s cancels the active check and ignores its late result', async exit => {
 		const api = buildMockAppApi({settings: defaultAppSettings('/downloads')})
 		let resolveProbe: (res: Result<ProbeResult, ProbeError>) => void = () => undefined
 		vi.mocked(api.downloads.probe).mockImplementation(() => new Promise(resolve => (resolveProbe = resolve)))
@@ -1442,7 +1449,7 @@ describe('late probe never pulls user back into the wizard (M-052, OD-016 defaul
 		else if (exit === 'openAdvancedSettings') state.openAdvancedSettings('cookies')
 		else if (exit === 'openCookiesSettings') state.openCookiesSettings()
 		else if (exit === 'openExploreSignIn') state.openExploreSignIn({kind: 'youtube'})
-		else if (exit === 'cancelWizardProbe') state.cancelWizardProbe()
+		else if (exit === 'exitWizard') state.exitWizard()
 		else state.reset()
 
 		expect(api.downloads.probeCancel).toHaveBeenCalled()

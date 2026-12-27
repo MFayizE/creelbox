@@ -1,0 +1,1 @@
+The arrow at the top of the download steps works again. Leaving a pasted batch keeps its links, a list that arrives late no longer pulls you back, and the range you chose for one playlist no longer applies to the next.
