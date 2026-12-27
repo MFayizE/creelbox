@@ -6,6 +6,7 @@ import path from 'node:path'
 import {pipeline} from 'node:stream/promises'
 import {fileURLToPath} from 'node:url'
 import * as yauzl from 'yauzl'
+import {retrying} from '../retrying.js'
 import {btbnTargetFor, isCliEntrypoint, resolveBtbnAsset} from './btbnResolver.js'
 import {checkEmbeddedPayload, hostEmbeddedTarget, writeEmbeddedPin, type EmbeddedPlatform} from './embeddedPayload.js'
 
@@ -205,12 +206,7 @@ async function fetchWindowsHost(repo: string): Promise<void> {
 
 async function main(): Promise<void> {
 	const repo = repoRoot()
-	if (process.platform !== 'win32') {
-		await spawnChecked(commandName('bash'), ['scripts/build/fetch-embedded.sh', 'host'], repo)
-		return
-	}
-
-	await fetchWindowsHost(repo)
+	await retrying('ffmpeg download', () => (process.platform === 'win32' ? fetchWindowsHost(repo) : spawnChecked(commandName('bash'), ['scripts/build/fetch-embedded.sh', 'host'], repo)))
 }
 
 if (isCliEntrypoint(import.meta)) {

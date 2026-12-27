@@ -7,6 +7,7 @@ import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {promisify} from 'node:util'
 import {checkEmbeddedPayload, hostEmbeddedTarget} from './build/embeddedPayload.js'
+import {DOWNLOAD_RETRY_WAITS_MS, retrying} from './retrying.js'
 import {findPython, PYTHON_REQUIREMENT} from './selection-parity/python.js'
 
 const RENDERER_HOST = '127.0.0.1' as const
@@ -403,22 +404,29 @@ function launchFailureDetail(error: unknown): string {
 	return error instanceof Error ? error.message : String(error)
 }
 
-export async function repairElectronPayload(repoRoot: string, env: NodeJS.ProcessEnv): Promise<void> {
+export async function repairElectronPayload(repoRoot: string, env: NodeJS.ProcessEnv, retryWaitsMs: readonly number[] = DOWNLOAD_RETRY_WAITS_MS): Promise<void> {
 	let status = await checkElectronPayload(repoRoot, env)
 	if (status.ok) {
 		console.log(`  OK: Electron binary present at ${status.binaryPath}`)
 		return
 	}
 
-	if (!status.packageDir) {
+	const {packageDir} = status
+	if (!packageDir) {
 		throw new Error(`${status.message ?? 'Electron package is not installed'}. Run bun run repair after dependencies are installed.`)
 	}
 
 	console.log(`  Electron payload needs repair: ${status.message}`)
-	// The installer skips a dist/ whose executable exists, and its unzip fails on
-	// leftover directories, so a partial payload must be removed first.
-	await Promise.all([fs.rm(path.join(status.packageDir, 'dist'), {recursive: true, force: true}), fs.rm(path.join(status.packageDir, 'path.txt'), {force: true})])
-	await spawnChecked(commandName('node'), [path.join(status.packageDir, 'install.js')], {cwd: repoRoot, env})
+	await retrying(
+		'Electron download',
+		async () => {
+			// The installer skips a dist/ whose executable exists, and its unzip fails on
+			// leftover directories, so a partial payload must be removed first.
+			await Promise.all([fs.rm(path.join(packageDir, 'dist'), {recursive: true, force: true}), fs.rm(path.join(packageDir, 'path.txt'), {force: true})])
+			await spawnChecked(commandName('node'), [path.join(packageDir, 'install.js')], {cwd: repoRoot, env})
+		},
+		retryWaitsMs
+	)
 
 	status = await checkElectronPayload(repoRoot, env)
 	if (!status.ok) {
