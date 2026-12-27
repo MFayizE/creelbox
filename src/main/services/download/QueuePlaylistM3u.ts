@@ -7,6 +7,7 @@
 
 import type {PlaylistManifest} from '@shared/playlistManifest.js'
 import type {PlaylistManifestStore} from '@main/stores/PlaylistManifestStore.js'
+import type {QueueItem} from '@shared/types.js'
 
 export interface PlaylistM3uDeps {
 	manifestStore: PlaylistManifestStore
@@ -39,5 +40,15 @@ export class QueuePlaylistM3u {
 		const manifest = this.deps.manifestStore.get(playlistGroupId)
 		if (!manifest) return
 		await this.deps.writeM3u(manifest)
+	}
+
+	// Forgets the playlist of an item that left the queue, once no other row of it
+	// is left. `remaining` holds the queue's rows and those an undo can bring back.
+	async release(item: QueueItem, remaining: readonly QueueItem[]): Promise<void> {
+		const groupId = item.playlistGroupId
+		if (!this.deps || !groupId || remaining.some(row => row.playlistGroupId === groupId)) return
+		// Its last write may still be reading the list.
+		await this.chains.get(groupId)
+		await this.deps.manifestStore.remove(groupId)
 	}
 }

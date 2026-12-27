@@ -136,7 +136,7 @@ export class QueueService extends EventEmitter {
 		super()
 		this.siteHold = new QueueSiteHold(launchGate, startIdentities)
 		this.siteHold.onChange(() => this.recomputeSchedule())
-		this.artifactCleanup = new QueueArtifactCleanup(probeInfoJsonCache)
+		this.artifactCleanup = new QueueArtifactCleanup(probeInfoJsonCache, item => this.playlistM3u.release(item, [...this.items, ...this.undoStore.items()]))
 		this.playlistM3u = new QueuePlaylistM3u(this.playlist)
 		this.downloadService.on('status', (event: StatusEvent) => this.consumeStatusEvent(event))
 		this.downloadService.setPersistBarrier?.(() => this.persistScheduler.flush())

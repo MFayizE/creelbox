@@ -8,6 +8,7 @@ import {EventEmitter} from 'node:events'
 import {QueueService} from '@main/services/QueueService.js'
 import {QueueStore} from '@main/stores/QueueStore.js'
 import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
+import {DEFAULT_UNDO_WINDOW_MS} from '@main/services/download/queueClearAndRetry.js'
 import {QueueResumeLifecycle} from '@main/services/download/QueueResumeLifecycle.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
 import type {QueueArtifactEvent, QueueResumeContext, StatusEvent, ProgressEvent} from '@shared/types.js'
@@ -880,6 +881,48 @@ describe('QueueService — bulk persist coalescing', () => {
 		await qs.flushPendingCleanups()
 		await expect(fs.access(tempDir)).resolves.toBeUndefined()
 		await fs.rm(outputDir, {recursive: true, force: true})
+	})
+})
+
+describe('QueueService — playlist lists nothing needs', () => {
+	function makePlaylistService() {
+		const removed: string[] = []
+		const manifestStore = {get: () => null, remove: async (groupId: string) => void removed.push(groupId)}
+		const qs = new QueueService(fakeStore(), new FakeDownloadService() as unknown as DownloadService, 1, 4, {manifestStore: manifestStore as never, writeM3u: async () => undefined})
+		qs.add([makeItem({id: 'a', status: 'done', playlistGroupId: 'g-1'}), makeItem({id: 'b', status: 'done', playlistGroupId: 'g-1'}), makeItem({id: 'c', status: 'cancelled', playlistGroupId: 'g-2'})])
+		return {qs, removed}
+	}
+
+	it('forgets a playlist once its last item has left the queue and the undo time is over', async () => {
+		const {qs, removed} = makePlaylistService()
+
+		await qs.remove('a')
+		await qs.flushPendingCleanups()
+		expect(removed).toEqual([])
+
+		await qs.remove('b')
+		expect(removed).toEqual([])
+		await qs.flushPendingCleanups()
+		expect(removed).toEqual(['g-1'])
+	})
+
+	// Each removal has its own undo time; the later one can still bring its row back.
+	it('keeps a playlist while an undo can bring one of its items back', async () => {
+		vi.useFakeTimers()
+		try {
+			const {qs, removed} = makePlaylistService()
+			await qs.remove('a')
+			await vi.advanceTimersByTimeAsync(DEFAULT_UNDO_WINDOW_MS - 1)
+			const last = await qs.remove('b')
+			await vi.advanceTimersByTimeAsync(1)
+			expect(removed).toEqual([])
+
+			expect(last.ok && last.data.undoId && qs.undoRemove(last.data.undoId)).toMatchObject({ok: true, data: {restored: 1}})
+			await vi.advanceTimersByTimeAsync(DEFAULT_UNDO_WINDOW_MS)
+			expect(removed).toEqual([])
+		} finally {
+			vi.useRealTimers()
+		}
 	})
 })
 
