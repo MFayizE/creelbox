@@ -1,9 +1,11 @@
 import {memo, useEffect, useState, type ReactNode} from 'react'
-import {ArrowLeft, ChevronRight, Compass, Cookie, FolderOpen, Info, RefreshCw, Search, Shield, Smartphone, SlidersHorizontal, Trash2, X} from 'lucide-react'
-import type {UpdateCheckStatus} from '@shared/updaterTypes.js'
+import {ArrowLeft, ChevronRight, Compass, Cookie, FolderOpen, Info, Search, Shield, Smartphone, SlidersHorizontal, Trash2, X} from 'lucide-react'
 import {CreelboxEngine} from '../bridge/androidEnginePlugin.js'
+import {AppUpdateControls} from './AppUpdate.js'
+import type {ConfirmRequest} from './ConfirmDialog.js'
 import {EngineUpdateCard} from './EngineUpdateCard.js'
 import {SEARCH_ENGINES, type SearchEngine} from './searchEngines.js'
+import {useInnerBackStep} from './useInnerBackStep.js'
 
 export type SettingsSection = null | 'downloads' | 'storage' | 'cookies' | 'explore' | 'media' | 'system'
 
@@ -24,8 +26,9 @@ interface SettingsScreenProps {
 	cookiesFilePath: string | null
 	onChooseCookieFile: () => Promise<void>
 	onClearCookieFile: () => Promise<void>
-	onRequestSignOutExplore: () => void
 	ytDlpVersion: string
+	onOpenFolder: () => void
+	askFirst: (request: ConfirmRequest) => void
 	onToast: (msg: string) => void
 	onClose: () => void
 }
@@ -50,18 +53,25 @@ function nextOf<T>(opts: readonly T[], current: T): T {
 	return opts[(opts.indexOf(current) + 1) % opts.length]
 }
 
-export const SettingsScreen = memo(function SettingsScreen({initialSection = null, themeMode, onThemeModeChange, prefs, onUpdatePrefs, saveFolderLabel, onChooseSaveFolder, cookiesFilePath, onChooseCookieFile, onClearCookieFile, onRequestSignOutExplore, ytDlpVersion, onToast, onClose}: SettingsScreenProps): ReactNode {
+export const SettingsScreen = memo(function SettingsScreen({initialSection = null, themeMode, onThemeModeChange, prefs, onUpdatePrefs, saveFolderLabel, onChooseSaveFolder, cookiesFilePath, onChooseCookieFile, onClearCookieFile, ytDlpVersion, onOpenFolder, askFirst, onToast, onClose}: SettingsScreenProps): ReactNode {
 	const [section, setSection] = useState<SettingsSection>(initialSection)
 	const [search, setSearch] = useState('')
+	const goBack = (): boolean => {
+		setSection(null)
+		return section !== null
+	}
+	useInnerBackStep(true, goBack)
 	const [cacheMb, setCacheMb] = useState<number>(0)
 	const [abi, setAbi] = useState('arm64-v8a')
-	const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>({kind: 'idle'})
 	const [savingDiag, setSavingDiag] = useState(false)
 
-	useEffect(() => {
+	const countCache = (): void =>
 		void CreelboxEngine.getTempCacheStats()
 			.then(s => setCacheMb(s.mb))
 			.catch(() => undefined)
+
+	useEffect(() => {
+		countCache()
 		void CreelboxEngine.getDeviceAbi()
 			.then(a => setAbi(a.abi))
 			.catch(() => undefined)
@@ -83,26 +93,23 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 	const q = search.trim().toLowerCase()
 	const filteredCats = categories.filter(c => !q || `${c.title} ${c.sub} ${c.keywords}`.toLowerCase().includes(q))
 
-	async function handleClearCache(): Promise<void> {
+	async function clearCache(): Promise<void> {
 		const res = await CreelboxEngine.clearTempCache()
-		if (res.ok) {
-			setCacheMb(0)
-			onToast('Temporary cache cleared')
-		} else {
-			onToast(res.message ?? 'Could not clear cache')
-		}
+		onToast(res.ok ? 'Unfinished files cleared' : (res.message ?? 'Could not clear the files'))
+		// A download that runs keeps its files, so this need not be 0.
+		countCache()
 	}
 
-	async function handleCheckAppUpdate(): Promise<void> {
-		setUpdateStatus({kind: 'checking'})
-		const next = await window.appApi.updater.check()
-		setUpdateStatus(next)
-	}
+	const handleClearCache = (): void => askFirst({title: 'Clear unfinished files?', message: 'Paused downloads lose what they have loaded so far and start again from the beginning. Saved downloads stay.', cancelLabel: 'Keep', confirmLabel: 'Clear files', onConfirm: () => void clearCache()})
 
-	async function handleInstallAppUpdate(): Promise<void> {
-		const res = await window.appApi.updater.install()
-		if (!res.ok) onToast(res.error)
-	}
+	const askToSignOut = (): void =>
+		askFirst({
+			title: 'Clear Explore browsing data?',
+			message: 'This signs you out of sites opened in Explore and clears cached pages. Imported Desktop cookies are kept.',
+			cancelLabel: 'Cancel',
+			confirmLabel: 'Clear data',
+			onConfirm: () => void window.appApi.explore.signOut().then(() => onToast('Explore browsing data cleared'))
+		})
 
 	async function handleSaveDiagnostics(): Promise<void> {
 		setSavingDiag(true)
@@ -124,8 +131,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 						className="cb-ic-btn"
 						aria-label={section ? 'Back to Settings' : 'Close Settings'}
 						onClick={() => {
-							if (section) setSection(null)
-							else onClose()
+							if (!goBack()) onClose()
 						}}
 					>
 						<ArrowLeft size={20} aria-hidden />
@@ -199,7 +205,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 										<FolderOpen size={16} aria-hidden />
 										<span>Choose save folder</span>
 									</button>
-									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => void window.appApi.shell.openFolder()}>
+									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onOpenFolder()}>
 										<span>Open Downloads</span>
 									</button>
 								</div>
@@ -208,12 +214,12 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 							<div className="cb-card">
 								<div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px'}}>
 									<div>
-										<strong style={{fontSize: '14.5px'}}>Temporary cache</strong>
+										<strong style={{fontSize: '14.5px'}}>Unfinished files</strong>
 										<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '2px'}}>
-											Partial and temporary files: <strong className="cb-num">{cacheMb} MB</strong>
+											What paused downloads have loaded so far: <strong className="cb-num">{cacheMb} MB</strong>
 										</div>
 									</div>
-									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => void handleClearCache()}>
+									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={handleClearCache}>
 										<Trash2 size={16} aria-hidden />
 										<span>Clear</span>
 									</button>
@@ -231,9 +237,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 
 							<div className="cb-card">
 								<strong style={{fontSize: '14.5px'}}>Cookies file (cookies.txt)</strong>
-								<div className="cb-mono" style={{fontSize: '12px', color: cookiesFilePath ? 'var(--acc-fg)' : 'var(--fg-2)', wordBreak: 'break-all'}}>
-									{cookiesFilePath ?? 'No cookies file selected'}
-								</div>
+								<div style={{fontSize: '13px', color: cookiesFilePath ? 'var(--acc-fg)' : 'var(--fg-2)'}}>{cookiesFilePath ? 'A cookies file is imported' : 'No cookies file selected'}</div>
 								<div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
 									<button type="button" className="cb-btn-cta cb-btn-sm" onClick={() => void onChooseCookieFile()}>
 										Import cookies.txt
@@ -259,7 +263,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 									</button>
 								</div>
 							</div>
-							<button type="button" className="cb-btn-tonal danger" style={{width: '100%'}} onClick={onRequestSignOutExplore}>
+							<button type="button" className="cb-btn-tonal danger" style={{width: '100%'}} onClick={askToSignOut}>
 								<Shield size={16} aria-hidden />
 								<span>Clear Explore browsing data</span>
 							</button>
@@ -307,20 +311,7 @@ export const SettingsScreen = memo(function SettingsScreen({initialSection = nul
 										creelbox v{window.appVersion}
 									</a>
 								</div>
-								<div style={{fontSize: '13px', color: 'var(--fg-2)'}}>
-									{updateStatus.kind === 'checking' ? 'Checking GitHub Releases…' : updateStatus.kind === 'upToDate' ? 'You are on the latest release.' : updateStatus.kind === 'available' ? `v${updateStatus.info.version} is available.` : updateStatus.kind === 'error' ? updateStatus.message : null}
-								</div>
-								<div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
-									<button type="button" className="cb-btn-cta cb-btn-sm" style={{flex: 1}} onClick={() => void handleCheckAppUpdate()}>
-										<RefreshCw size={15} aria-hidden />
-										<span>Check for App Update</span>
-									</button>
-									{updateStatus.kind === 'available' ? (
-										<button type="button" className="cb-btn-cta cb-btn-sm" onClick={() => void handleInstallAppUpdate()}>
-											Install v{updateStatus.info.version}
-										</button>
-									) : null}
-								</div>
+								<AppUpdateControls />
 							</div>
 
 							<EngineUpdateCard />

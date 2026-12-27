@@ -1,6 +1,7 @@
 import {memo, useState, type ReactNode} from 'react'
 import {Check, Pin, Users, X} from 'lucide-react'
 import {ProfileIcon, type AndroidProfileSummary} from './PullScreen.js'
+import {MAX_PINS} from './useProfiles.js'
 
 type ProfileFilter = 'all' | 'video' | 'audio' | 'hidden'
 
@@ -18,8 +19,9 @@ export const ProfilesScreen = memo(function ProfilesScreen({profiles, activeProf
 	const [filter, setFilter] = useState<ProfileFilter>('all')
 
 	const filtered = profiles.filter(p => {
-		if (filter === 'video') return p.icon !== 'audio' && p.icon !== 'subtitles' && !p.hidden
-		if (filter === 'audio') return (p.icon === 'audio' || p.icon === 'subtitles') && !p.hidden
+		const isVideo = p.tier !== 'audio' && p.icon !== 'subtitles'
+		if (filter === 'video') return isVideo && !p.hidden
+		if (filter === 'audio') return !isVideo && !p.hidden
 		if (filter === 'hidden') return p.hidden === true
 		return !p.hidden
 	})
@@ -28,7 +30,9 @@ export const ProfilesScreen = memo(function ProfilesScreen({profiles, activeProf
 		<div className="cb-inner">
 			<div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
 				<div className="cb-sec-row">
-					<span>Pinned to Pull ({pinnedIds.length}/5)</span>
+					<span>
+						Pinned to Pull ({pinnedIds.length}/{MAX_PINS})
+					</span>
 				</div>
 				<div className="cb-chips">
 					{pinnedIds.length > 0 ? (
@@ -59,7 +63,7 @@ export const ProfilesScreen = memo(function ProfilesScreen({profiles, activeProf
 						['hidden', 'Hidden']
 					] as const
 				).map(([key, label]) => (
-					<button key={key} type="button" className={`cb-chip${filter === key ? ' active' : ''}`} onClick={() => setFilter(key)}>
+					<button key={key} type="button" aria-pressed={filter === key} className={`cb-chip${filter === key ? ' active' : ''}`} onClick={() => setFilter(key)}>
 						{label}
 					</button>
 				))}

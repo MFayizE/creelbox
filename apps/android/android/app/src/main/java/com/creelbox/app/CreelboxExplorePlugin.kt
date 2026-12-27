@@ -2,8 +2,12 @@ package com.creelbox.app
 
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
@@ -11,6 +15,8 @@ import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -33,7 +39,11 @@ class CreelboxExplorePlugin : Plugin() {
 
     private data class ExploreTab(
         val id: String,
-        val webView: WebView,
+        /** Null until the tab is first shown, after it was put away, and after Android ended its process. */
+        var webView: WebView? = null,
+        /** Where a tab that was put away has been. */
+        var saved: Bundle? = null,
+        var lastUsed: Int = 0,
         var url: String = "",
         var title: String = "",
         var atHome: Boolean = true,
@@ -45,6 +55,8 @@ class CreelboxExplorePlugin : Plugin() {
     private val tabs = LinkedHashMap<String, ExploreTab>()
     private var activeTabId: String = "tab-1"
     private var tabSeq = 1
+    private var useCount = 0
+    private var appOnScreen = true
     private var containerVisible = false
     private var boundsX = 0
     private var boundsY = 0
@@ -53,6 +65,13 @@ class CreelboxExplorePlugin : Plugin() {
     private var adBlockEnabled = true
     private val adBlockCount = AtomicInteger(0)
     private var hostContainer: FrameLayout? = null
+    private var fileDialog: AlertDialog? = null
+
+    private fun choices() = context.getSharedPreferences("creelbox_explore", Context.MODE_PRIVATE)
+
+    override fun load() {
+        adBlockEnabled = choices().getBoolean(AD_BLOCK_KEY, true)
+    }
 
     private fun density(): Float = context.resources.displayMetrics.density
 
@@ -75,8 +94,45 @@ class CreelboxExplorePlugin : Plugin() {
         return container
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
     private fun createTab(id: String, initialUrl: String?): ExploreTab {
+        val tab = ExploreTab(id = id, url = initialUrl ?: "", atHome = initialUrl.isNullOrBlank())
+        tabs[id] = tab
+        if (!tab.atHome) show(tab)
+        return tab
+    }
+
+    /** The tab's page, made or taken out again if there is none. It loads `url`, or where the tab has been. */
+    private fun show(tab: ExploreTab, url: String? = null): WebView {
+        tab.lastUsed = ++useCount
+        val kept = tab.webView
+        val page = kept ?: newPage(tab).also { tab.webView = it }
+        val restored = kept == null && tab.saved?.let(page::restoreState) != null
+        tab.saved = null
+        if (url != null) {
+            page.loadUrl(url)
+        } else if (kept == null && !restored && tab.url.isNotBlank()) {
+            page.loadUrl(tab.url)
+        }
+        val live = tabs.values.filter { it.webView != null }.associate { it.id to it.lastUsed }
+        for (id in LivePages.toPutAway(live, tab.id)) tabs[id]?.let(::putAway)
+        return page
+    }
+
+    private fun putAway(tab: ExploreTab) {
+        val page = tab.webView ?: return
+        tab.saved = Bundle().takeIf { page.saveState(it) != null }
+        dropPage(tab, page)
+    }
+
+    private fun dropPage(tab: ExploreTab, page: WebView) {
+        if (tab.webView === page) tab.webView = null
+        tab.loading = false
+        hostContainer?.removeView(page)
+        page.destroy()
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun newPage(tab: ExploreTab): WebView {
         val wv = WebView(context)
         ExploreProfile.applyTo(wv)
         val settings = wv.settings
@@ -91,14 +147,6 @@ class CreelboxExplorePlugin : Plugin() {
         val cookies = ExploreProfile.cookieManager()
         cookies.setAcceptCookie(true)
         cookies.setAcceptThirdPartyCookies(wv, true)
-
-        val tab = ExploreTab(
-            id = id,
-            webView = wv,
-            url = initialUrl ?: "",
-            title = "",
-            atHome = initialUrl.isNullOrBlank()
-        )
 
         wv.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
@@ -121,6 +169,7 @@ class CreelboxExplorePlugin : Plugin() {
                 tab.atHome = false
                 tab.loading = true
                 tab.error = null
+                publishLinks(tab, JSArray())
                 if (tab.id == activeTabId) publishState()
             }
 
@@ -129,10 +178,8 @@ class CreelboxExplorePlugin : Plugin() {
                 tab.title = view.title ?: tab.title
                 tab.loading = false
                 if (tab.muted) applyMuteJs(view, true)
-                if (tab.id == activeTabId) {
-                    publishState()
-                    scheduleLinkScan(view)
-                }
+                if (tab.id == activeTabId) publishState()
+                scheduleLinkScan(tab, view)
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
@@ -140,10 +187,9 @@ class CreelboxExplorePlugin : Plugin() {
                     tab.url = url
                     tab.atHome = false
                     tab.title = view.title ?: tab.title
-                    if (tab.id == activeTabId) {
-                        publishState()
-                        scheduleLinkScan(view)
-                    }
+                    publishLinks(tab, JSArray())
+                    if (tab.id == activeTabId) publishState()
+                    scheduleLinkScan(tab, view)
                 }
             }
 
@@ -154,6 +200,16 @@ class CreelboxExplorePlugin : Plugin() {
                     if (tab.id == activeTabId) publishState()
                 }
             }
+
+            // Unanswered, Android ends the whole app here, and the running download with it.
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                Log.w(TAG, "A page's process ended, crashed=${detail.didCrash()}")
+                dropPage(tab, view)
+                // Out of sight the page just loads again when it is next shown. In sight the user decides, or it could end for ever.
+                if (tab.id == activeTabId && containerVisible && appOnScreen) tab.error = PAGE_ENDED
+                if (tab.id == activeTabId) publishState()
+                return true
+            }
         }
 
         wv.webChromeClient = object : WebChromeClient() {
@@ -163,6 +219,13 @@ class CreelboxExplorePlugin : Plugin() {
                     if (tab.id == activeTabId) publishState()
                 }
             }
+        }
+
+        wv.setDownloadListener { url, _, disposition, mimeType, _ ->
+            // No page comes of this address, so nothing else ends the loading.
+            tab.loading = false
+            if (tab.id == activeTabId) publishState()
+            if (tab.id == activeTabId && containerVisible) showFileDialog(url, URLUtil.guessFileName(url, disposition, mimeType), mimeType)
         }
 
         wv.setOnLongClickListener { view ->
@@ -193,11 +256,7 @@ class CreelboxExplorePlugin : Plugin() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
-        tabs[id] = tab
-        if (!initialUrl.isNullOrBlank()) {
-            wv.loadUrl(initialUrl)
-        }
-        return tab
+        return wv
     }
 
     private fun ensureActiveTab(): ExploreTab {
@@ -211,6 +270,8 @@ class CreelboxExplorePlugin : Plugin() {
         return first
     }
 
+    // The bounds count from the left edge of the screen, also where people write from right to left.
+    @SuppressLint("RtlHardcoded")
     private fun syncLayoutAndVisibility() {
         val container = ensureHostContainer()
         val tab = ensureActiveTab()
@@ -218,7 +279,7 @@ class CreelboxExplorePlugin : Plugin() {
         if (!showWebView) {
             container.visibility = View.GONE
             for (t in tabs.values) {
-                t.webView.visibility = View.GONE
+                t.webView?.visibility = View.GONE
             }
             return
         }
@@ -227,16 +288,17 @@ class CreelboxExplorePlugin : Plugin() {
         val lp = FrameLayout.LayoutParams(
             (boundsW * d).toInt().coerceAtLeast(1),
             (boundsH * d).toInt().coerceAtLeast(1),
-            Gravity.TOP or Gravity.START
+            Gravity.TOP or Gravity.LEFT
         ).apply {
             leftMargin = (boundsX * d).toInt().coerceAtLeast(0)
             topMargin = (boundsY * d).toInt().coerceAtLeast(0)
         }
+        if (tab.webView == null && tab.error == null) show(tab) else tab.lastUsed = ++useCount
         container.layoutParams = lp
         container.visibility = View.VISIBLE
 
         for (t in tabs.values) {
-            t.webView.visibility = if (t.id == activeTabId) View.VISIBLE else View.GONE
+            t.webView?.visibility = if (t.id == activeTabId) View.VISIBLE else View.GONE
         }
     }
 
@@ -258,8 +320,8 @@ class CreelboxExplorePlugin : Plugin() {
         return JSObject().apply {
             put("url", if (atHome) "" else tab.url)
             put("title", if (atHome) "" else tab.title)
-            put("canGoBack", !atHome && tab.webView.canGoBack())
-            put("canGoForward", !atHome && tab.webView.canGoForward())
+            put("canGoBack", !atHome && tab.webView?.canGoBack() == true)
+            put("canGoForward", !atHome && tab.webView?.canGoForward() == true)
             put("loading", !atHome && tab.loading)
             put("signedIn", signedIn)
             put("error", if (atHome || tab.error == null) JSObject.NULL else tab.error)
@@ -301,29 +363,31 @@ class CreelboxExplorePlugin : Plugin() {
                 "home" -> {
                     tab.atHome = false
                     tab.url = DEFAULT_HOME_URL
-                    tab.webView.loadUrl(DEFAULT_HOME_URL)
+                    show(tab, DEFAULT_HOME_URL)
                 }
                 "back" -> {
-                    if (tab.webView.canGoBack()) {
+                    tab.webView?.takeIf { it.canGoBack() }?.let {
                         tab.atHome = false
-                        tab.webView.goBack()
+                        it.goBack()
                     }
                 }
                 "forward" -> {
-                    if (tab.webView.canGoForward()) {
+                    tab.webView?.takeIf { it.canGoForward() }?.let {
                         tab.atHome = false
-                        tab.webView.goForward()
+                        it.goForward()
                     }
                 }
                 "reload" -> {
                     tab.atHome = false
-                    tab.webView.reload()
+                    tab.error = null
+                    tab.webView?.reload() ?: show(tab)
                 }
                 "address" -> {
                     if (url.isNotBlank()) {
                         tab.atHome = false
                         tab.url = url
-                        tab.webView.loadUrl(url)
+                        tab.error = null
+                        show(tab, url)
                     }
                 }
             }
@@ -355,10 +419,7 @@ class CreelboxExplorePlugin : Plugin() {
                         val keys = tabs.keys.toList()
                         val idx = keys.indexOf(tabId)
                         val removed = tabs.remove(tabId)
-                        removed?.webView?.let { wv ->
-                            ensureHostContainer().removeView(wv)
-                            wv.destroy()
-                        }
+                        removed?.webView?.let { dropPage(removed, it) }
                         if (activeTabId == tabId) {
                             val remaining = tabs.keys.toList()
                             activeTabId = remaining[idx.coerceAtMost(remaining.lastIndex)]
@@ -397,13 +458,13 @@ class CreelboxExplorePlugin : Plugin() {
             val tab = ensureActiveTab()
             if (visible && !tab.atHome && tab.url.isBlank()) {
                 tab.url = DEFAULT_HOME_URL
-                tab.webView.loadUrl(DEFAULT_HOME_URL)
+                show(tab, DEFAULT_HOME_URL)
             }
             syncLayoutAndVisibility()
             if (!visible) {
-                tab.webView.onPause()
+                tab.webView?.onPause()
             } else {
-                tab.webView.onResume()
+                tab.webView?.onResume()
             }
             publishState()
             call.resolve()
@@ -417,9 +478,9 @@ class CreelboxExplorePlugin : Plugin() {
             if (!active) {
                 containerVisible = false
                 syncLayoutAndVisibility()
-                for (t in tabs.values) t.webView.onPause()
+                for (t in tabs.values) t.webView?.onPause()
             } else {
-                ensureActiveTab().webView.onResume()
+                ensureActiveTab().webView?.onResume()
             }
             call.resolve()
         }
@@ -428,6 +489,7 @@ class CreelboxExplorePlugin : Plugin() {
     @PluginMethod
     fun setAdBlock(call: PluginCall) {
         adBlockEnabled = call.getBoolean("enabled", true) ?: true
+        choices().edit().putBoolean(AD_BLOCK_KEY, adBlockEnabled).apply()
         activity.runOnUiThread {
             publishState()
             call.resolve(JSObject().apply { put("enabled", adBlockEnabled) })
@@ -438,23 +500,25 @@ class CreelboxExplorePlugin : Plugin() {
     fun scanLinks(call: PluginCall) {
         activity.runOnUiThread {
             val tab = ensureActiveTab()
-            if (tab.atHome) {
-                notifyListeners("detectedLinks", JSObject().apply {
-                    put("tabId", activeTabId)
-                    put("items", JSArray())
-                })
-            } else {
-                runLinkScan(tab.webView)
-            }
+            val page = tab.webView
+            if (tab.atHome || page == null) publishLinks(tab, JSArray()) else runLinkScan(tab, page)
             call.resolve()
         }
     }
 
-    private fun scheduleLinkScan(view: WebView) {
-        view.postDelayed({ runLinkScan(view) }, 900L)
+    private fun publishLinks(tab: ExploreTab, items: JSArray) {
+        notifyListeners("detectedLinks", JSObject().apply {
+            put("tabId", tab.id)
+            put("items", items)
+        })
     }
 
-    private fun runLinkScan(view: WebView) {
+    private fun scheduleLinkScan(tab: ExploreTab, view: WebView) {
+        view.postDelayed({ if (tab.webView === view) runLinkScan(tab, view) }, 900L)
+    }
+
+    private fun runLinkScan(tab: ExploreTab, view: WebView) {
+        val scannedUrl = tab.url
         val js = """
             (function() {
               try {
@@ -532,6 +596,8 @@ class CreelboxExplorePlugin : Plugin() {
             })();
         """.trimIndent()
         view.evaluateJavascript(js) { raw ->
+            // The answer of a page that the tab has left by now.
+            if (tab.webView !== view || tab.url != scannedUrl) return@evaluateJavascript
             try {
                 if (raw.isNullOrBlank() || raw == "null") return@evaluateJavascript
                 val unquoted = org.json.JSONTokener(raw).nextValue()?.toString() ?: "[]"
@@ -545,10 +611,7 @@ class CreelboxExplorePlugin : Plugin() {
                         put("site", obj.optString("site", ""))
                     })
                 }
-                notifyListeners("detectedLinks", JSObject().apply {
-                    put("tabId", activeTabId)
-                    put("items", outArr)
-                })
+                publishLinks(tab, outArr)
             } catch (_: Exception) {
             }
         }
@@ -560,7 +623,7 @@ class CreelboxExplorePlugin : Plugin() {
         activity.runOnUiThread {
             val tab = ensureActiveTab()
             tab.muted = muted
-            applyMuteJs(tab.webView, muted)
+            tab.webView?.let { applyMuteJs(it, muted) }
             publishState()
             call.resolve()
         }
@@ -568,8 +631,9 @@ class CreelboxExplorePlugin : Plugin() {
 
     override fun handleOnPause() {
         activity.runOnUiThread {
+            appOnScreen = false
             for (tab in tabs.values) {
-                tab.webView.onPause()
+                tab.webView?.onPause()
             }
         }
         super.handleOnPause()
@@ -578,6 +642,9 @@ class CreelboxExplorePlugin : Plugin() {
     override fun handleOnResume() {
         super.handleOnResume()
         activity.runOnUiThread {
+            appOnScreen = true
+            // Android may have ended the page's process while the app was away.
+            if (containerVisible) syncLayoutAndVisibility()
             tabs[activeTabId]?.webView?.onResume()
         }
     }
@@ -587,14 +654,16 @@ class CreelboxExplorePlugin : Plugin() {
         activity.runOnUiThread {
             try {
                 for (tab in tabs.values) {
-                    tab.webView.apply {
+                    tab.saved = null
+                    tab.webView?.apply {
                         clearCache(true)
                         clearHistory()
                         clearFormData()
+                        if (ExploreProfile.sharesStore()) evaluateJavascript(CLEAR_OWN_STORAGE_JS, null)
                     }
                 }
                 try {
-                    ExploreProfile.webStorage().deleteAllData()
+                    ExploreProfile.clearSiteData(bridge.localUrl)
                 } catch (e: Exception) {
                     Log.w(TAG, "signOut webStorage clear failed", e)
                 }
@@ -664,6 +733,37 @@ class CreelboxExplorePlugin : Plugin() {
         }
     }
 
+    /** A page cannot save a file here by itself: the app takes it over, or says that it cannot. */
+    private fun showFileDialog(url: String, fileName: String, mimeType: String?) {
+        // A page may send files without being asked, one after the other.
+        if (fileDialog?.isShowing == true) return
+        val dialog = AlertDialog.Builder(activity).setTitle(fileName)
+        if (ExploreUrlPolicy.canPullFile(url, fileName, mimeType)) {
+            dialog.setMessage("This link sends a file. Pull it with Creelbox?")
+                .setPositiveButton("Pull") { _, _ ->
+                    notifyListeners("linkAction", JSObject().apply {
+                        put("kind", "download")
+                        put("url", url)
+                    })
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+        } else if (ExploreUrlPolicy.isAllowedScheme(url)) {
+            dialog.setMessage("Creelbox pulls only video and sound. Your browser can save this file.")
+                .setPositiveButton("Open in browser") { _, _ ->
+                    try {
+                        activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+                    } catch (e: ActivityNotFoundException) {
+                        Log.w(TAG, "No browser for the file", e)
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+        } else {
+            dialog.setMessage("Creelbox can't save this file. Open the page in your browser instead.")
+                .setPositiveButton(android.R.string.ok, null)
+        }
+        fileDialog = dialog.show()
+    }
+
     private fun isAdOrTracker(uri: Uri?): Boolean {
         val host = uri?.host?.lowercase() ?: return false
         val path = uri.path?.lowercase() ?: ""
@@ -679,7 +779,7 @@ class CreelboxExplorePlugin : Plugin() {
     override fun handleOnDestroy() {
         activity?.runOnUiThread {
             for (t in tabs.values) {
-                t.webView.destroy()
+                t.webView?.destroy()
             }
             tabs.clear()
             hostContainer?.let { c ->
@@ -693,6 +793,11 @@ class CreelboxExplorePlugin : Plugin() {
     companion object {
         private const val TAG = "CreelboxExplore"
         private const val DEFAULT_HOME_URL = "https://m.youtube.com/"
+        private const val AD_BLOCK_KEY = "ad_block"
+        private const val PAGE_ENDED = "The page's process ended"
+        /** What a page keeps for its site alone, which `WebStorage` does not list by site. */
+        private const val CLEAR_OWN_STORAGE_JS =
+            "(function(){try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}})();"
         private val BLOCKED_HOSTS = setOf(
             "doubleclick.net",
             "googlesyndication.com",

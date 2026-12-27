@@ -24,7 +24,7 @@ export function buildQueueItemForUrl(
 	url: string,
 	profile: AndroidProfileSummary,
 	outputDir: string,
-	override?: {tier?: string; audioOnly?: boolean; opt?: 'best' | 'tv'; subtitleLangs?: string[]; title?: string; thumbnail?: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}
+	override?: {addedAt?: string; tier?: string; audioOnly?: boolean; opt?: 'best' | 'tv'; subtitleLangs?: string[]; title?: string; thumbnail?: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}
 ): AndroidQueueRow {
 	const id = createUuid()
 	const isAudio = override?.audioOnly ?? profile.tier === 'audio'
@@ -51,7 +51,7 @@ export function buildQueueItemForUrl(
 		progressDetail: 'Queued…',
 		lastStatus: null,
 		error: null,
-		addedAt: new Date().toISOString(),
+		addedAt: override?.addedAt ?? new Date().toISOString(),
 		finishedAt: null,
 		playlistGroupId: override?.playlistTitle,
 		...(override?.sourceItem ? {sourceItem: override.sourceItem} : {}),
