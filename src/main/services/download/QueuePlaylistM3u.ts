@@ -10,7 +10,6 @@ import type {PlaylistManifest} from '@shared/playlistManifest.js'
 import type {QueueItem} from '@shared/types.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {PlaylistManifestStore} from '@main/stores/PlaylistManifestStore.js'
-import type {QueueItem} from '@shared/types.js'
 
 const logger = log.scope('queue')
 
