@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vite-plus/test'
-import {cleanDeckPasteText, dropUrlFromBatchText} from '@renderer/components/wizard/urlDeckHelpers.js'
+import {cleanDeckPasteText, dropUrlFromBatchText} from '@renderer/lib/urlDeckHelpers.js'
 
 describe('urlDeckHelpers', () => {
 	it('cleans tracking parameters across multi-line pasted links while preserving line breaks', () => {

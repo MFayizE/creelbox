@@ -21,6 +21,13 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 // itself. StepPlaylistProfiles instead tracks its one dialog via the
 // `editingProfile` state flag it already has for other reasons; either
 // approach is fine, this one is for callers that don't hold that state.
-export function hasOpenOverlay(): boolean {
-	return document.querySelector('[role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]') !== null
+// A popup kept mounted while closed (the profile menu of the status strip) sits
+// in a `hidden` positioner and does not count.
+export const OVERLAY_ROLES = '[role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]'
+
+export function hasOpenOverlay(selector = OVERLAY_ROLES): boolean {
+	for (const element of document.querySelectorAll(selector)) {
+		if (element.closest('[hidden]') === null) return true
+	}
+	return false
 }

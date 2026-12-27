@@ -47,6 +47,20 @@ function bulk(urls: string[]): Promise<boolean> {
 }
 
 describe("Bulk URLs' Quick Download", () => {
+	it('empties the field once every link is in Downloads', async () => {
+		useAppStore.setState({wizardUrl: `My links:\n${VIDEO_URL}\n${OTHER_URL}`})
+		await bulk([VIDEO_URL, OTHER_URL])
+		expect(useAppStore.getState().wizardUrl).toBe('')
+	})
+
+	it('leaves a refused link in the field', async () => {
+		useAppStore.setState({wizardUrl: `${VIDEO_URL}\n${OTHER_URL}`})
+		const add = vi.mocked(api.intake.add).getMockImplementation()
+		vi.mocked(api.intake.add).mockImplementation(async (...args) => (JSON.stringify(args).includes(OTHER_URL) ? fail({code: 'unknown', message: 'no'}) : await add!(...args)))
+		await bulk([VIDEO_URL, OTHER_URL])
+		expect(useAppStore.getState().wizardUrl).toBe(OTHER_URL)
+	})
+
 	it('places one probing row per link at once, last link first, each with its mode', async () => {
 		const probe = deferredProbe(api)
 		expect(await bulk([VIDEO_URL, PLAYLIST_URL, RADIO_URL])).toBe(true)

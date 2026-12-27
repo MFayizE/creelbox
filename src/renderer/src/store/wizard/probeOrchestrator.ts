@@ -501,17 +501,23 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			await reloadPlaylistWithScope(scope, set, get)
 		},
 
-		// Both filter against removedPlaylistItemIds so a removed row can never
-		// reappear in the count — with no visible row to uncheck, the user would
-		// have no way to correct an over-count. Both also skip playlist rows, for
-		// the reason in setPlaylistItemSelected.
-		selectAllPlaylistItems: () =>
+		// Select all and the range filter against removedPlaylistItemIds so a
+		// removed row can never reappear in the count — with no visible row to
+		// uncheck, the user would have no way to correct an over-count. Both also
+		// skip playlist rows, for the reason in setPlaylistItemSelected. While a
+		// search is active, all and none act on the rows it shows (`shownIds`).
+		selectAllPlaylistItems: shownIds =>
 			set(state => {
 				const removed = new Set(state.removedPlaylistItemIds)
-				return {selectedPlaylistItemIds: state.playlistItems.filter(e => !removed.has(e.id) && isSelectablePlaylistRow(e)).map(e => e.id)}
+				const wanted = shownIds ? new Set([...state.selectedPlaylistItemIds, ...shownIds]) : null
+				return {selectedPlaylistItemIds: state.playlistItems.flatMap(e => (!removed.has(e.id) && isSelectablePlaylistRow(e) && (wanted?.has(e.id) ?? true) ? [e.id] : []))}
 			}),
 
-		selectNonePlaylistItems: () => set({selectedPlaylistItemIds: []}),
+		selectNonePlaylistItems: shownIds =>
+			set(state => {
+				const shown = new Set(shownIds)
+				return {selectedPlaylistItemIds: shownIds ? state.selectedPlaylistItemIds.filter(id => !shown.has(id)) : []}
+			}),
 
 		selectPlaylistRange: (from, to) =>
 			set(state => {
@@ -546,6 +552,18 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			WizardCommands.enterMultiProfileMode(set)
 			set({syncedDownloadedIds: [], syncScanState: 'idle'})
 			logStep('advance', fromStep, get().wizardStep, pickWizardSnapshot(get()))
+		},
+
+		// Profiles picked on the list itself apply as soon as one video has its
+		// own, on every way on: Continue, the steps above and "Queue now". The
+		// review of a row is in this mode from the start.
+		applyInlineProfiles: shown => {
+			const {multiProfileMode, playlistProfileAssignments, reviewPinnedProfile} = get()
+			const apply = (multiProfileMode && reviewPinnedProfile !== null) || (shown && Object.keys(playlistProfileAssignments).length > 0)
+			if (apply === multiProfileMode) return
+			set({multiProfileMode: apply})
+			// One playlist folder applies, or no longer does.
+			void get().scanDownloadedInFolder()
 		},
 
 		commitInlineProfiles: () => {

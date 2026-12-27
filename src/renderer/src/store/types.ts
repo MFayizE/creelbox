@@ -200,14 +200,17 @@ export interface ProbeOrchestratorSlice {
 	setPlaylistItemSelected: (id: string, checked: boolean) => void
 	setPlaylistScope: (scope: PlaylistScope) => void
 	reloadPlaylistWithScope: (scope: PlaylistScope) => Promise<void>
-	selectAllPlaylistItems: () => void
-	selectNonePlaylistItems: () => void
+	// `shownIds`: the rows a search shows, to act on those alone.
+	selectAllPlaylistItems: (shownIds?: readonly string[]) => void
+	selectNonePlaylistItems: (shownIds?: readonly string[]) => void
 	selectPlaylistRange: (from: number, to: number) => void
 	confirmPlaylistSelection: () => void
 	setPlaylistSelection: (s: PlaylistSelection) => void
 	setPlaylistSortMode: (mode: PlaylistSortMode) => void
 	enterMultiProfileMode: () => void
 	exitMultiProfileMode: () => void
+	// `shown`: the list shows its per-video profile pickers.
+	applyInlineProfiles: (shown: boolean) => void
 	commitInlineProfiles: () => void
 	assignPlaylistProfile: (itemIds: string[], ref: DownloadProfileRef) => void
 	resetPlaylistProfile: (itemIds: string[]) => void
