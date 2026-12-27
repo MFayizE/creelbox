@@ -299,13 +299,14 @@
 		"label": "Language"
 	},
 	"notifications": {
+		"copyFailed": "Could not copy that.",
 		"exploreSignInRetrying_one": "Signed in with Explore — retrying 1 link",
 		"exploreSignInRetrying_other": "Signed in with Explore — retrying {{count}} links",
 		"exploreSignOutFailed": "Could not sign out of Explore. Try again.",
+		"filePickerFailed": "Could not open the file picker.",
 		"filenameFolderTooDeep": "This folder is too deep for your system. The download may still fail — pick a shorter folder.",
 		"filenameTemplateCannotFit": "This video's name can't fit every part of your template, so the default name was used.",
 		"folderPickerFailed": "Could not open the folder picker.",
-		"folderSelectFailed": "Could not open the folder picker.",
 		"hotkey": {
 			"alreadyQueued": "Already in the queue — no copy added",
 			"cookiesSetup": "Finish setting up cookies in Creelbox, then try again",
@@ -315,6 +316,7 @@
 			"queued": "Download queued from clipboard",
 			"submissionFailed": "Could not add that link — try again in Creelbox"
 		},
+		"openFolderFailed": "Could not open that folder. A new folder is created when its first download starts.",
 		"playlistFolderRejected": "That folder can't be used for this playlist.",
 		"profileDeleted": "Profile deleted",
 		"queue": {

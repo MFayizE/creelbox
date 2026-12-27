@@ -1,4 +1,5 @@
 import type {PinnedDownloadProfile} from '@shared/intake/intakeSchemas.js'
+import type {InterfaceSizeChange} from '@shared/menuSchemas.js'
 import type {StoreApi} from 'zustand'
 import type {FormatSelectionSource} from '@shared/ytdlp/selectableFormat.js'
 import type {ExploreSignInSite} from './exploreSignInSite.js'
@@ -198,7 +199,6 @@ export interface ProbeOrchestratorSlice {
 	// The same answers for a link given directly (Explore's link menu offers them without the dialog).
 	answerVideoListLink: (url: string, source: MixedUrlPromptSource, answer: MixedPromptAnswer) => Promise<void>
 	setPlaylistItemSelected: (id: string, checked: boolean) => void
-	setPlaylistScope: (scope: PlaylistScope) => void
 	reloadPlaylistWithScope: (scope: PlaylistScope) => Promise<void>
 	selectAllPlaylistItems: () => void
 	selectNonePlaylistItems: () => void
@@ -231,8 +231,8 @@ export interface ProbeOrchestratorSlice {
 	// The "Sign in in Explore" guidance action: leaves the wizard for the Explore
 	// tab, which opens another site's link for its sign-in (ADR 0011).
 	openExploreSignIn: (site: ExploreSignInSite) => void
-	// Stops the loading probe and returns to where the run started.
-	cancelWizardProbe: () => void
+	// Leaves the wizard, loading or not, for the screen the run started from.
+	exitWizard: () => void
 	// A needs-choice row's Review: the wizard's playlist step for the link,
 	// from the row's kept probe when there is one, else from a fresh probe.
 	openPlaylistReview: (url: string, playlistMode: ProbePlaylistMode, sourceRowId: string, kept?: KeptProbe) => Promise<void>
@@ -244,7 +244,7 @@ export interface QuickDownloadSlice {
 	// answer to the mixed-URL prompt; without it the intake policy decides.
 	// `downloads` is the Downloads screen's own quick add: it raises no "added"
 	// toast, because the row appearing in front of you is the answer.
-	quickDownload: (request: {url: string; entry: InAppQuickDownloadEntry; title?: string; playlistMode?: Extract<ProbePlaylistMode, 'video' | 'playlist'>; take?: QuickProbeTake}) => Promise<void>
+	quickDownload: (request: {url: string; entry: InAppQuickDownloadEntry; title?: string; playlistMode?: Extract<ProbePlaylistMode, 'video' | 'playlist'>; take?: QuickProbeTake}) => Promise<QuickDownloadOutcome>
 	// Bulk URLs' Quick Download: every accepted link placed through intake, one
 	// toast for the batch. True when the dialog's work is done (something was
 	// placed, or the batch went to Bulk's review); false keeps the dialog open.
@@ -275,6 +275,10 @@ export type ExploreRetryTarget = {kind: 'row'; itemId: string} | {kind: 'downloa
 // Where an in-app quick download started. `downloads`: a Retry or a choice on
 // the row itself, which needs no "Added" toast.
 export type InAppQuickDownloadEntry = 'url-tab' | 'explore' | 'downloads'
+
+// What became of the link: a row in Downloads, a question for the user, or
+// nothing (a toast said why).
+export type QuickDownloadOutcome = 'placed' | 'asked' | 'not-added'
 
 // A needs-choice row's answers: all of the collection, the first N loaded, or the wizard's review.
 // A list-size row: All, First N, Review. A video-or-list row (#581): This video, the list, Review (Pick from it).
@@ -462,6 +466,8 @@ export interface QueueSlice {
 	pauseAll: () => Promise<void>
 	resumeAll: () => Promise<void>
 	cancelAll: () => Promise<void>
+	// Adds a copy of a finished item, prepared by the caller, as a new download.
+	queueCopy: (item: QueueItem) => Promise<void>
 	openItemFolder: (itemId: string) => Promise<void>
 	openItemUrl: (itemId: string) => void
 	// Opens the Downloads tab (leaving an open wizard) and asks it to show the
@@ -499,6 +505,7 @@ export interface UiSlice {
 	explorePendingAddress: string | null
 
 	setUiZoom: (zoom: number) => void
+	changeInterfaceSize: (change: InterfaceSizeChange) => void
 	setUiTheme: (theme: UiTheme) => void
 	setAboutDialogOpen: (open: boolean) => void
 	setFeedbackDialogOpen: (open: boolean) => void

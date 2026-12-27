@@ -28,6 +28,8 @@ import {useQueueManagerColumns} from './useQueueManagerColumns.js'
 import {useQueueItemsWithIds} from './useQueueItemsWithIds.js'
 import {queueTableFeatures} from './queueTableFeatures.js'
 import {QueueInspector} from './QueueInspector.js'
+import {copyText, pickFolder} from '@renderer/lib/hostActions.js'
+import {notify} from '@renderer/lib/notify.js'
 
 // How long a row shown by a View command stays highlighted.
 const FOCUS_HIGHLIGHT_MS = 2_400
@@ -127,11 +129,11 @@ export function QueueManagerTab(): ReactNode {
 	const changeOutputTargetForItems = useCallback(
 		async (items: QueueItem[]): Promise<void> => {
 			if (items.length === 0) return
-			const result = await window.appApi.dialog.chooseFolder(items[0]?.outputDir)
-			if (!result.ok || !result.data.path) return
+			const dir = await pickFolder(items[0]?.outputDir)
+			if (!dir) return
 			await changeQueueOutputTarget(
 				items.map(item => item.id),
-				result.data.path
+				dir
 			)
 		},
 		[changeQueueOutputTarget]
@@ -154,7 +156,11 @@ export function QueueManagerTab(): ReactNode {
 					const link = item.url.trim()
 					return link ? [link] : []
 				})
-				if (links.length > 0) void navigator.clipboard.writeText(links.join('\n'))
+				if (links.length > 0) {
+					void copyText(links.join('\n')).then(copied => {
+						if (copied) notify.copied()
+					})
+				}
 				return
 			}
 			if (action === 'open-destination-folder') {

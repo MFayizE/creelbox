@@ -5,8 +5,8 @@ const FAKE_SESSION = {} as Electron.Session
 
 describe('windowWebPreferences (M-134)', () => {
 	it('locks down main window with sandbox, contextIsolation, and no nodeIntegration', () => {
-		const prefs = mainWindowWebPreferences({preloadPath: '/preload.cjs', backgroundThrottling: true, additionalArguments: ['--ch=stable']})
-		expect(prefs).toEqual({preload: '/preload.cjs', contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: true, additionalArguments: ['--ch=stable']})
+		const prefs = mainWindowWebPreferences({preloadPath: '/preload.cjs', backgroundThrottling: true, zoomFactor: 1.25, additionalArguments: ['--ch=stable']})
+		expect(prefs).toEqual({preload: '/preload.cjs', zoomFactor: 1.25, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: true, additionalArguments: ['--ch=stable']})
 	})
 
 	it('locks down Explore view and disables devTools in packaged builds', () => {

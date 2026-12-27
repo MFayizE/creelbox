@@ -3,7 +3,7 @@ import {FEEDBACK_CONFIGURED} from '@shared/constants.js'
 import {LANGUAGE_NATIVE_NAMES, SUPPORTED_LANGS} from '@shared/i18n/types.js'
 import {formatLimitRateLabel, isLimitRatePreset, LIMIT_RATE_PRESETS} from '@shared/limitRate.js'
 import {type SupportedLang, type UiTheme} from '@shared/schemas.js'
-import {type MenuAction} from '@shared/menuSchemas.js'
+import type {InterfaceSizeChange, MenuAction} from '@shared/menuSchemas.js'
 
 export interface AppMenuDeps {
 	appName: string
@@ -13,6 +13,7 @@ export interface AppMenuDeps {
 	// The saved speed limit (`500K`, `1.5M`); blank or absent means no limit.
 	limitRate: string | undefined
 	send: (action: MenuAction) => void
+	onZoom: (change: InterfaceSizeChange) => void
 }
 
 const THEME_LABEL_KEYS = {light: 'theme.light', system: 'theme.system', dark: 'theme.dark'} as const satisfies Record<UiTheme, string>
@@ -22,7 +23,7 @@ const THEME_ORDER = ['light', 'system', 'dark'] as const satisfies readonly UiTh
 // The macOS application menu: the standard Edit and Window menus around the
 // app's own commands. The footer stays the source of truth on every platform;
 // this is the same set of controls where a Mac user looks first.
-export function buildAppMenuTemplate({appName, t, language, theme, limitRate, send}: AppMenuDeps): MenuItemConstructorOptions[] {
+export function buildAppMenuTemplate({appName, t, language, theme, limitRate, send, onZoom}: AppMenuDeps): MenuItemConstructorOptions[] {
 	const trimmedLimit = limitRate?.trim()
 	const activeLimit = trimmedLimit === undefined || trimmedLimit === '' ? undefined : trimmedLimit
 	// A limit typed in Settings that is not a preset still shows, checked, so the
@@ -64,9 +65,7 @@ export function buildAppMenuTemplate({appName, t, language, theme, limitRate, se
 				{role: 'forceReload'},
 				{role: 'toggleDevTools'},
 				{type: 'separator'},
-				{role: 'resetZoom'},
-				{role: 'zoomIn'},
-				{role: 'zoomOut'},
+				...zoomItems(onZoom),
 				{type: 'separator'},
 				{role: 'togglefullscreen'}
 			]
@@ -86,12 +85,24 @@ export function buildAppMenuTemplate({appName, t, language, theme, limitRate, se
 	]
 }
 
+// Own items instead of Electron's zoom roles: those change the window behind the
+// back of the interface size in Settings, which would then show a wrong value.
+// The hidden one is Ctrl+= without Shift, which the "Plus" key name misses.
+function zoomItems(onZoom: (change: InterfaceSizeChange) => void): MenuItemConstructorOptions[] {
+	return [
+		{label: 'Actual Size', accelerator: 'CommandOrControl+0', click: () => onZoom('reset')},
+		{label: 'Zoom In', accelerator: 'CommandOrControl+Plus', click: () => onZoom('larger')},
+		{label: 'Zoom In', accelerator: 'CommandOrControl+=', visible: false, acceleratorWorksWhenHidden: true, click: () => onZoom('larger')},
+		{label: 'Zoom Out', accelerator: 'CommandOrControl+-', click: () => onZoom('smaller')}
+	]
+}
+
 // Minimal Windows/Linux application menu (M-241): keeps standard Edit and Zoom
 // accelerators while removing Electron's default Ctrl+R reload and replacing
 // Ctrl+W window-close with an Explore-tab-only handler.
-export function buildWinLinuxMenuTemplate({onCloseTab}: {onCloseTab: () => void}): MenuItemConstructorOptions[] {
+export function buildWinLinuxMenuTemplate({onCloseTab, onZoom}: {onCloseTab: () => void; onZoom: (change: InterfaceSizeChange) => void}): MenuItemConstructorOptions[] {
 	return [
 		{label: 'Edit', submenu: [{role: 'undo'}, {role: 'redo'}, {type: 'separator'}, {role: 'cut'}, {role: 'copy'}, {role: 'paste'}, {role: 'selectAll'}]},
-		{label: 'View', submenu: [{label: 'Close Explore Tab', accelerator: 'CommandOrControl+W', click: onCloseTab}, {type: 'separator'}, {role: 'resetZoom'}, {role: 'zoomIn'}, {role: 'zoomOut'}, {type: 'separator'}, {role: 'togglefullscreen'}]}
+		{label: 'View', submenu: [{label: 'Close Explore Tab', accelerator: 'CommandOrControl+W', click: onCloseTab}, {type: 'separator'}, ...zoomItems(onZoom), {type: 'separator'}, {role: 'togglefullscreen'}]}
 	]
 }

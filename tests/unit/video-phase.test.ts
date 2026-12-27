@@ -677,6 +677,41 @@ describe('VideoPhase — temp dir lifecycle (real fs)', () => {
 		expect(req.resume?.loadInfoJsonPath).toBe(infoJsonPath)
 	})
 
+	// The saved links expire within hours, and yt-dlp reports the finished stream
+	// like a new one: without this every retry replayed the same dead link.
+	it.each(['mediaUrlRefused', 'formatUnavailable', 'network', 'chunkTransferFailure'] as const)('resume whose saved links fail with %s extracts again, also when one stream is already complete', async errorKind => {
+		const expectedTempDir = join(outputDir, '.creelbox-temp', 'job-1'.slice(0, 8))
+		await mkdir(expectedTempDir, {recursive: true})
+		await writeFile(join(expectedTempDir, '_creelbox.info.json'), '{}')
+		await writeFile(join(expectedTempDir, 'a.f137.mp4'), 'video')
+
+		const ctx = makeRealCtx({tempDir: expectedTempDir})
+		ctx.ytDlp.invalidateTokenSession = vi.fn()
+		ctx.runMock.mockImplementationOnce(() => {
+			ctx.active.mediaDownloadStarted = true
+			ctx.active.mediaComponentPaths = [join(expectedTempDir, 'a.f137.mp4')]
+			return Promise.resolve({kind: 'exit-error', exitCode: 1, errorKind, rawError: 'refused', stdout: '', stderr: ''})
+		})
+		const outcome = await VideoPhase.run(ctx)
+
+		expect(outcome.kind).toBe('continue')
+		expect(ctx.runMock.mock.calls.map(call => call[0].resume?.loadInfoJsonPath !== undefined)).toEqual([true, false])
+		await expect(access(join(expectedTempDir, 'a.f137.mp4'))).resolves.toBeUndefined()
+	})
+
+	it('resume that fails for another reason after a finished stream is not run again', async () => {
+		const expectedTempDir = join(outputDir, '.creelbox-temp', 'job-1'.slice(0, 8))
+		await mkdir(expectedTempDir, {recursive: true})
+		await writeFile(join(expectedTempDir, '_creelbox.info.json'), '{}')
+		const ctx = makeRealCtx({tempDir: expectedTempDir})
+		ctx.runMock.mockImplementationOnce(() => {
+			ctx.active.mediaDownloadStarted = true
+			return Promise.resolve(DISK_FULL_ERROR)
+		})
+		expect((await VideoPhase.run(ctx)).kind).toBe('hard-failed')
+		expect(ctx.runMock).toHaveBeenCalledOnce()
+	})
+
 	it('a part never replays its own saved info-json: yt-dlp wrote it after cutting, so the range would apply twice', async () => {
 		const expectedTempDir = join(outputDir, '.creelbox-temp', 'job-1'.slice(0, 8))
 		await mkdir(expectedTempDir, {recursive: true})

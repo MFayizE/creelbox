@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {useAppStore} from '../../store/useAppStore.js'
 import type {AppState} from '../../store/types.js'
 import {resolvePlaylistDir} from '../../store/wizard/playlistDir.js'
-import {notify} from '@renderer/lib/notify.js'
+import {pickFolder} from '@renderer/lib/hostActions.js'
 
 export interface PlaylistFolderSync {
 	scanState: AppState['syncScanState']
@@ -36,15 +36,11 @@ export function usePlaylistFolderSync(): PlaylistFolderSync {
 		// only changes after a successful pick + folder write, so a rejected dialog
 		// or failed settings persist can't leave the sync UI inconsistent.
 		void (async () => {
-			try {
-				const res = await window.appApi.dialog.chooseFolder(syncDir || undefined)
-				if (!res.ok || !res.data.path) return
-				await setPlaylistFolder(res.data.path)
-				setDismissed(false)
-				void scanDownloadedInFolder()
-			} catch (error) {
-				notify.folderSelectFailed(error)
-			}
+			const dir = await pickFolder(syncDir)
+			if (!dir) return
+			await setPlaylistFolder(dir)
+			setDismissed(false)
+			void scanDownloadedInFolder()
 		})()
 	}
 

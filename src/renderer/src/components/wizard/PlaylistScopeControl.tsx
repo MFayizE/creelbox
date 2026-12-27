@@ -23,7 +23,7 @@ function isItemMode(value: string | undefined): value is ItemMode {
 }
 
 interface PlaylistScopeControlProps {
-	onApplyScope?: (scope: PlaylistScope) => Promise<void> | void
+	onApplyScope: (scope: PlaylistScope) => Promise<void> | void
 	applyLabel?: string
 	pendingLabel?: string
 	disabled?: boolean
@@ -43,7 +43,7 @@ function errorMessage(error: unknown, fallback: string): string {
 // react-doctor-disable-next-line react-doctor/prefer-useReducer -- independent dialog draft fields are clearer as local state than reducer actions here
 export function PlaylistScopeControl({onApplyScope, applyLabel, pendingLabel, disabled = false, extraActions}: PlaylistScopeControlProps): ReactNode {
 	const {t} = useTranslation()
-	const {playlistScope, setPlaylistScope, settings, wizardUrl, answerVideoListLink} = useAppStore(useShallow(state => ({playlistScope: state.playlistScope, setPlaylistScope: state.setPlaylistScope, settings: state.settings, wizardUrl: state.wizardUrl, answerVideoListLink: state.answerVideoListLink})))
+	const {playlistScope, settings, wizardUrl, answerVideoListLink} = useAppStore(useShallow(state => ({playlistScope: state.playlistScope, settings: state.settings, wizardUrl: state.wizardUrl, answerVideoListLink: state.answerVideoListLink})))
 	const appLimit = resolvePlaylistProbeLimit(settings?.common)
 	const [open, setOpen] = useState(false)
 	const [applying, setApplying] = useState(false)
@@ -83,20 +83,15 @@ export function PlaylistScopeControl({onApplyScope, applyLabel, pendingLabel, di
 	async function applyScope(): Promise<void> {
 		if (!parsedScope) return
 		setApplyError(null)
-		if (onApplyScope) {
-			setApplying(true)
-			try {
-				await onApplyScope(parsedScope)
-				setOpen(false)
-			} catch (error) {
-				setApplyError(t('wizard.url.playlistScope.applyError', {message: errorMessage(error, t('common.unknownError'))}))
-			} finally {
-				setApplying(false)
-			}
-			return
+		setApplying(true)
+		try {
+			await onApplyScope(parsedScope)
+			setOpen(false)
+		} catch (error) {
+			setApplyError(t('wizard.url.playlistScope.applyError', {message: errorMessage(error, t('common.unknownError'))}))
+		} finally {
+			setApplying(false)
 		}
-		setPlaylistScope(parsedScope)
-		setOpen(false)
 	}
 
 	return (

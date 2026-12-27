@@ -19,8 +19,6 @@ import {formatTransferRate, queueItemSizeBytes} from './queueFileSize.js'
 import {compactSize, humanSize} from '@shared/format.js'
 import {requestedSubtitles} from '@shared/subtitleTracks.js'
 
-const COPIED_MS = 1_600
-
 // The nine statuses, read down to the four tones a pill can carry. The pill
 // still says the status in words; the tone only sorts them apart at a glance.
 const TONE: Record<QueueItemStatus, StateTone> = {probing: 'waiting', 'needs-choice': 'waiting', pending: 'waiting', running: 'running', 'paused-held': 'stopped', 'paused-active': 'stopped', done: 'done', error: 'stopped', cancelled: 'stopped'}
@@ -90,9 +88,10 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 		onTabChange?.(next)
 	}
 	const openItemFolder = useAppStore(state => state.openItemFolder)
+	const queueCopy = useAppStore(state => state.queueCopy)
 	const retryRow = useAppStore(state => state.retryRow)
 	const speedBps = useAppStore(useShallow(state => (item ? (selectItemTransfer(state, item.id)?.speedBps ?? 0) : 0)))
-	const {copied, markCopied} = useCopyFeedback(COPIED_MS)
+	const {copied, copy} = useCopyFeedback()
 
 	if (!item) {
 		return (
@@ -137,17 +136,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 							{t('queue.inspector.openFolder')}
 						</Button>
 					)}
-					<Button
-						type="button"
-						variant="outline"
-						size="default"
-						className="flex-1 bg-card font-semibold"
-						onClick={() => {
-							void navigator.clipboard.writeText(item.url)
-							markCopied(true)
-						}}
-						data-testid="queue-inspector-copy"
-					>
+					<Button type="button" variant="outline" size="default" className="flex-1 bg-card font-semibold" onClick={() => void copy(item.url)} data-testid="queue-inspector-copy">
 						<Copy aria-hidden />
 						{copied ? t('queue.inspector.copied') : t('queue.inspector.copyLink')}
 					</Button>
@@ -213,7 +202,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 							size="sm"
 							onClick={() => {
 								const next = copyWithNewName(item)
-								if (next) void window.appApi?.queue.cmd.add([next])
+								if (next) void queueCopy(next)
 							}}
 							data-testid="queue-save-under-another-name"
 						>

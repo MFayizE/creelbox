@@ -84,6 +84,21 @@ export const notify = {
 		console.error('[dialog] folder picker failed', error)
 		emit('error', i18next.t('notifications.folderPickerFailed'), 'folder-picker')
 	},
+	filePickerFailed(error: unknown): void {
+		console.error('[dialog] file picker failed', error)
+		emit('error', i18next.t('notifications.filePickerFailed'), 'file-picker')
+	},
+	openFolderFailed(error: unknown): void {
+		console.error('[shell] openFolder failed', error)
+		emit('error', i18next.t('notifications.openFolderFailed'), 'shell-openFolder')
+	},
+	copied(): void {
+		emit('info', i18next.t('queue.inspector.copied'), 'copied')
+	},
+	copyFailed(error: unknown): void {
+		console.error('[clipboard] write failed', error)
+		emit('error', i18next.t('notifications.copyFailed'), 'copied')
+	},
 	shellActionFailed(action: string, error: unknown): void {
 		console.error(`[shell] ${action} failed`, error)
 		emit('error', i18next.t('notifications.shellActionFailed'), `shell-${action}`)
@@ -95,10 +110,6 @@ export const notify = {
 	exploreSignOutFailed(error: unknown): void {
 		console.error('[explore] sign-out failed', error)
 		emit('error', i18next.t('notifications.exploreSignOutFailed'), 'explore-sign-out')
-	},
-	folderSelectFailed(error: unknown): void {
-		console.error('[dialog] folder selection failed', error)
-		emit('error', i18next.t('notifications.folderSelectFailed'), 'folder-select')
 	},
 	// After a single-video download with edits: keeping them is one click away.
 	offerSaveEdits(onSave: () => void): void {

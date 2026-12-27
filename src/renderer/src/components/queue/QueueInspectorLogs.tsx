@@ -7,7 +7,6 @@ import {useCopyFeedback} from '../shared/useCopyFeedback.js'
 import {Button} from '../ui/button.js'
 import {Spinner} from '../ui/spinner.js'
 
-const COPIED_MS = 1600
 // How often the lines are read again while the download adds to them.
 const REFRESH_MS = 2_000
 
@@ -22,7 +21,7 @@ const REFRESH_MS = 2_000
 export function QueueInspectorLogs({item}: {item: QueueItem}): ReactNode {
 	const {t} = useTranslation()
 	const [lines, setLines] = useState<string[] | null>(null)
-	const {copied, markCopied} = useCopyFeedback(COPIED_MS)
+	const {copied, copy} = useCopyFeedback()
 
 	// Keyed on the row: React remounts this on a different one, so the lines
 	// never belong to the row before it. A change of status reads them once more:
@@ -72,17 +71,7 @@ export function QueueInspectorLogs({item}: {item: QueueItem}): ReactNode {
 			>
 				{lines.join('\n')}
 			</pre>
-			<Button
-				type="button"
-				variant="outline"
-				size="sm"
-				className="justify-center"
-				onClick={() => {
-					void navigator.clipboard.writeText(lines.join('\n'))
-					markCopied(true)
-				}}
-				data-testid="queue-inspector-copy-logs"
-			>
+			<Button type="button" variant="outline" size="sm" className="justify-center" onClick={() => void copy(lines.join('\n'))} data-testid="queue-inspector-copy-logs">
 				<Copy aria-hidden />
 				{copied ? t('queue.inspector.copied') : t('queue.inspector.copyLogs')}
 			</Button>

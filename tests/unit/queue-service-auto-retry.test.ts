@@ -55,6 +55,18 @@ describe('QueueService — automatic retry', () => {
 		return {qs, ds}
 	}
 
+	it('keeps the planned retry of a failed row that was removed and brought back', async () => {
+		const {qs, ds} = await startFailingItem(3)
+		ds.emit('status', failEvent('job-1', 'network'))
+		await flush()
+		const removed = await qs.remove('a')
+		await vi.advanceTimersByTimeAsync(1_000)
+		expect(qs.undoRemove(removed.ok ? (removed.data.undoId ?? '') : '')).toEqual({ok: true, data: {restored: 1}})
+
+		await vi.advanceTimersByTimeAsync(AUTO_RETRY_BACKOFF_MS[0])
+		expect(ds.start).toHaveBeenCalledTimes(2)
+	})
+
 	it('leaves a failure alone when auto-retry is off', async () => {
 		const {qs, ds} = await startFailingItem(0)
 		ds.emit('status', failEvent('job-1', 'network'))

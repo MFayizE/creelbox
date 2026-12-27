@@ -207,7 +207,7 @@ describe('DownloadProfilesHome URL tab on a video in a list', () => {
 	})
 
 	it('This video queues the video alone, and the list button asks', () => {
-		const quickDownload = vi.fn(async () => {})
+		const quickDownload = vi.fn(async () => 'placed' as const)
 		useAppStore.setState({wizardUrl: MIX, quickDownload})
 		renderHome()
 

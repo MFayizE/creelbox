@@ -115,8 +115,8 @@ describe('QueueTopActions', () => {
 
 	// One link into the queue without leaving it. The URL screen is still where a
 	// download is set up in full.
-	it('queues a link from the quick add, and refuses what is not a link', () => {
-		const quickDownload = vi.fn(async (_request: {url: string; entry: string}) => {})
+	it('queues a link from the quick add, and refuses what is not a link', async () => {
+		const quickDownload = vi.fn(async (_request: {url: string; entry: string}) => 'placed' as const)
 		useAppStore.setState({quickDownload: quickDownload})
 
 		render(<QueueTopActions />)
@@ -130,11 +130,11 @@ describe('QueueTopActions', () => {
 		fireEvent.click(screen.getByTestId('queue-quick-add-confirm'))
 
 		expect(quickDownload).toHaveBeenCalledWith({url: 'https://www.youtube.com/watch?v=abc', entry: 'downloads'})
-		expect(screen.queryByTestId('queue-quick-add')).toBeNull()
+		await waitFor(() => expect(screen.queryByTestId('queue-quick-add')).toBeNull())
 	})
 
 	it('closes the quick add without queuing anything', () => {
-		const quickDownload = vi.fn(async (_request: {url: string; entry: string}) => {})
+		const quickDownload = vi.fn(async (_request: {url: string; entry: string}) => 'placed' as const)
 		useAppStore.setState({quickDownload: quickDownload})
 
 		render(<QueueTopActions />)
