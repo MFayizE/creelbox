@@ -381,8 +381,10 @@ export class SettingsStore {
 	private readonly store: Store<Record<string, unknown>>
 	private readonly defaults: AppSettings
 	private settings: AppSettings
+	private readonly exploreOffByDefault: boolean
 
-	constructor(userDataPath: string, defaults: AppSettings) {
+	constructor(userDataPath: string, defaults: AppSettings, {exploreOffByDefault = false}: {exploreOffByDefault?: boolean} = {}) {
+		this.exploreOffByDefault = exploreOffByDefault
 		const priorSettings = readPriorSettings(userDataPath)
 		this.store = new Store<Record<string, unknown>>({name: 'settings', cwd: userDataPath, defaults: rawSettings(defaults), clearInvalidConfig: true})
 		this.defaults = defaults
@@ -443,9 +445,17 @@ export class SettingsStore {
 		})
 	}
 
+	// Explore opens any website, so where the OS sandbox is missing it stays off
+	// until the user turns it on (OD-011). This default is only added on read and
+	// never saved: in the file it would look like the user's own choice.
+	private withExploreDefault(settings: AppSettings): AppSettings {
+		if (!this.exploreOffByDefault || settings.common.exploreEnabled !== undefined) return settings
+		return {...settings, common: {...settings.common, exploreEnabled: false}}
+	}
+
 	async get(): Promise<AppSettings> {
 		await Promise.resolve()
-		return this.settings
+		return this.getSync()
 	}
 
 	// Sync read for callers (BinaryManager overridesProvider) that run during
@@ -453,7 +463,7 @@ export class SettingsStore {
 	// Returns the same data as get(); exists only because the async signature
 	// would create plumbing churn for no benefit.
 	getSync(): AppSettings {
-		return this.settings
+		return this.withExploreDefault(this.settings)
 	}
 
 	async update(patch: SettingsPatch): Promise<AppSettings> {
@@ -462,14 +472,14 @@ export class SettingsStore {
 		if (!parsed.success) {
 			logger.error('Settings update failed validation; keeping previous settings', {issue: parsed.error.issues[0]?.message ?? 'schema mismatch'})
 			await Promise.resolve()
-			return this.settings
+			return this.getSync()
 		}
-		const previous = this.settings.common
+		const previous = this.getSync().common
 		this.settings = parsed.data
-		logCookieSettingsChange(previous, this.settings.common)
+		logCookieSettingsChange(previous, this.getSync().common)
 		this.persist()
 		await Promise.resolve()
-		return this.settings
+		return this.getSync()
 	}
 
 	// Internal fields outside the renderer patch contract, so this bypasses update().
@@ -489,11 +499,11 @@ export class SettingsStore {
 		if (!parsed.success) {
 			logger.error('Launch settings failed validation; keeping previous settings', {issue: parsed.error.issues[0]?.message ?? 'schema mismatch'})
 			await Promise.resolve()
-			return {settings: current, isFirstRun, launchCount: current.common.launchCount ?? baselineLaunchCount}
+			return {settings: this.getSync(), isFirstRun, launchCount: current.common.launchCount ?? baselineLaunchCount}
 		}
 		this.settings = parsed.data
 		this.persist()
 		await Promise.resolve()
-		return {settings: this.settings, isFirstRun, launchCount}
+		return {settings: this.getSync(), isFirstRun, launchCount}
 	}
 }

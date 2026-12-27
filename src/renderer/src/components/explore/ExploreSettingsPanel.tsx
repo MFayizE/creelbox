@@ -1,8 +1,9 @@
 import {useState, type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useShallow} from 'zustand/react/shallow'
-import {LogOut} from 'lucide-react'
+import {LogOut, TriangleAlert} from 'lucide-react'
 import {useAppStore} from '../../store/useAppStore.js'
+import {Alert, AlertDescription, AlertTitle} from '../ui/alert.js'
 import {Button} from '../ui/button.js'
 import {Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle} from '../ui/dialog.js'
 import {Field, FieldDescription} from '../ui/field.js'
@@ -45,6 +46,13 @@ export function ExploreSettingsFields(): ReactNode {
 
 	return (
 		<>
+			{window.runtimeInfo?.osSandboxMissing === true ? (
+				<Alert variant="warning" size="sm" data-testid="explore-settings-no-sandbox">
+					<TriangleAlert aria-hidden />
+					<AlertTitle>{t('explore.settings.noSandboxTitle')}</AlertTitle>
+					<AlertDescription>{t('explore.settings.noSandboxBody')}</AlertDescription>
+				</Alert>
+			) : null}
 			<SettingSwitch id="profiles-settings-explore-enabled" label={t('explore.settings.showTab')} description={t('explore.settings.showTabDescription')} checked={exploreEnabled} onCheckedChange={checked => void setExploreEnabled(checked)} testId="explore-settings-enabled" />
 			<SettingSwitch id="profiles-settings-explore-idle-unload" label={t('explore.settings.idleUnload')} description={t('explore.settings.idleUnloadDescription')} checked={idleUnload} disabled={!exploreEnabled} onCheckedChange={checked => void setExploreIdleUnload(checked)} testId="explore-settings-idle-unload" />
 			<SettingRow id="profiles-settings-explore-search-engine" label={t('explore.settings.searchEngine')} description={t('explore.settings.searchEngineDescription')} testId="explore-settings-search-engine">

@@ -1,0 +1,1 @@
+On Linux systems that do not allow the browser sandbox (for example Ubuntu 23.10 and later), the Explore tab now starts turned off, and Settings says why. If you use Explore there, turn it on again under Settings > Explore.

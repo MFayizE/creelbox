@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Free memory while away",
 			"idleUnloadDescription": "After 5 minutes on another tab, closes the YouTube home or search page. Coming back reloads it, which takes a few seconds.",
+			"noSandboxBody": "This system does not let Creelbox use the browser sandbox, which keeps harmful websites away from your files. That is why Explore starts turned off here. If you turn it on, open only websites you trust.",
+			"noSandboxTitle": "Explore is less protected on this system",
 			"searchEngine": "Search engine",
 			"searchEngineDescription": "Where text typed in the address bar is searched. Links open as typed.",
 			"showTab": "Show the Explore tab",

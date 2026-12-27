@@ -20,7 +20,7 @@ import {counterscaleSender, createHeartbeat, HEARTBEAT_SITE_ID, heartbeatUrl, os
 import {holdQuitForWarmupReport, startWarmupReporting, warmupReportCollector} from '@main/warmupReporting.js'
 import {sharedQuitHooks} from '@main/sharedQuitHooks.js'
 import {detectInstallChannel} from '@main/installChannel.js'
-import {installChannelArg, systemLanguageArg} from '@shared/runtimeInfo.js'
+import {installChannelArg, osSandboxArgs, systemLanguageArg} from '@shared/runtimeInfo.js'
 import {BinaryManager} from '@main/services/BinaryManager.js'
 import {DownloadService} from '@main/services/DownloadService.js'
 import {ExploreSessionService} from '@main/services/ExploreSessionService.js'
@@ -75,6 +75,7 @@ import {safeStorageCipher} from '@main/control/clients/secretCipher.js'
 import {autoAllowsClients, localClientCipher, startAgentControl, stopAgentControlOnQuit} from '@main/control/startAgentControl.js'
 import {HiddenWindowTokenProvider} from '@main/token/providers/HiddenWindowTokenProvider.js'
 import {configureLogFile, mainLogPath} from '@main/utils/logFile.js'
+import {isOsSandboxMissing} from '@main/utils/osSandbox.js'
 import {applyUserDataOverride} from '@main/userDataOverride.js'
 import {resolveAppIconPath} from '@main/appIcon.js'
 import {currentRuntimeFacts, describeSessionContext} from '@main/utils/sessionContext.js'
@@ -145,6 +146,7 @@ const e2eMode = ((): ReturnType<typeof resolveE2eHarnessMode> => {
 	}
 })()
 const gpuMode = process.env.CREELBOX_GPU_MODE
+const osSandboxMissing = isOsSandboxMissing(process.env, app.commandLine)
 
 for (const commandLineSwitch of e2eMode.commandLineSwitches) {
 	app.commandLine.appendSwitch(commandLineSwitch)
@@ -265,7 +267,7 @@ function createMainWindow(presentation: MainWindowPresentationOptions, systemLan
 		autoHideMenuBar: true,
 		...presentation,
 		show: !headless,
-		webPreferences: mainWindowWebPreferences({preloadPath, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage)]})
+		webPreferences: mainWindowWebPreferences({preloadPath, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage), ...osSandboxArgs({missing: osSandboxMissing})]})
 	})
 
 	registerPreloadDiagnostics(mainWindow, preloadPath)
@@ -304,7 +306,8 @@ if (hasSingleInstanceLock) {
 			lifecyclePhase = 'ready'
 			log.info('Session started', sessionContext())
 			const baseSettings = defaultAppSettings(app.getPath('downloads'))
-			const settingsStore = new SettingsStore(userDataPath, e2eMode.applyAppSettingsDefaults(baseSettings))
+			// Linux E2E runs always start without the sandbox and need the tab they test.
+			const settingsStore = new SettingsStore(userDataPath, e2eMode.applyAppSettingsDefaults(baseSettings), {exploreOffByDefault: osSandboxMissing && !e2eMode.enabled})
 			let initialSettings = await settingsStore.get()
 			const e2eShouldDisableClipboardWatch = e2eMode.enabled && !e2eMode.allowClipboardWatch && initialSettings.common.clipboardWatchEnabled
 			if (e2eMode.enabled && (e2eShouldDisableClipboardWatch || initialSettings.common.analyticsEnabled !== false)) {
