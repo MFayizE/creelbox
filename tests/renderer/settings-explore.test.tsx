@@ -23,11 +23,11 @@ function seed(common: Partial<AppSettings['common']>, exploreView: ExploreViewSt
 
 // Settings shows one section at a time, so every test has to open the one it
 // is about. The cookie source lives under Cookies and the rest under Explore.
-function showSection(name: string): void {
-	fireEvent.click(screen.getByRole('button', {name}))
+function showSection(section: 'cookies' | 'explore'): void {
+	fireEvent.click(screen.getByTestId(`settings-sections-${section}`))
 }
 
-function mount(common: Partial<AppSettings['common']> = {}, exploreView: ExploreViewState | null = SIGNED_OUT, section = 'Explore'): void {
+function mount(common: Partial<AppSettings['common']> = {}, exploreView: ExploreViewState | null = SIGNED_OUT, section: 'cookies' | 'explore' = 'explore'): void {
 	seed(common, exploreView)
 	render(
 		<TooltipProvider>
@@ -67,7 +67,7 @@ afterEach(() => {
 
 describe('cookie source: Explore sign-in', () => {
 	it('lists Explore sign-in first, marked Recommended, and selects it', async () => {
-		mount({cookiesMode: 'off'}, SIGNED_OUT, 'Cookies')
+		mount({cookiesMode: 'off'}, SIGNED_OUT, 'cookies')
 		const group = within(cookiesSource())
 		const sources = group.getAllByRole('button').filter(button => button.hasAttribute('aria-pressed'))
 		expect(sources.map(button => button.textContent)).toEqual(['Explore sign-inRecommended', 'Off', 'File', 'Browser'])
@@ -80,7 +80,7 @@ describe('cookie source: Explore sign-in', () => {
 	})
 
 	it('shows a stored explore mode as selected, with the ban warning and the way to Explore', () => {
-		mount({cookiesMode: 'explore'}, SIGNED_OUT, 'Cookies')
+		mount({cookiesMode: 'explore'}, SIGNED_OUT, 'cookies')
 		const group = within(cookiesSource())
 		expect(group.getByRole('button', {name: /^Explore sign-in/})).toHaveAttribute('aria-pressed', 'true')
 		expect(group.getByRole('button', {name: 'Off'})).toHaveAttribute('aria-pressed', 'false')
@@ -89,19 +89,19 @@ describe('cookie source: Explore sign-in', () => {
 	})
 
 	it('opens the Explore tab from the explore description', () => {
-		mount({cookiesMode: 'explore'}, SIGNED_OUT, 'Cookies')
+		mount({cookiesMode: 'explore'}, SIGNED_OUT, 'cookies')
 		fireEvent.click(within(cookiesSource()).getByRole('button', {name: 'Open Explore'}))
 		expect(window.location.hash).toBe('#explore')
 	})
 
 	it('never links to the Explore tab while it is turned off', () => {
-		mount({cookiesMode: 'explore', exploreEnabled: false}, SIGNED_OUT, 'Cookies')
+		mount({cookiesMode: 'explore', exploreEnabled: false}, SIGNED_OUT, 'cookies')
 		expect(within(cookiesSource()).queryByRole('button', {name: 'Open Explore'})).toBeNull()
 		expect(within(cookiesSource()).getByText(/The Explore tab is off/)).toBeInTheDocument()
 	})
 
 	it('shows neither the ban warning nor the Explore link while cookies are off', () => {
-		mount({cookiesMode: 'off'}, SIGNED_OUT, 'Cookies')
+		mount({cookiesMode: 'off'}, SIGNED_OUT, 'cookies')
 		expect(within(cookiesSource()).queryByText(/may flag — and sometimes ban/)).toBeNull()
 		expect(within(cookiesSource()).queryByRole('button', {name: 'Open Explore'})).toBeNull()
 	})
@@ -227,7 +227,7 @@ describe('Explore settings panel', () => {
 				<DownloadProfilesSettingsTab />
 			</TooltipProvider>
 		)
-		showSection('Explore')
+		showSection('explore')
 		expect(screen.getByRole('button', {name: 'Sign out of Explore'})).toBeDisabled()
 
 		act(() => stateListener?.(SIGNED_IN))

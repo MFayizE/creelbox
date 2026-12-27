@@ -745,7 +745,8 @@ describe('QueueManagerTab', () => {
 
 		expect(screen.getByTestId('queue-filter-all')).toHaveTextContent('Everything')
 		expect(screen.getByRole('button', {name: 'Order by Title'})).toBeInTheDocument()
-		fireEvent.click(screen.getByRole('button', {name: 'Reveal artifacts for Finished video'}))
+		expect(screen.getByRole('progressbar', {name: 'Finished video'})).toBeInTheDocument()
+		fireEvent.click(screen.getByRole('button', {name: 'Reveal artifacts for Finished video: 1'}))
 		expect(screen.getByTestId('queue-artifacts-done')).toHaveTextContent('Video file')
 		expect(screen.getByTestId('queue-artifacts-done')).toHaveTextContent('Not found')
 	})

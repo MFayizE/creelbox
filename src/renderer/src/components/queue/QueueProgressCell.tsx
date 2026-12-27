@@ -8,7 +8,7 @@ import {useAppStore} from '../../store/useAppStore.js'
 import {formatTransferRate} from './queueFileSize.js'
 import {QUEUE_PROGRESS_TRACK_TONE} from './queueManagerActions.js'
 
-export const QueueProgressCell = memo(function QueueProgressCell({value, status, itemId}: {value: number; status: QueueItemStatus; itemId: string}): ReactNode {
+export const QueueProgressCell = memo(function QueueProgressCell({value, status, itemId, videoTitle}: {value: number; status: QueueItemStatus; itemId: string; videoTitle: string}): ReactNode {
 	// Only this row's reading, held by value: the feed replaces the whole map
 	// several times a second, and a row that is not moving must not re-render.
 	const speedBps = useAppStore(useShallow(state => selectItemTransfer(state, itemId)?.speedBps ?? 0))
@@ -25,7 +25,7 @@ export const QueueProgressCell = memo(function QueueProgressCell({value, status,
 					</span>
 				) : null}
 			</div>
-			<Progress value={value} className={cn('mt-1 gap-0 [&_[data-slot=progress-track]]:h-[5px]', QUEUE_PROGRESS_TRACK_TONE[status])} />
+			<Progress value={value} aria-label={videoTitle} className={cn('mt-1 gap-0 [&_[data-slot=progress-track]]:h-[5px]', QUEUE_PROGRESS_TRACK_TONE[status])} />
 		</div>
 	)
 })

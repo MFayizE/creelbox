@@ -113,7 +113,6 @@ export function DownloadProfilesSettingsTab({query: externalQuery, onQueryChange
 										type="button"
 										variant="ghost"
 										data-section-nav-item=""
-										aria-label={t(section.labelKey)}
 										aria-current={isCurrent ? 'page' : undefined}
 										onKeyDown={onNavKeyDown}
 										onClick={() => goTo(section.value)}
