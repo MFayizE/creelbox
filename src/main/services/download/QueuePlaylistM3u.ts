@@ -18,12 +18,14 @@ export class QueuePlaylistM3u {
 
 	constructor(private readonly deps: PlaylistM3uDeps | undefined) {}
 
-	write(playlistGroupId: string): Promise<void> {
+	// `outputDir` is the folder the finished item was saved in: the list names the
+	// files beside it, and the rest of a playlist can be sent to another folder.
+	write(playlistGroupId: string, outputDir: string): Promise<void> {
 		// Serialize per group: two items in the same playlist can complete in the
 		// same tick, so overlapping writeFile() calls would race on one .m3u path.
 		// Chaining keeps them sequential (writes are idempotent — file rebuilt from disk).
 		const prev = this.chains.get(playlistGroupId) ?? Promise.resolve()
-		const next = prev.then(() => this.writeOnce(playlistGroupId))
+		const next = prev.then(() => this.writeOnce(playlistGroupId, outputDir))
 		const stored = next.catch(() => {})
 		this.chains.set(playlistGroupId, stored)
 		// Drop the entry once it settles, unless a newer write already replaced it
@@ -34,10 +36,10 @@ export class QueuePlaylistM3u {
 		return next
 	}
 
-	private async writeOnce(playlistGroupId: string): Promise<void> {
+	private async writeOnce(playlistGroupId: string, outputDir: string): Promise<void> {
 		if (!this.deps) return
 		const manifest = this.deps.manifestStore.get(playlistGroupId)
 		if (!manifest) return
-		await this.deps.writeM3u(manifest)
+		await this.deps.writeM3u({...manifest, outputDir})
 	}
 }
