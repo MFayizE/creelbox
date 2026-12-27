@@ -12,6 +12,7 @@ import {cn, formatHomeRelativePath} from '@renderer/lib/utils.js'
 import {isValidSubfolder} from '@renderer/lib/path.js'
 import {SettingSwitch} from '../shared/SettingSwitch.js'
 import {pickFolder} from '@renderer/lib/hostActions.js'
+import {PathText} from '../shared/PathText.js'
 
 interface Location {
 	id: string
@@ -27,7 +28,7 @@ function matchLocation(dir: string, locations: Location[]): string {
 
 function LocationOption({loc, path, full}: {loc: Location; path: string | null; full: boolean}): ReactNode {
 	const Icon = loc.icon
-	return <OptionCard value={loc.id} orientation="horizontal" icon={<Icon aria-hidden />} title={loc.label} meta={path} className={cn(full && 'sm:col-span-2')} />
+	return <OptionCard value={loc.id} orientation="horizontal" icon={<Icon aria-hidden />} title={loc.label} meta={path === null ? null : <PathText>{path}</PathText>} className={cn(full && 'sm:col-span-2')} />
 }
 
 // Where the file lands: preset location cards, custom folder chooser, and subfolder.

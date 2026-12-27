@@ -28,4 +28,11 @@ describe('toggle styling invariants', () => {
 		}
 		expect(offenders).toEqual([])
 	})
+
+	// A control that moves on hover slides out from under a pointer on its edge,
+	// drops back and is hovered again, without an end.
+	it('never moves a control because the pointer is over it', () => {
+		const offenders = sourceFiles(RENDERER_SRC).flatMap(file => (readFileSync(file, 'utf8').match(/hover:-?(?:translate|scale)-[\w./[\]-]+/g) ?? []).map(token => `${path.relative(RENDERER_SRC, file)} → ${token}`))
+		expect(offenders).toEqual([])
+	})
 })

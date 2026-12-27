@@ -95,8 +95,11 @@ function PlaylistCollectionNotices({busy, playlistLimit, copyKeys, extraScopeAct
 			{playlistScopeError ? (
 				<Alert variant="warning" data-testid="playlist-scope-error">
 					<Info />
-					<AlertTitle>{t('wizard.url.playlistScope.emptyTitle')}</AlertTitle>
-					<AlertDescription>{playlistScopeError}</AlertDescription>
+					<AlertTitle>{t(playlistScopeError.kind === 'no-match' ? 'wizard.url.playlistScope.emptyTitle' : 'wizard.url.playlistScope.failedTitle')}</AlertTitle>
+					<AlertDescription>
+						{playlistScopeError.kind === 'failed' && playlistScopeError.message ? <p>{playlistScopeError.message}</p> : null}
+						<p>{t('wizard.url.playlistScope.listKept')}</p>
+					</AlertDescription>
 				</Alert>
 			) : null}
 

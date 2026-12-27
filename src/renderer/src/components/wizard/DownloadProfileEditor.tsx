@@ -22,6 +22,7 @@ import {ProfileExtrasPanel, ProfileSavingPanel} from './ProfileAdvancedPanel.js'
 import {profileStudioRecipePath, profileStudioTabBadges, profileStudioTabIssues, type ProfileStudioTab} from './profileStudioSummary.js'
 import {useProfileDestinationControls} from './useProfileDestinationControls.js'
 import {subtitleCodeForLanguage} from '@renderer/lib/subtitleLanguageCatalog.js'
+import {PathText} from '../shared/PathText.js'
 
 interface ResetProfileAction {
 	enabled: boolean
@@ -256,7 +257,7 @@ export function DownloadProfileEditor({
 							{liveSpec}
 						</span>
 						<span className="max-w-full truncate font-mono" data-testid="profiles-editor-recipe-path">
-							{liveRecipePath}
+							<PathText>{liveRecipePath}</PathText>
 						</span>
 					</div>
 

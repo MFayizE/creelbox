@@ -31,6 +31,7 @@ import {ProfileEditLine} from './ProfileEditLine.js'
 import {SingleDownloadActions} from './SingleDownloadActions.js'
 import {WizardFooter} from './WizardFooter.js'
 import {buildWizardStepGraph, visibleWizardSteps} from '../../store/wizard/wizardStepGraph.js'
+import {PathText} from '../shared/PathText.js'
 
 function ReviewFormatStrip({review, onChangeFormat}: {review: ReturnType<typeof buildDownloadReview>; onChangeFormat: () => void}): ReactNode {
 	const {t} = useTranslation()
@@ -118,7 +119,7 @@ export function StepConfirm(): ReactNode {
 						<div className="flex flex-wrap items-center justify-between gap-2">
 							<h2 className="m-0 text-title font-extrabold tracking-tight">{t('wizard.folder.heading')}</h2>
 							<span className="max-w-full truncate font-mono text-xs font-semibold text-selected-foreground" data-testid="confirm-saveTo">
-								{review.shortPath}
+								<PathText>{review.shortPath}</PathText>
 							</span>
 						</div>
 						<FolderFields persist={review.inBatch} />
@@ -149,7 +150,9 @@ export function StepConfirm(): ReactNode {
 											<TableCell className="px-0 py-2.5 text-sm font-semibold text-foreground">{row.name}</TableCell>
 											<TableCell className="px-2 py-2.5 text-xs text-muted-foreground tabular-nums">{t('wizard.confirm.profileBreakdownCount', {count: row.count})}</TableCell>
 											<TableCell className="max-w-xs px-4 py-2.5 font-mono text-xs text-muted-foreground sm:px-5">
-												<span className="block truncate">{row.outputDir}</span>
+												<span className="block truncate">
+													<PathText>{row.outputDir}</PathText>
+												</span>
 											</TableCell>
 										</TableRow>
 									)
@@ -189,7 +192,7 @@ export function StepConfirm(): ReactNode {
 							<strong className="font-bold text-foreground">{bannerCountText}</strong> · {bannerFormatText} · <strong className="font-bold text-foreground tabular-nums">{sizeSummary}</strong>
 						</p>
 						<p className="m-0 mt-1 truncate font-mono text-deck-micro font-semibold text-selected-foreground" data-testid="confirm-banner-path">
-							{review.inMultiProfile ? t('wizard.blueprint.perProfileFolders') : review.shortPath}
+							{review.inMultiProfile ? t('wizard.blueprint.perProfileFolders') : <PathText>{review.shortPath}</PathText>}
 						</p>
 					</div>
 

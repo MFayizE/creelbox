@@ -21,6 +21,20 @@ describe('estimateBatchSizeBytes', () => {
 		expect(size).toBeNull()
 	})
 
+	it('returns null until what to download is chosen, not a size of zero', () => {
+		const size = estimateBatchSizeBytes({
+			playlistItems: [{id: '1', url: 'https://example.com/1', title: 'Track 1', thumbnail: '', playlistIndex: 1, videoId: '1', duration: 200}],
+			selectedPlaylistItemIds: ['1'],
+			removedPlaylistItemIds: [],
+			playlistSelection: null,
+			multiProfileMode: false,
+			playlistProfileAssignments: {},
+			settings: SETTINGS,
+			reviewPinnedProfile: null
+		})
+		expect(size).toBeNull()
+	})
+
 	it('computes larger estimates for video than audio and smallest for subtitles', () => {
 		const base = {playlistItems: [{id: '1', url: 'https://example.com/1', title: 'Track 1', thumbnail: '', playlistIndex: 1, videoId: '1', duration: 200}], selectedPlaylistItemIds: ['1'], removedPlaylistItemIds: [], multiProfileMode: false, playlistProfileAssignments: {}, settings: SETTINGS, reviewPinnedProfile: null}
 		const videoBytes = estimateBatchSizeBytes({...base, playlistSelection: {kind: 'video', tier: '1080', codec: 'best'}}) ?? 0

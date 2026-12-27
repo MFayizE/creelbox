@@ -57,7 +57,7 @@ export function DownloadProfilesHome(): ReactNode {
 	// A copied link the deck is offering, rather than pasting over what is there.
 	const [offeredLink, setOfferedLink] = useState<string | null>(null)
 	useCopiedLinkIntake({bulkOpen: false, downloadTabActive: activeTab === 'download', setWizardUrl, onOffer: setOfferedLink})
-	const editor = useProfileEditor({initialBrowserMockScenario, profilesPrefs, removeDownloadProfile})
+	const editor = useProfileEditor({initiallyOpen: initialBrowserMockScenario === 'profiles-editor', profilesPrefs, removeDownloadProfile})
 	const {openEditor} = editor
 	const manageProfiles = (): void => selectProfilesTab('profiles')
 	const activateProfile = (profile: DownloadProfile): void => {
@@ -176,7 +176,7 @@ export function DownloadProfilesHome(): ReactNode {
 				</Tabs>
 			</div>
 
-			<ProfileEditorDialog editor={editor} view={view} />
+			<ProfileEditorDialog editor={editor} />
 			<IncompleteCookiesConfigDialog issue={cookiesConfigDialogIssue} onDismiss={dismissCookiesConfigDialog} onOpenSettings={openCookiesSettings} />
 		</div>
 	)

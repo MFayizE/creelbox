@@ -9,7 +9,8 @@ import {Button} from '../ui/button.js'
 import {Popover, PopoverTrigger} from '../ui/popover.js'
 import {ProfilePickerMenu} from '../wizard/ProfilePicker.js'
 import {buildDownloadProfileActionModel} from '../wizard/downloadProfileActions.js'
-import {replaceHash} from '@renderer/lib/navigation.js'
+import {ProfileEditorDialog} from '../wizard/ProfileEditorDialog.js'
+import {useProfileEditor} from '../wizard/useProfileEditor.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {useUpdateStore} from '../../store/updateStore.js'
 import {queueGroupCounts} from '../queue/queueFiltering.js'
@@ -32,7 +33,10 @@ export function StatusStrip({className}: {className?: string}): ReactNode {
 	const profileName = useAppStore(state => profileDisplayName(resolveActiveDownloadProfile(state.settings?.profiles).profile))
 	const profilesPrefs = useAppStore(state => state.settings?.profiles)
 	const setActiveDownloadProfile = useAppStore(state => state.setActiveDownloadProfile)
+	const removeDownloadProfile = useAppStore(state => state.removeDownloadProfile)
+	const openHomeTab = useAppStore(state => state.openHomeTab)
 	const profiles = buildDownloadProfileActionModel(profilesPrefs)
+	const editor = useProfileEditor({profilesPrefs, removeDownloadProfile})
 	const [menuOpen, setMenuOpen] = useState(false)
 	const {dismissedUpdate, reopenUpdate} = useUpdateStore(useShallow(state => ({dismissedUpdate: state.status.kind === 'available' && state.bannerInfo === null ? state.status.info : null, reopenUpdate: state.reopen})))
 	// Select only primitive status counts so high-frequency progress ticks on running rows
@@ -67,9 +71,9 @@ export function StatusStrip({className}: {className?: string}): ReactNode {
 						editProfile={profiles.activeProfile}
 						onClose={() => setMenuOpen(false)}
 						onPickProfile={ref => void setActiveDownloadProfile(ref)}
-						onEditProfile={() => replaceHash('profiles')}
-						onNewProfile={() => replaceHash('profiles')}
-						onManageProfiles={() => replaceHash('profiles')}
+						onEditProfile={editor.openEditor}
+						onNewProfile={() => editor.openEditor(null)}
+						onManageProfiles={() => openHomeTab('profiles')}
 						testIdPrefix="status"
 					/>
 				</Popover>
@@ -83,6 +87,7 @@ export function StatusStrip({className}: {className?: string}): ReactNode {
 					{t('queue.statusStrip.build', {version: window.appVersion})}
 				</span>
 			</span>
+			<ProfileEditorDialog editor={editor} />
 		</footer>
 	)
 }
