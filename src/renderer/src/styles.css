@@ -1700,22 +1700,7 @@ body [data-wizard-stage] .wizard-footer-surface {
 .settings-about-hero {
 	background: radial-gradient(circle at 86% 16%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 46%), linear-gradient(135deg, #061815 0%, #0a1f1b 52%, #0e3d2e 100%);
 	border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
-	color: #f2faf6;
-}
-.settings-about-hero-sub {
-	color: #c6ddd6;
-}
-.settings-about-hero-meta {
-	color: #9ab7ad;
-}
-.settings-about-share-btn {
-	background: rgb(255 255 255 / 0.1);
-	border-color: rgb(255 255 255 / 0.24);
-	color: #ffffff;
-}
-.settings-about-share-btn:hover {
-	background: rgb(255 255 255 / 0.18);
-	color: #ffffff;
+	color: var(--foreground);
 }
 
 /* ── Profile Studio drawer (4-tab) ────────────────────────────────────── */

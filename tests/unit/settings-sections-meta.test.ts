@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vite-plus/test'
 import {defaultAppSettings} from '@shared/constants.js'
+import {i18next} from '@shared/i18n/index.js'
 import {SETTINGS_NAV_GROUPS, SETTINGS_SECTIONS, settingsSectionPill} from '@renderer/components/settings/settingsSectionsMeta.js'
 
 describe('settingsSectionsMeta', () => {
@@ -20,15 +21,15 @@ describe('settingsSectionsMeta', () => {
 		settings.common.cookiesMode = 'explore'
 		settings.common.exploreEnabled = false
 
-		const base = {uiTheme: 'dark' as const, settings, appVersion: '0.7.4', offLabel: 'Off', hiddenLabel: 'Hidden', allLabel: 'All'}
-		expect(settingsSectionPill('appearance', base)).toBe('dark')
+		const base = {uiTheme: 'dark' as const, settings, appVersion: '0.7.4', t: i18next.t}
+		expect(settingsSectionPill('appearance', base)).toBe('Dark mode')
 		expect(settingsSectionPill('behavior', base)).toBe('Ctrl+Shift+D')
 		expect(settingsSectionPill('files', base)).toBeNull()
 		expect(settingsSectionPill('downloads', base)).toBe('3×')
-		expect(settingsSectionPill('network', base)).toBe('careful')
+		expect(settingsSectionPill('network', base)).toBe('Careful')
 		expect(settingsSectionPill('playlists', base)).toBe('50')
 		expect(settingsSectionPill('profiles', base)).toBe('SDR')
-		expect(settingsSectionPill('cookies', base)).toBe('explore')
+		expect(settingsSectionPill('cookies', base)).toBe('Explore sign-in')
 		expect(settingsSectionPill('explore', base)).toBe('Hidden')
 		expect(settingsSectionPill('about', base)).toBe('0.7.4')
 	})

@@ -1,6 +1,10 @@
 import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vite-plus/test'
-import {FilenameTemplateSetting} from '@renderer/components/settings/DownloadSettingsFields.js'
+import {setupUser} from '../helpers/userEvent.js'
+import {ConcurrencyFields, FilenameTemplateSetting} from '@renderer/components/settings/DownloadSettingsFields.js'
+import {DownloadProfilesSettingsTab} from '@renderer/components/wizard/DownloadProfilesSettingsTab.js'
+import {NetworkPacingSettings} from '@renderer/components/wizard/NetworkPacingSettings.js'
+import {TooltipProvider} from '@renderer/components/ui/tooltip.js'
 import {useAppStore} from '@renderer/store/useAppStore.js'
 import {defaultAppSettings} from '@shared/constants.js'
 import {ok} from '@shared/result.js'
@@ -37,6 +41,109 @@ describe('FilenameTemplateSetting local draft (M-063)', () => {
 		await waitFor(() => {
 			expect(window.appApi.settings.update).toHaveBeenCalledWith({common: {filenameTemplate: '{title} - [{id}]'}})
 		})
+	})
+})
+
+// Main answers every save with the password masked (settingsHandlers.ts).
+function answerWithMaskedProxy(): void {
+	vi.mocked(window.appApi.settings.update).mockImplementation(async (patch: SettingsPatch) => {
+		const current = useAppStore.getState().settings ?? defaultAppSettings('/tmp')
+		const common = {...current.common, ...patch.common}
+		return ok({...current, common: {...common, proxyUrl: common.proxyUrl?.replace(/:[^:@/]+@/, ':***@')}})
+	})
+}
+
+function renderProxyField(): HTMLElement {
+	useAppStore.setState({settingsSection: 'network'})
+	render(
+		<TooltipProvider>
+			<DownloadProfilesSettingsTab />
+		</TooltipProvider>
+	)
+	return screen.getByTestId('profiles-settings-proxy-url')
+}
+
+describe('proxy address', () => {
+	it('saves a typed address once, whole, with its password', async () => {
+		answerWithMaskedProxy()
+		const user = setupUser()
+		const input = renderProxyField()
+
+		await user.type(input, 'http://user:secret@host.example:8080')
+		expect(window.appApi.settings.update).not.toHaveBeenCalled()
+		expect(input).toHaveValue('http://user:secret@host.example:8080')
+
+		await user.keyboard('{Enter}')
+		await waitFor(() => expect(input).toHaveValue('http://user:***@host.example:8080'))
+		await user.tab()
+		expect(vi.mocked(window.appApi.settings.update).mock.calls).toEqual([[{common: {proxyUrl: 'http://user:secret@host.example:8080'}}]])
+	})
+
+	it('brings the saved address back on Escape', async () => {
+		const user = setupUser()
+		const input = renderProxyField()
+		await user.type(input, 'http://one.example:1{Enter}')
+		await user.type(input, '23{Escape}')
+		expect(input).toHaveValue('http://one.example:1')
+		await user.tab()
+		expect(window.appApi.settings.update).toHaveBeenCalledTimes(1)
+	})
+
+	it('clears without saving what was being typed', async () => {
+		const user = setupUser()
+		const input = renderProxyField()
+		await user.type(input, 'http://one.example:1')
+		await user.click(screen.getByTestId('profiles-settings-proxy-url-clear'))
+		expect(input).toHaveValue('')
+		await waitFor(() => expect(vi.mocked(window.appApi.settings.update).mock.calls).toEqual([[{common: {proxyUrl: ''}}]]))
+	})
+})
+
+describe('number settings', () => {
+	it('saves on Enter, and brings the stored number back on Escape', async () => {
+		const user = setupUser()
+		render(<ConcurrencyFields />)
+		const input = screen.getByTestId('concurrent-downloads-input')
+
+		await user.clear(input)
+		await user.type(input, '6{Enter}')
+		await waitFor(() => expect(window.appApi.settings.update).toHaveBeenCalledWith({common: {concurrentDownloads: 6}}))
+
+		await user.clear(input)
+		await user.type(input, '2{Escape}')
+		expect(input).toHaveValue(6)
+		await user.tab()
+		expect(window.appApi.settings.update).toHaveBeenCalledTimes(1)
+	})
+
+	it('saves a typed number when the settings page goes away', async () => {
+		const user = setupUser()
+		const {unmount} = render(<ConcurrencyFields />)
+		const input = screen.getByTestId('concurrent-downloads-input')
+		await user.clear(input)
+		await user.type(input, '6')
+		unmount()
+		await waitFor(() => expect(window.appApi.settings.update).toHaveBeenCalledWith({common: {concurrentDownloads: 6}}))
+	})
+
+	it('saves a wait on Enter and keeps one it refuses in the field', async () => {
+		const base = defaultAppSettings('/tmp')
+		useAppStore.setState({settings: {...base, common: {...base.common, networkPacingPreset: 'custom'}}})
+		const user = setupUser()
+		render(
+			<TooltipProvider>
+				<NetworkPacingSettings />
+			</TooltipProvider>
+		)
+		const input = screen.getByTestId('pacing-sleep-requests')
+		await user.type(input, '999{Enter}')
+		expect(input).toHaveValue(999)
+		expect(screen.getByTestId('pacing-sleep-requests-error')).toBeInTheDocument()
+
+		await user.clear(input)
+		await user.type(input, '4{Enter}')
+		await waitFor(() => expect(window.appApi.settings.update).toHaveBeenCalledWith({common: {pacingSleepRequests: 4}}))
+		expect(screen.queryByTestId('pacing-sleep-requests-error')).not.toBeInTheDocument()
 	})
 })
 

@@ -57,33 +57,35 @@ function CookiesSourceField({cookiesMode}: {cookiesMode: CookiesMode}): ReactNod
 				<FieldTitle id="profiles-settings-cookies-mode">{t('wizard.url.cookies.sourceLabel')}</FieldTitle>
 				<FieldDescription>{t('wizard.url.cookies.toggleDescription')}</FieldDescription>
 			</FieldContent>
-			<ToggleGroup
-				size="sm"
-				variant="outline"
-				value={[cookiesMode]}
-				onValueChange={value => {
-					if (value[0]) void setCookiesMode(value[0] as CookiesMode)
-				}}
-				spacing={1}
-				className="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-deck-chip border border-border-strong bg-background p-1"
-				aria-labelledby="profiles-settings-cookies-mode"
-			>
-				<ToggleGroupItem value="explore" className="gap-1.5 border-0 px-2.5 font-bold">
-					{t('wizard.url.cookies.sourceExplore')}
-					<Badge size="sm" className="h-auto py-0.5 text-label font-extrabold">
-						{t('wizard.url.cookies.recommended')}
-					</Badge>
-				</ToggleGroupItem>
-				<ToggleGroupItem value="off" className="border-0 px-2.5 font-bold">
-					{t('wizard.url.cookies.sourceOff')}
-				</ToggleGroupItem>
-				<ToggleGroupItem value="file" className="border-0 px-2.5 font-bold">
-					{t('wizard.url.cookies.sourceFile')}
-				</ToggleGroupItem>
-				<ToggleGroupItem value="browser" className="border-0 px-2.5 font-bold">
-					{t('wizard.url.cookies.sourceBrowser')}
-				</ToggleGroupItem>
-			</ToggleGroup>
+			<div>
+				<ToggleGroup
+					size="sm"
+					variant="outline"
+					value={[cookiesMode]}
+					onValueChange={value => {
+						if (value[0]) void setCookiesMode(value[0] as CookiesMode)
+					}}
+					spacing={1}
+					className="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-deck-chip border border-border-strong bg-background p-1"
+					aria-labelledby="profiles-settings-cookies-mode"
+				>
+					<ToggleGroupItem value="explore" className="gap-1.5 border-0 px-2.5 font-bold">
+						{t('wizard.url.cookies.sourceExplore')}
+						<Badge size="sm" className="h-auto py-0.5 text-label font-extrabold">
+							{t('wizard.url.cookies.recommended')}
+						</Badge>
+					</ToggleGroupItem>
+					<ToggleGroupItem value="off" className="border-0 px-2.5 font-bold">
+						{t('wizard.url.cookies.sourceOff')}
+					</ToggleGroupItem>
+					<ToggleGroupItem value="file" className="border-0 px-2.5 font-bold">
+						{t('wizard.url.cookies.sourceFile')}
+					</ToggleGroupItem>
+					<ToggleGroupItem value="browser" className="border-0 px-2.5 font-bold">
+						{t('wizard.url.cookies.sourceBrowser')}
+					</ToggleGroupItem>
+				</ToggleGroup>
+			</div>
 			{cookiesMode === 'explore' ? <ExploreModeDescription enabled={exploreEnabled} linked={notWorking.length === 0} /> : null}
 			{cookiesMode === 'explore' ? <NotWorkingSignIns exploreEnabled={exploreEnabled} /> : null}
 			{cookiesMode !== 'off' ? <WarningText text={t('wizard.url.cookies.banWarning')} /> : null}
