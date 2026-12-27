@@ -138,6 +138,13 @@ function title(current: string, seed: string): string {
 	return FIXTURE_TITLE.test(current) ? showcaseTitle(seed) : current
 }
 
+/** The channel of the sample page in Explore, and the playlist made of its films. */
+export const SHOWCASE_CHANNEL = 'Slow Travel Films'
+
+export function showcasePlaylistTitle(current: string): string {
+	return FIXTURE_TITLE.test(current) ? SHOWCASE_CHANNEL : current
+}
+
 function duration(seconds: number | undefined): number | undefined {
 	return seconds !== undefined && seconds > MAX_SAMPLE_DURATION_SECONDS ? 1122 + (seconds % 600) : seconds
 }
@@ -155,7 +162,7 @@ export function showcasePlaylistEntry(entry: PlaylistEntry): PlaylistEntry {
 export function showcaseProbe(probe: ProbeResult): ProbeResult {
 	const seed = probe.webpageUrl
 	const webpageUrl = showcaseUrl(probe.webpageUrl, seed)
-	if (probe.kind === 'playlist') return {...probe, webpageUrl, playlistTitle: title(probe.playlistTitle, seed), entries: probe.entries.map(showcasePlaylistEntry)}
+	if (probe.kind === 'playlist') return {...probe, webpageUrl, playlistTitle: showcasePlaylistTitle(probe.playlistTitle), entries: probe.entries.map(showcasePlaylistEntry)}
 	// The name of the finished file shows the id, so it has to be the one in the link.
 	const videoId = probe.videoId ?? /[?&]v=([\w-]+)/.exec(webpageUrl)?.[1] ?? null
 	return {...probe, webpageUrl, videoId, title: title(probe.title, seed), thumbnail: showcaseArtwork(seed), duration: duration(probe.duration)}

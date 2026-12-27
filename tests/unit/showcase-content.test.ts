@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vite-plus/test'
 import type {QueueItem} from '@shared/types.js'
 import {readKnobs} from '@renderer/dev/browserMockKnobs.js'
 import {normalVideoProbe, playlistProbe} from '@renderer/dev/browserMockScenarios.js'
-import {showcaseArtwork, showcaseProbe, showcaseQueueItem, showcaseTitle, showcaseWatchUrl} from '@renderer/dev/showcaseContent.js'
+import {SHOWCASE_CHANNEL, showcaseArtwork, showcaseProbe, showcaseQueueItem, showcaseTitle, showcaseWatchUrl} from '@renderer/dev/showcaseContent.js'
 import {buildQueueItems} from '@renderer/dev/scenarios/queueScenarios.js'
 
 function queueFixture(): QueueItem {
@@ -30,6 +30,7 @@ describe('showcase content', () => {
 	it('gives every playlist row a title and artwork, including rows that had none', () => {
 		const probe = showcaseProbe(playlistProbe(10))
 		if (probe.kind !== 'playlist') throw new Error('expected a playlist probe')
+		expect(probe.playlistTitle).toBe(SHOWCASE_CHANNEL)
 		for (const entry of probe.entries) {
 			expect(entry.title).toBe(showcaseTitle(entry.id))
 			expect(entry.thumbnail).toMatch(/^data:image\/svg\+xml/)
