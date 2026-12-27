@@ -864,6 +864,12 @@ describe('the Explore default on a system without the OS sandbox (S-F3)', () => 
 		expect(await savedCommon(userData)).not.toHaveProperty('exploreEnabled')
 	})
 
+	it('leaves Explore on for someone who already uses it', async () => {
+		const userData = await newFolder()
+		await new SettingsStore(userData, defaults).update({common: {exploreNoticeSeen: true}})
+		expect((await new SettingsStore(userData, defaults, {exploreOffByDefault: true}).get()).common.exploreEnabled).toBeUndefined()
+	})
+
 	it('keeps Explore on once the user turned it on', async () => {
 		const userData = await newFolder()
 		const store = new SettingsStore(userData, defaults, {exploreOffByDefault: true})

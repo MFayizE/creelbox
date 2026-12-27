@@ -446,10 +446,12 @@ export class SettingsStore {
 	}
 
 	// Explore opens any website, so where the OS sandbox is missing it stays off
-	// until the user turns it on (OD-011). This default is only added on read and
-	// never saved: in the file it would look like the user's own choice.
+	// until the user turns it on (OD-011). Whoever already passed its notice made
+	// that choice in an earlier version, and may be signed in there. This default is
+	// only added on read and never saved: in the file it would look like the user's
+	// own choice.
 	private withExploreDefault(settings: AppSettings): AppSettings {
-		if (!this.exploreOffByDefault || settings.common.exploreEnabled !== undefined) return settings
+		if (!this.exploreOffByDefault || settings.common.exploreEnabled !== undefined || settings.common.exploreNoticeSeen === true) return settings
 		return {...settings, common: {...settings.common, exploreEnabled: false}}
 	}
 
