@@ -8,8 +8,18 @@ import type {QueueTableColumnId} from '@shared/schemas.js'
 
 export type QueueColumnWidths = Record<QueueTableColumnId, number>
 
-// The default visible set (all but Finished) adds up to 100.
-export const DEFAULT_QUEUE_COLUMN_WIDTHS: QueueColumnWidths = {title: 19, status: 17, progressPercent: 10, formatLabel: 13, outputDir: 10, artifacts: 6, fileSize: 7, addedAt: 7, finishedAt: 8, actions: 11}
+// The default visible set (all but Finished) adds up to 100. The title gets the
+// most: it is what tells one row from another. Status holds the longest status
+// words of every language, and Actions a failed row's Retry beside its two icons.
+export const DEFAULT_QUEUE_COLUMN_WIDTHS: QueueColumnWidths = {title: 22, status: 17, progressPercent: 10, formatLabel: 13, outputDir: 8, artifacts: 5, fileSize: 6, addedAt: 7, finishedAt: 7, actions: 12}
+
+// The defaults up to 1.0.2, which cut the title after a word or two. Sorting the
+// table once stored them, so stored ones that nobody changed follow the new.
+const OLD_DEFAULT_WIDTHS: QueueColumnWidths = {title: 19, status: 17, progressPercent: 10, formatLabel: 13, outputDir: 10, artifacts: 6, fileSize: 7, addedAt: 7, finishedAt: 8, actions: 11}
+
+export function withoutOldDefaultWidths(widths: QueueColumnWidths): QueueColumnWidths {
+	return Object.entries(OLD_DEFAULT_WIDTHS).every(([id, width]) => widths[id as QueueTableColumnId] === width) ? DEFAULT_QUEUE_COLUMN_WIDTHS : widths
+}
 
 // Narrow enough to hide most of a label, wide enough to grab again.
 const MIN_COLUMN_PX = 48

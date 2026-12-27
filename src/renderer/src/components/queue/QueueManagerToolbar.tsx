@@ -6,13 +6,12 @@ import {Columns3, MoreHorizontal, RotateCcw, Rows2, Rows3, Trash2, X} from 'luci
 import type {QueueItem} from '@shared/types.js'
 import {Button} from '../ui/button.js'
 import {Label} from '../ui/label.js'
-import {Separator} from '../ui/separator.js'
 import {DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger} from '../ui/dropdown-menu.js'
 import {Switch} from '../ui/switch.js'
 import {COLUMN_LABEL_KEYS} from './queueManagerActions.js'
 import {QUEUE_STATUS_GROUPS, queueGroupCounts, queueSites, type QueueSearchFilters, type QueueStatusGroup} from './queueFiltering.js'
 
-const GROUP_LABEL_KEYS = {all: 'queue.statusGroup.all', active: 'queue.statusGroup.active', paused: 'queue.statusGroup.paused', done: 'queue.statusGroup.done', error: 'queue.statusGroup.error'} as const satisfies Record<QueueStatusGroup, string>
+const GROUP_LABEL_KEYS = {all: 'queue.statusGroup.all', active: 'queue.statusGroup.active', paused: 'queue.statusGroup.paused', done: 'queue.statusGroup.done', error: 'queue.statusGroup.error', cancelled: 'queue.item.statusCancelled'} as const satisfies Record<QueueStatusGroup, string>
 import {QueueFindBar} from './QueueFindBar.js'
 import type {QueueTableColumnId} from './queueTablePreferences.js'
 import type {QueueTableFeatures} from './queueTableFeatures.js'
@@ -67,8 +66,9 @@ export function QueueManagerToolbar({t, queue, filters, columns, onFiltersChange
 				>
 					{/* Every pill shows, with its count, so the shape of the queue is
 					    readable at a glance -- including a zero, which is itself an
-					    answer when you are looking for something that failed. */}
-					{QUEUE_STATUS_GROUPS.map(group => (
+					    answer when you are looking for something that failed. Cancelled is
+					    the exception: it is there once something was cancelled. */}
+					{QUEUE_STATUS_GROUPS.filter(group => group !== 'cancelled' || counts.cancelled > 0 || filters.group === 'cancelled').map(group => (
 						<ToggleGroupItem key={group} value={group} shape="chip" className={cn('rounded-full bg-card px-2.5 text-caption font-bold', group === 'error' && counts.error > 0 && 'border-destructive/45 text-destructive')} data-testid={`queue-filter-${group}`}>
 							{t(GROUP_LABEL_KEYS[group])}
 							<span className="font-mono opacity-75">{counts[group]}</span>
@@ -83,7 +83,6 @@ export function QueueManagerToolbar({t, queue, filters, columns, onFiltersChange
 							{t('queue.autoRemoveCompleted.label')}
 						</Label>
 					</Hint>
-					<Separator orientation="vertical" className="mx-0.5 h-5" />
 					<DropdownMenu>
 						<Hint label={t('queue.table.columns')}>
 							<DropdownMenuTrigger

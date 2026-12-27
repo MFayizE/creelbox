@@ -1,52 +1,22 @@
 import {useMemo, type ReactNode} from 'react'
 import {createColumnHelper, type ColumnDef} from '@tanstack/react-table'
 import type {TFunction} from 'i18next'
-import {AlertTriangle, Captions, ChevronDown, X} from 'lucide-react'
-import {QUEUE_STATUS, STATUS_KEY, type StatusKey} from '@shared/schemas.js'
-import type {HeldProbe, QueueItem, SiteCooldown} from '@shared/types.js'
+import {AlertTriangle, Captions, ChevronDown} from 'lucide-react'
+import type {QueueItem} from '@shared/types.js'
 import {visibleQueueArtifacts} from '@shared/queueArtifacts.js'
 import {compactSize} from '@shared/format.js'
 import {i18next} from '@shared/i18n/index.js'
 import {cn} from '@renderer/lib/utils.js'
 import {QueueRowActions, QueueRowCheckbox, QueueSelectAllCheckbox} from './queueSelectionContext.js'
-import {formatLocalizedError, formatStatus, useAppStore} from '../../store/useAppStore.js'
-import {formatLanguageList} from '@renderer/lib/subtitleLabel.js'
 import {Button} from '../ui/button.js'
 import type {QueueTableFeatures} from './queueTableFeatures.js'
 import {queueItemFilesMissing, queueItemSizeBytes} from './queueFileSize.js'
-import {Hint} from '../shared/Hint.js'
 import {QueueDateCell} from './QueueDateCell.js'
 import {QueueProgressCell} from './QueueProgressCell.js'
 import {QueueRowThumbnail} from './QueueRowThumbnail.js'
 import {QueueMetadataCell} from './QueueMetadataCell.js'
-import {QueueStatusBadge} from './QueueStatusBadge.js'
-import {requestSiteFor} from '@shared/sites/index.js'
-import {cooldownEndLabel, siteLabel, useRunningCooldowns} from '../shared/useRunningCooldowns.js'
-
-// A row main holds for a rate-limit cooldown: the site it waits on and until
-// when, and which hint explains it. A probing row waits only while probe slots
-// hold its probe, on the site a redirect may have led it to. A queued row waits
-// whenever its link's site cools down (QueueSiteCooldown), unless the whole
-// queue is paused and would not start it anyway. Null for any other row.
-interface SiteWait {
-	site: string
-	time: string
-	hint: 'queue.item.waitingHint' | 'queue.item.waitingHintDownload' | 'queue.item.waitingHintSignedIn'
-}
-
-function waitingFor(item: QueueItem, heldProbes: readonly HeldProbe[], cooldowns: readonly SiteCooldown[], schedulerPaused: boolean): SiteWait | null {
-	const waits = (site: string | undefined, hint: SiteWait['hint']): SiteWait | null => {
-		const cooldown = site === undefined ? undefined : cooldowns.find(entry => entry.site === site)
-		return cooldown ? {site: siteLabel(cooldown.site), time: cooldownEndLabel(cooldown, i18next.language), hint} : null
-	}
-	if (item.status === QUEUE_STATUS.probing) return waits(heldProbes.find(probe => probe.owner === item.id)?.site, 'queue.item.waitingHint')
-	if (item.status === QUEUE_STATUS.pending && !schedulerPaused) {
-		const cooldown = waits(requestSiteFor(item.url), 'queue.item.waitingHintDownload')
-		if (cooldown) return cooldown
-		if (item.signedInWait) return {site: siteLabel(item.signedInWait.site), time: cooldownEndLabel({site: item.signedInWait.site, until: new Date(item.signedInWait.until).toISOString(), evidence: 'rateLimited'}, i18next.language), hint: 'queue.item.waitingHintSignedIn'}
-	}
-	return null
-}
+import {QueueRowBadge, QueueRowNotices} from './QueueRowStatus.js'
+import {useSiteWaits} from './useSiteWaits.js'
 
 const columnHelper = createColumnHelper<QueueTableFeatures, QueueItem>()
 
@@ -60,66 +30,9 @@ function sortableHeader(label: string, column: {getIsSorted: () => false | 'asc'
 	)
 }
 
-function rowStatusDetail(item: QueueItem, t: TFunction): string {
-	if (item.status === 'error') {
-		const message = formatLocalizedError(item.error) || t('queue.item.defaultError')
-		// A scheduled auto-retry otherwise reads as a dead failure. Say that
-		// Creelbox is going to act, so the user does not retry it by hand.
-		return item.retryAt ? `${message} — ${t('queue.item.retryingSoon', {attempt: item.retryCount})}` : message
-	}
-	if (item.status === 'running' || item.status === 'paused-active') return item.progressDetail ?? formatStatus(item.lastStatus)
-	const notice = doneNotice(item)
-	if (notice) return notice.label(item, t)
-	return ''
-}
-
-interface DoneNotice {
-	testId: string
-	// Rows are a fixed single line, so a long notice gets a short label and
-	// keeps its full explanation (the part the user can act on) in the tooltip.
-	label: (item: QueueItem, t: TFunction) => string
-}
-
-const heightParam = (item: QueueItem): string | number => item.lastStatus?.params?.height ?? ''
-
-function missingLanguagesLabel(item: QueueItem, t: TFunction): string {
-	const codes = item.lastStatus?.params?.languageCodes
-	return t('queue.item.subtitleLanguagesMissing', {languages: typeof codes === 'string' ? formatLanguageList(codes.split(','), i18next.language, 'disjunction') : ''})
-}
-
-// A finished row still carries a notice when something about the result needs
-// the user's attention; each kind keeps its own test id.
-const DONE_NOTICES: Partial<Record<StatusKey, DoneNotice>> = {
-	subtitlesFailed: {testId: 'queue-subs-warning', label: item => formatStatus(item.lastStatus)},
-	qualityLimited: {testId: 'queue-quality-warning', label: (item, t) => t('queue.item.qualityLimited', {height: heightParam(item)})},
-	qualityLimitedSubtitlesFailed: {testId: 'queue-quality-warning', label: (item, t) => t('queue.item.qualityLimitedSubtitlesFailed', {height: heightParam(item)})},
-	audioKept: {testId: 'queue-audio-warning', label: (_item, t) => t('queue.item.audioKept')},
-	audioKeptSubtitlesFailed: {testId: 'queue-audio-warning', label: (_item, t) => t('queue.item.audioKeptSubtitlesFailed')},
-	subtitleLanguagesMissing: {testId: 'queue-subs-warning', label: missingLanguagesLabel},
-	subtitleLanguagesMissingOthersSaved: {testId: 'queue-subs-warning', label: missingLanguagesLabel}
-}
-
-function doneNotice(item: QueueItem): DoneNotice | undefined {
-	if (item.status !== 'done') return undefined
-	if (item.lastStatus?.params?.alreadyDownloaded === 1) return {testId: 'queue-already-downloaded-warning', label: (_item, t) => t('queue.item.alreadyDownloaded')}
-	return item.lastStatus ? DONE_NOTICES[item.lastStatus.key] : undefined
-}
-
-// A notice about the video itself (kept sound, limited quality) carries the
-// subtitle languages the video lacks; they get the line they have on a row of
-// their own.
-function missingLanguagesBeside(item: QueueItem): string | null {
-	const status = item.lastStatus
-	const codes = status?.params?.languageCodes
-	if (!doneNotice(item) || status?.key === STATUS_KEY.subtitleLanguagesMissing || status?.key === STATUS_KEY.subtitleLanguagesMissingOthersSaved) return null
-	return typeof codes === 'string' ? codes : null
-}
-
 // `onCancelProbing`: a probing row's own Cancel, which aborts its probe and drops the row.
 export function useQueueManagerColumns({expandedIds, onToggleExpanded, onCancelProbing, t}: {expandedIds: ReadonlySet<string>; onToggleExpanded: (itemId: string) => void; onCancelProbing: (itemId: string) => void; t: TFunction}): ColumnDef<QueueTableFeatures, QueueItem>[] {
-	const siteCooldowns = useRunningCooldowns()
-	const heldProbes = useAppStore(state => state.heldProbes)
-	const schedulerPaused = useAppStore(state => state.schedulerPaused)
+	const siteWaitOf = useSiteWaits()
 	return useMemo(
 		() =>
 			columnHelper.columns([
@@ -155,45 +68,10 @@ export function useQueueManagerColumns({expandedIds, onToggleExpanded, onCancelP
 					enableHiding: false,
 					cell: info => {
 						const item = info.row.original
-						const waiting = waitingFor(item, heldProbes, siteCooldowns, schedulerPaused)
-						const detail = waiting ? t('queue.item.waitingForSite', {site: waiting.site, time: waiting.time}) : rowStatusDetail(item, t)
-						const missingCodes = missingLanguagesBeside(item)
 						return (
 							<div className="flex min-w-0 flex-col gap-1">
-								<div className="flex min-w-0 flex-nowrap items-center gap-1">
-									<QueueStatusBadge item={item} />
-									{item.status === 'probing' ? (
-										<Hint label={t('queue.item.cancel')}>
-											<Button
-												type="button"
-												variant="ghost"
-												size="icon-xs"
-												aria-label={t('queue.item.cancel')}
-												onClick={event => {
-													event.stopPropagation()
-													onCancelProbing(item.id)
-												}}
-												data-testid={`queue-cancel-probing-${item.id}`}
-											>
-												<X aria-hidden />
-											</Button>
-										</Hint>
-									) : null}
-								</div>
-								{detail ? (
-									<Hint label={waiting ? t(waiting.hint, {site: waiting.site, time: waiting.time}) : doneNotice(item) ? formatStatus(item.lastStatus) : detail} reveal={!doneNotice(item)}>
-										<span data-testid={waiting ? 'queue-site-waiting' : item.status === 'error' ? 'queue-error-msg' : doneNotice(item)?.testId} className={cn('max-w-48 truncate text-caption', item.status === 'error' ? 'text-destructive' : doneNotice(item) ? 'text-warning' : 'text-subtle-foreground')}>
-											{detail}
-										</span>
-									</Hint>
-								) : null}
-								{missingCodes ? (
-									<Hint label={formatStatus({key: STATUS_KEY.subtitleLanguagesMissing, params: {languageCodes: missingCodes}})}>
-										<span data-testid="queue-subs-warning" className="max-w-48 truncate text-caption text-warning">
-											{missingLanguagesLabel(item, t)}
-										</span>
-									</Hint>
-								) : null}
+								<QueueRowBadge item={item} onCancelProbing={onCancelProbing} />
+								<QueueRowNotices item={item} waiting={siteWaitOf(item)} />
 							</div>
 						)
 					}
@@ -260,6 +138,6 @@ export function useQueueManagerColumns({expandedIds, onToggleExpanded, onCancelP
 					cell: info => <QueueRowActions item={info.row.original} />
 				})
 			]),
-		[expandedIds, heldProbes, onCancelProbing, onToggleExpanded, schedulerPaused, siteCooldowns, t]
+		[expandedIds, onCancelProbing, onToggleExpanded, siteWaitOf, t]
 	)
 }

@@ -95,7 +95,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 
 	if (!item) {
 		return (
-			<Inspector label={t('queue.inspector.label')} heading={t('queue.inspector.emptyTitle')} onClose={onClose} closeLabel={t('common.close')} testId="queue-inspector" className={className}>
+			<Inspector label={t('queue.inspector.label')} heading={t('queue.inspector.label')} onClose={onClose} closeLabel={t('common.close')} testId="queue-inspector" className={className}>
 				<Empty data-testid="queue-inspector-empty">
 					<EmptyHeader>
 						<EmptyTitle>{t('queue.inspector.emptyTitle')}</EmptyTitle>
@@ -126,7 +126,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 					{/* A failed download leads with the answer to it; anything else
 					    leads with where it was saved. */}
 					{item.status === 'error' ? (
-						<Button type="button" variant="glow" size="default" className="flex-1 font-bold" onClick={() => void retryRow(item.id)} data-testid="queue-inspector-retry">
+						<Button type="button" variant="outline" size="default" className="flex-1 bg-card font-semibold" onClick={() => void retryRow(item.id)} data-testid="queue-inspector-retry">
 							<RotateCcw aria-hidden />
 							{t('queue.item.retry')}
 						</Button>
@@ -180,7 +180,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 					<p className="m-0 text-caption font-bold text-destructive uppercase">{t('queue.inspector.errorTitle')}</p>
 					<p className="m-0 text-sm leading-snug text-foreground">{formatLocalizedError(item.error) || t('queue.item.defaultError')}</p>
 					<span className="flex flex-wrap items-center gap-2">
-						<Button type="button" variant="glow" size="sm" onClick={() => void retryRow(item.id)} data-testid="queue-inspector-error-retry">
+						<Button type="button" variant="outline" size="sm" onClick={() => void retryRow(item.id)} data-testid="queue-inspector-error-retry">
 							<RotateCcw aria-hidden />
 							{t('queue.inspector.retryNow')}
 						</Button>

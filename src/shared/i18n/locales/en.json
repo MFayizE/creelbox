@@ -619,7 +619,7 @@
 			"profile": "Profile: {{name}}",
 			"switchProfile": "Change the profile in force: {{name}}"
 		},
-		"summaryBar": "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} errors",
+		"summaryBar": "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} failed",
 		"tabLabel": "Downloads",
 		"tabTip": "Downloads live in the Downloads tab now — open it anytime to track progress.",
 		"table": {

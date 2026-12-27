@@ -6,7 +6,6 @@ import type {QueueItem} from '@shared/types.js'
 import {listKindForUrl} from '@shared/sites/youtubeListKind.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {Button} from '../ui/button.js'
-import {TableCell, TableRow} from '../ui/table.js'
 import {Hint} from '../shared/Hint.js'
 import {LIST_KIND_ICONS} from '../wizard/listKindCopy.js'
 
@@ -19,7 +18,7 @@ const FROM_LIST_KEY = {playlist: 'queue.listOffer.from.playlist', mix: 'queue.li
 
 const GET_LIST_KEY = {playlist: 'queue.listOffer.get.playlist', mix: 'queue.listOffer.get.mix', album: 'queue.listOffer.get.album', uploads: 'queue.listOffer.get.uploads', 'watch-later': 'queue.listOffer.get.watchLater', liked: 'queue.listOffer.get.liked'} as const satisfies Record<ListKind, string>
 
-export function QueueListOfferRow({columnsLength, item}: {columnsLength: number; item: QueueItem}): ReactNode {
+export function QueueListOffer({item}: {item: QueueItem}): ReactNode {
 	const {t} = useTranslation()
 	const takeListOffer = useAppStore(state => state.takeListOffer)
 	const dismissListOffer = useAppStore(state => state.dismissListOffer)
@@ -27,45 +26,41 @@ export function QueueListOfferRow({columnsLength, item}: {columnsLength: number;
 	const kind = listKindForUrl(item.listOffer) ?? 'playlist'
 	const Icon = LIST_KIND_ICONS[kind]
 	return (
-		<TableRow data-testid={`queue-list-offer-row-${item.id}`} className="queue-row-continuation hover:bg-transparent">
-			<TableCell colSpan={columnsLength} className="min-w-0 overflow-hidden whitespace-normal px-3 pt-0 pb-2">
-				<div className="ms-13 flex min-w-0 items-center gap-1.5">
-					<span className="flex min-w-0 items-center gap-1 text-caption text-subtle-foreground">
-						<Icon aria-hidden className="size-3.5 shrink-0" />
-						<span className="truncate">{t(FROM_LIST_KEY[kind])}</span>
-					</span>
-					<Hint label={t('queue.listOffer.hint')}>
-						<Button
-							type="button"
-							variant="link"
-							size="xs"
-							className="h-5 px-0 text-caption"
-							onClick={event => {
-								event.stopPropagation()
-								void takeListOffer(item.id)
-							}}
-							data-testid={`queue-list-offer-${item.id}`}
-						>
-							{t(GET_LIST_KEY[kind])}
-						</Button>
-					</Hint>
-					<Hint label={t('queue.listOffer.dismiss')}>
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon-xs"
-							aria-label={t('queue.listOffer.dismiss')}
-							onClick={event => {
-								event.stopPropagation()
-								void dismissListOffer(item.id)
-							}}
-							data-testid={`queue-list-offer-dismiss-${item.id}`}
-						>
-							<X aria-hidden />
-						</Button>
-					</Hint>
-				</div>
-			</TableCell>
-		</TableRow>
+		<div className="flex min-w-0 items-center gap-1.5">
+			<span className="flex min-w-0 items-center gap-1 text-caption text-subtle-foreground">
+				<Icon aria-hidden className="size-3.5 shrink-0" />
+				<span className="truncate">{t(FROM_LIST_KEY[kind])}</span>
+			</span>
+			<Hint label={t('queue.listOffer.hint')}>
+				<Button
+					type="button"
+					variant="link"
+					size="xs"
+					className="h-5 px-0 text-caption"
+					onClick={event => {
+						event.stopPropagation()
+						void takeListOffer(item.id)
+					}}
+					data-testid={`queue-list-offer-${item.id}`}
+				>
+					{t(GET_LIST_KEY[kind])}
+				</Button>
+			</Hint>
+			<Hint label={t('queue.listOffer.dismiss')}>
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon-xs"
+					aria-label={t('queue.listOffer.dismiss')}
+					onClick={event => {
+						event.stopPropagation()
+						void dismissListOffer(item.id)
+					}}
+					data-testid={`queue-list-offer-dismiss-${item.id}`}
+				>
+					<X aria-hidden />
+				</Button>
+			</Hint>
+		</div>
 	)
 }
