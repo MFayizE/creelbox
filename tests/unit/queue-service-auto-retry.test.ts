@@ -61,7 +61,7 @@ describe('QueueService — automatic retry', () => {
 		await flush()
 		const removed = await qs.remove('a')
 		await vi.advanceTimersByTimeAsync(1_000)
-		expect(qs.undoRemove((removed.ok && removed.data.undoId) || '')).toEqual({ok: true, data: {restored: 1}})
+		expect(qs.undoRemove(removed.ok ? (removed.data.undoId ?? '') : '')).toEqual({ok: true, data: {restored: 1}})
 
 		await vi.advanceTimersByTimeAsync(AUTO_RETRY_BACKOFF_MS[0])
 		expect(ds.start).toHaveBeenCalledTimes(2)
