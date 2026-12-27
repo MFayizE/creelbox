@@ -18,7 +18,8 @@ export function KeyValue({label, value, placeholder, testId, className}: KeyValu
 	const missing = value === undefined || value === null || value === ''
 	return (
 		<div className={cn('console-kv', className)} data-testid={testId}>
-			<dt className="min-w-0 text-subtle-foreground">{label}</dt>
+			{/* Never narrower than its longest word, or the word would run into the value. */}
+			<dt className="text-subtle-foreground">{label}</dt>
 			<dd className={cn('m-0 min-w-0 text-end font-semibold break-words', missing && 'font-normal text-subtle-foreground')}>{missing ? placeholder : value}</dd>
 		</div>
 	)

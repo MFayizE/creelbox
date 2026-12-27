@@ -23,9 +23,9 @@ const columnHelper = createColumnHelper<QueueTableFeatures, QueueItem>()
 function sortableHeader(label: string, column: {getIsSorted: () => false | 'asc' | 'desc'; toggleSorting: (desc?: boolean) => void}, t: TFunction): ReactNode {
 	const sorted = column.getIsSorted()
 	return (
-		<button type="button" aria-label={t('queue.table.sortBy', {label})} className="inline-flex items-center gap-1 rounded-md text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => column.toggleSorting(sorted === 'asc')}>
-			{label}
-			<ChevronDown size={11} className={cn('transition-transform', sorted ? 'text-selected' : 'opacity-70', sorted === 'asc' && 'rotate-180')} aria-hidden />
+		<button type="button" aria-label={t('queue.table.sortBy', {label})} className="inline-flex max-w-full items-center gap-1 rounded-md text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => column.toggleSorting(sorted === 'asc')}>
+			<span className="min-w-0 truncate">{label}</span>
+			<ChevronDown size={11} className={cn('shrink-0 transition-transform', sorted ? 'text-selected' : 'opacity-70', sorted === 'asc' && 'rotate-180')} aria-hidden />
 		</button>
 	)
 }

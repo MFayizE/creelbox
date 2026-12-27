@@ -10,6 +10,11 @@ const VIEWPORTS = [
 ] as const
 
 async function checkNoHorizontalOverflow(page: Page): Promise<{scrollWidth: number; clientWidth: number; stageWidth: number; stageScrollWidth: number}> {
+	// A step slides in after load; until it stands, its offset counts as overflow. Spinners never end, so they are left out.
+	await page.evaluate(async () => {
+		const ending = document.getAnimations().filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+		await Promise.all(ending.map(animation => animation.finished.catch(() => undefined)))
+	})
 	return page.evaluate(() => {
 		const root = document.documentElement
 		const stage = document.querySelector<HTMLElement>('[data-testid="wizard-scrollport"]')
@@ -80,4 +85,22 @@ test('[rtl+zoom] wizard stepper and cards keep zero overflow in he locale at uiZ
 	const overflow = await checkNoHorizontalOverflow(page)
 	expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth + 1)
 	expect(overflow.stageScrollWidth).toBeLessThanOrEqual(overflow.stageWidth + 1)
+})
+
+test('[summary] a long value leaves room beside its label', async ({page}) => {
+	await page.setViewportSize({width: 1160, height: 840})
+	await page.goto('/?scenario=single-review-subtitles')
+	for (const code of ['en', 'es', 'ja', 'en-orig']) await page.locator(`[data-testid="options-subtitles-card"] [id$="-${code}-label"]`).click()
+	const row = page.getByTestId('wizard-summary-subtitles')
+	await expect(row).toContainText('Japanese')
+
+	const space = await row.evaluate(element => {
+		const textBox = (selector: string): DOMRect => {
+			const range = document.createRange()
+			range.selectNodeContents(element.querySelector(selector)!)
+			return range.getBoundingClientRect()
+		}
+		return textBox('dd').left - textBox('dt').right
+	})
+	expect(space).toBeGreaterThanOrEqual(8)
 })
