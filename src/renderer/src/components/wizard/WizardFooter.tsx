@@ -19,11 +19,12 @@ export function WizardFooter({children, info, extraAbove, stepHint}: WizardFoote
 			) : null}
 			<Separator className="wizard-footer-divider my-0 w-full" />
 			<div className="mx-auto box-content flex max-w-(--wizard-column) flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 py-3">
-				<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+				{/* Sized by its text, so facts that do not fit beside the buttons take a line of their own. */}
+				<div className="flex min-w-0 grow flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
 					{stepHint ? <span className="shrink-0 text-xs font-medium text-subtle-foreground tabular-nums">{stepHint}</span> : null}
 					{info}
 				</div>
-				<div className="flex flex-wrap items-center justify-end gap-2">{children}</div>
+				<div className="ms-auto flex flex-wrap items-center justify-end gap-2">{children}</div>
 			</div>
 		</div>
 	)

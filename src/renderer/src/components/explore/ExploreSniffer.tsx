@@ -1,8 +1,9 @@
-import {useEffect, type ReactNode} from 'react'
+import type {ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {Check, Download, X} from 'lucide-react'
 import type {ExploreSniff, ExploreSniffItem} from '../../store/types.js'
 import {cn} from '@renderer/lib/utils.js'
+import {useEscapeKey} from '../shared/useEscapeKey.js'
 import {Button} from '../ui/button.js'
 import {Sheet, SheetContent} from '../ui/sheet.js'
 import {Spinner} from '../ui/spinner.js'
@@ -29,14 +30,8 @@ export function ExploreSniffer({
 	const {t} = useTranslation()
 	const chosen = sniff.items.filter(item => sniff.selected.includes(item.id))
 
-	useEffect(() => {
-		if (overlay) return undefined
-		const onKey = (event: KeyboardEvent): void => {
-			if (event.key === 'Escape') onClose()
-		}
-		window.addEventListener('keydown', onKey)
-		return () => window.removeEventListener('keydown', onKey)
-	}, [onClose, overlay])
+	// Over the page it is a sheet, which closes itself.
+	useEscapeKey(!overlay, onClose)
 
 	const panel = (
 		<aside className={cn('flex h-full w-88 max-w-full shrink-0 flex-col border-s border-border bg-card', overlay ? 'w-full' : 'static shadow-none')} aria-label={t('explore.sniffer.title')} data-testid="explore-sniffer">

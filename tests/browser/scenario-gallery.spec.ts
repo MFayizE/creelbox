@@ -212,7 +212,7 @@ test('playlist scope empty reload scenario stays on playlist with inline error',
 	await page.getByTestId('playlist-scope-apply').click()
 
 	await expect(page.getByTestId('playlist-scope-apply')).toHaveText('Reloading...')
-	await expect(page.getByTestId('playlist-scope-error')).toContainText('No videos matched that playlist scope')
+	await expect(page.getByTestId('playlist-scope-error')).toContainText('No videos in that scope')
 	await expect(page.getByTestId('step-playlist-items')).toBeVisible()
 })
 
