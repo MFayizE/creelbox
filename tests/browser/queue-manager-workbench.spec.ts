@@ -301,3 +301,24 @@ for (const locale of ['en', 'de', 'ru'] as const) {
 		if (locale === 'en') expect(headings.filter(heading => heading.cut)).toEqual([])
 	})
 }
+
+test('the size of a download is shown whole at the default widths', async ({page}) => {
+	await page.setViewportSize({width: 1024, height: 860})
+	await openQueueScenario(page, 'queue-artifacts')
+	const size = page.locator('[data-testid^="queue-manager-row-"]').getByText('137 MiB', {exact: true})
+	await expect(size).toBeVisible()
+	// Room for the longest size too, "1,023 MiB".
+	const room = await size.evaluate(element => ({text: element.scrollWidth, box: element.clientWidth}))
+	expect(room.text).toBeLessThanOrEqual(room.box)
+	expect(room.box).toBeGreaterThanOrEqual(56)
+})
+
+test('a long word for Retry stays inside the cell of a failed download', async ({page}) => {
+	await page.setViewportSize({width: 1024, height: 860})
+	await page.goto('/?scenario=queue-errors&locale=de')
+	await page.getByTestId('home-tab-queue').click()
+	const retry = page.locator('[data-testid^="queue-row-retry-"]').first()
+	await expect(retry).toHaveAccessibleName('Erneut versuchen')
+	const past = await retry.evaluate(element => element.closest('td')!.getBoundingClientRect().left - element.getBoundingClientRect().left)
+	expect(past).toBeLessThanOrEqual(0)
+})

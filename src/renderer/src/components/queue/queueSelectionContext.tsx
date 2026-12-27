@@ -68,10 +68,13 @@ export const QueueRowActions = memo(function QueueRowActions({item}: {item: Queu
 	return (
 		<div className="flex items-center justify-end gap-0.5" data-testid={`queue-row-actions-${item.id}`}>
 			{item.status === QUEUE_STATUS.error ? (
-				<Button type="button" variant="outline" size="xs" className="h-6 gap-1 border-destructive/45 bg-destructive/12 px-1.5 text-caption text-destructive" onClick={stop('retry')} data-testid={`queue-row-retry-${item.id}`}>
-					<RotateCcw aria-hidden />
-					{t('queue.item.retry')}
-				</Button>
+				// The word is long in some languages: it gives way before the button leaves its cell, and the hint has it whole.
+				<Hint label={t('queue.item.retry')}>
+					<Button type="button" variant="outline" size="xs" className="h-6 min-w-0 shrink gap-1 border-destructive/45 bg-destructive/12 px-1.5 text-caption text-destructive" onClick={stop('retry')} data-testid={`queue-row-retry-${item.id}`}>
+						<RotateCcw aria-hidden />
+						<span className="min-w-0 truncate">{t('queue.item.retry')}</span>
+					</Button>
+				</Hint>
 			) : item.status === QUEUE_STATUS.done ? (
 				<RowAction label={t('queue.item.openDestinationFolder')} testId={`queue-row-folder-${item.id}`} onClick={stop('open-destination-folder')}>
 					<FolderOpen aria-hidden />

@@ -129,3 +129,12 @@ test.describe('Settings, Profiles Studio & URL Stream Deck responsive parity', (
 		}
 	})
 })
+
+test('[deck] the site name fits on the picture of the pasted link', async ({page}) => {
+	await page.goto('/?scenario=profiles-home-clipboard-single')
+	const site = page.getByTestId('deck-peek-site')
+	await expect(site).toHaveText('youtube.com')
+	const fit = await site.evaluate(element => ({past: element.getBoundingClientRect().right - element.parentElement!.getBoundingClientRect().right, cut: element.scrollWidth > element.clientWidth}))
+	expect(fit.past).toBeLessThanOrEqual(0)
+	expect(fit.cut).toBe(false)
+})
