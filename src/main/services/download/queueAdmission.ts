@@ -15,6 +15,7 @@ import {isCollectionUrl} from '@shared/urlIntent.js'
 import {admitAgainstLive} from '@shared/queueActions.js'
 import {fail, ok, type Result} from '@shared/result.js'
 import {createAppError} from '@main/utils/errorFactory.js'
+import {safeUrlForLog} from '../diagnosticRedaction.js'
 
 const logger = log.scope('queue')
 
@@ -37,7 +38,7 @@ export function findInadmissibleQueueItem(items: readonly QueueItem[]): QueueAdm
 	const item = items.find(candidate => candidate.job.kind !== 'unresolved' && isCollectionUrl(candidate.url))
 	if (!item) return null
 	const message = `queue item ${item.id} URL addresses a collection, not a single video: ${item.url}`
-	logger.error('Queue add rejected', {itemId: item.id, url: item.url, batchSize: items.length, reason: message})
+	logger.error('Queue add rejected', {itemId: item.id, url: safeUrlForLog(item.url), batchSize: items.length, reason: 'the link is a collection, not a single video'})
 	return {item, message}
 }
 
@@ -46,7 +47,7 @@ export function findInadmissibleQueueItem(items: readonly QueueItem[]): QueueAdm
 export function admitAgainstLiveQueue(items: readonly QueueItem[], existing: readonly QueueItem[]): Result<{admitted: QueueItem[]; skippedAlreadyQueued: number}> {
 	const admission = admitAgainstLive(items, existing)
 	if (!admission.ok) {
-		logger.info('Queue add rejected as duplicate', {itemId: admission.duplicate.id, url: admission.duplicate.url})
+		logger.info('Queue add rejected as duplicate', {itemId: admission.duplicate.id, url: safeUrlForLog(admission.duplicate.url)})
 		return fail(createAppError('conflict', `queue item URL is already active: ${admission.duplicate.url}`))
 	}
 	if (admission.skippedAlreadyQueued > 0) logger.info('Queue add skipped rows already live', {skipped: admission.skippedAlreadyQueued, admitted: admission.admitted.length})
