@@ -3,6 +3,7 @@ import {useShallow} from 'zustand/react/shallow'
 import {useTranslation} from 'react-i18next'
 import {Search, X} from 'lucide-react'
 import {DEFAULTS} from '@shared/constants.js'
+import {readProxyAddress} from '@shared/proxyAddress.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {subscribeSettingsSaved} from '../../store/settingsSavePulse.js'
 import type {AdvancedSettingsTarget} from '../../store/types.js'
@@ -10,7 +11,7 @@ import {Button} from '../ui/button.js'
 import {Input} from '../ui/input.js'
 import {SettingsGroup, SettingsRow} from '../settings/SettingsGroup.js'
 import {SETTINGS_NAV_GROUPS, SETTINGS_SECTIONS, settingsSectionPill, type SettingsSection} from '../settings/settingsSectionsMeta.js'
-import {Field, FieldContent, FieldDescription, FieldLabel} from '../ui/field.js'
+import {Field, FieldContent, FieldDescription, FieldError, FieldLabel} from '../ui/field.js'
 import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from '../ui/input-group.js'
 import {SettingSwitch} from '../shared/SettingSwitch.js'
 import {useFieldDraft} from '../shared/useFieldDraft.js'
@@ -375,10 +376,18 @@ function PlaylistProbeLimitRow(): ReactNode {
 	)
 }
 
+function isUsableProxy(value: string): boolean {
+	const address = value.trim()
+	return !address || readProxyAddress(address) !== null
+}
+
 function ProxyUrlField(): ReactNode {
 	const {t} = useTranslation()
 	const {settings, setProxyUrl} = useAppStore(useShallow(state => ({settings: state.settings, setProxyUrl: state.setProxyUrl})))
-	const field = useFieldDraft({stored: settings?.common?.proxyUrl ?? '', save: next => void setProxyUrl(next.trim())})
+	const stored = settings?.common?.proxyUrl ?? ''
+	const field = useFieldDraft({stored, save: next => void setProxyUrl(next.trim()), accepts: isUsableProxy})
+	const unusable = field.rejected || (field.value === stored && !isUsableProxy(stored))
+	const errorId = 'profiles-settings-proxy-url-error'
 
 	function clear(): void {
 		field.discard()
@@ -396,6 +405,8 @@ function ProxyUrlField(): ReactNode {
 					id="profiles-settings-proxy-url"
 					type="url"
 					value={field.value}
+					aria-invalid={unusable ? true : undefined}
+					aria-describedby={unusable ? errorId : undefined}
 					onChange={event => field.change(event.target.value)}
 					onBlur={field.commit}
 					onKeyDown={field.onKeyDown}
@@ -412,6 +423,11 @@ function ProxyUrlField(): ReactNode {
 					</InputGroupButton>
 				</InputGroupAddon>
 			</InputGroup>
+			{unusable ? (
+				<FieldError id={errorId} data-testid={errorId}>
+					{t('wizard.url.proxy.invalid')}
+				</FieldError>
+			) : null}
 		</Field>
 	)
 }
