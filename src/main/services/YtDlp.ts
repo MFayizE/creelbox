@@ -12,7 +12,7 @@ import {COOKIES_FILE_NOT_FOUND_MESSAGE, COOKIES_FILE_UNREADABLE_MESSAGE, withPri
 import {nonEmpty} from '@shared/format.js'
 import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
 import {unknownToMessage} from '@main/utils/errorFactory.js'
-import {parseProxySetting, proxyForLog, proxyRouteKey} from '@main/utils/proxyUrl.js'
+import {ffmpegUsesProxy, parseProxySetting, proxyForLog, proxyRouteKey, withProxyEnv} from '@main/utils/proxyUrl.js'
 import {requestSiteFor, siteForUrl} from '@shared/sites/index.js'
 import {exploreCookieScopeFor, type ExploreCookieScope} from '@shared/sites/exploreCookieScope.js'
 import type {StatusKey, DependencySource} from '@shared/types.js'
@@ -308,7 +308,6 @@ async function spawnCollect(opts: InvokeOptions, strategy: RetryStrategy, cookie
 	// The strategy's keys merge into the plan's block for the same extractor.
 	const planArgs = withExtractorArgs(opts.args, strategyExtractorArgs)
 
-	const proxyArgs: string[] = []
 	// Bandwidth cap (anti-bot lever): only applied to media downloads via the
 	// caller — never on probes (we want format JSON instantly) or subtitle
 	// sidecar pulls (tiny text, throttling adds zero anti-bot value).
@@ -320,7 +319,7 @@ async function spawnCollect(opts: InvokeOptions, strategy: RetryStrategy, cookie
 	// Force UTF-8 on yt-dlp output so non-ASCII titles stay intact for ProgressParser.
 	const encodingArgs = ['--encoding', 'utf-8']
 	const e2eArgs = opts.e2eMode?.ytDlpArgs({isProbe: opts.isProbe === true}) ?? []
-	const args = [...e2eArgs, ...encodingArgs, ...ffmpegLocationArgs, ...cookiesArgs, ...proxyArgs, ...limitRateArgs, ...jsRuntimeArgs, ...planArgs]
+	const args = [...e2eArgs, ...encodingArgs, ...ffmpegLocationArgs, ...cookiesArgs, ...limitRateArgs, ...jsRuntimeArgs, ...planArgs]
 	checkOneBlockPerExtractor(args, opts.e2eMode)
 	// After the mint: a cooldown that started meanwhile holds this spawn.
 	const held = opts.beforeSpawn?.()
@@ -344,11 +343,11 @@ async function spawnCollect(opts: InvokeOptions, strategy: RetryStrategy, cookie
 		const heldAfterFolder = opts.beforeSpawn?.()
 		if (heldAfterFolder) return heldAfterFolder
 	}
-	const runtime = opts.jsRuntime
-	const proxyUrl = opts.proxyUrl
-	const transformEnv = runtime || proxyUrl ? (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => ({...(runtime ? applyJsRuntimeEnv(env, runtime) : env), ...(proxyUrl ? {HTTP_PROXY: proxyUrl, HTTPS_PROXY: proxyUrl, ALL_PROXY: proxyUrl} : {})}) : undefined
+	const {jsRuntime: runtime, proxyUrl} = opts
+	if (proxyUrl && !opts.isProbe && !ffmpegUsesProxy(proxyUrl)) ytDlpLog.warn('FFmpeg cannot use this proxy: a part of a video, or a stream FFmpeg fetches itself, goes out without it. An http:// proxy covers both.', {proxy: opts.proxyForLog ?? null})
+	const transformEnv = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => withProxyEnv(runtime ? applyJsRuntimeEnv(env, runtime) : env, proxyUrl)
 	return new Promise<YtDlpResult>(resolve => {
-		const proc = spawnYtDlp(opts.ytDlpPath, args, opts.ffmpegPath, {e2eMode: opts.e2eMode, ...(transformEnv ? {transformEnv} : {}), ...(opts.cwd === undefined ? {} : {cwd: opts.cwd})})
+		const proc = spawnYtDlp(opts.ytDlpPath, args, opts.ffmpegPath, {e2eMode: opts.e2eMode, transformEnv, ...(opts.cwd === undefined ? {} : {cwd: opts.cwd})})
 		const streams = {stdout: '', stderr: ''}
 		let settled = false
 
