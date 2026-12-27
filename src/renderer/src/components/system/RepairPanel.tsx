@@ -9,6 +9,7 @@ import {Button} from '../ui/button.js'
 import {Card} from '../ui/card.js'
 import {Collapsible, CollapsibleContent, CollapsibleTrigger} from '../ui/collapsible.js'
 import {Hint} from '../shared/Hint.js'
+import {LeaveForSettingsButton} from './LeaveForSettingsButton.js'
 import {repairGroups, sharedCause, type RepairCause, type RepairGroup} from './repairGroups.js'
 import {SETUP_GROUP_NAMES, type SetupToolGroup} from '../../store/warmupDownloads.js'
 import {pickExecutable} from '@renderer/lib/hostActions.js'
@@ -199,6 +200,8 @@ export function RepairPanel({diagnostics, blocking}: Props): ReactNode {
 						<X /> {t('repair.actions.cancel')}
 					</Button>
 				)}
+				{/* A proxy or a language is set there, and the tools may need the first to arrive at all. */}
+				{!warmupRunning && <LeaveForSettingsButton />}
 			</div>
 			{/* A package manager can take minutes and reports nothing until it is done. */}
 			{packageInstall && (

@@ -53,3 +53,25 @@ test("the boot splash puts the name where the app's splash does", async ({page})
 
 	expect((await tops(page)).brand).toBe(boot)
 })
+
+// The start screen covers the whole window. It used to cover the title bar's
+// buttons too, so a long or failed setup could not be minimised or closed.
+for (const scenario of ['setup-new-engine-minutes', 'repair-offline']) {
+	test(`[${scenario}] the window buttons stay in reach`, async ({page}) => {
+		await page.setViewportSize({width: 720, height: 760})
+		await page.goto(`/?scenario=${scenario}&theme=dark`)
+		await expect(page.getByTestId('splash-overlay')).toBeVisible({timeout: 15_000})
+		for (const button of ['wc-minimize', 'wc-maximize', 'wc-close']) {
+			await page.getByTestId(button).click({trial: true, timeout: 5_000})
+		}
+	})
+}
+
+test('the repair text starts below the title bar', async ({page}) => {
+	await page.setViewportSize({width: 720, height: 420})
+	await page.goto('/?scenario=repair-mixed&theme=dark')
+	const name = page.locator('.splash-anchor .splash-brand')
+	await expect(name).toBeVisible({timeout: 15_000})
+	const bar = await page.getByTestId('title-bar').boundingBox()
+	expect((await name.boundingBox())?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0))
+})
