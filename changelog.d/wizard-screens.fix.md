@@ -1,0 +1,1 @@
+The download wizard no longer overlaps or cuts its buttons in a small window, says it is reading the link until it has been read, and can be cancelled from the first moment. The questions about a video in a playlist show what each answer does without covering the others, and you can edit a profile from the status bar or **Add URL** without losing what you had open.

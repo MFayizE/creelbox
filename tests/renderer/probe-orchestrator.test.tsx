@@ -861,7 +861,7 @@ describe('submitUrl — playlist probe', () => {
 				transition: 'playlistScopeReloadFailure',
 				fromStep: 'playlistItems',
 				toStep: 'playlistItems',
-				snapshot: expect.objectContaining({requestedScope, restoredScope: {items: {kind: 'app-limit'}}, previousItemsCount: 2, playlistItemsCount: 2, selectedPlaylistItemsCount: 2, errorKind: 'other', message: 'No videos matched that playlist scope. Your previous list is still shown.'})
+				snapshot: expect.objectContaining({requestedScope, restoredScope: {items: {kind: 'app-limit'}}, previousItemsCount: 2, playlistItemsCount: 2, selectedPlaylistItemsCount: 2, errorKind: 'other', playlistScopeError: {kind: 'no-match'}})
 			})
 		)
 	})
@@ -879,13 +879,13 @@ describe('submitUrl — playlist probe', () => {
 		expect(useAppStore.getState().playlistScope).toEqual({items: {kind: 'app-limit'}})
 		expect(useAppStore.getState().playlistLikelyCapped).toBe(true)
 		expect(useAppStore.getState().playlistScopeReloading).toBe(false)
-		expect(useAppStore.getState().playlistScopeError).toBe('Could not reload that playlist scope: IPC bridge crashed. Your previous list is still shown.')
+		expect(useAppStore.getState().playlistScopeError).toEqual({kind: 'failed', message: 'IPC bridge crashed'})
 		expect(api.diagnostics.logWizardStep).toHaveBeenCalledWith(
 			expect.objectContaining({
 				transition: 'playlistScopeReloadFailure',
 				fromStep: 'playlistItems',
 				toStep: 'playlistItems',
-				snapshot: expect.objectContaining({requestedScope, restoredScope: {items: {kind: 'app-limit'}}, previousItemsCount: 2, playlistItemsCount: 2, selectedPlaylistItemsCount: 2, errorKind: 'exception', message: 'Could not reload that playlist scope: IPC bridge crashed. Your previous list is still shown.'})
+				snapshot: expect.objectContaining({requestedScope, restoredScope: {items: {kind: 'app-limit'}}, previousItemsCount: 2, playlistItemsCount: 2, selectedPlaylistItemsCount: 2, errorKind: 'exception', playlistScopeError: {kind: 'failed', message: 'IPC bridge crashed'}})
 			})
 		)
 	})

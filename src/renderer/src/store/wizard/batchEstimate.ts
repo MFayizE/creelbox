@@ -13,8 +13,7 @@ function durationSecondsFor(entry: PlaylistEntry): number {
 	return entry.duration !== undefined && Number.isFinite(entry.duration) && entry.duration > 0 ? entry.duration : DEFAULT_ESTIMATED_DURATION_SECONDS
 }
 
-function estimateBytesForSelection(entry: PlaylistEntry, selection: PlaylistSelection | null): number {
-	if (!selection) return 0
+function estimateBytesForSelection(entry: PlaylistEntry, selection: PlaylistSelection): number {
 	const seconds = durationSecondsFor(entry)
 	if (selection.kind === 'subtitles') return SUBTITLE_BYTES_PER_ITEM
 	if (selection.kind === 'audio') {
@@ -42,7 +41,8 @@ function estimateBytesForProfile(entry: PlaylistEntry, profile: DownloadProfile)
 
 /**
  * Computes an approximate total download size in bytes for the currently selected
- * playlist or bulk items. Returns `null` when zero items are selected.
+ * playlist or bulk items. Returns `null` when zero items are selected, and until
+ * what to download has been chosen: no choice is not a download of zero bytes.
  */
 export function estimateBatchSizeBytes(state: Pick<WizardReviewState, 'playlistItems' | 'selectedPlaylistItemIds' | 'removedPlaylistItemIds' | 'playlistSelection' | 'multiProfileMode' | 'playlistProfileAssignments' | 'settings' | 'reviewPinnedProfile'>): number | null {
 	const selectedIds = new Set(state.selectedPlaylistItemIds)
@@ -57,5 +57,7 @@ export function estimateBatchSizeBytes(state: Pick<WizardReviewState, 'playlistI
 		return selectedEntries.reduce((sum, entry) => sum + estimateBytesForProfile(entry, resolveAssignedProfile(entry.id, state.playlistProfileAssignments, profiles, baseline)), 0)
 	}
 
-	return selectedEntries.reduce((sum, entry) => sum + estimateBytesForSelection(entry, state.playlistSelection), 0)
+	const {playlistSelection} = state
+	if (playlistSelection === null) return null
+	return selectedEntries.reduce((sum, entry) => sum + estimateBytesForSelection(entry, playlistSelection), 0)
 }

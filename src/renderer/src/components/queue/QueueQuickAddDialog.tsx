@@ -11,7 +11,8 @@ import {Popover, PopoverTrigger} from '../ui/popover.js'
 import {ProfilePickerMenu} from '../wizard/ProfilePicker.js'
 import {buildDownloadProfileActionModel} from '../wizard/downloadProfileActions.js'
 import {useProfileDisplayName} from '@renderer/lib/profileName.js'
-import {replaceHash} from '@renderer/lib/navigation.js'
+import {ProfileEditorDialog} from '../wizard/ProfileEditorDialog.js'
+import {useProfileEditor} from '../wizard/useProfileEditor.js'
 
 /**
  * Putting one address in the queue without leaving the queue.
@@ -39,7 +40,9 @@ export function QueueQuickAddDialog({open, onOpenChange}: {open: boolean; onOpen
 	const quickDownload = useAppStore(state => state.quickDownload)
 	const setActiveDownloadProfile = useAppStore(state => state.setActiveDownloadProfile)
 	const profilesPrefs = useAppStore(state => state.settings?.profiles)
+	const removeDownloadProfile = useAppStore(state => state.removeDownloadProfile)
 	const profiles = buildDownloadProfileActionModel(profilesPrefs)
+	const editor = useProfileEditor({profilesPrefs, removeDownloadProfile})
 	const profileName = useProfileDisplayName()(profiles.activeProfile)
 
 	// Only that it is a web address: what it points at is the probe's business,
@@ -92,17 +95,7 @@ export function QueueQuickAddDialog({open, onOpenChange}: {open: boolean; onOpen
 									</Button>
 								}
 							/>
-							<ProfilePickerMenu
-								layout="list"
-								options={profiles.options}
-								editProfile={profiles.activeProfile}
-								onClose={() => setMenuOpen(false)}
-								onPickProfile={ref => void setActiveDownloadProfile(ref)}
-								onEditProfile={() => replaceHash('profiles')}
-								onNewProfile={() => replaceHash('profiles')}
-								onManageProfiles={() => replaceHash('profiles')}
-								testIdPrefix="quick-add"
-							/>
+							<ProfilePickerMenu layout="list" options={profiles.options} editProfile={profiles.activeProfile} onClose={() => setMenuOpen(false)} onPickProfile={ref => void setActiveDownloadProfile(ref)} onEditProfile={editor.openEditor} onNewProfile={() => editor.openEditor(null)} testIdPrefix="quick-add" />
 						</Popover>
 					</div>
 				</div>
@@ -116,6 +109,7 @@ export function QueueQuickAddDialog({open, onOpenChange}: {open: boolean; onOpen
 						{t('queue.quickAdd.confirm')}
 					</Button>
 				</DialogFooter>
+				<ProfileEditorDialog editor={editor} />
 			</DialogContent>
 		</Dialog>
 	)

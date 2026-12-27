@@ -524,6 +524,21 @@ describe('Explore compact layout', () => {
 		await waitFor(() => expect(screen.getByTestId('console-rail')).toBeInTheDocument())
 	})
 
+	it('leaves Escape to a menu that is open over cinema focus', async () => {
+		renderExplore()
+		fireEvent.click(screen.getByTestId('explore-focus'))
+		await waitFor(() => expect(useAppStore.getState().exploreFocusMode).toBe(true))
+		const menu = document.body.appendChild(document.createElement('div'))
+		menu.setAttribute('role', 'menu')
+
+		fireEvent.keyDown(document.body, {key: 'Escape'})
+		expect(useAppStore.getState().exploreFocusMode).toBe(true)
+
+		menu.remove()
+		fireEvent.keyDown(document.body, {key: 'Escape'})
+		expect(useAppStore.getState().exploreFocusMode).toBe(false)
+	})
+
 	// Leaving Explore puts the chrome back: focus is a place, not a setting.
 	it('drops cinema focus when Explore is left', () => {
 		renderExplore()
@@ -1289,6 +1304,20 @@ describe('Explore page sniffer', () => {
 		await waitFor(() => expect(probedUrls()).toContain('https://www.youtube.com/watch?v=a1'))
 		expect(probedUrls()).not.toContain('https://www.youtube.com/watch?v=a2')
 		expect(screen.queryByTestId('explore-sniffer')).toBeNull()
+	})
+
+	it('closes on Escape, but not while an address is being typed', async () => {
+		armSniff()
+		renderExplore()
+		emitState({url: WATCH_URL})
+		fireEvent.click(await screen.findByTestId('explore-sniff-pill'))
+		await waitFor(() => expect(screen.getByTestId('explore-sniffer')).toBeInTheDocument())
+
+		fireEvent.keyDown(screen.getByTestId('explore-address'), {key: 'Escape'})
+		expect(screen.getByTestId('explore-sniffer')).toBeInTheDocument()
+
+		fireEvent.keyDown(document.body, {key: 'Escape'})
+		await waitFor(() => expect(screen.queryByTestId('explore-sniffer')).toBeNull())
 	})
 
 	// The list belongs to the page it was read from.

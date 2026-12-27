@@ -1,4 +1,4 @@
-import {useEffect, useState, type ReactNode} from 'react'
+import type {ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useShallow} from 'zustand/react/shallow'
 import {useAppStore} from '../../store/useAppStore.js'
@@ -8,6 +8,7 @@ import {VideoSummaryCard} from '../shared/VideoSummaryCard.js'
 import {Spinner} from '../ui/spinner.js'
 import {Button} from '../ui/button.js'
 import {Card} from '../ui/card.js'
+import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from '../ui/empty.js'
 import {VideoColumn} from './format/VideoColumn.js'
 import {BotWallNotice} from './format/BotWallNotice.js'
 import {RateLimitNotice} from './format/RateLimitNotice.js'
@@ -18,37 +19,25 @@ import {FitNotices} from './format/FitNotices.js'
 import {FormatProfileCallout} from './format/FormatProfileCallout.js'
 import {UrlStartOffer, VideoPartCallout, VideoPartPanel, VideoPartSwitch} from './format/VideoPartControls.js'
 import {SubtitleFields} from './SubtitleFields.js'
-import {SpeechBubble} from '../shared/SpeechBubble.js'
-
-const CANCEL_DELAY_MS = 120_000
-
-function useShownAfter(delayMs: number): boolean {
-	const [shown, setShown] = useState(delayMs === 0)
-	useEffect(() => {
-		if (delayMs === 0) return
-		const timer = window.setTimeout(() => setShown(true), delayMs)
-		return () => window.clearTimeout(timer)
-	}, [delayMs])
-	return shown
-}
 
 function FormatsLoading({onCancel}: {onCancel: () => void}): ReactNode {
 	const {t} = useTranslation()
-	const cancelShown = useShownAfter(import.meta.env.DEV ? 0 : CANCEL_DELAY_MS)
 	return (
-		<div className="wizard-step flex flex-col items-center gap-4 py-8">
-			<SpeechBubble tail="top" className="max-w-64 text-center text-sm text-muted-foreground">
-				{t('wizard.formats.sniffing')}
-			</SpeechBubble>
-			<div className="flex items-center gap-2 text-xs text-subtle-foreground">
-				<Spinner aria-label={t('wizard.formats.loadingAria')} />
-				<span>{t('wizard.formats.loadingHint')}</span>
-			</div>
-			{cancelShown ? (
-				<Button type="button" variant="outline" onClick={onCancel} data-testid="btn-cancel-probe">
-					{t('common.cancel')}
-				</Button>
-			) : null}
+		<div className="wizard-step flex flex-1 flex-col pb-4">
+			<Empty data-testid="formats-loading">
+				<EmptyHeader>
+					<EmptyMedia>
+						<Spinner className="size-6 text-selected" aria-label={t('wizard.formats.loadingAria')} />
+					</EmptyMedia>
+					<EmptyTitle>{t('wizard.formats.sniffing')}</EmptyTitle>
+					<EmptyDescription>{t('wizard.formats.loadingHint')}</EmptyDescription>
+				</EmptyHeader>
+				<EmptyContent>
+					<Button type="button" variant="outline" onClick={onCancel} data-testid="btn-cancel-probe">
+						{t('common.cancel')}
+					</Button>
+				</EmptyContent>
+			</Empty>
 		</div>
 	)
 }

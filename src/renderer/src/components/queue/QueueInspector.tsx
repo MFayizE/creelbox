@@ -18,6 +18,7 @@ import {QueueStatusBadge} from './QueueStatusBadge.js'
 import {formatTransferRate, queueItemSizeBytes} from './queueFileSize.js'
 import {compactSize, humanSize} from '@shared/format.js'
 import {requestedSubtitles} from '@shared/subtitleTracks.js'
+import {PathText} from '../shared/PathText.js'
 
 // The nine statuses, read down to the four tones a pill can carry. The pill
 // still says the status in words; the tone only sorts them apart at a glance.
@@ -221,7 +222,14 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 					<KeyValue label={t('queue.table.size')} value={sizeBytes === null ? null : compactSize(sizeBytes, i18n.language)} placeholder="—" />
 					<KeyValue label={t('queue.inspector.subtitles')} value={subtitleSummary(item, t('queue.inspector.off'))} />
 					<KeyValue label={t('queue.inspector.sponsorBlock')} value={sponsorBlock} placeholder={t('queue.inspector.notSet')} />
-					<KeyValue label={t('queue.inspector.savingTo')} value={<span className="break-all">{item.outputDir}</span>} />
+					<KeyValue
+						label={t('queue.inspector.savingTo')}
+						value={
+							<span className="wrap-anywhere">
+								<PathText>{item.outputDir}</PathText>
+							</span>
+						}
+					/>
 					<KeyValue label={t('queue.inspector.added')} value={item.addedAt ? new Date(item.addedAt).toLocaleString() : null} placeholder="—" />
 					<KeyValue label={t('queue.inspector.finished')} value={item.finishedAt ? new Date(item.finishedAt).toLocaleString() : null} placeholder="—" />
 				</KeyValueList>

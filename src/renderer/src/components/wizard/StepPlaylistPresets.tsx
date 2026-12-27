@@ -23,6 +23,12 @@ function seededSubtitleSelection(uiLanguage: string): PlaylistSubtitleSelection 
 	return {...DEFAULT_PLAYLIST_SUBTITLE_SELECTION, languages: code ? [code] : []}
 }
 
+function startingSelection(kind: PlaylistSelectionKind, uiLanguage: string): PlaylistSelection {
+	if (kind === 'video') return {kind: 'video', tier: 'best', codec: 'best'}
+	if (kind === 'audio') return {kind: 'audio', format: 'best'}
+	return seededSubtitleSelection(uiLanguage)
+}
+
 const VIDEO_TIERS = PLAYLIST_VIDEO_TIERS
 const AUDIO_FORMATS: PlaylistAudioFormat[] = ['best', 'mp3', 'm4a', 'opus']
 const LOSSY_AUDIO = new Set<PlaylistAudioFormat>(['mp3', 'm4a', 'opus'])
@@ -170,9 +176,10 @@ export function StepPlaylistPresets(): ReactNode {
 	const {playlistSelection, setPlaylistSelection, advance, back, selectedPlaylistItemIds} = useAppStore(useShallow(state => ({playlistSelection: state.playlistSelection, setPlaylistSelection: state.setPlaylistSelection, advance: state.advance, back: state.back, selectedPlaylistItemIds: state.selectedPlaylistItemIds})))
 
 	const sel: PlaylistSelection = playlistSelection ?? DEFAULT_PLAYLIST_SELECTION
-	const lastSubtitleSelection = useRef<PlaylistSubtitleSelection | null>(null)
+	// What was last chosen under each tab, so looking at another one loses nothing.
+	const lastSelections = useRef(new Map<PlaylistSelectionKind, PlaylistSelection>())
 	useEffect(() => {
-		if (sel.kind === 'subtitles') lastSubtitleSelection.current = sel
+		lastSelections.current.set(sel.kind, sel)
 	}, [sel])
 
 	useEffect(() => {
@@ -181,9 +188,7 @@ export function StepPlaylistPresets(): ReactNode {
 
 	function setKind(kind: PlaylistSelectionKind): void {
 		if (sel.kind === kind) return
-		if (kind === 'video') setPlaylistSelection({kind: 'video', tier: 'best', codec: 'best'})
-		else if (kind === 'audio') setPlaylistSelection({kind: 'audio', format: 'best'})
-		else setPlaylistSelection(lastSubtitleSelection.current ?? seededSubtitleSelection(i18n.language))
+		setPlaylistSelection(lastSelections.current.get(kind) ?? startingSelection(kind, i18n.language))
 	}
 
 	const currentKind = sel.kind

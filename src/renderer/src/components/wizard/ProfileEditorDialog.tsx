@@ -1,24 +1,25 @@
 import {lazy, Suspense, type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useAppStore} from '../../store/useAppStore.js'
-import type {DownloadHomeView} from '../../store/downloadHomeView.js'
+import {useDownloadHomeView} from '../../store/downloadHomeView.js'
 import {Spinner} from '../ui/spinner.js'
 import type {ProfileEditorState} from './useProfileEditor.js'
 import {usePinnedProfiles} from './usePinnedProfiles.js'
 
 const DownloadProfileEditor = lazy(() => import('./DownloadProfileEditor.js').then(module => ({default: module.DownloadProfileEditor})))
 
-interface ProfileEditorDialogProps {
-	editor: ProfileEditorState
-	view: Pick<DownloadHomeView, 'chooseWizardFolder' | 'commonPaths' | 'globalDestinationRoot' | 'saveDownloadProfile'>
+// The editor over whatever screen asked for it, so nothing on that screen is
+// left behind. Closed it reads nothing from the store.
+export function ProfileEditorDialog({editor}: {editor: ProfileEditorState}): ReactNode {
+	return editor.editorOpen ? <OpenProfileEditor editor={editor} /> : null
 }
 
-export function ProfileEditorDialog({editor, view}: ProfileEditorDialogProps): ReactNode {
+function OpenProfileEditor({editor}: {editor: ProfileEditorState}): ReactNode {
 	const {t} = useTranslation()
+	const view = useDownloadHomeView()
 	const nativeAudioPreference = useAppStore(state => state.settings?.common?.nativeAudioPreference)
 	const hdrPreference = useAppStore(state => state.settings?.common?.hdrPreference)
 	const pins = usePinnedProfiles()
-	if (!editor.editorOpen) return null
 	const sessionId = editor.editorSessionId
 	return (
 		<Suspense

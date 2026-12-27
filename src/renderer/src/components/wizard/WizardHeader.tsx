@@ -46,7 +46,7 @@ export function WizardHeader({origin, onExitWizard, steps, currentStep, onSelect
 
 	return (
 		<header className="wizard-header flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border bg-card px-3 py-2 sm:px-5" data-testid="console-top-bar">
-			<div className="flex min-w-0 items-center gap-2.5">
+			<div className="flex min-w-0 flex-1 items-center gap-2.5 min-[1020px]:flex-none">
 				<Button type="button" variant="outline" size="sm" onClick={onExitWizard} data-testid="wizard-header-back" className="shrink-0 bg-secondary font-semibold text-muted-foreground hover:text-foreground">
 					<ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
 					<span>{origin === 'explore' ? t('wizard.header.backToExplore') : t('wizard.header.backToUrlDeck')}</span>
@@ -56,44 +56,43 @@ export function WizardHeader({origin, onExitWizard, steps, currentStep, onSelect
 				</h1>
 			</div>
 
-			<div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">
-				<nav aria-label={t('wizard.stepsNav')} data-wizard-stepper="" data-testid="wizard-steps" className="flex min-w-0 max-w-full flex-wrap items-center gap-1">
-					{steps.map((step, index) => {
-						const isCurrent = step.value === currentStep
-						return (
-							<div key={step.value} className="flex min-w-0 items-center gap-1">
-								{index > 0 ? <span aria-hidden className="hidden h-px w-3.5 shrink-0 bg-border-strong sm:block" /> : null}
-								<Button
-									type="button"
-									variant="ghost"
-									size="sm"
-									data-section-nav-item=""
-									data-done={step.done ? '' : undefined}
-									aria-current={isCurrent ? 'step' : undefined}
-									disabled={step.disabled}
-									onKeyDown={onKeyDown}
-									onClick={() => onSelectStep(step.value)}
-									data-testid={`wizard-steps-${step.value}`}
-									className={cn(
-										'h-8 max-w-full gap-2 rounded-lg border border-transparent px-2.5 text-deck-meta font-bold transition-colors',
-										isCurrent ? 'border-accent-border bg-accent text-selected-foreground hover:bg-accent' : step.done ? 'text-foreground hover:bg-muted/60' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
-									)}
-								>
-									<span aria-hidden className={cn('grid size-5 shrink-0 place-items-center rounded-full text-caption font-extrabold', isCurrent ? 'bg-primary text-primary-foreground' : step.done ? 'bg-success text-success-foreground' : 'bg-secondary text-muted-foreground')}>
-										{step.done ? <Check className="size-3 stroke-[2.5]" /> : index + 1}
-									</span>
-									<span className="truncate">{step.label}</span>
-								</Button>
-							</div>
-						)
-					})}
-				</nav>
+			<Button type="button" variant="outline" size="sm" onClick={onOpenBlueprint} data-testid="wizard-blueprint-trigger" className="shrink-0 gap-1.5 bg-secondary font-semibold min-[1020px]:hidden">
+				<PanelRight className="size-3.5" aria-hidden />
+				<span>{blueprintPillLabel}</span>
+			</Button>
 
-				<Button type="button" variant="outline" size="sm" onClick={onOpenBlueprint} data-testid="wizard-blueprint-trigger" className="shrink-0 gap-1.5 bg-secondary font-semibold min-[1020px]:hidden">
-					<PanelRight className="size-3.5" aria-hidden />
-					<span>{blueprintPillLabel}</span>
-				</Button>
-			</div>
+			{/* Beside the title only where the Blueprint column is shown too; below that the steps take the line under it. */}
+			<nav aria-label={t('wizard.stepsNav')} data-wizard-stepper="" data-testid="wizard-steps" className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-1 min-[1020px]:ms-auto min-[1020px]:w-auto">
+				{steps.map((step, index) => {
+					const isCurrent = step.value === currentStep
+					return (
+						<div key={step.value} className="flex min-w-0 items-center gap-1">
+							{index > 0 ? <span aria-hidden className="hidden h-px w-3.5 shrink-0 bg-border-strong sm:block" /> : null}
+							<Button
+								type="button"
+								variant="ghost"
+								size="sm"
+								data-section-nav-item=""
+								data-done={step.done ? '' : undefined}
+								aria-current={isCurrent ? 'step' : undefined}
+								disabled={step.disabled}
+								onKeyDown={onKeyDown}
+								onClick={() => onSelectStep(step.value)}
+								data-testid={`wizard-steps-${step.value}`}
+								className={cn(
+									'h-8 max-w-full gap-2 rounded-lg border border-transparent px-2.5 text-deck-meta font-bold transition-colors',
+									isCurrent ? 'border-accent-border bg-accent text-selected-foreground hover:bg-accent' : step.done ? 'text-foreground hover:bg-muted/60' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+								)}
+							>
+								<span aria-hidden className={cn('grid size-5 shrink-0 place-items-center rounded-full text-caption font-extrabold', isCurrent ? 'bg-primary text-primary-foreground' : step.done ? 'bg-success text-success-foreground' : 'bg-secondary text-muted-foreground')}>
+									{step.done ? <Check className="size-3 stroke-[2.5]" /> : index + 1}
+								</span>
+								<span className="truncate">{step.label}</span>
+							</Button>
+						</div>
+					)
+				})}
+			</nav>
 		</header>
 	)
 }
