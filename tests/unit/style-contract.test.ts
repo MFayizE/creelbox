@@ -172,6 +172,9 @@ describe('style contrast (WCAG AA)', () => {
 		{text: '--text-subtle', surface: '--surface-tile'},
 		{text: '--text-subtle', surface: '--surface-chrome'},
 		{text: '--text-subtle', surface: '--accent'},
+		{text: '--text-subtle', surface: '--popover'},
+		{text: '--muted-foreground', surface: '--secondary'},
+		{text: '--muted-foreground', surface: '--accent'},
 		{text: '--selected-foreground', surface: '--card'},
 		{text: '--selected-foreground', surface: '--background'},
 		{text: '--selected-foreground', surface: '--secondary'},
@@ -188,6 +191,46 @@ describe('style contrast (WCAG AA)', () => {
 		const surfaceColor = over(read(surface), canvas)
 		const textColor = over(read(text), surfaceColor)
 		expect(wcagContrast(textColor, surfaceColor)).toBeGreaterThanOrEqual(4.5)
+	})
+
+	// A picked row or option washes the surface it already sits on, not the bare
+	// canvas, so its small print is read against the lighter of the two.
+	it.each(['--card', '--popover', '--secondary'])("keeps a picked option's small print at 4.5:1 where it lies on %s", surface => {
+		for (const scheme of SCHEMES) {
+			const tokens = BASE.tokens[scheme]
+			const read = (token: string): Rgb => resolveColor(tokens, `var(${token})`)
+			const washed = over(read('--accent'), over(read(surface), read('--background')))
+			expect(wcagContrast(read('--text-subtle'), washed), `${scheme} ${surface}`).toBeGreaterThanOrEqual(4.5)
+		}
+	})
+
+	// Blackout: true black with neutral greys. A green or blue cast in one
+	// surface makes the others beside it look dirty.
+	it('gives no dark surface a colour cast', () => {
+		for (const token of ['--background', '--card', '--popover', '--secondary', '--muted', '--surface-stage', '--surface-tile', '--surface-raised', '--surface-chrome', '--surface-rail']) {
+			const {r, g, b} = resolveColor(BASE.tokens.dark, `var(${token})`)
+			expect((Math.max(r, g, b) - Math.min(r, g, b)) * 255, token).toBeLessThanOrEqual(2)
+		}
+	})
+
+	it('keeps the tick on a finished step readable on its green', () => {
+		const stylesCss = readFileSync(path.join(RENDERER, 'styles.css'), 'utf8')
+		const dark = stylesCss.indexOf('.dark {')
+		const valueIn = (block: string, token: string): string => new RegExp(`${token}:\\s*([^;]+);`).exec(block)![1].trim()
+		for (const block of [stylesCss.slice(stylesCss.indexOf(':root {'), dark), stylesCss.slice(dark)]) {
+			const named = valueIn(block, '--success-foreground')
+			const ink = named.startsWith('var(') ? valueIn(stylesCss, named.slice(4, -1)) : named
+			expect(wcagContrast(toRgb(parse(ink)!), toRgb(parse(valueIn(block, '--success'))!))).toBeGreaterThanOrEqual(4.5)
+		}
+	})
+
+	it('keeps the dark error red readable on its own tint, on every surface it is used on', () => {
+		const stylesCss = readFileSync(path.join(RENDERER, 'styles.css'), 'utf8')
+		const destructive = toRgb(parse(/--destructive:\s*([^;]+);/.exec(stylesCss.slice(stylesCss.indexOf('.dark {')))![1].trim())!)
+		for (const surface of ['--background', '--card', '--popover', '--secondary']) {
+			const below = resolveColor(BASE.tokens.dark, `var(${surface})`)
+			expect(wcagContrast(destructive, over({...destructive, alpha: 0.2}, below)), surface).toBeGreaterThanOrEqual(4.5)
+		}
 	})
 
 	it('forbids text-primary (lime on white) on links, badges, and icons in renderer components (M-008 / IMP-010)', () => {
@@ -256,10 +299,14 @@ describe('style contrast (WCAG AA)', () => {
 		const darkEdge = /--control-edge:\s*([^;]+);/.exec(darkBlock)
 		expect(lightEdge).not.toBeNull()
 		expect(darkEdge).not.toBeNull()
-		expect(wcagContrast(toRgb(parse(lightEdge![1].trim())!), toRgb(parse('#ffffff')!))).toBeGreaterThanOrEqual(3)
-		expect(wcagContrast(toRgb(parse(lightEdge![1].trim())!), toRgb(parse('#f2f7f4')!))).toBeGreaterThanOrEqual(3)
-		expect(wcagContrast(toRgb(parse(darkEdge![1].trim())!), toRgb(parse('#0b221e')!))).toBeGreaterThanOrEqual(3)
-		expect(wcagContrast(toRgb(parse(darkEdge![1].trim())!), toRgb(parse('#0f2c26')!))).toBeGreaterThanOrEqual(3)
+		for (const [scheme, edge] of [
+			['light', lightEdge],
+			['dark', darkEdge]
+		] as const) {
+			for (const surface of ['--card', '--secondary']) {
+				expect(wcagContrast(toRgb(parse(edge![1].trim())!), resolveColor(BASE.tokens[scheme], `var(${surface})`)), `${scheme} edge on ${surface}`).toBeGreaterThanOrEqual(3)
+			}
+		}
 		const checkboxSrc = readFileSync(path.join(RENDERER, 'components/ui/checkbox.tsx'), 'utf8')
 		expect(checkboxSrc).toContain('border-control-edge')
 		const snifferSrc = readFileSync(path.join(RENDERER, 'components/explore/ExploreSniffer.tsx'), 'utf8')

@@ -55,7 +55,7 @@ function sortableHeader(label: string, column: {getIsSorted: () => false | 'asc'
 	return (
 		<button type="button" aria-label={t('queue.table.sortBy', {label})} className="inline-flex items-center gap-1 rounded-md text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => column.toggleSorting(sorted === 'asc')}>
 			{label}
-			<ChevronDown size={11} className={cn('transition-transform opacity-60', sorted === 'asc' && 'rotate-180', !sorted && 'opacity-25')} aria-hidden />
+			<ChevronDown size={11} className={cn('transition-transform', sorted ? 'text-selected' : 'opacity-70', sorted === 'asc' && 'rotate-180')} aria-hidden />
 		</button>
 	)
 }

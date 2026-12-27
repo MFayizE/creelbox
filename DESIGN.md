@@ -1,21 +1,22 @@
 ---
 name: Creelbox
-description: Free, open-source desktop downloader for YouTube + 2000 sites. One acid-lime brand (#a7ff00) on deep green ink (#071b18) in light and dark schemes (ADR 0023).
+description: Free, open-source desktop downloader for YouTube + 2000 sites. One acid-lime brand (#a7ff00): deep green ink (#071b18) on a light canvas, and true black in the dark (ADR 0023).
 colors:
   brand: "#a7ff00"
   brand-hover: "hsl(81 100% 42%)"
-  bg-base: "#071b18"
+  bg-base: "#000000"
   surface-light: "#f8faf8"
-  surface-card-dark: "#0b221e"
-  surface-raised-dark: "#0f2c26"
+  surface-card-dark: "#101110"
+  surface-popover-dark: "#161717"
+  surface-raised-dark: "#202120"
   ink-light: "#071b18"
-  ink-dark: "#f2faf6"
+  ink-dark: "#f2f4f3"
   selected-light: "#0e3d2e"
   subtle-fill-light: "#e7ffe9"
   text-subtle-light: "#567067"
-  text-subtle-dark: "#84a197"
+  text-subtle-dark: "#a2a6a3"
   control-edge-light: "#6f887d"
-  control-edge-dark: "#66817a"
+  control-edge-dark: "#676d6a"
   status-done: "#047857"
   status-paused: "hsl(32, 95%, 30%)"
   status-error: "hsl(0, 74%, 42%)"
@@ -104,31 +105,43 @@ components:
 
 ## 1. Overview
 
-**Creative North Star: "The Aurora Console"**
+**Creative North Star: "One Lime Signal"**
 
-Creelbox is a console where one deep-teal signal does all the talking. In its native dark mode the window opens onto a near-black teal void with a soft aurora bloom drifting through the top corners; everything the user touches, the URL field, the split Quick Download/profile control, the action rows, sits on glass that catches that teal light along its edges. The mood is cinematic but never loud: color arrives as *signal*, a glowing primary action, a status pulse, a selected option, not as wallpaper. This is the friendly front of "friendly front, expert core": a non-technical user pastes a link into a calm, beautiful surface and feels like the machinery behind it is powerful and in control.
+Creelbox is a console where one acid-lime signal does all the talking. In the dark the window opens onto true black; everything the user touches, the URL field, the Quick Download row, the profile shelf, sits on a neutral card drawn with a hairline. The mood is calm and exact: colour arrives as *signal*, a primary action, a status, a picked option, not as wallpaper. This is the friendly front of "friendly front, expert core": a non-technical user pastes a link into a quiet, precise surface and feels like the machinery behind it is powerful and in control.
 
-The system ships **two complete skies**. Dark is the canvas it was born for; light is a true peer, not an afterthought. In light mode the void inverts to a luminous cool-teal *ocean field*, glass becomes frosted white with the same teal-lit edges, and the aurora bloom becomes cloud, horizon, and water wash. The same deep-teal signal and the same status colors carry across both; only the neutrals flip. A user toggling modes should feel the same product, lit differently, never two different apps.
+The system ships **two complete schemes**. Light is a true peer, not an afterthought: a pale green-white canvas, white cards, the kit's green ink. The same lime and the same status colours carry across both; only the neutrals change. A user toggling modes should feel the same product, lit differently, never two different apps.
 
-The system is unapologetically branded. It rejects the flat gray SaaS dashboard, the cookie-cutter card grid, and above all the ad-choked sketchy-downloader look that Creelbox exists to replace. Where a generic tool would ship neutral chrome, Creelbox commits to a single saturated identity (deep aurora teal + luminous teal) and lets restraint come from *discipline*, not from desaturation: glow is reserved for things that are live, primary, or changing state. Glass is reserved for surfaces that float above the void. Used everywhere, both become slop; used as signal, they become the brand.
+The system is unapologetically branded. It rejects the flat gray SaaS dashboard, the cookie-cutter card grid, and above all the ad-choked sketchy-downloader look that Creelbox exists to replace. Where a generic tool would spread its accent everywhere, Creelbox commits to a single saturated colour and lets restraint come from *discipline*: lime is reserved for things that are live, primary, or picked. Used everywhere, it becomes slop; used as signal, it is the brand.
 
 Navigation lives in a vertical rail down the left edge (URL / Explore / Downloads / Profiles / Settings), under a slim title bar. Beside it the work column carries a top bar naming the screen and, along its foot, a status strip reporting the queue. The rail belongs to the app rather than to any one screen, so it stays put inside the download wizard. The primary screen is a vertical flow, not a grid: URL input → split Quick Download/profile control → Interactive / Bulk rows → helper card with capability matrix. Guidance sits under the heading it belongs to, never as decoration competing with content.
 
 **Key Characteristics:**
-- Dark-default, but a true light mode too; the void inverts to a luminous field, the signal stays.
-- One deep-teal brand signal; color = state, not decoration.
-- Glass surfaces float above an aurora-lit teal void.
+- Follows the system scheme; dark is true black, light is a pale green-white, and the lime stays.
+- One lime brand signal; colour = state, not decoration.
+- Flat neutral surfaces told apart by a step of grey and a hairline.
 - Tight rounding (10-18px on panels) reads precise and built, not soft. Every step of the scale lands on a whole pixel, which a 16px base did not.
 - Inter throughout; JetBrains Mono for live numbers and codes (progress, ETA, codec tags). Static sizes in choice chips stay Inter with `tabular-nums`.
 - Friendly, human copy ("Pull it! ↓", "Fetch formats →"), never corporate.
 
 ## 2. Colors
 
-One brand lime on a deep green ground, in two schemes. The kit
+One brand lime, in two schemes: ink on a pale green-white canvas, and white on
+true black. The kit
 (`brand/guidelines/colors.txt`) names six: Ink `#071B18`, Primary `#0A1F1B`,
 Secondary `#0E3D2E`, Accent `#A7FF00`, Subtle `#E7FFE9`, Surface `#F8FAF8`.
-Every neutral carries the same green cast, so a hairline beside a brand fill
+The light neutrals carry the kit's green cast, so a hairline beside a brand fill
 never reads as a second family.
+
+**The dark scheme is Blackout.** The canvas is `#000000` (an OLED panel switches
+those pixels off) and every surface on it is a neutral grey, so the lime is the
+only colour in the room. A shadow cannot be seen on black: a surface is told
+from what lies under it by a step of grey and a hairline, never by a shadow
+alone. The ink on a lime fill stays the kit's green ink in both schemes.
+
+What paints before the stylesheet loads repeats the canvas by hand: the desktop
+window (`src/main/windowPresentation.ts`), both boot pages (`index.html`) and
+Android's system splash and bars. `tests/unit/dark-canvas-copies.test.ts` holds
+all of them to `--background`.
 
 ### Where the palette lives
 
@@ -146,18 +159,20 @@ not the other, or if a text/background pair drops under WCAG AA 4.5:1.
 
 | Token | Light | Dark | Draws |
 | --- | --- | --- | --- |
-| `--background` | `#f8faf8` | `#071b18` | The window behind everything |
-| `--card` | `#ffffff` | `#0b221e` | Cards, sheets, the unpicked option |
-| `--secondary` | `#f2f7f4` | `#0f2c26` | A panel one step in from a card |
-| `--popover` | `#ffffff` | `#0b221e` | Menus and popovers |
+| `--background` | `#f8faf8` | `#000000` | The window behind everything |
+| `--card` | `#ffffff` | `#101110` | Cards, sheets, the unpicked option |
+| `--secondary` | `#f2f7f4` | `#202120` | A panel one step in from a card |
+| `--popover` | `#ffffff` | `#161717` | Menus and popovers |
+| `--surface-tile` | `#f3f8f5` | `#070707` | Fields and rows inside a card |
 | `--primary` | `#a7ff00` | `#a7ff00` | The one fill: Quick Download, the picked size (in `styles.css`) |
 | `--primary-foreground` | `hsl(171 59% 7%)` | same | Ink on that fill (in `styles.css`) |
-| `--accent` | `#e7ffe9` | `rgb(167 255 0 / 0.12)` | The picked option's wash |
+| `--accent` | `#e7ffe9` | `rgb(167 255 0 / 0.13)` | The picked option's wash |
 | `--selected-foreground` | `#0e3d2e` | `#a7ff00` | Text on that wash |
-| `--active-card-fill` | lime→white gradient | lime→green gradient | The card in force on a shelf of cards |
-| `--border` / `--border-strong` | `#dfeae3` / `#c6dbd0` | 9% / 16% `#e7ffe9` | Hairlines |
-| `--muted-foreground` | `#4b665d` | `#9ab7ad` | Secondary text (AA on card and canvas) |
-| `--text-subtle` | `#5f7970` | `#6e8c82` | Labels and metadata |
+| `--active-card-fill` | lime→white gradient | dark lime→black gradient | The card in force on a shelf of cards |
+| `--border` / `--border-strong` | `#dfeae3` / `#c6dbd0` | 12% / 20% `#f2f4f3` | Hairlines |
+| `--line` | `#c8dcd0` | `#676d6a` | The edge of a field |
+| `--muted-foreground` | `#4b665d` | `#b2b6b4` | Secondary text (AA on card and canvas) |
+| `--text-subtle` | `#567067` | `#a2a6a3` | Labels and metadata |
 
 Two deviations from the drawing are deliberate and tested: the subtle greys are
 lifted until they clear AA (`#7a948b` measures 3.3:1), and lime is never text
@@ -324,7 +339,7 @@ Glow carries meaning at two intensities: the soft edge gradient says "this is a 
 - **Do** tie every glow to a state (primary / focused / live / status). If it doesn't mean something, delete it.
 - **Do** render live numbers in JetBrains Mono with `tabular-nums`.
 - **Do** pair every status color with an icon and text (color blindness + every supported locale incl. RTL).
-- **Do** ship both skies as peers: dark void and light cool-teal field, same teal signal, same status colors, only neutrals flip.
+- **Do** ship both schemes as peers: true black and a pale green-white, same lime signal, same status colors, only the neutrals change.
 - **Do** use big rounding (16-28px) on hero panels for the friendly, approachable read.
 - **Do** honor `prefers-reduced-motion`: glows stay (they're static state), but slide/float/shimmer/pulse animations collapse to instant or crossfade.
 - **Do** keep copy human and plain ("Pull it! ↓", "Fetch formats →"), verb + object on every button.

@@ -11,7 +11,7 @@ import {afterEach, beforeEach, describe, expect, it} from 'vite-plus/test'
 
 const SCRIPT = 'scripts/check-android-release-config.ts'
 const GENERATED = 'apps/android/android/app/src/main/assets/capacitor.config.json'
-const SAFE = {appId: 'com.creelbox.app', android: {backgroundColor: '#071b18', allowMixedContent: false}}
+const SAFE = {appId: 'com.creelbox.app', android: {backgroundColor: '#000000', allowMixedContent: false}}
 
 let dir = ''
 beforeEach(() => void (dir = mkdtempSync(join(tmpdir(), 'android-release-config-'))))
