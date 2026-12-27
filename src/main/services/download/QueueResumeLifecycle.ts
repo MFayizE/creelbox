@@ -1,8 +1,11 @@
 import {stat} from 'node:fs/promises'
+import log from 'electron-log/main.js'
 import type {LocalizedError, QueueItem, QueueResumeContext, YtDlpErrorKind} from '@shared/types.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {Disposable, ActiveJob} from '../phases/types.js'
 import {cleanupTempDirByPath} from './cleanup.js'
+
+const logger = log.scope('queue')
 
 const RESUMABLE_MEDIA_FAILURES: ReadonlySet<YtDlpErrorKind> = new Set(['chunkTransferFailure', 'network', 'rateLimit', 'postprocessFailure', 'outOfDiskSpace', 'mediaUrlRefused', 'botBlock', 'ipBlock', 'loginRequired', 'formatUnavailable', 'missingDependency', 'outputNotWritable'])
 
@@ -30,6 +33,13 @@ async function validateTempDir(tempDir: string | undefined): Promise<string | un
 	} catch {
 		return undefined
 	}
+}
+
+// The folder with the item's partial files, when it still exists.
+async function keptTempDir(item: QueueItem): Promise<string | undefined> {
+	const tempDir = await validateTempDir(item.tempDir)
+	if (item.tempDir && !tempDir) logger.debug('resume: persisted tempDir missing — restarting fresh', {itemId: item.id, tempDir: item.tempDir})
+	return tempDir
 }
 
 function rememberMediaComponent(active: ActiveJob, path: string): void {
@@ -102,4 +112,4 @@ function prepareItemForPersistence(item: QueueItem): QueueItem | null {
 	return {...item, status: wasRunning ? QUEUE_STATUS.pending : item.status, progressPercent: wasRunning ? 0 : item.progressPercent, progressDetail: wasRunning ? null : item.progressDetail, lastJobId: wasRunning ? undefined : item.lastJobId}
 }
 
-export const QueueResumeLifecycle = {buildResumeContext, cleanupResumeContext, markMediaPostprocessStarted, prepareItemForPersistence, registerInputTempDirCleanup, registerVideoTempDataCleanup, rememberMediaComponent, shouldPreserveTempData, tempDirForQueueStart, validResumeContext, validateTempDir}
+export const QueueResumeLifecycle = {buildResumeContext, cleanupResumeContext, keptTempDir, markMediaPostprocessStarted, prepareItemForPersistence, registerInputTempDirCleanup, registerVideoTempDataCleanup, rememberMediaComponent, shouldPreserveTempData, tempDirForQueueStart, validResumeContext, validateTempDir}

@@ -49,6 +49,7 @@ function makeDeps() {
 		add: vi.fn().mockReturnValue({ok: true, data: {ids: []}}),
 		replaceProbing: vi.fn((input: {items: {id: string}[]}) => ({ok: true, data: {ids: input.items.map(item => item.id)}})),
 		snapshot: vi.fn().mockReturnValue([]),
+		findByJobId: vi.fn(),
 		onProbeAbort: vi.fn(),
 		setTitleBackfillProbe: vi.fn(),
 		start: vi.fn().mockResolvedValue({ok: true, data: undefined}),
@@ -119,6 +120,26 @@ function findCall(channel: string) {
 	return undefined
 }
 
+describe('the log of a queue row', () => {
+	beforeEach(() => {
+		handleCalls.length = 0
+	})
+
+	// A row that has failed, finished or been cancelled no longer names its job.
+	it('is still there once the download has ended', async () => {
+		const deps = makeDeps()
+		registerIpcHandlers(deps)
+		const {downloadService, queueService} = deps._raw
+		queueService.findByJobId.mockReturnValueOnce({id: 'row-1', lastJobId: 'job-1'})
+		downloadService.emit('outputLine', {jobId: 'job-1', line: 'ERROR: the site refused the download'})
+		queueService.snapshot.mockReturnValue([{id: 'row-1', status: 'error'}])
+
+		const result = await findCall(IPC_CHANNELS.queueCmdGetLog)?.fn(null, {itemId: 'row-1'})
+
+		expect(result).toEqual({ok: true, data: ['ERROR: the site refused the download']})
+	})
+})
+
 describe('registerIpcHandlers', () => {
 	beforeEach(() => {
 		handleCalls.length = 0
@@ -145,13 +166,15 @@ describe('registerIpcHandlers', () => {
 			registerIpcHandlers(deps)
 			expect(ds.listenerCount('status')).toBe(1)
 			// DownloadEventBridge forwards the raw events; QueueTransferBridge
-			// reads the rate out of the same stream.
-			expect(ds.listenerCount('progress')).toBe(3)
+			// reads the rate out of the same stream. The row log has its own lines.
+			expect(ds.listenerCount('progress')).toBe(2)
+			expect(ds.listenerCount('outputLine')).toBe(1)
 
 			registerIpcHandlers(deps)
 			// Second register must drop prior bridges before adding the new ones.
 			expect(ds.listenerCount('status')).toBe(1)
-			expect(ds.listenerCount('progress')).toBe(3)
+			expect(ds.listenerCount('progress')).toBe(2)
+			expect(ds.listenerCount('outputLine')).toBe(1)
 		})
 
 		it('pre-existing DownloadService listeners survive bridge re-attachment', () => {

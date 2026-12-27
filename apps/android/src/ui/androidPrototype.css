@@ -348,6 +348,10 @@ html[data-ime-open='true'] .cb-nav {
 }
 
 /* Cards, Buttons, Chips */
+.cb-body a,
+.cb-sheet-body a {
+	color: var(--acc-fg);
+}
 .cb-card {
 	background: var(--surf-1);
 	border-radius: 20px;
@@ -382,6 +386,11 @@ html[data-ime-open='true'] .cb-nav {
 	letter-spacing: 0.07em;
 	text-transform: uppercase;
 	color: var(--fg-3);
+}
+.cb-q-head {
+	min-height: 48px;
+	/* The gaps around it, on top of its own height, would leave a hole. */
+	margin: -12px 0 -10px;
 }
 .cb-sec-link {
 	font-family: inherit;
@@ -550,7 +559,6 @@ html[data-ime-open='true'] .cb-nav {
 	font-family: inherit;
 	font-size: 14.5px;
 	line-height: 1.5;
-	word-break: break-all;
 	overflow-wrap: anywhere;
 	resize: none;
 	outline: none;
@@ -786,9 +794,17 @@ html[data-theme='light'] .cb-prog > span {
 	border: none;
 	background: transparent;
 	color: var(--fg);
-	font-family: var(--mono);
-	font-size: 13px;
+	align-self: stretch;
+	font-family: inherit;
+	font-size: 14px;
+	text-overflow: ellipsis;
 	outline: none;
+}
+/* On a phone the address needs their room: both are in the tabs sheet too. */
+@media (max-width: 479px) {
+	.cb-exp-extra {
+		display: none !important;
+	}
 }
 .cb-sniff-pill {
 	font-family: inherit;
@@ -800,6 +816,7 @@ html[data-theme='light'] .cb-prog > span {
 	border-radius: 999px;
 	min-height: 48px;
 	padding: 0 16px;
+	margin-right: -5px;
 	display: inline-flex;
 	align-items: center;
 	white-space: nowrap;
@@ -842,11 +859,15 @@ html[data-theme='light'] .cb-prog > span {
 	position: fixed;
 	inset: 0;
 	z-index: 50;
-	padding: var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left);
+	/* The top bar adds the space for the status bar itself. */
+	padding: 0 var(--inset-right) 0 var(--inset-left);
 	background: var(--bg);
 	display: flex;
 	flex-direction: column;
 	animation: cbSlideIn 0.2s var(--ease);
+}
+.cb-settings-overlay .cb-body {
+	padding-bottom: calc(24px + var(--inset-bottom));
 }
 .cb-set-cat-row {
 	min-height: 64px;
@@ -886,6 +907,16 @@ html[data-theme='light'] .cb-prog > span {
 }
 .cb-set-item:last-child {
 	border-bottom: none;
+}
+.cb-set-key {
+	flex-shrink: 0;
+	max-width: 45%;
+	color: var(--fg-2);
+}
+.cb-set-val {
+	min-width: 0;
+	text-align: right;
+	overflow-wrap: anywhere;
 }
 
 /* Segmented control */
@@ -1035,6 +1066,10 @@ html[data-theme='light'] .cb-prog > span {
 	flex-direction: column;
 	gap: 14px;
 	scrollbar-width: none;
+}
+/* The body scrolls, so nothing in it may shrink to fit. */
+.cb-sheet-body > * {
+	flex-shrink: 0;
 }
 .cb-sheet-body::-webkit-scrollbar {
 	display: none;
@@ -1203,6 +1238,9 @@ html[data-theme='light'] .cb-prog > span {
 	gap: 14px;
 	scrollbar-width: none;
 }
+.cb-onboard-scroll > * {
+	flex-shrink: 0;
+}
 .cb-onboard-scroll::-webkit-scrollbar {
 	display: none;
 }
@@ -1313,6 +1351,23 @@ html[data-theme='light'] .cb-prog > span {
 }
 
 /* Playlist Interactive Picker Rows */
+.cb-pl-head {
+	position: sticky;
+	top: -16px;
+	z-index: 1;
+	margin: 0 -20px;
+	padding: 10px 20px;
+	background: var(--surf-1);
+	border-bottom: 1px solid var(--border);
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.cb-pl-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
 .cb-pl-row {
 	display: flex;
 	align-items: center;
@@ -1327,6 +1382,9 @@ html[data-theme='light'] .cb-prog > span {
 	text-align: left;
 	cursor: pointer;
 	touch-action: manipulation;
+	/* A playlist can have hundreds of rows. */
+	content-visibility: auto;
+	contain-intrinsic-size: auto 56px;
 	transition:
 		background-color 120ms ease,
 		border-color 120ms ease;

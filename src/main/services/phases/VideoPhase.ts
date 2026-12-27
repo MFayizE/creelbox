@@ -3,7 +3,7 @@ import {mkdir, readFile, rm, stat} from 'node:fs/promises'
 import log from 'electron-log/main.js'
 import {isAbsolute, join, relative, sep} from 'node:path'
 import {STATUS_KEY} from '@shared/schemas.js'
-import type {ResolvedStartDownloadInput} from '@shared/types.js'
+import type {ResolvedStartDownloadInput, YtDlpErrorKind} from '@shared/types.js'
 import {siteForJob, type Site} from '@shared/sites/index.js'
 import type {RunIdentity, YtDlpRequest, YtDlpResult} from '../YtDlp.js'
 import {classifyYtDlpFailure, SOURCE_ITEM_MISSING} from '../download/errorClassification.js'
@@ -122,6 +122,17 @@ async function probePredictsLimit(probeInfoJsonPath: string, job: ResolvedStartD
 
 function hasMediaTransferStarted(active: PhaseContext['active']): boolean {
 	return active.mediaDownloadStarted === true || (active.mediaComponentPaths?.length ?? 0) > 0 || active.mediaPath !== undefined
+}
+
+// A resume replays the info-json its earlier run saved, and the media links in
+// it expire within hours. yt-dlp reports a stream that is already complete like
+// one it just fetched, so a started transfer says nothing here: without a fresh
+// extraction every further retry replays the same dead links. The finished
+// files stay in the temp folder and are used again.
+const STALE_LINK_KINDS: ReadonlySet<YtDlpErrorKind> = new Set(['mediaUrlRefused', 'formatUnavailable', 'network', 'chunkTransferFailure'])
+
+function savedLinksExpired(result: YtDlpResult): boolean {
+	return result.kind === 'exit-error' && STALE_LINK_KINDS.has(result.errorKind)
 }
 
 // Transport failures are the ones a new session identity can fix: the bytes
@@ -289,7 +300,9 @@ export const VideoPhase: Phase = {
 			const first = await runMedia(infoJsonPath, mode)
 			if (active.pauseRequested || active.cancelRequested || first.stoppedLimited || signedOut) return first
 			if (first.result.kind === 'exit-error' && first.result.sourceItemMissing) return first
-			if (!infoJsonPath || first.result.kind === 'success' || hasMediaTransferStarted(active) || isSkippableSponsorBlockApiFailure(first.result, first.req)) return first
+			if (!infoJsonPath || first.result.kind === 'success' || isSkippableSponsorBlockApiFailure(first.result, first.req)) return first
+			const replayedSavedLinks = infoJsonPath === resumeInfoJsonPath && savedLinksExpired(first.result)
+			if (hasMediaTransferStarted(active) && !replayedSavedLinks) return first
 			// Dropping the info-json re-extracts, but extraction runs under the
 			// same session identity — and YouTube keys the googlevideo edge host
 			// to that identity, so a wedged host is handed straight back. Reset

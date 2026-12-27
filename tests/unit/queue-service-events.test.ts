@@ -850,7 +850,8 @@ describe('QueueService — bulk persist coalescing', () => {
 		const result = await qs.remove('remove-paused-active')
 
 		expect(result.ok).toBe(true)
-		expect(ds.cancel).toHaveBeenCalledWith('paused-job-1')
+		// Its partial files wait for the end of the undo time.
+		expect(ds.cancel).toHaveBeenCalledWith('paused-job-1', {keepParkedFiles: true})
 		expect(qs.snapshot()).toHaveLength(0)
 	})
 

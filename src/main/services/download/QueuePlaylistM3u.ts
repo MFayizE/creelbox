@@ -5,8 +5,13 @@
 // Owns only the per-group promise chain that keeps concurrent writes to one
 // path from racing.
 
+import log from 'electron-log/main.js'
 import type {PlaylistManifest} from '@shared/playlistManifest.js'
+import type {QueueItem} from '@shared/types.js'
+import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {PlaylistManifestStore} from '@main/stores/PlaylistManifestStore.js'
+
+const logger = log.scope('queue')
 
 export interface PlaylistM3uDeps {
 	manifestStore: PlaylistManifestStore
@@ -18,9 +23,18 @@ export class QueuePlaylistM3u {
 
 	constructor(private readonly deps: PlaylistM3uDeps | undefined) {}
 
+	// The playlist file grows with each completed item of the group.
+	writeAfter(item: QueueItem): void {
+		const playlistGroupId = item.playlistGroupId
+		if (item.status !== QUEUE_STATUS.done || !playlistGroupId || item.writeM3u === false) return
+		void this.write(playlistGroupId, item.outputDir).catch(err => {
+			logger.error('Failed to write playlist M3U', {playlistGroupId, error: err instanceof Error ? err.message : String(err)})
+		})
+	}
+
 	// `outputDir` is the folder the finished item was saved in: the list names the
 	// files beside it, and the rest of a playlist can be sent to another folder.
-	write(playlistGroupId: string, outputDir: string): Promise<void> {
+	private write(playlistGroupId: string, outputDir: string): Promise<void> {
 		// Serialize per group: two items in the same playlist can complete in the
 		// same tick, so overlapping writeFile() calls would race on one .m3u path.
 		// Chaining keeps them sequential (writes are idempotent — file rebuilt from disk).
