@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
-import {humanSize} from '@shared/format.js'
+import {approximateSize} from '@shared/format.js'
 import type {FormatSelectionView} from '../../../store/formatSelectionView.js'
 import {SavesAsControl} from './SavesAsControl.js'
 
@@ -17,7 +17,7 @@ export function SelectionInfo({view}: SelectionInfoProps): ReactNode {
 			t('wizard.formats.kind.subtitles')
 		) : view.selectedFilesize ? (
 			<>
-				{t(view.sizesScaledToPart ? 'wizard.part.totalEstimate' : 'wizard.formats.total')} <span className="text-title font-semibold text-foreground tabular-nums">~{humanSize(view.selectedFilesize, i18n.language)}</span>
+				{t(view.sizesScaledToPart ? 'wizard.part.totalEstimate' : 'wizard.formats.total')} <span className="text-title font-semibold text-foreground tabular-nums">{approximateSize(view.selectedFilesize, i18n.language)}</span>
 			</>
 		) : view.mode === 'audio-only' ? (
 			t('wizard.formats.kind.audio')

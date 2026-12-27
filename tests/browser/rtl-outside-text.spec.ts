@@ -44,3 +44,49 @@ for (const place of PLACES) {
 		expect(seen.inside).toBe(true)
 	})
 }
+
+// Digits and Latin letters keep their order inside right-to-left text only when
+// something tells the browser that they belong together.
+const FACTS = [
+	{name: 'the total size', scenario: 'single-8k-hdr', text: '[data-testid="step-formats"] .text-title.tabular-nums'},
+	{name: 'the file type', scenario: 'single-8k-hdr', text: '[data-testid="saves-as-trigger"] bdi'},
+	{name: 'the size of a stream', scenario: 'single-8k-hdr', text: '[data-testid="video-column"] [data-format-row] td:has-text("GiB")'},
+	{name: 'the bitrate of a stream', scenario: 'single-8k-hdr', text: '[data-testid="audio-column"] [data-format-row] td:has-text("kbps")'}
+] as const
+
+for (const fact of FACTS) {
+	test(`[he] ${fact.name} reads from left to right`, async ({page}) => {
+		await page.setViewportSize({width: 1160, height: 840})
+		await page.goto(`/?scenario=${fact.scenario}&locale=he`)
+		const text = page.locator(fact.text).first()
+		await expect(text).toBeVisible()
+		const lefts = await text.evaluate(element => {
+			const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+			const found: number[] = []
+			for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+				for (const {index} of node.textContent!.matchAll(/[~.\w]/g)) {
+					const range = document.createRange()
+					range.setStart(node, index)
+					range.setEnd(node, index + 1)
+					found.push(range.getBoundingClientRect().left)
+				}
+			}
+			return found
+		})
+		expect(lefts.length).toBeGreaterThan(3)
+		expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+	})
+}
+
+test('[he] a resolution and its other name keep their distance', async ({page}) => {
+	await page.setViewportSize({width: 1160, height: 840})
+	await page.goto('/?scenario=single-8k-hdr&locale=he')
+	const alias = page.locator('[data-testid="video-column"] [data-format-row]').getByText('8K', {exact: true}).first()
+	await expect(alias).toBeVisible()
+	const gap = await alias.evaluate(element => {
+		const name = document.createRange()
+		name.selectNodeContents(element.previousSibling!)
+		return name.getBoundingClientRect().left - element.getBoundingClientRect().right
+	})
+	expect(gap).toBeGreaterThanOrEqual(4)
+})
