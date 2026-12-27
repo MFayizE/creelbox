@@ -73,6 +73,10 @@ describe('UpstreamYtDlpIndexSource', () => {
 		const source = new UpstreamYtDlpIndexSource(await manifestDir(), fetchText, quiet(), () => NOW)
 
 		expect(await source.load('2026.12.06')).toBeNull()
+		// The second look within a day is answered from the cache: never an older build (S-F10).
+		expect(await source.load('2026.12.06')).toBeNull()
+		expect(await source.load('2026.12.20')).toBeNull()
+		expect(fetchText).toHaveBeenCalledTimes(2)
 	})
 
 	// Offline, rate-limited or a payload we cannot read: the caller keeps what it
