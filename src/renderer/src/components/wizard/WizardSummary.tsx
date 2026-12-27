@@ -20,17 +20,8 @@ import {Button} from '../ui/button.js'
 import {ScrollArea} from '../ui/scroll-area.js'
 import {Hint} from '../shared/Hint.js'
 import {blockerHintKey, singleDownloadBlocker} from '../../store/wizard/singleDownloadReadiness.js'
+import {formatDuration} from '@renderer/lib/formatDuration.js'
 import {PathText} from '../shared/PathText.js'
-
-function durationLabel(seconds: number | undefined): string | null {
-	if (seconds === undefined || !Number.isFinite(seconds)) return null
-	const whole = Math.round(seconds)
-	const hours = Math.floor(whole / 3600)
-	const minutes = Math.floor((whole % 3600) / 60)
-	const rest = whole % 60
-	const pad = (value: number): string => String(value).padStart(2, '0')
-	return hours > 0 ? `${hours}:${pad(minutes)}:${pad(rest)}` : `${minutes}:${pad(rest)}`
-}
 
 function sponsorBlockSummary(state: ReturnType<typeof selectWizardReviewState>, t: TFunction): string {
 	if (state.wizardSponsorBlockMode === 'off') return t('wizard.blueprint.off')
@@ -38,14 +29,14 @@ function sponsorBlockSummary(state: ReturnType<typeof selectWizardReviewState>, 
 	return t('wizard.blueprint.sbWithCount', {mode: modeLabel, count: state.wizardSponsorBlockCategories.length})
 }
 
-function extrasSummaryList(state: ReturnType<typeof selectWizardReviewState>, isBatch: boolean, writeM3u: boolean, t: TFunction, language: string): string {
+function extrasSummaryList(state: ReturnType<typeof selectWizardReviewState>, writeM3u: boolean, t: TFunction, language: string): string {
 	const items: string[] = []
 	if (state.wizardEmbedChapters) items.push(t('wizard.output.embedChapters.short'))
 	if (state.wizardEmbedMetadata) items.push(t('wizard.output.embedMetadata.short'))
 	if (state.wizardEmbedThumbnail) items.push(t('wizard.output.embedThumbnail.short'))
 	if (state.wizardWriteDescription) items.push(t('wizard.output.writeDescription.short'))
 	if (state.wizardWriteThumbnail) items.push(t('wizard.output.writeThumbnail.short'))
-	if (isBatch && state.wizardMode === 'playlist' && writeM3u) items.push('.m3u')
+	if (state.wizardMode === 'playlist' && writeM3u) items.push('.m3u')
 	if (items.length === 0) return t('wizard.blueprint.none')
 	return new Intl.ListFormat(language, {style: 'short', type: 'conjunction'}).format(items)
 }
@@ -145,14 +136,7 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 	const batchExtrasText = (() => {
 		if (review.inMultiProfile) return t('wizard.blueprint.perItem')
 		if (state.playlistSelection?.kind === 'subtitles') return t('wizard.blueprint.none')
-		const extras: string[] = []
-		if (state.wizardEmbedChapters) extras.push(t('wizard.output.embedChapters.short'))
-		if (state.wizardEmbedMetadata) extras.push(t('wizard.output.embedMetadata.short'))
-		if (state.wizardEmbedThumbnail) extras.push(t('wizard.output.embedThumbnail.short'))
-		if (state.wizardWriteDescription) extras.push(t('wizard.output.writeDescription.short'))
-		if (state.wizardWriteThumbnail) extras.push(t('wizard.output.writeThumbnail.short'))
-		if (state.wizardMode === 'playlist' && wizardWriteM3u) extras.push('.m3u')
-		return extras.length > 0 ? extras.join(', ') : t('wizard.blueprint.none')
+		return extrasSummaryList(state, wizardWriteM3u, t, i18n.language)
 	})()
 
 	const formatValue = isBatch ? (review.inMultiProfile ? t('wizard.blueprint.mixedProfiles', {count: Math.max(1, breakdown.length)}) : review.playlistPresetLabel || t('wizard.summary.notSet')) : readingLink ? t('wizard.summary.notSet') : formatView.currentResolutionLabel
@@ -176,7 +160,7 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 								<Video className="size-6" />
 							</div>
 						)}
-						<span className="bp-pill-overlay absolute end-2 bottom-2 rounded-md border px-2 py-0.5 text-caption font-extrabold tabular-nums">{[durationLabel(state.wizardDuration), t('wizard.blueprint.singleTag')].filter(Boolean).join(' · ')}</span>
+						<span className="bp-pill-overlay absolute end-2 bottom-2 rounded-md border px-2 py-0.5 text-caption font-extrabold tabular-nums">{[state.wizardDuration === undefined ? null : formatDuration(state.wizardDuration), t('wizard.blueprint.singleTag')].filter(Boolean).join(' · ')}</span>
 					</div>
 				)}
 				<div className="mt-3 min-w-0">
@@ -193,7 +177,7 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 						<KeyValue label={t('wizard.summary.format')} value={<span className="font-bold text-selected-foreground">{formatValue}</span>} testId="wizard-summary-format" />
 						<KeyValue label={t('wizard.summary.subtitles')} value={isBatch ? batchSubtitlesText : singleSummary.subtitlesOn ? singleSummary.subtitles : t('wizard.blueprint.off')} testId="wizard-summary-subtitles" />
 						{(isBatch ? batchHasSponsorBlock : sponsorBlockApplies(state) && validSb) ? <KeyValue label={t('wizard.summary.sponsorBlock')} value={sponsorBlockSummary(state, t)} testId="wizard-summary-sponsorblock" /> : null}
-						<KeyValue label={t('wizard.summary.extras')} value={isBatch ? batchExtrasText : extrasSummaryList(state, false, wizardWriteM3u, t, i18n.language)} testId="wizard-summary-extras" />
+						<KeyValue label={t('wizard.summary.extras')} value={isBatch ? batchExtrasText : extrasSummaryList(state, wizardWriteM3u, t, i18n.language)} testId="wizard-summary-extras" />
 						<KeyValue label={t('wizard.summary.savingTo')} value={<span className="font-mono text-deck-micro wrap-anywhere">{isBatch && review.inMultiProfile ? t('wizard.blueprint.perProfileFolders') : <PathText>{review.shortPath}</PathText>}</span>} testId="wizard-summary-saveto" />
 						<KeyValue
 							label={t('wizard.summary.estimated')}

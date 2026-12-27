@@ -13,6 +13,7 @@ import {installFfmpegWithHomebrew, installYtDlpWithHomebrew} from './binary/Home
 import {installFfmpegWithWinget, installYtDlpWithWinget} from './binary/WingetRepair.js'
 import type {FfmpegPairPaths} from './binary/ffmpegPairOnPath.js'
 import {ffmpegPackageCacheKey, runtimeBinaryArchFor, runtimeBinaryPlatformFor, validateFfmpegPackageEntry} from '@shared/runtimeBinaryManifest.js'
+import {errorMessage} from '@shared/errorMessage.js'
 import {ArtifactMaterializeError, artifactErrorToDependencyFailureKind, type ArtifactErrorCode} from './binary/ArtifactInstall.js'
 import {pruneYtDlpInstalls, usableYtDlpInstalls} from './binary/InstalledYtDlp.js'
 import {RuntimeBinaryMaterializer} from './binary/RuntimeBinaryMaterializer.js'
@@ -158,10 +159,6 @@ class SharedRun<T> {
 	reset(): void {
 		this.entry = null
 	}
-}
-
-function errorMessage(err: unknown): string {
-	return err instanceof Error ? err.message : String(err)
 }
 
 function makeAttempt(source: DependencySource, failure?: DependencyFailure): DependencyAttempt {

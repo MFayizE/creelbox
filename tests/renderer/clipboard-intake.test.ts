@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vite-plus/test'
 import {canApplyCopiedLink, resolveCopiedLink} from '@renderer/components/wizard/clipboardIntake.js'
 
 const link = 'https://www.youtube.com/watch?v=one'
-const idle = {downloadTabActive: true, bulkOpen: false, formatsLoading: false}
+const idle = {downloadTabActive: true, formatsLoading: false}
 
 describe('copied link intake', () => {
 	it('fills an empty URL field', () => {
@@ -10,9 +10,9 @@ describe('copied link intake', () => {
 		expect(resolveCopiedLink(link, '   ')).toEqual({kind: 'fill', url: link})
 	})
 
-	it('replaces whatever the URL field holds, keeping it for undo', () => {
-		expect(resolveCopiedLink(link, 'https://example.com/old')).toEqual({kind: 'replace', url: link, previous: 'https://example.com/old'})
-		expect(resolveCopiedLink(link, 'half-typed')).toEqual({kind: 'replace', url: link, previous: 'half-typed'})
+	it('offers a replacement for whatever the URL field holds', () => {
+		expect(resolveCopiedLink(link, 'https://example.com/old')).toEqual({kind: 'replace', url: link})
+		expect(resolveCopiedLink(link, 'half-typed')).toEqual({kind: 'replace', url: link})
 	})
 
 	it('does nothing when the field already holds the copied link', () => {
@@ -22,7 +22,6 @@ describe('copied link intake', () => {
 	it('applies only on the idle Download tab', () => {
 		expect(canApplyCopiedLink(idle)).toBe(true)
 		expect(canApplyCopiedLink({...idle, downloadTabActive: false})).toBe(false)
-		expect(canApplyCopiedLink({...idle, bulkOpen: true})).toBe(false)
 		expect(canApplyCopiedLink({...idle, formatsLoading: true})).toBe(false)
 	})
 })

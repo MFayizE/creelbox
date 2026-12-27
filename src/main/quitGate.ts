@@ -1,3 +1,5 @@
+import {errorMessage} from '@shared/errorMessage.js'
+
 // Every way the app quits passes this gate: the window's close button, Cmd+Q,
 // the app and Dock menus, the tray, a crashed renderer's Quit, an update
 // install and the end of the OS session. Quitting never cancels the queue: the
@@ -40,10 +42,6 @@ export interface QuitGate {
 const DEFAULT_STOP_BUDGET_MS = 5000
 
 type Phase = 'open' | 'asking' | 'stopping' | 'approved'
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error)
-}
 
 export function createQuitGate(deps: QuitGateDeps): QuitGate {
 	const budgetMs = deps.stopBudgetMs ?? DEFAULT_STOP_BUDGET_MS

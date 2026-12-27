@@ -3,8 +3,14 @@ import {useShallow} from 'zustand/react/shallow'
 import {RELEASES_URL} from '@shared/constants.js'
 import type {ReleaseNotesDigest} from '@shared/releaseNotes.js'
 import {useAppStore} from '../../store/useAppStore.js'
-import type {WhatsNewDialogState} from './useWhatsNewDialog.js'
 import {openLink} from '@renderer/lib/hostActions.js'
+
+interface WhatsNewDialogState {
+	open: boolean
+	digest: ReleaseNotesDigest | null
+	close: () => void
+	openFullNotes: () => void
+}
 
 interface UseLazyWhatsNewDialogOptions {
 	startupReady?: boolean

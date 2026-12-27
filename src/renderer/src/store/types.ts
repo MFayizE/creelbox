@@ -569,8 +569,7 @@ export interface SystemSlice {
 	bindExploreView: () => void
 	setSplashDismissed: (dismissed: boolean) => void
 	repairWarmup: () => Promise<void>
-	repairYtDlpWithHomebrew: () => Promise<void>
-	repairYtDlpWithWinget: () => Promise<void>
+	repairYtDlpWithPackageManager: (manager: 'homebrew' | 'winget') => Promise<void>
 	repairFfmpegWithPackageManager: (manager: 'homebrew' | 'winget') => Promise<void>
 	cancelWarmup: () => Promise<void>
 	setBinaryOverride: (id: DependencyId, path: string) => Promise<void>
