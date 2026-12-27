@@ -1,7 +1,7 @@
 import {memo, useEffect, useState, type ReactNode} from 'react'
-import {ArrowLeft, ChevronRight, Compass, Cookie, FolderOpen, Info, RefreshCw, Search, Shield, Smartphone, SlidersHorizontal, Trash2, X} from 'lucide-react'
-import type {UpdateCheckStatus} from '@shared/updaterTypes.js'
+import {ArrowLeft, ChevronRight, Compass, Cookie, FolderOpen, Info, Search, Shield, Smartphone, SlidersHorizontal, Trash2, X} from 'lucide-react'
 import {CreelboxEngine} from '../bridge/androidEnginePlugin.js'
+import {AppUpdateControls} from './AppUpdate.js'
 import {EngineUpdateCard} from './EngineUpdateCard.js'
 import {SEARCH_ENGINES, type SearchEngine} from './searchEngines.js'
 import {useInnerBackStep} from './useInnerBackStep.js'
@@ -78,7 +78,6 @@ export const SettingsScreen = memo(function SettingsScreen({
 	useInnerBackStep(true, goBack)
 	const [cacheMb, setCacheMb] = useState<number>(0)
 	const [abi, setAbi] = useState('arm64-v8a')
-	const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>({kind: 'idle'})
 	const [savingDiag, setSavingDiag] = useState(false)
 
 	useEffect(() => {
@@ -114,17 +113,6 @@ export const SettingsScreen = memo(function SettingsScreen({
 		} else {
 			onToast(res.message ?? 'Could not clear cache')
 		}
-	}
-
-	async function handleCheckAppUpdate(): Promise<void> {
-		setUpdateStatus({kind: 'checking'})
-		const next = await window.appApi.updater.check()
-		setUpdateStatus(next)
-	}
-
-	async function handleInstallAppUpdate(): Promise<void> {
-		const res = await window.appApi.updater.install()
-		if (!res.ok) onToast(res.error)
 	}
 
 	async function handleSaveDiagnostics(): Promise<void> {
@@ -327,20 +315,7 @@ export const SettingsScreen = memo(function SettingsScreen({
 										creelbox v{window.appVersion}
 									</a>
 								</div>
-								<div style={{fontSize: '13px', color: 'var(--fg-2)'}}>
-									{updateStatus.kind === 'checking' ? 'Checking GitHub Releases…' : updateStatus.kind === 'upToDate' ? 'You are on the latest release.' : updateStatus.kind === 'available' ? `v${updateStatus.info.version} is available.` : updateStatus.kind === 'error' ? updateStatus.message : null}
-								</div>
-								<div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
-									<button type="button" className="cb-btn-cta cb-btn-sm" style={{flex: 1}} onClick={() => void handleCheckAppUpdate()}>
-										<RefreshCw size={15} aria-hidden />
-										<span>Check for App Update</span>
-									</button>
-									{updateStatus.kind === 'available' ? (
-										<button type="button" className="cb-btn-cta cb-btn-sm" onClick={() => void handleInstallAppUpdate()}>
-											Install v{updateStatus.info.version}
-										</button>
-									) : null}
-								</div>
+								<AppUpdateControls />
 							</div>
 
 							<EngineUpdateCard />

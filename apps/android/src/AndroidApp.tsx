@@ -9,6 +9,7 @@ import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin
 import {CreelboxExplore, withDetectedLinks, type DetectedExploreLink, type DetectedLinksByTab} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
 import {deleteCookieFile} from './bridge/downloadRequest.js'
+import {findAppUpdateDaily} from './bridge/appUpdate.js'
 import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
 import {withWaitingLink} from './bridge/incomingLinks.js'
@@ -431,6 +432,8 @@ export function AndroidApp(): ReactNode {
 				if (version) showToast(`yt-dlp ${version} is available in Settings`)
 			})
 		})
+
+		void findAppUpdateDaily()
 
 		const splashSafetyTimer = window.setTimeout(endSplash, 2400)
 

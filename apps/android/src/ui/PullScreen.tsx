@@ -5,6 +5,7 @@ import type {QueueItem} from '@shared/types.js'
 import {readAndroidClipboard} from '../bridge/androidEnginePlugin.js'
 import {triggerLightHaptic} from '../bridge/capacitorRuntime.js'
 import {folderLabel} from '../bridge/savePreferences.js'
+import {AppUpdateNotice} from './AppUpdate.js'
 import {isLikelyPlaylistUrl} from './playlistUtils.js'
 
 export type AndroidProfileIcon = 'film' | 'sliders' | 'scissors' | 'audio' | 'subtitles'
@@ -105,6 +106,8 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 					<span>Active downloads are paused and will resume automatically when you reconnect.</span>
 				</div>
 			) : null}
+
+			<AppUpdateNotice />
 
 			{/* Calm Hero Composer matching android-prototype.html */}
 			<div className={`cb-composer${urlError ? ' has-err' : ''}`}>

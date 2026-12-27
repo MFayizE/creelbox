@@ -54,6 +54,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.ThreadFactory
+import java.util.concurrent.atomic.AtomicBoolean
 
 @CapacitorPlugin(
     name = "CreelboxEngine",
@@ -903,9 +904,18 @@ class CreelboxEnginePlugin : Plugin() {
                 call.resolve(JSObject().apply {
                     put("ok", false)
                     put("needsPermission", true)
-                    put("message", "Allow Creelbox to install unknown apps, then tap Install again.")
+                    put("message", "Allow Creelbox to install unknown apps, then come back and try again.")
                 })
             }
+            return
+        }
+
+        // A second tap, or one after the page was loaded again, would empty the file that is being written.
+        if (!apkLoading.compareAndSet(false, true)) {
+            call.resolve(JSObject().apply {
+                put("ok", false)
+                put("message", "The new version is already being loaded.")
+            })
             return
         }
 
@@ -1017,6 +1027,8 @@ class CreelboxEnginePlugin : Plugin() {
                     put("ok", false)
                     put("message", e.message ?: "Failed to download update APK")
                 })
+            } finally {
+                apkLoading.set(false)
             }
         }
     }
@@ -1281,6 +1293,7 @@ class CreelboxEnginePlugin : Plugin() {
         private const val WAKE_LOCK_TIMEOUT_MS = (6L * 60L + 5L) * 60L * 1000L
 
         private var cookieFiles: CookieFiles? = null
+        private val apkLoading = AtomicBoolean(false)
 
         /** Clears what a killed app left behind the first time it is asked, when no run can have a file yet. */
         private fun cookieFiles(context: Context): CookieFiles = synchronized(session) {

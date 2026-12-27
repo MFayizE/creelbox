@@ -101,7 +101,7 @@ export function createNativeAndroidUpdater(currentVersion: string): AppApi['upda
 			if (latestApkUrl) {
 				const res = await CreelboxEngine.installApkFromUrl({url: latestApkUrl})
 				if (res.ok) return {ok: true}
-				return {ok: false, error: res.message ?? 'Could not install update APK'}
+				return {ok: false, error: res.message ?? 'Could not install the new version. Try again.'}
 			}
 			window.open(latestReleaseUrl, '_blank', 'noopener,noreferrer')
 			return {ok: true}
