@@ -90,6 +90,7 @@ jobs:
               - src/main/utils/processRegistry.ts
               - src/main/utils/proxyUrl.ts
               - src/main/utils/systemToolPath.ts
+              - src/shared/proxyAddress.ts
               - src/shared/runtimeBinaryManifest.ts
               - src/shared/runtimeBinarySchemas.ts
               - tests/fixtures/ffmpeg-remux/**
