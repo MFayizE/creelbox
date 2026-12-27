@@ -54,10 +54,12 @@ export function useQueueManagerColumns({expandedIds, onToggleExpanded, onCancelP
 								<QueueRowCheckbox itemId={item.id} itemTitle={item.title} />
 								<QueueRowThumbnail item={item} />
 								<div className="min-w-0">
-									<p className="truncate text-sm font-semibold text-foreground" data-testid="queue-title">
+									<p className="outside-text truncate text-sm font-semibold text-foreground" data-testid="queue-title">
 										{item.title}
 									</p>
-									<p className="truncate text-caption text-subtle-foreground">{item.url}</p>
+									<p className="outside-text truncate text-caption text-subtle-foreground" data-testid="queue-url">
+										{item.url}
+									</p>
 								</div>
 							</div>
 						)
@@ -77,7 +79,7 @@ export function useQueueManagerColumns({expandedIds, onToggleExpanded, onCancelP
 					}
 				}),
 				columnHelper.accessor('progressPercent', {header: ({column}) => sortableHeader(t('queue.table.progress'), column, t), cell: info => <QueueProgressCell value={info.getValue()} status={info.row.original.status} itemId={info.row.original.id} videoTitle={info.row.original.title} />}),
-				columnHelper.accessor('formatLabel', {header: ({column}) => sortableHeader(t('queue.table.format'), column, t), cell: info => <QueueMetadataCell value={info.getValue()} className="block truncate text-xs text-muted-foreground" />}),
+				columnHelper.accessor('formatLabel', {header: ({column}) => sortableHeader(t('queue.table.format'), column, t), cell: info => <QueueMetadataCell value={info.getValue()} className="outside-text block truncate text-xs text-muted-foreground" />}),
 				columnHelper.accessor('outputDir', {header: ({column}) => sortableHeader(t('queue.table.outputTarget'), column, t), cell: info => <QueueMetadataCell value={info.getValue()} path className="block max-w-56 truncate font-mono text-caption text-muted-foreground" />}),
 				columnHelper.accessor('artifacts', {
 					header: ({column}) => sortableHeader(t('queue.table.artifacts'), column, t),

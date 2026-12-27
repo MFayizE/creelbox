@@ -73,7 +73,7 @@ function PlaylistItemsHeading({isBulk, copyKeys, selectedCount, totalCount}: {is
 	const playlistTitle = useAppStore(s => s.playlistTitle)
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-2">
-			<h2 className="m-0 min-w-0 flex-1 truncate text-title font-extrabold tracking-tight">{isBulk ? t('wizard.playlist.bulkHeading') : playlistTitle || t(copyKeys.heading)}</h2>
+			<h2 className="outside-text m-0 min-w-0 flex-1 truncate text-title font-extrabold tracking-tight">{isBulk ? t('wizard.playlist.bulkHeading') : playlistTitle || t(copyKeys.heading)}</h2>
 			<Badge variant="outline" className="shrink-0 rounded-full border-accent-border bg-accent px-2.5 py-0.5 text-caption font-bold text-selected-foreground tabular-nums">
 				{t('wizard.playlist.selectedTotalTag', {selected: selectedCount, total: totalCount})}
 			</Badge>

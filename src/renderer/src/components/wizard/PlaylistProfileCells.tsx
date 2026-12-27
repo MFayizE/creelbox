@@ -37,7 +37,7 @@ export function TitleCell({entry}: {entry: PlaylistEntry}): ReactNode {
 	return (
 		<div className="flex min-w-0 items-center gap-2">
 			{hasAnyThumbnail ? entry.thumbnail ? <img src={entry.thumbnail} alt="" aria-hidden referrerPolicy="no-referrer" className="h-8 w-[56px] shrink-0 rounded-sm object-cover" loading="lazy" /> : <div className="h-8 w-[56px] shrink-0 rounded-sm bg-muted" /> : null}
-			<span className="min-w-0 flex-1 truncate text-sm">{entry.title}</span>
+			<span className="outside-text min-w-0 flex-1 truncate text-sm">{entry.title}</span>
 		</div>
 	)
 }

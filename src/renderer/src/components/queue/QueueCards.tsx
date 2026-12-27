@@ -33,7 +33,7 @@ const CardProgress = memo(function CardProgress({item}: {item: QueueItem}): Reac
 			{(item.progressPercent > 0 || speedBps > 0) && (
 				<div className="flex items-baseline justify-between gap-2 font-mono text-caption text-muted-foreground tabular-nums">
 					<span>{Math.round(item.progressPercent)}%</span>
-					{speedBps > 0 ? <span className="text-subtle-foreground">{formatTransferRate(speedBps)}</span> : null}
+					{speedBps > 0 ? <span className="outside-text text-subtle-foreground">{formatTransferRate(speedBps)}</span> : null}
 				</div>
 			)}
 			<Progress value={item.progressPercent} aria-label={item.title} className={cn('gap-0 [&_[data-slot=progress-track]]:h-[5px] [&_[data-slot=progress-track]]:bg-foreground/12', QUEUE_PROGRESS_TRACK_TONE[item.status])} />
@@ -137,7 +137,7 @@ export function QueueCards({
 										<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 											<div className="flex min-w-0 items-center justify-between gap-1.5">
 												<Button type="button" variant="ghost" size="inline" onClick={() => onSelectRow(item.id)} className="min-w-0 flex-1 justify-start text-start text-sm font-semibold text-foreground hover:bg-transparent">
-													<span className="truncate">{item.title}</span>
+													<span className="outside-text truncate">{item.title}</span>
 												</Button>
 												<QueueRowBadge item={item} onCancelProbing={onCancelProbing} />
 											</div>

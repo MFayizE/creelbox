@@ -164,7 +164,7 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 					</div>
 				)}
 				<div className="mt-3 min-w-0">
-					<h3 className="m-0 line-clamp-2 text-sm leading-snug font-extrabold">{heading}</h3>
+					<h3 className="outside-text m-0 line-clamp-2 text-sm leading-snug font-extrabold">{heading}</h3>
 					{subheading ? <p className="m-0 mt-1 truncate text-xs text-muted-foreground">{subheading}</p> : null}
 				</div>
 			</div>
