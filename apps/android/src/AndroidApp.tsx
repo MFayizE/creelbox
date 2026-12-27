@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react'
 import {App as CapacitorApp} from '@capacitor/app'
-import {AlertCircle, Check, Compass, FolderOpen, Inbox, Link2, ListVideo, Loader2, Moon, Play, Plus, RotateCcw, Search, Settings, Sun, Users, X, Zap} from 'lucide-react'
+import {AlertCircle, Check, Compass, FolderOpen, Inbox, Link2, ListVideo, Loader2, Moon, Play, Plus, RotateCcw, Search, Settings, Sun, Users, Zap} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {SourceItem} from '@shared/sourceItem.js'
 import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, QueueItem} from '@shared/types.js'
@@ -13,17 +13,19 @@ import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
 import {folderLabel, setWifiOnly} from './bridge/savePreferences.js'
 import {buildQueueItemForUrl} from './ui/androidQueueBuilders.js'
-import {ACTIVE_PROFILE_KEY, applyThemeToDocument, ONBOARDED_KEY, PINNED_PROFILES_KEY, PREFS_STORAGE_KEY, PROFILES_STORAGE_KEY, readStoredPrefs, readStoredProfiles, readStoredTheme, RES_TO_TIER, THEME_STORAGE_KEY, type ThemeMode} from './ui/androidStorage.js'
+import {ACTIVE_PROFILE_KEY, applyThemeToDocument, LAST_CLIPBOARD_KEY, ONBOARDED_KEY, PINNED_PROFILES_KEY, PREFS_STORAGE_KEY, PROFILES_STORAGE_KEY, readStoredPrefs, readStoredProfiles, readStoredText, readStoredTheme, RES_TO_TIER, storeText, THEME_STORAGE_KEY, type ThemeMode} from './ui/androidStorage.js'
 import {BottomSheet} from './ui/BottomSheet.js'
 import {CreelboxMark} from './ui/CreelboxMark.js'
 import {DownloadsScreen} from './ui/DownloadsScreen.js'
 import {probeFailure} from './ui/errorGuidance.js'
 import {ErrorNotice} from './ui/ErrorNotice.js'
 import {ExploreScreen} from './ui/ExploreScreen.js'
+import {ExploreTabsSheet} from './ui/ExploreTabsSheet.js'
 import {codecName} from './ui/formatName.js'
 import {InteractiveSheet, type InteractiveQueueSelection} from './ui/InteractiveSheet.js'
 import {formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, remainingUrlText, stripPlaylistParam} from './ui/playlistUtils.js'
 import {ProfilesScreen} from './ui/ProfilesScreen.js'
+import {statusLabel} from './ui/queueStatus.js'
 import {ProfileIcon, PullScreen, type AndroidProfileSummary} from './ui/PullScreen.js'
 import {SettingsScreen, type AndroidPrefsState, type SettingsSection} from './ui/SettingsScreen.js'
 
@@ -57,7 +59,7 @@ export function AndroidApp(): ReactNode {
 	const [urlText, setUrlText] = useState('')
 	const urlTextRef = useRef(urlText)
 	urlTextRef.current = urlText
-	const lastAutoClipboardRef = useRef<string>('')
+	const lastAutoClipboardRef = useRef<string>(readStoredText(LAST_CLIPBOARD_KEY))
 	const [queueItems, setQueueItems] = useState<QueueItem[]>([])
 	const [saveFolderLabel, setSaveFolderLabel] = useState('Downloads/Creelbox')
 	const [cookiesFilePath, setCookiesFilePath] = useState<string | null>(null)
@@ -141,6 +143,13 @@ export function AndroidApp(): ReactNode {
 		}
 		setToastState({msg, persistent: true})
 	}, [])
+
+	const handleToggleAdBlock = useCallback(
+		(enabled: boolean) => {
+			void CreelboxExplore.setAdBlock({enabled}).then(() => showToast(enabled ? 'Ad blocker on' : 'Ad blocker paused'))
+		},
+		[showToast]
+	)
 
 	const persistProfiles = useCallback((next: AndroidProfileSummary[]) => {
 		setProfiles(next)
@@ -517,6 +526,8 @@ export function AndroidApp(): ReactNode {
 
 	// Auto-fill copied URLs from Android native ClipboardManager on launch & app resume
 	useEffect(() => {
+		// The welcome page comes first: nobody has asked for a link yet.
+		if (showOnboarding) return
 		let clipboardTimer: number | null = null
 		const scheduleClipboardCheck = (): void => {
 			if (clipboardTimer !== null) window.clearTimeout(clipboardTimer)
@@ -531,6 +542,7 @@ export function AndroidApp(): ReactNode {
 						if (!foundUrl || foundUrl === lastAutoClipboardRef.current) return
 						if (urlTextRef.current.trim().length > 0) return
 						lastAutoClipboardRef.current = foundUrl
+						storeText(LAST_CLIPBOARD_KEY, foundUrl)
 						setUrlText(foundUrl)
 						showToast('Pasted link from clipboard')
 					})
@@ -547,7 +559,7 @@ export function AndroidApp(): ReactNode {
 			window.removeEventListener('focus', scheduleClipboardCheck)
 			void appStateHandlePromise.then(h => h.remove()).catch(() => undefined)
 		}
-	}, [showToast])
+	}, [showOnboarding, showToast])
 
 	// Hardware Back button coordination via synthetic Escape
 	useEffect(() => {
@@ -732,11 +744,7 @@ export function AndroidApp(): ReactNode {
 							onQuickPullUrl={u => void enqueueUrls([u], {switchToDownloads: false})}
 							onOpenSniffSheet={() => setSniffSheetOpen(true)}
 							onOpenTabsSheet={() => setExploreTabsOpen(true)}
-							onToggleAdBlock={enabled => {
-								void CreelboxExplore.setAdBlock({enabled}).then(() => {
-									showToast(enabled ? 'Ad blocker on' : 'Ad blocker paused')
-								})
-							}}
+							onToggleAdBlock={handleToggleAdBlock}
 							onOpenCookiesSettings={() => {
 								setSettingsInitialSection('cookies')
 								setSettingsOpen(true)
@@ -855,7 +863,7 @@ export function AndroidApp(): ReactNode {
 								className={`cb-btn-tonal cb-btn-sm${notifGranted ? ' on' : ''}`}
 								style={{alignSelf: 'flex-start'}}
 								onClick={() => {
-									void CreelboxEngine.requestNotificationPermission().then(() => setNotifGranted(true))
+									void CreelboxEngine.requestNotificationPermission().then(res => setNotifGranted(res.granted))
 								}}
 							>
 								{notifGranted ? <Check size={16} aria-hidden /> : null}
@@ -985,11 +993,11 @@ export function AndroidApp(): ReactNode {
 								setProfilePickerOpen(false)
 							}}
 						>
-							<span style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+							<span style={{display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left', minWidth: 0}}>
 								<ProfileIcon icon={p.icon} size={18} />
 								<span>{p.name}</span>
 							</span>
-							<span style={{fontSize: '12px', opacity: 0.82}}>{p.codec}</span>
+							<span style={{fontSize: '12px', opacity: 0.82, whiteSpace: 'nowrap'}}>{p.codec}</span>
 						</button>
 					))}
 			</BottomSheet>
@@ -1100,49 +1108,18 @@ export function AndroidApp(): ReactNode {
 				)}
 			</BottomSheet>
 
-			{/* Explore Tabs Bottom Sheet (with Close Tab) */}
-			<BottomSheet
+			<ExploreTabsSheet
 				open={exploreTabsOpen}
-				title={`Explore Tabs (${exploreTabs.tabs.length})`}
+				tabsState={exploreTabs}
+				adBlockOn={exploreState.adBlock !== 'off'}
 				onClose={() => setExploreTabsOpen(false)}
-				footer={
-					<button
-						type="button"
-						className="cb-btn-cta"
-						style={{width: '100%'}}
-						onClick={() => {
-							void window.appApi.explore.tabCommand({kind: 'open'})
-							setExploreTabsOpen(false)
-						}}
-					>
-						+ New Tab
-					</button>
-				}
-			>
-				{exploreTabs.tabs.map(t => (
-					<div key={t.id} style={{display: 'flex', gap: '8px', alignItems: 'center'}}>
-						<button
-							type="button"
-							className={`cb-btn-tonal${t.id === exploreTabs.activeTabId ? ' on' : ''}`}
-							style={{justifyContent: 'space-between', flex: 1, minWidth: 0}}
-							onClick={() => {
-								void window.appApi.explore.tabCommand({kind: 'select', tabId: t.id})
-								setExploreTabsOpen(false)
-							}}
-						>
-							<span style={{whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{t.title || 'New page'}</span>
-							<span className="cb-mono" style={{fontSize: '12px', opacity: 0.78}}>
-								{t.atHome ? 'Home' : 'Web'}
-							</span>
-						</button>
-						{exploreTabs.tabs.length > 1 ? (
-							<button type="button" className="cb-ic-btn" aria-label={`Close tab ${t.title || 'New page'}`} onClick={() => void window.appApi.explore.tabCommand({kind: 'close', tabId: t.id})}>
-								<X size={18} aria-hidden />
-							</button>
-						) : null}
-					</div>
-				))}
-			</BottomSheet>
+				onToggleAdBlock={handleToggleAdBlock}
+				onOpenSettings={() => {
+					setExploreTabsOpen(false)
+					setSettingsInitialSection(null)
+					setSettingsOpen(true)
+				}}
+			/>
 
 			{/* Share Sheet / Deep Link / Mixed Playlist Intake Bottom Sheet */}
 			<BottomSheet
@@ -1386,20 +1363,20 @@ export function AndroidApp(): ReactNode {
 								{selectedQueueItem.error ? renderError(selectedQueueItem.error, selectedQueueItem.url, () => setSelectedQueueItemId(null)) : null}
 								<div className="cb-card" style={{gap: 0, padding: '4px 16px'}}>
 									<div className="cb-set-item">
-										<span style={{color: 'var(--fg-2)'}}>Status</span>
-										<span className={`cb-badge ${selectedQueueItem.status}`}>{selectedQueueItem.status}</span>
+										<span className="cb-set-key">Status</span>
+										<span className={`cb-badge ${selectedQueueItem.status}`}>{statusLabel(selectedQueueItem)}</span>
 									</div>
 									<div className="cb-set-item">
-										<span style={{color: 'var(--fg-2)'}}>Priority</span>
-										<strong>{selectedQueueItem.lane === 'priority' ? 'High priority' : 'Normal'}</strong>
+										<span className="cb-set-key">Priority</span>
+										<strong className="cb-set-val">{selectedQueueItem.lane === 'priority' ? 'High priority' : 'Normal'}</strong>
 									</div>
 									<div className="cb-set-item">
-										<span style={{color: 'var(--fg-2)'}}>Format</span>
-										<strong>{selectedQueueItem.formatLabel}</strong>
+										<span className="cb-set-key">Format</span>
+										<strong className="cb-set-val">{selectedQueueItem.formatLabel}</strong>
 									</div>
 									<div className="cb-set-item">
-										<span style={{color: 'var(--fg-2)'}}>Save folder</span>
-										<strong className="cb-mono" style={{fontSize: '12px', textAlign: 'right'}}>
+										<span className="cb-set-key">Save folder</span>
+										<strong className="cb-mono cb-set-val" style={{fontSize: '12px'}}>
 											{selectedQueueItem.outputDir}
 										</strong>
 									</div>

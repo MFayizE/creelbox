@@ -1,0 +1,1 @@
+On Android, the app fits small phones and large text: the address field in Explore is visible again, the videos of a playlist use the whole sheet, Settings no longer starts with an empty strip, and names, states and folders are no longer cut or shown as technical words.
