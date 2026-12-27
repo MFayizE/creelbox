@@ -1,1 +1,0 @@
-On Android, a page in Explore that runs out of memory no longer closes the app and stops the running download. Clearing Explore's browsing data can no longer erase the download list, settings and profiles on phones with an old system browser.

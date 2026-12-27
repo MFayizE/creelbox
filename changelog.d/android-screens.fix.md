@@ -1,1 +1,0 @@
-On Android, the field you type in stays visible above the keyboard, Back goes one step back in Settings and Interactive, and the theme "System" follows your phone at once. Switches are clear in the light theme, large text fits the bottom bar, and TalkBack says what is chosen.

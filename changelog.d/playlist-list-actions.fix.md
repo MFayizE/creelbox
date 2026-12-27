@@ -1,1 +1,0 @@
-In a playlist or batch, "Queue now" uses the profile you picked for each video, pasted links are queued in the order you sorted them, and while you search the list, Select all and Delete act only on the videos you see. The Delete key works there again.

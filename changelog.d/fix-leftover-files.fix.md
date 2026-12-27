@@ -1,1 +1,0 @@
-Creelbox cleans up after itself: older versions of the download engine and lists of finished playlists no longer fill its data folder. Parts of failed downloads and the private copy of your cookies file no longer stay behind after a crash or while another program holds a file.

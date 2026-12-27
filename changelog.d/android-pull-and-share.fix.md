@@ -1,1 +1,0 @@
-On Android, several shared links are asked about one after the other, Interactive leaves your other pasted links in the field, and reading a playlist can be seen and stopped. The download list also keeps its order when you choose another profile or restart the app.

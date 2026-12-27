@@ -1,1 +1,0 @@
-The Downloads page gives titles more room, shows the time a running download still needs, and has a filter for cancelled downloads. Its card view now shows what a download waits for, why it failed, and a Cancel button while a link is looked up.

@@ -1,1 +1,0 @@
-Retry and Resume work again for a large video whose links have expired in the meantime: Creelbox asks the site for new links and keeps what it has already downloaded, instead of failing with the same error every time.

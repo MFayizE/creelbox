@@ -8,6 +8,59 @@ Unreleased changes are not written here. Each pull request adds a fragment to [`
 
 Creelbox has not had a release yet; the first section will appear above this line when it does. The project began as a fork of a GPLv3 codebase whose own release history stays with it — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) for the attribution that licence requires.
 
+## 1.0.3
+
+## Highlights
+
+- **A new dark theme, in true black.** Dark mode on every system, Android included, now has a black background with neutral grey cards, so the lime stands out, text is easier to read and an OLED screen uses less power. The light theme is unchanged.
+
+## Fixes
+
+- Retry and Resume work again for a large video whose links have expired in the meantime: Creelbox asks the site for new links and keeps what it has already downloaded, instead of failing with the same error every time.
+- What a paused download has already saved is no longer lost when you press Resume twice after a restart, bring a removed download back with Undo, or when a download fails to start.
+- If a power cut or a crash damages the file that holds your downloads or your settings, Creelbox goes back to its last good copy instead of starting empty, and keeps the damaged file.
+- **Set location** now also works for failed, held and cancelled downloads, for example when the disk is full. The download then starts from the beginning in the new folder, and a playlist file (.m3u) is written in the folder its videos are saved in.
+- On a network that needs a proxy, Creelbox can now fetch yt-dlp and FFmpeg: it uses the proxy from Settings, or else the one your system uses.
+- A proxy address typed in **Settings, Network** is now saved whole, with its password, when you press Enter or leave the field. Before, every key was saved, which could lose the password and single characters.
+- Settings says so when a proxy address cannot be used, and keeps the old one. Before, it was saved without a word and every download then failed.
+- When the first setup fails, "Settings" now opens the settings (for example, to enter a proxy) and a line at the top leads back to the setup; the window's own buttons work on the start screen too. The update notice shows its whole text and command in a small window, and "Check for updates" now offers the right step for Homebrew, Scoop, Flatpak and a read-only AppImage.
+- The arrow at the top of the download steps works again. Leaving a pasted batch keeps its links, a list that arrives late no longer pulls you back, and the range you chose for one playlist no longer applies to the next.
+- In a playlist or batch, "Queue now" uses the profile you picked for each video, pasted links are queued in the order you sorted them, and while you search the list, Select all and Delete act only on the videos you see. The Delete key works there again.
+- In **Downloads**, a link that could not be added stays in the dialog instead of being lost, and **Save under another name** now confirms the new download.
+- Buttons no longer do nothing when the system refuses: choosing a folder or file, opening a folder or link, and copying now say what went wrong. "Copied" is shown only when the text was copied.
+- The Downloads page gives titles more room, shows the time a running download still needs, and has a filter for cancelled downloads. Its card view now shows what a download waits for, why it failed, and a Cancel button while a link is looked up.
+- In **Downloads**, the column headings no longer run into each other, whatever the language, the size of a file is shown whole, and the Retry button of a failed download is no longer cut. In the summary of a download, a long value such as a list of subtitle languages no longer touches its label, and the site name fits on the picture of a pasted link.
+- The Logs tab in the details of a download now shows what happened after a download has failed, finished or been cancelled, and no longer fills up with progress data while it runs.
+- The download wizard no longer overlaps or cuts its buttons in a small window, says it is reading the link until it has been read, and can be cancelled from the first moment. The questions about a video in a playlist show what each answer does without covering the others, and you can edit a profile from the status bar or **Add URL** without losing what you had open.
+- With an interface size above 100 %, the window no longer scrolls its own title bar away, dialogs and menus stay on the screen, and pages change their layout like in a smaller window. Ctrl and + or − now change this setting too, so your choice is kept.
+- Settings fields save on Enter and go back on Escape, long descriptions are no longer cut off, and the small labels beside the sections are translated.
+- **Quick Download** stays lime when you point at it instead of turning grey, and no button trembles under a pointer that rests on its edge.
+- On light theme the logo and the update button of the **About** page are visible again.
+- Screen readers now say which download a progress bar belongs to, the value of the speed limit, how many files a download has and the chosen setting beside each section. The summary in the download steps can be scrolled with the keyboard.
+- In Arabic, Hebrew, Persian, Urdu and Pashto, a long English title or link is cut at its end, no longer at its beginning, and sizes and speeds read the right way round.
+- Dates and times are written in the language chosen in Creelbox, no longer in the language of the system.
+- Video lengths no longer show fractions of a second, such as "1:33.483".
+- After the first download, each further one starts a little sooner, a loaded part of a playlist keeps its real numbers, and a page in a second Explore tab comes back after you correct the proxy. "Save diagnostics" no longer freezes the app for a moment.
+- Creelbox cleans up after itself: older versions of the download engine and lists of finished playlists no longer fill its data folder. Parts of failed downloads and the private copy of your cookies file no longer stay behind after a crash or while another program holds a file.
+- Logs and the diagnostics file no longer hold the keys inside links to private or unlisted videos. They keep only the part that names the video or playlist, so the file is safer to attach to a public report.
+- The tools that download and join your videos no longer load programs or program parts that happen to lie in your download folder. On macOS and Linux, a proxy from Settings now also covers downloads of a part of a video, and on macOS a download that a crash left running is stopped at the next start.
+- Newer building blocks close known weaknesses and make the in-app update sturdier: on Windows it no longer plans a partial download against another version, which could make it fail.
+- On Linux systems that do not allow the browser sandbox (for example Ubuntu 23.10 and later), the Explore tab now starts turned off for anyone who has not used it yet, and Settings says why. You can turn it on under Settings > Explore.
+- On Android, the app fits small phones and large text: the address field in Explore is visible again, the videos of a playlist use the whole sheet, Settings no longer starts with an empty strip, and names, states and folders are no longer cut or shown as technical words.
+- On Android, the field you type in stays visible above the keyboard, Back goes one step back in Settings and Interactive, and the theme "System" follows your phone at once. Switches are clear in the light theme, large text fits the bottom bar, and TalkBack says what is chosen.
+- On Android, you can pause, resume or cancel all downloads at once, try the failed ones again and clear them. A long list no longer makes the app slow, a file that cannot be opened says why, and a stream that is still running says so instead of asking for FFmpeg.
+- On Android, typing a site name such as `vimeo.com` in Explore opens the site, a tap on the address marks all of it, "N found" counts only the videos of the page you see, and links with unusual signs open. A link that sends a file now offers to pull it or says that it cannot, and Explore remembers your choice for the ad blocker.
+- On Android, a page in Explore that runs out of memory no longer closes the app and stops the running download. Clearing Explore's browsing data can no longer erase the download list, settings and profiles on phones with an old system browser.
+- On Android, several shared links are asked about one after the other, Interactive leaves your other pasted links in the field, and reading a playlist can be seen and stopped. The download list also keeps its order when you choose another profile or restart the app.
+- On Android, notifications show the title of the video, a playlist no longer makes a sound for each file, and you hear of downloads that failed or wait for a connection.
+- On Android, the app tells you once when a new version is out, with "Update" and "Later". It looks once a day on Wi-Fi and never updates by itself, shows how far the new version is loaded, and a second tap no longer breaks the first one.
+- On Android, you can delete your own profiles, hidden profiles stay unpinned, and a sixth pin no longer pushes out the fifth. A file that holds no cookies is refused with a reason instead of being imported, and a new cookies file replaces the old one.
+- On Android, a link from the clipboard is offered once. It no longer comes back at every start of the app, and the clipboard is not read while the welcome page is open.
+- On Android, links that are in the list already no longer count as new downloads, Enter starts a new line in Batch, and a file that could not go to your folder is shown where it is. Clearing unfinished files asks first, errors stay until you close them, and you are told when the downloader does not start.
+- On Android, the welcome page says that notifications are on only if you allowed them, and the notice about YouTube sign-in in Explore can be closed and stays closed.
+- On Android, the dark app no longer has a light band at the foot of the screen when the phone itself is set to light.
+- On Android, a switch that is on shows the full lime of the theme again in dark mode, not a dull half of it.
+
 ## 1.0.2
 
 ## Fixes

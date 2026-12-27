@@ -1,1 +1,0 @@
-**A new dark theme, in true black.** Dark mode on every system, Android included, now has a black background with neutral grey cards, so the lime stands out, text is easier to read and an OLED screen uses less power. The light theme is unchanged.

@@ -1,1 +1,0 @@
-On Android, the app tells you once when a new version is out, with "Update" and "Later". It looks once a day on Wi-Fi and never updates by itself, shows how far the new version is loaded, and a second tap no longer breaks the first one.

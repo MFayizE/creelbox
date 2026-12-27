@@ -1,1 +1,0 @@
-When the first setup fails, "Settings" now opens the settings (for example, to enter a proxy) and a line at the top leads back to the setup; the window's own buttons work on the start screen too. The update notice shows its whole text and command in a small window, and "Check for updates" now offers the right step for Homebrew, Scoop, Flatpak and a read-only AppImage.
