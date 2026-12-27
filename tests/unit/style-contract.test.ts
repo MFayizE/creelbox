@@ -247,6 +247,14 @@ describe('style contrast (WCAG AA)', () => {
 		expect(offenders).toEqual([])
 	})
 
+	// A `dark:hover:` fill in the shared style outranks the `hover:` fill of the
+	// button that wears it, in dark only: the picked profile's lime tile went dark
+	// under its dark icon.
+	it('gives the ghost button no hover fill of its own for the dark scheme', () => {
+		const btnVariants = readFileSync(path.join(RENDERER, 'components/ui/button.variants.ts'), 'utf8')
+		expect(/ghost: '([^']+)'/.exec(btnVariants)?.[1]).not.toContain('dark:hover:')
+	})
+
 	it('underlines link variants at rest using text-selected-foreground (M-008 / OD-009)', () => {
 		const btnVariants = readFileSync(path.join(RENDERER, 'components/ui/button.variants.ts'), 'utf8')
 		const badgeSrc = readFileSync(path.join(RENDERER, 'components/ui/badge.tsx'), 'utf8')

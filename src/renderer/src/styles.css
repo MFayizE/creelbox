@@ -82,6 +82,8 @@
 	--brand: var(--primary);
 	--brand-dim: hsl(81 100% 50% / 0.12);
 	--brand-hover: hsl(81 100% 42%);
+	/* The red Windows gives every window's close button, in both schemes. */
+	--color-window-close: #c42b1c;
 	/* Queue status aliases over the semantic status tokens (`--success`,
 	   `--warning`, `--destructive`, defined per sky). */
 	--color-status-done: var(--success);
@@ -763,7 +765,7 @@ body {
 }
 
 /* The card that is in force, on a shelf of cards that are not: a lime wash
-   falling into deep green, lit from its own top-left corner. */
+   lit from its own top-left corner. */
 @utility card-active-fill {
 	background-image: var(--active-card-fill);
 }

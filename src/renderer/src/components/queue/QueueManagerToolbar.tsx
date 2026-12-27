@@ -71,7 +71,7 @@ export function QueueManagerToolbar({t, queue, filters, columns, onFiltersChange
 					{QUEUE_STATUS_GROUPS.filter(group => group !== 'cancelled' || counts.cancelled > 0 || filters.group === 'cancelled').map(group => (
 						<ToggleGroupItem key={group} value={group} shape="chip" className={cn('rounded-full bg-card px-2.5 text-caption font-bold', group === 'error' && counts.error > 0 && 'border-destructive/45 text-destructive')} data-testid={`queue-filter-${group}`}>
 							{t(GROUP_LABEL_KEYS[group])}
-							<span className="font-mono opacity-75">{counts[group]}</span>
+							<span className="font-mono">{counts[group]}</span>
 						</ToggleGroupItem>
 					))}
 				</ToggleGroup>
