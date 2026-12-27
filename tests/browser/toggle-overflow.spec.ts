@@ -26,9 +26,8 @@ const LONG_LOCALES = ['el', 'fr', 'my', 'pl'] as const
 
 const VIEWPORTS = [
 	{name: 'min-window', width: 720, height: 680},
-	{name: 'min-window-zoom-150', width: 480, height: 453},
-	// The real minimum window with the UI zoom at its maximum: the viewport stays 720px, the content lays out in 480.
-	{name: 'min-window-uizoom-150', width: 720, height: 680, zoom: 1.5}
+	// The interface size is the window's zoom: a page sees it as a smaller window.
+	{name: 'min-window-zoom-150', width: 480, height: 453}
 ] as const
 
 const SCREENS: readonly Screen[] = [
@@ -169,8 +168,7 @@ async function overflowingTabs(page: Page): Promise<OverflowReport[]> {
 	})
 }
 
-// The rail must sit inside its parent and inside the window in screen pixels,
-// whatever the UI zoom does to `vw`-based and percentage widths.
+// The rail must sit inside its parent and inside the window.
 async function railOutsideBounds(page: Page): Promise<OverflowReport[]> {
 	return page.evaluate(() => {
 		const found: {label: string; overflowPx: number; spillPx: number}[] = []
@@ -237,19 +235,21 @@ async function tabPaintGaps(page: Page): Promise<TabPaintGaps> {
 		}
 		const rail = document.querySelector<HTMLElement>('[data-testid="console-rail"]')
 		if (!rail) return {gaps: [], boxGaps: [], painted: ['rail missing']}
-		const rects = [...rail.querySelectorAll<HTMLElement>('[data-rail-destination]')]
+		const triggers = [...rail.querySelectorAll<HTMLElement>('[data-rail-destination]')]
+		// In a narrow window the rail is a bar along the bottom: measure along it.
+		const isBar = new Set(triggers.map(trigger => Math.round(trigger.getBoundingClientRect().top))).size === 1
+		const rects = triggers
 			.map(trigger => {
-				const box = trigger.getBoundingClientRect()
+				const rect = trigger.getBoundingClientRect()
+				const box = isBar ? {top: rect.left, bottom: rect.right} : {top: rect.top, bottom: rect.bottom}
 				const style = getComputedStyle(trigger)
-				// CSS `zoom` (the UI zoom) scales the box but not computed lengths.
-				const zoom = box.width / parseFloat(style.width)
 				const pill = getComputedStyle(trigger, '::before')
 				const pillShown = pill.content !== 'none' && parseFloat(pill.opacity) > 0
 				const pillReach = pillShown ? shadowReach(pill.boxShadow) : 0
-				const top = box.top + (parseFloat(pill.top) - pillReach) * zoom
-				const bottom = box.bottom - (parseFloat(pill.bottom) - pillReach) * zoom
+				const top = box.top + parseFloat(isBar ? pill.left : pill.top) - pillReach
+				const bottom = box.bottom - (parseFloat(isBar ? pill.right : pill.bottom) - pillReach)
 				const outline = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
-				const ring = Math.max(shadowReach(style.boxShadow), outline) * zoom
+				const ring = Math.max(shadowReach(style.boxShadow), outline)
 				// A ring around the trigger box counts only while it shows.
 				const label = (trigger.textContent ?? '').trim()
 				return ring > 0 ? {label, top: Math.min(top, box.top - ring), bottom: Math.max(bottom, box.bottom + ring), boxTop: box.top, boxBottom: box.bottom} : {label, top, bottom, boxTop: box.top, boxBottom: box.bottom}
@@ -281,24 +281,11 @@ async function expectEvenTabSpacing(page: Page): Promise<void> {
 		)
 	)
 	const {gaps, boxGaps, painted} = await tabPaintGaps(page)
-	// Multiply the zoom each ancestor applies, rather than dividing the painted
-	// height by the computed one: getComputedStyle rounds its height to three
-	// decimals, so a rail whose height is not a round multiple of the zoom gave
-	// a ratio a few millionths over, and the floor below it asked for more than
-	// the browser can paint.
-	const zoom = await page.evaluate(() => {
-		let scale = 1
-		for (let node = document.querySelector<HTMLElement>('[data-testid="console-rail"]'); node; node = node.parentElement) {
-			const own = Number.parseFloat(getComputedStyle(node).zoom || '1')
-			if (!Number.isNaN(own)) scale *= own
-		}
-		return scale
-	})
 	const where = painted.join(' | ')
 	expect(gaps.length, where).toBeGreaterThan(0)
 
 	// Nothing a destination paints reaches its neighbour.
-	expect(Math.min(...gaps), where).toBeGreaterThanOrEqual(8 * zoom)
+	expect(Math.min(...gaps), where).toBeGreaterThanOrEqual(8)
 
 	// Evenness is of the boxes, not of what they paint. Selection and focus draw
 	// a ring past the box, so a destination wearing one is taller than its
@@ -309,32 +296,22 @@ async function expectEvenTabSpacing(page: Page): Promise<void> {
 	expect(boxGaps.at(-1), where).toBeGreaterThanOrEqual(Math.max(...betweenWork))
 }
 
-// Same mechanism the app uses: CSS `zoom` on the wrapper that holds the whole
-// chassis, rail included. Set directly rather than through the control, which
-// now lives in Settings -- navigating there and back would discard the very
-// scenario each of these tests pins the screen to. What they measure is the
-// layout at a zoom, not the control; a renderer test covers the control.
-async function applyUiZoomToWrapper(page: Page, zoom: number): Promise<void> {
-	await page.evaluate(value => {
-		const wrapper = document.querySelector<HTMLElement>('[data-testid="ui-zoom"]')
-		if (!wrapper) throw new Error('content wrapper not found')
-		wrapper.style.zoom = String(value)
-	}, zoom)
-	await page.evaluate(async () => document.fonts.ready)
+// The interface size is the window's zoom, which a page sees as a smaller window
+// (and more pixels per unit). So that is what a test at a size opens.
+function windowAt(size: {width: number; height: number}, zoom: number): {width: number; height: number} {
+	return {width: Math.round(size.width / zoom), height: Math.round(size.height / zoom)}
 }
 
 const ZOOM_LEVELS = [1.25, 1.5] as const
 const TAB_BAR_SCREENS = SCREENS.filter(screen => ['settings', 'explore-notice', 'explore-browsing', 'explore-proxy-error'].includes(screen.name))
 
-// The real minimum window (720x680) at the zoom levels users can pick: the
-// viewport stays 720px wide, so only container-based rules see the narrowing.
+// The minimum window (720x680) at the interface sizes users can pick.
 for (const zoom of ZOOM_LEVELS) {
 	for (const locale of LOCALES) {
 		for (const screen of TAB_BAR_SCREENS) {
 			test(`[min-window][uiZoom ${zoom}][${locale}] ${screen.name}: the tab bar fits the zoomed window`, async ({page}) => {
-				await page.setViewportSize({width: 720, height: 680})
+				await page.setViewportSize(windowAt({width: 720, height: 680}, zoom))
 				await openScreen(page, screen, locale)
-				await applyUiZoomToWrapper(page, zoom)
 				expect(await overflowingTabs(page)).toEqual([])
 				expect(await railOutsideBounds(page)).toEqual([])
 				await expectEvenTabSpacing(page)
@@ -359,9 +336,8 @@ for (const viewport of SPACING_VIEWPORTS) {
 	for (const zoom of SPACING_ZOOMS) {
 		for (const locale of ['en', ...LONG_LOCALES]) {
 			test(`[${viewport.width}x${viewport.height}][uiZoom ${zoom}][${locale}] the rail destinations are evenly spaced, badges and rings included`, async ({page}) => {
-				await page.setViewportSize(viewport)
+				await page.setViewportSize(windowAt(viewport, zoom))
 				await openScreen(page, {name: 'queue-parallel', query: 'scenario=queue-parallel', hash: '', ready: '[data-testid="console-rail"]'}, locale)
-				if (zoom !== 1) await applyUiZoomToWrapper(page, zoom)
 				await expectEvenTabSpacing(page)
 
 				await page.locator('.explore-tab-trigger').click()
@@ -380,25 +356,13 @@ for (const viewport of SPACING_VIEWPORTS) {
 	}
 }
 
-// Explore screens carry no toggle group: their tab bar has its own real-zoom
-// sweep above, and the toolbar its own below. The 150% UI-zoom case is the
-// slowest and the narrowest, so it runs on the toggle-bearing screens in the
-// long locales only; the other viewports sweep everything.
-const TOGGLE_SCREENS = SCREENS.filter(screen => !screen.name.startsWith('explore-'))
-
-function sweepFor(viewport: (typeof VIEWPORTS)[number]): {locales: readonly string[]; screens: readonly Screen[]} {
-	return 'zoom' in viewport ? {locales: LONG_LOCALES, screens: TOGGLE_SCREENS} : {locales: LOCALES, screens: SCREENS}
-}
-
 for (const viewport of VIEWPORTS) {
-	const {locales, screens} = sweepFor(viewport)
-	for (const locale of locales) {
-		for (const screen of screens) {
+	for (const locale of LOCALES) {
+		for (const screen of SCREENS) {
 			test(`[${viewport.name}][${locale}] ${screen.name}: toggles and tabs stay inside their tracks`, async ({page}) => {
 				if (viewport.name.includes('zoom')) test.setTimeout(60_000)
 				await page.setViewportSize({width: viewport.width, height: viewport.height})
 				await openScreen(page, screen, locale)
-				if ('zoom' in viewport) await applyUiZoomToWrapper(page, viewport.zoom)
 				expect(await overflowingToggles(page)).toEqual([])
 				expect(await overflowingGroups(page)).toEqual([])
 				expect(await overflowingRadioChips(page)).toEqual([])
@@ -454,8 +418,6 @@ for (const viewport of VIEWPORTS) {
 			test(`[${viewport.name}][${locale}] ${screen.name}: the Explore toolbar stays inside its card`, async ({page}) => {
 				await page.setViewportSize({width: viewport.width, height: viewport.height})
 				await openScreen(page, screen, locale)
-				// The real UI zoom, through the footer, as a user sets it.
-				if ('zoom' in viewport) await applyUiZoomToWrapper(page, viewport.zoom)
 				expect(await overflowingToolbar(page)).toEqual([])
 				const download = page.getByTestId('explore-download')
 				// The label names no profile; hovering names it whole, after the label, in a tooltip
@@ -526,9 +488,8 @@ for (const viewport of [
 	for (const locale of ['en', ...LONG_LOCALES, 'ur']) {
 		test(`[${viewport.name}][${locale}] explore-notice: the preview of Explore stays inside its card`, async ({page}) => {
 			if (!NOTICE_SCREEN) throw new Error('explore-notice screen missing')
-			await page.setViewportSize({width: viewport.width, height: viewport.height})
+			await page.setViewportSize(windowAt(viewport, viewport.zoom))
 			await openScreen(page, NOTICE_SCREEN, locale)
-			if (viewport.zoom !== 1) await applyUiZoomToWrapper(page, viewport.zoom)
 			await expect(page.getByTestId('explore-preview')).toHaveAttribute('aria-hidden', 'true')
 			expect(await overflowingNoticePreview(page)).toEqual([])
 			// At UI zoom 1 the whole notice, Continue included, is in view without

@@ -16,6 +16,7 @@ import type {PlaylistManifestStore} from '@main/stores/PlaylistManifestStore.js'
 import type {LaunchGate} from '@main/services/LaunchGate.js'
 import type {ProbeSlots} from '@main/services/ProbeSlots.js'
 import type {IntakeService} from '@main/intake/IntakeService.js'
+import {applyInterfaceSize} from '@main/interfaceSize.js'
 import {DownloadEventBridge} from '@main/services/DownloadEventBridge.js'
 import {QueueEventBridge} from '@main/services/QueueEventBridge.js'
 import {QueueTransferBridge} from '@main/services/QueueTransferBridge.js'
@@ -98,6 +99,7 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
 		},
 		onMenuStateChanged: refreshAppMenu,
 		onThemeChanged: theme => applyNativeThemeSource(nativeTheme, theme),
+		onInterfaceSizeChanged: zoom => applyInterfaceSize(mainWindow, zoom),
 		onConcurrentProbesChanged: limit => probeSlots.setBackgroundLimit(limit),
 		onSettingsChanged: settings => {
 			if (!mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_CHANNELS.settingsChanged, settings)
