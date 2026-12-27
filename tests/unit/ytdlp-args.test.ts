@@ -657,6 +657,36 @@ describe('YtDlp — cookies injection', () => {
 		expect(env.ALL_PROXY).toBe('http://alice:secret@proxy.example:8080')
 	})
 
+	// ffmpeg reads only the lower-case names, and Python prefers them: an
+	// inherited http_proxy or no_proxy must not win over the user's setting.
+	it('gives the child both spellings of the proxy names and drops inherited exceptions', async () => {
+		const proxy = 'http://proxy.example:8080'
+		const ytDlp = makeYtDlp({settings: {proxyUrl: proxy}})
+		await ytDlp.run(mediaRequest())
+		const opts = vi.mocked(spawnYtDlp).mock.calls[0]?.[3]
+		const env = opts?.transformEnv?.({http_proxy: 'http://session.example:1', no_proxy: '*', NO_PROXY: 'example.com', KEEP: 'me'})
+		expect(env).toMatchObject({HTTP_PROXY: proxy, HTTPS_PROXY: proxy, ALL_PROXY: proxy, http_proxy: proxy, https_proxy: proxy, all_proxy: proxy, KEEP: 'me'})
+		expect(env).not.toHaveProperty('no_proxy')
+		expect(env).not.toHaveProperty('NO_PROXY')
+	})
+
+	it('leaves the inherited proxy names alone when the app has no proxy', async () => {
+		await makeYtDlp().run(mediaRequest())
+		const opts = vi.mocked(spawnYtDlp).mock.calls[0]?.[3]
+		expect(opts?.transformEnv?.({http_proxy: 'http://session.example:1', no_proxy: 'localhost'})).toMatchObject({http_proxy: 'http://session.example:1', no_proxy: 'localhost'})
+	})
+
+	it.each([
+		['socks5://alice:secret@proxy.example:1080', true],
+		['http://proxy.example:8080', false]
+	])('warns that ffmpeg goes around the proxy %s: %s', async (proxyUrl, warns) => {
+		vi.mocked(log.warn).mockClear()
+		await makeYtDlp({settings: {proxyUrl}}).run(mediaRequest())
+		const lines = vi.mocked(log.warn).mock.calls.filter(([text]) => String(text).includes('FFmpeg cannot use this proxy'))
+		expect(lines).toHaveLength(warns ? 1 : 0)
+		expect(JSON.stringify(lines)).not.toContain('secret')
+	})
+
 	it('cookies appear before request-specific args (after extractor-args block)', async () => {
 		const fs = await import('node:fs/promises')
 		const os = await import('node:os')

@@ -87,6 +87,7 @@ jobs:
               - src/main/services/subtitleEmbedArgs.ts
               - src/main/utils/process.ts
               - src/main/utils/processRegistry.ts
+              - src/main/utils/systemToolPath.ts
               - src/shared/runtimeBinaryManifest.ts
               - src/shared/runtimeBinarySchemas.ts
               - tests/fixtures/ffmpeg-remux/**
