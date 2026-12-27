@@ -7,7 +7,7 @@ import log from 'electron-log/main.js'
 import {fail, ok, type Result} from '@shared/result.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueEvent} from '@shared/queueTransition.js'
-import type {QueueItem} from '@shared/types.js'
+import type {QueueItem, QueueResumeContext} from '@shared/types.js'
 import type {DownloadService} from '../DownloadService.js'
 import type {ProbeInfoJsonCache} from '../ProbeInfoJsonCache.js'
 import {QueueResumeLifecycle} from './QueueResumeLifecycle.js'
@@ -61,12 +61,19 @@ export async function spawnQueueJob(deps: QueueJobSpawnDeps, item: QueueItem, te
 		// The partial files outlive a failed start; the context names the row's new error, as the row schema requires.
 		const error = {kind: 'unknown', raw: result.error.message} as const
 		if (result.error.code !== 'validation' && deps.findItem(item.id)?.status === item.status) deps.startFailed(item)
-		deps.commitEvent(item.id, {kind: 'failed', error, resumeContext: item.resumeContext && {...item.resumeContext, failureKind: error.kind}})
+		deps.commitEvent(item.id, {kind: 'failed', error, resumeContext: resumeContextFor(item, effectiveTempDir, error.kind)})
 		deps.settled()
 		return fail(result.error)
 	}
 	const jobId = result.data.job.id
 	return settleStartedJob(deps, item, jobId, {kind: 'started', lastJobId: jobId}, effectiveTempDir)
+}
+
+// What a row that never got to download keeps for its retry. A row paused before
+// a restart has only its temp folder, and the failure would clear that.
+function resumeContextFor(item: QueueItem, tempDir: string | undefined, failureKind: QueueResumeContext['failureKind']): QueueResumeContext | undefined {
+	if (item.resumeContext) return {...item.resumeContext, failureKind}
+	return tempDir ? {kind: 'media-retry', tempDir, reason: 'media-transfer', failureKind} : undefined
 }
 
 // 'notParked': no parked job by that id (the app restarted since the pause), so
@@ -92,7 +99,7 @@ async function resumeParkedJob(deps: QueueJobSpawnDeps, item: QueueItem, jobId: 
 	}
 	if (!resumed.ok) {
 		deps.startFailed(item)
-		deps.commitEvent(item.id, {kind: 'failed', error: {kind: 'unknown', raw: resumed.error.message}})
+		deps.commitEvent(item.id, {kind: 'failed', error: {kind: 'unknown', raw: resumed.error.message}, resumeContext: resumeContextFor(item, item.tempDir, 'unknown')})
 		deps.settled()
 		return fail(resumed.error)
 	}

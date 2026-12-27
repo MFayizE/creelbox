@@ -11,6 +11,9 @@ export const PINNED_PROFILES_KEY = 'creelbox:android:pinned-profiles:v1'
 export const PROFILES_STORAGE_KEY = 'creelbox:android:profiles:v1'
 export const PREFS_STORAGE_KEY = 'creelbox:android:prefs:v1'
 export const ONBOARDED_KEY = 'creelbox:android:onboarded:v1'
+/** The link last taken from the clipboard by itself, so that a restart does not offer it again. */
+export const LAST_CLIPBOARD_KEY = 'creelbox:android:last-clipboard:v1'
+export const YOUTUBE_NOTICE_KEY = 'creelbox:android:youtube-notice-closed:v1'
 
 export const DEFAULT_PROFILES: readonly AndroidProfileSummary[] = [
 	{id: '1080p', name: 'Full HD 1080p', codec: 'MP4 · H.264', tier: '1080', res: 'Up to 1080p', opt: 'tv', subfolder: 'Full HD 1080p', icon: 'film'},
@@ -22,6 +25,22 @@ export const DEFAULT_PROFILES: readonly AndroidProfileSummary[] = [
 ]
 
 export const RES_TO_TIER: Record<string, string> = {'Best quality': 'best', 'Up to 4K': '2160', 'Up to 1080p': '1080', 'Up to 720p': '720', 'Up to 480p': '480', 'Audio only': 'audio'}
+
+export function readStoredText(key: string): string {
+	try {
+		return window.localStorage.getItem(key) ?? ''
+	} catch {
+		return ''
+	}
+}
+
+export function storeText(key: string, value: string): void {
+	try {
+		window.localStorage.setItem(key, value)
+	} catch {
+		// Only a convenience is lost.
+	}
+}
 
 export function readStoredProfiles(): AndroidProfileSummary[] {
 	try {

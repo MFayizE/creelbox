@@ -90,10 +90,7 @@ export function registerQueueHandlers(queueService: QueueService, probeService: 
 
 	// Read on demand rather than streamed: a log is looked at when something has
 	// gone wrong, which is rare, and the lines are already in memory.
-	handle(IPC_CHANNELS.queueCmdGetLog, itemIdSchema, ({itemId}) => {
-		const item = queueService.snapshot().find(candidate => candidate.id === itemId)
-		return Promise.resolve(ok(jobLog.read(item?.lastJobId)))
-	})
+	handle(IPC_CHANNELS.queueCmdGetLog, itemIdSchema, ({itemId}) => Promise.resolve(ok(jobLog.read(itemId))))
 
 	handleRaw(IPC_CHANNELS.queueCmdGetSnapshot, () => {
 		return Promise.resolve(ok(queueService.snapshotPayload()))

@@ -6,6 +6,9 @@
 
 import {describe, expect, it, vi} from 'vite-plus/test'
 import {EventEmitter} from 'node:events'
+import {mkdtemp, rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {QueueService} from '@main/services/QueueService.js'
 import type {DownloadService} from '@main/services/DownloadService.js'
 import {createFakeQueueStore} from '../helpers/fakeQueueStore.js'
@@ -166,6 +169,39 @@ describe('spawn of a retry that fails to start', () => {
 		expect(row?.error).toEqual({kind: 'unknown', raw: 'preflight failed'})
 		expect(row?.resumeContext).toEqual({kind: 'media-retry', tempDir: '/tmp/.creelbox-temp/partial', reason: 'media-transfer', failureKind: 'unknown'})
 		expect(queueItemSchema.safeParse(row).error?.issues ?? []).toEqual([])
+	})
+})
+
+describe('resume of a row paused before a restart', () => {
+	it('starts one job when Resume is pressed again before the first start is through', async () => {
+		const {qs, ds} = makeService()
+		const tempDir = await mkdtemp(join(tmpdir(), 'creelbox-resume-twice-'))
+		let started: (value: Result<StartDownloadOutput>) => void = () => undefined
+		ds.start.mockReturnValueOnce(new Promise(res => (started = res))).mockResolvedValue(jobResult('job-2'))
+		qs.add([makeItem({id: 'a', status: 'paused-active', tempDir})])
+
+		const presses = [qs.resume('a'), qs.resume('a')]
+		await vi.waitFor(() => expect(ds.start).toHaveBeenCalled())
+		presses.push(qs.resume('a'))
+		started(jobResult('job-1'))
+		expect((await Promise.all(presses)).every(result => result.ok)).toBe(true)
+
+		expect(ds.start).toHaveBeenCalledOnce()
+		expect(ds.cancel).not.toHaveBeenCalled()
+		expect(qs.snapshot()[0]).toMatchObject({status: 'running', lastJobId: 'job-1'})
+		await rm(tempDir, {recursive: true, force: true})
+	})
+
+	it('keeps the partial files for a retry when the start fails', async () => {
+		const {qs, ds} = makeService()
+		const tempDir = await mkdtemp(join(tmpdir(), 'creelbox-resume-fail-'))
+		ds.start.mockResolvedValue({ok: false, error: {code: 'download', message: 'preflight failed'}})
+		qs.add([makeItem({id: 'a', status: 'paused-active', tempDir})])
+
+		await qs.resume('a')
+		expect(qs.snapshot()[0]).toMatchObject({status: 'error', resumeContext: {kind: 'media-retry', tempDir, reason: 'media-transfer', failureKind: 'unknown'}})
+		expect(queueItemSchema.safeParse(qs.snapshot()[0]).error?.issues ?? []).toEqual([])
+		await rm(tempDir, {recursive: true, force: true})
 	})
 })
 

@@ -22,6 +22,7 @@ import {sharedQuitHooks} from '@main/sharedQuitHooks.js'
 import {detectInstallChannel} from '@main/installChannel.js'
 import {installChannelArg, systemLanguageArg} from '@shared/runtimeInfo.js'
 import {BinaryManager} from '@main/services/BinaryManager.js'
+import {configureDownloadProxy} from '@main/services/binary/downloadProxy.js'
 import {DownloadService} from '@main/services/DownloadService.js'
 import {ExploreSessionService} from '@main/services/ExploreSessionService.js'
 import {ExploreViewHost} from '@main/services/explore/ExploreViewHost.js'
@@ -323,6 +324,7 @@ if (hasSingleInstanceLock) {
 			const queueStore = new QueueStore(userDataPath, {playlistLoadLimit: () => resolvePlaylistProbeLimit(settingsStore.getSync().common)})
 			const playlistManifestStore = new PlaylistManifestStore(userDataPath)
 			const probeInfoJsonCache = new ProbeInfoJsonCache(userDataPath)
+			configureDownloadProxy({appProxyUrl: () => settingsStore.getSync().common.proxyUrl, systemProxy: url => session.defaultSession.resolveProxy(url)})
 			const binaryManager = new BinaryManager(userDataPath, {overridesProvider: () => settingsStore.getSync().common.binaryOverrides, allowRuntimeIndexEnvOverrides: !app.isPackaged || e2eMode.enabled})
 
 			// Packaged runtime smoke mode — exercises Electron-as-Node and managed

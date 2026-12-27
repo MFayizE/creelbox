@@ -252,12 +252,12 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 					{/* Step: Playlist Videos Checklist */}
 					{step === 'videos' && isPlaylist && probeResult?.kind === 'playlist' ? (
 						<>
-							<div className="cb-card" style={{padding: '12px 14px', gap: '8px', flexShrink: 0}}>
+							<div className="cb-pl-head">
 								<div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px'}}>
 									<div style={{minWidth: 0}}>
 										<div style={{fontSize: '14.5px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{probeResult.playlistTitle}</div>
 										<div style={{fontSize: '12px', color: 'var(--fg-2)'}}>
-											{selectedEntries.length} of {playlistEntries.length} selected · {probeResult.extractorKey}
+											{selectedEntries.length} of {playlistEntries.length} selected
 										</div>
 										{'truncated' in probeResult && probeResult.truncated === true ? (
 											<div role="status" style={{fontSize: '12px', color: 'var(--acc-fg)', fontWeight: 600, marginTop: '2px'}}>
@@ -294,7 +294,7 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 								) : null}
 							</div>
 
-							<div style={{display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '340px', overflowY: 'auto', paddingRight: '2px'}}>
+							<div className="cb-pl-list">
 								{filteredEntries.length === 0 ? (
 									<div className="cb-empty" style={{padding: '16px'}}>
 										<span style={{fontSize: '13px', color: 'var(--fg-2)'}}>No videos match &ldquo;{filterText.trim()}&rdquo;.</span>
