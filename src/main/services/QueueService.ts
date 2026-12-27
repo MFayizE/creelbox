@@ -510,7 +510,7 @@ export class QueueService extends EventEmitter {
 	}
 
 	changeOutputTarget(itemIds: string[], outputDir: string): Promise<Result<QueueOutputTargetChangeResult>> {
-		return this.inBulk(() => changeQueueOutputTarget({findItem: itemId => this.findItem(itemId), patchItem: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher})}, itemIds, outputDir))
+		return this.inBulk(() => changeQueueOutputTarget({findItem: itemId => this.findItem(itemId), starting: this.spawning, cleanup: this.artifactCleanup, patchItem: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher})}, itemIds, outputDir))
 	}
 
 	async remove(itemId: string, reason: 'removed' | 'autoRemoved' = 'removed'): Promise<Result<UndoRemovalResult>> {

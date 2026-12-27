@@ -1,0 +1,1 @@
+**Set location** now also works for failed, held and cancelled downloads, for example when the disk is full. The download then starts from the beginning in the new folder, and a playlist file (.m3u) is written in the folder its videos are saved in.

@@ -49,7 +49,7 @@ describe('planQueueAction', () => {
 		expect(result.skipped).toEqual([{itemId: 'running', status: 'running', reason: 'invalid-status'}])
 	})
 
-	it('changes output target only for pending queue items that never started', () => {
+	it('changes output target only for items with no download of their own in the old folder', () => {
 		const result = planQueueAction('change-output-target', [
 			makeItem({id: 'fresh', status: 'pending', lastJobId: undefined, tempDir: undefined, progressPercent: 0}),
 			makeItem({id: 'started-pending', status: 'pending', lastJobId: 'job-old', progressPercent: 0}),
@@ -57,19 +57,24 @@ describe('planQueueAction', () => {
 			makeItem({id: 'running', status: 'running'}),
 			makeItem({id: 'active', status: 'paused-active'}),
 			makeItem({id: 'held', status: 'paused-held'}),
+			// Paused while its parked job was resuming: that job still works in the old folder.
+			makeItem({id: 'held-with-job', status: 'paused-held', lastJobId: 'job-parked'}),
 			makeItem({id: 'done', status: 'done'}),
-			makeItem({id: 'cancelled', status: 'cancelled'})
+			makeItem({id: 'cancelled', status: 'cancelled'}),
+			makeItem({id: 'failed', status: 'error', error: {kind: 'outOfDiskSpace', raw: 'No space left on device'}}),
+			// A link that never resolved has no download to send anywhere.
+			makeItem({id: 'failed-link', status: 'error', job: {kind: 'unresolved', extractor: '', extractorKey: ''}, probeMode: 'video', error: {kind: 'unknown', raw: 'probe failed'}})
 		])
 
-		expect(result.applicableIds).toEqual(['fresh'])
+		expect(result.applicableIds).toEqual(['fresh', 'held', 'cancelled', 'failed'])
 		expect(result.skipped).toEqual([
 			{itemId: 'started-pending', status: 'pending', reason: 'invalid-status'},
 			{itemId: 'resume-pending', status: 'pending', reason: 'invalid-status'},
 			{itemId: 'running', status: 'running', reason: 'invalid-status'},
 			{itemId: 'active', status: 'paused-active', reason: 'invalid-status'},
-			{itemId: 'held', status: 'paused-held', reason: 'invalid-status'},
+			{itemId: 'held-with-job', status: 'paused-held', reason: 'invalid-status'},
 			{itemId: 'done', status: 'done', reason: 'invalid-status'},
-			{itemId: 'cancelled', status: 'cancelled', reason: 'invalid-status'}
+			{itemId: 'failed-link', status: 'error', reason: 'invalid-status'}
 		])
 	})
 
