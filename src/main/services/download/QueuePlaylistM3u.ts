@@ -56,4 +56,14 @@ export class QueuePlaylistM3u {
 		if (!manifest) return
 		await this.deps.writeM3u({...manifest, outputDir})
 	}
+
+	// Forgets the playlist of an item that left the queue, once no other row of it
+	// is left. `remaining` holds the queue's rows and those an undo can bring back.
+	async release(item: QueueItem, remaining: readonly QueueItem[]): Promise<void> {
+		const groupId = item.playlistGroupId
+		if (!this.deps || !groupId || remaining.some(row => row.playlistGroupId === groupId)) return
+		// Its last write may still be reading the list.
+		await this.chains.get(groupId)
+		await this.deps.manifestStore.remove(groupId)
+	}
 }

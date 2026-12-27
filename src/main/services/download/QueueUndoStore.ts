@@ -49,6 +49,11 @@ export class QueueUndoStore {
 		for (const entry of batch.entries) await batch.cleanup(entry.item)
 	}
 
+	/** The removed rows an undo can still bring back. */
+	items(): QueueItem[] {
+		return [...this.batches.values()].flatMap(batch => batch.entries.map(entry => entry.item))
+	}
+
 	get size(): number {
 		return this.batches.size
 	}
