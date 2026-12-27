@@ -1,7 +1,7 @@
 import {Suspense, useEffect, useMemo, useRef, useState, type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useShallow} from 'zustand/react/shallow'
-import {humanSize} from '@shared/format.js'
+import {approximateSize, humanSize} from '@shared/format.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {STEP_REGISTRY} from '../wizard/stepRegistry.js'
 import {buildWizardStepGraph, visibleWizardSteps, type VisibleWizardStep} from '../../store/wizard/wizardStepGraph.js'
@@ -86,7 +86,7 @@ export function WizardPanel(): ReactNode {
 	}
 
 	const batchEstimate = isBatch ? estimateBatchSizeBytes(reviewState) : null
-	const sizeText = isBatch ? (batchEstimate !== null ? `~${humanSize(batchEstimate, i18n.language)}` : null) : formatView.selectedFilesize !== undefined ? humanSize(formatView.selectedFilesize, i18n.language) : null
+	const sizeText = isBatch ? (batchEstimate !== null ? approximateSize(batchEstimate, i18n.language) : null) : formatView.selectedFilesize !== undefined ? humanSize(formatView.selectedFilesize, i18n.language) : null
 	const blueprintPillLabel = sizeText ? t('wizard.blueprint.pillWithSize', {size: sizeText}) : t('wizard.blueprint.trigger')
 
 	const prevIndexRef = useRef(activePostIndex)

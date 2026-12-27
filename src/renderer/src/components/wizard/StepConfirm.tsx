@@ -2,7 +2,7 @@ import type {ReactNode} from 'react'
 import {AlertTriangle, Download} from 'lucide-react'
 import {useTranslation} from 'react-i18next'
 import {useShallow} from 'zustand/react/shallow'
-import {humanSize} from '@shared/format.js'
+import {approximateSize, humanSize} from '@shared/format.js'
 import {validateFilenameTemplate} from '@shared/filenameTemplate.js'
 import {formatPartTime} from '@shared/videoPart.js'
 import {useAppStore} from '../../store/useAppStore.js'
@@ -96,7 +96,7 @@ export function StepConfirm(): ReactNode {
 	const stepHint = postIndex >= 0 ? t('wizard.footer.stepProgress', {current: postIndex + 1, total: postUrlSteps.length}) : undefined
 
 	const batchEstimate = review.inBatch ? estimateBatchSizeBytes(state) : null
-	const sizeSummary = review.inBatch ? (batchEstimate !== null ? `~${humanSize(batchEstimate, i18n.language)}` : t('wizard.summary.unknownSize')) : formatView.selectedFilesize !== undefined ? humanSize(formatView.selectedFilesize, i18n.language) : t('wizard.summary.unknownSize')
+	const sizeSummary = review.inBatch ? (batchEstimate !== null ? approximateSize(batchEstimate, i18n.language) : t('wizard.summary.unknownSize')) : formatView.selectedFilesize !== undefined ? humanSize(formatView.selectedFilesize, i18n.language) : t('wizard.summary.unknownSize')
 
 	const singleBlocker = !review.inBatch ? singleDownloadBlocker(state) : null
 	const singleBlockerHint = blockerHintKey(singleBlocker)

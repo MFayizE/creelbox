@@ -1,6 +1,6 @@
 // @vitest-environment node
 import {describe, expect, it} from 'vite-plus/test'
-import {compactSize, humanBitrate, humanSize} from '@shared/format.js'
+import {approximateSize, compactSize, frameSize, humanBitrate, humanSize} from '@shared/format.js'
 
 describe('humanSize', () => {
 	it('names 1024-based sizes with binary units and keeps one decimal', () => {
@@ -40,5 +40,27 @@ describe('humanBitrate', () => {
 	it('formats the number for the UI locale', () => {
 		expect(humanBitrate(2645.9, 'de')).toBe('2,6 Mbps')
 		expect(humanBitrate(1500, 'de')).toBe('1,5 Mbps')
+	})
+})
+
+// Between a number and a Latin unit, right-to-left text puts the unit first: "MiB 1.5".
+describe('sizes inside right-to-left text', () => {
+	const LTR = '\u2066'
+	const END = '\u2069'
+
+	it('keeps number and unit in their order', () => {
+		expect(humanSize(1536, 'he')).toBe(`${LTR}1.5 KiB${END}`)
+		expect(compactSize(512, 'he')).toBe(`${LTR}512 B${END}`)
+		expect(humanBitrate(850, 'he')).toBe(`${LTR}850 kbps${END}`)
+		expect(frameSize(1920, 800, 'he')).toBe(`${LTR}1920×800${END}`)
+	})
+
+	it('keeps the sign of an estimate at the number', () => {
+		expect(approximateSize(1536, 'he')).toBe(`${LTR}~1.5 KiB${END}`)
+		expect(approximateSize(1536, 'de')).toBe('~1,5 KiB')
+	})
+
+	it('adds nothing to a text the interface language does not decide', () => {
+		expect(humanSize(1536)).toBe('1.5 KiB')
 	})
 })
