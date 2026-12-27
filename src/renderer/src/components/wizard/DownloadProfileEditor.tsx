@@ -202,7 +202,7 @@ export function DownloadProfileEditor({
 									data-testid={`profiles-editor-tab-${tab.id}`}
 								>
 									<span className="min-w-0 truncate">{t(tab.labelKey)}</span>
-									<span className="shrink-0 text-deck-micro font-semibold opacity-75">({tabBadges[tab.id]})</span>
+									<span className="shrink-0 text-deck-micro font-semibold">({tabBadges[tab.id]})</span>
 									{tabIssues[tab.id] ? <span className="size-1.5 shrink-0 rounded-full bg-destructive" aria-hidden /> : null}
 								</TabsTrigger>
 							))}

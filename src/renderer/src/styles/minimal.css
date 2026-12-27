@@ -5,8 +5,10 @@
 
    Colours are the official kit (brand/guidelines/colors.txt): Ink #071B18,
    Primary #0A1F1B, Secondary #0E3D2E, Accent #A7FF00, Subtle #E7FFE9,
-   Surface #F8FAF8. Neutrals carry the same green cast rather than a grey one,
-   so a hairline border beside a brand fill does not read as two families. */
+   Surface #F8FAF8. The light neutrals carry the kit's green cast, so a hairline
+   border beside a brand fill does not read as two families. The dark scheme is
+   Blackout: true black under neutral greys, where the lime is the only colour
+   and hairlines, not shadows, separate the surfaces. */
 
 :root {
 	--background: #f8faf8;
@@ -56,38 +58,39 @@
 }
 
 .dark {
-	--background: #071b18;
-	--foreground: #f2faf6;
-	--card: #0b221e;
-	--card-foreground: #f2faf6;
-	--popover: #0b221e;
-	--popover-foreground: #f2faf6;
-	--secondary: #0f2c26;
-	--secondary-foreground: #f2faf6;
-	--muted: #0f2c26;
-	--muted-foreground: #9ab7ad;
-	--accent: rgba(167, 255, 0, 0.12);
-	--accent-foreground: #f2faf6;
-	--border: rgba(231, 255, 233, 0.09);
-	--border-strong: rgba(231, 255, 233, 0.16);
-	--input: rgba(231, 255, 233, 0.16);
-	/* Lifted to clear WCAG AA (>= 4.5:1) against every dark surface (card, background, secondary, tile, chrome, accent). */
-	--text-subtle: #84a197;
-	/* The lime reads as text only on the dark canvas, where it is 13.84:1. */
+	--background: #000000;
+	--foreground: #f2f4f3;
+	--card: #101110;
+	--card-foreground: #f2f4f3;
+	/* One step above a card: on black no shadow separates a menu from what it covers. */
+	--popover: #161717;
+	--popover-foreground: #f2f4f3;
+	--secondary: #202120;
+	--secondary-foreground: #f2f4f3;
+	--muted: #202120;
+	--muted-foreground: #b2b6b4;
+	--accent: rgb(167 255 0 / 0.13);
+	--accent-foreground: #f2f4f3;
+	--border: rgb(242 244 243 / 0.12);
+	--border-strong: rgb(242 244 243 / 0.2);
+	--input: rgb(242 244 243 / 0.2);
+	/* Lifted to clear WCAG AA (>= 4.5:1) against every dark surface, and against the accent wash on a card or a menu. */
+	--text-subtle: #a2a6a3;
+	/* The lime reads as text only on the dark canvas, where it is 17:1. */
 	--selected-foreground: #a7ff00;
-	--line: rgba(231, 255, 233, 0.16);
-	--surface-stage: #0b221e;
-	--surface-tile: #061714;
-	--surface-raised: #0b221e;
-	/* Chrome sits darker than the canvas here, so the window's edges recede
-	   and the deck in the middle is what the eye lands on. */
-	--surface-chrome: #051411;
-	--surface-rail: #081c18;
-	--canvas-wash: radial-gradient(900px 420px at 50% -4%, rgba(167, 255, 0, 0.095), transparent 65%), radial-gradient(640px 360px at 88% 102%, rgba(14, 61, 46, 0.36), transparent 60%);
-	--surface-bar: linear-gradient(#051411, #051411);
+	/* The edge of a field: 3:1 on every surface, since a field's own fill is nearly black. */
+	--line: #676d6a;
+	--surface-stage: #101110;
+	--surface-tile: #070707;
+	--surface-raised: #101110;
+	/* Chrome is the canvas itself: hairlines, not shades, mark the window's edges. */
+	--surface-chrome: #000000;
+	--surface-rail: #000000;
+	--canvas-wash: linear-gradient(transparent, transparent);
+	--surface-bar: linear-gradient(#000000, #000000);
 	--surface-filter: none;
-	--edge-soft: linear-gradient(rgba(231, 255, 233, 0.09), rgba(231, 255, 233, 0.09));
-	--edge: linear-gradient(rgba(231, 255, 233, 0.09), rgba(231, 255, 233, 0.09));
+	--edge-soft: linear-gradient(rgb(242 244 243 / 0.12), rgb(242 244 243 / 0.12));
+	--edge: linear-gradient(rgb(242 244 243 / 0.12), rgb(242 244 243 / 0.12));
 	--edge-selected: linear-gradient(#a7ff00, #a7ff00);
 	--tint-start: transparent;
 	--tint-end: transparent;
@@ -95,8 +98,8 @@
 	--glow: transparent;
 	--shade: transparent;
 	--selected-fill: linear-gradient(var(--accent), var(--accent));
-	--active-card-fill: linear-gradient(135deg, rgb(167 255 0 / 0.17) 0%, rgb(14 61 46 / 0.65) 100%);
-	--backdrop: rgba(3, 12, 10, 0.66);
-	--shadow-deck: 0 24px 64px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(231, 255, 233, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-	--splash-wash: linear-gradient(135deg, #071b18 0%, #0b221e 52%, #0e3d2e 100%);
+	--active-card-fill: linear-gradient(135deg, #2a390d 0%, #151810 100%);
+	--backdrop: rgb(0 0 0 / 0.7);
+	--shadow-deck: 0 0 0 1px rgb(242 244 243 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.045);
+	--splash-wash: linear-gradient(135deg, #000000 0%, #101110 100%);
 }

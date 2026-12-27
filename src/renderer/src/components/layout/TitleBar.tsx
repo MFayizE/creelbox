@@ -17,7 +17,7 @@ function WinLinuxControls({isMaximized}: {isMaximized: boolean}): ReactNode {
 			<button type="button" aria-label={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')} data-testid="wc-maximize" onClick={() => void window.appApi.window.maximize()} className="h-8 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
 				{isMaximized ? <Minimize2 size={11} strokeWidth={2.5} /> : <Square size={10} strokeWidth={2.5} />}
 			</button>
-			<button type="button" aria-label={t('titleBar.close')} data-testid="wc-close" onClick={() => void window.appApi.window.close()} className="h-8 w-10 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-destructive transition-colors">
+			<button type="button" aria-label={t('titleBar.close')} data-testid="wc-close" onClick={() => void window.appApi.window.close()} className="h-8 w-10 flex items-center justify-center text-muted-foreground hover:text-window-close-foreground hover:bg-window-close transition-colors">
 				<X size={11} strokeWidth={2.5} />
 			</button>
 		</div>

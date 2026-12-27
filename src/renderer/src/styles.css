@@ -82,6 +82,9 @@
 	--brand: var(--primary);
 	--brand-dim: hsl(81 100% 50% / 0.12);
 	--brand-hover: hsl(81 100% 42%);
+	/* The red Windows gives every window's close button, in both schemes. */
+	--color-window-close: #c42b1c;
+	--color-window-close-foreground: #ffffff;
 }
 
 :root,
@@ -585,6 +588,9 @@ body {
 	color: #a7ff00;
 	border-color: rgba(167, 255, 0, 0.45);
 }
+.dark .bp-pill-overlay {
+	background: rgb(0 0 0 / 0.88);
+}
 
 .wizard-launch-banner {
 	background: var(--active-card-fill);
@@ -625,7 +631,7 @@ body {
 }
 
 /* The card that is in force, on a shelf of cards that are not: a lime wash
-   falling into deep green, lit from its own top-left corner. */
+   lit from its own top-left corner. */
 @utility card-active-fill {
 	background-image: var(--active-card-fill);
 }
@@ -1113,6 +1119,7 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--color-switch-off: var(--switch-off);
 	/* Scoped to the Quick Download / profile signature control. */
 	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
 	--color-warning: var(--warning);
 	--color-info: var(--info);
 	/* Two shadows carry meaning: the glow under the one primary action per view,
@@ -1166,6 +1173,8 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--destructive: hsl(0, 74%, 42%);
 	/* Status hues darkened in the light scheme so text and icons clear 4.5:1. */
 	--success: hsl(155, 80%, 24%);
+	/* The tick on a finished step: white on the dark green, ink on the bright one. */
+	--success-foreground: #ffffff;
 	--warning: hsl(32, 95%, 30%);
 	/* Sky blue aligned with the prototype's queued/info state, darkened to clear AA on white. */
 	--info: hsl(200, 96%, 32%);
@@ -1228,13 +1237,15 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 
 .dark {
 	color-scheme: dark;
-	/* #FB7185, the sheet's dark-scheme error red: a lighter rose, because the
-	   light scheme's red is too dark to read on a near-black card. */
-	--destructive: hsl(351, 95%, 71%);
+	/* A lighter rose than the light scheme's red, which is too dark to read on a
+	   near-black card; light enough to stay readable on its own 20% tint. */
+	--destructive: #ff8396;
 	--success: hsl(153, 74%, 45%);
+	--success-foreground: var(--primary-foreground);
 	--warning: hsl(40, 100%, 63%);
-	--switch-off: hsla(0, 0%, 100%, 0.2);
-	--control-edge: #66817a;
+	--switch-off: #676d6a;
+	/* Clears 3:1 on --secondary, the lightest dark surface. */
+	--control-edge: #676d6a;
 	--ring: hsl(81 100% 50%);
 	--info: hsl(198, 93%, 60%);
 	--accent-border: color-mix(in srgb, var(--primary) 46%, transparent);
@@ -1435,13 +1446,13 @@ body [data-wizard-stage] .wizard-footer-surface {
 	border: 1px solid color-mix(in srgb, var(--border-strong) 80%, transparent);
 }
 .settings-theme-mock-dark {
-	background: #071b18;
+	background: #000000;
 }
 .settings-theme-mock-light {
 	background: #f8faf8;
 }
 .settings-theme-mock-system {
-	background: linear-gradient(135deg, #071b18 50%, #f8faf8 50%);
+	background: linear-gradient(135deg, #000000 50%, #f8faf8 50%);
 }
 .settings-theme-mock-bar {
 	height: 7px;
@@ -1476,6 +1487,9 @@ body [data-wizard-stage] .wizard-footer-surface {
 	background: radial-gradient(circle at 86% 16%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 46%), linear-gradient(135deg, #061815 0%, #0a1f1b 52%, #0e3d2e 100%);
 	border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
 	color: var(--foreground);
+}
+.dark .settings-about-hero {
+	background: radial-gradient(circle at 86% 16%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 46%), linear-gradient(135deg, #000000 0%, #101110 100%);
 }
 
 /* ── Profile Studio drawer (4-tab) ────────────────────────────────────── */

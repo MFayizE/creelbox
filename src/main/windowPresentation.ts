@@ -1,6 +1,6 @@
 import type {UiTheme} from '@shared/schemas.js'
 
-export const BOOT_SPLASH_DARK_BACKGROUND_COLOR = '#071b18'
+export const BOOT_SPLASH_DARK_BACKGROUND_COLOR = '#000000'
 export const BOOT_SPLASH_LIGHT_BACKGROUND_COLOR = '#f8faf8'
 
 export function resolveMainWindowBackgroundColor(uiTheme: UiTheme | undefined, systemPrefersDark: boolean): string {

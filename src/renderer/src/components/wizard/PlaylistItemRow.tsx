@@ -84,7 +84,7 @@ export function PlaylistItemRow({entry, virtualRow, measureElement, checked, isA
 						<div
 							data-index={virtualRow.index}
 							data-testid={`playlist-item-row-${entry.id}`}
-							className={cn('flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors', isPlaylistRow ? 'cursor-default border-border bg-secondary/50 opacity-70' : checked ? 'border-accent-border bg-accent/55' : 'border-border bg-secondary hover:border-border-strong')}
+							className={cn('flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition-colors', isPlaylistRow ? 'cursor-default border-border bg-secondary/50 opacity-80' : checked ? 'border-accent-border bg-accent/55' : 'border-border bg-secondary hover:border-border-strong')}
 						>
 							<Checkbox id={checkboxId} checked={checked} disabled={isPlaylistRow} aria-label={entry.title} onCheckedChange={v => onSelectedChange(entry.id, !!v)} onClick={e => e.stopPropagation()} />
 							<Label htmlFor={checkboxId} className={cn('flex min-w-0 flex-1 items-center gap-2.5', isPlaylistRow ? 'cursor-default' : 'cursor-pointer')}>
