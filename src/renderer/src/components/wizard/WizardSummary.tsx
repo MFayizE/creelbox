@@ -88,8 +88,17 @@ function BatchBlueprintCollage({selectedCount, totalCount}: {selectedCount: numb
 export function WizardSummaryContent({className}: {className?: string}): ReactNode {
 	const {t, i18n} = useTranslation()
 	const state = useAppStore(useShallow(selectWizardReviewState))
-	const {wizardUrl, wizardUploader, wizardWriteM3u, playlistProbeLoading, isSubmittingToQueue, addToQueue, addAndDownloadImmediately} = useAppStore(
-		useShallow(store => ({wizardUrl: store.wizardUrl, wizardUploader: store.wizardUploader, wizardWriteM3u: store.wizardWriteM3u, playlistProbeLoading: store.playlistProbeLoading, isSubmittingToQueue: store.isSubmittingToQueue, addToQueue: store.addToQueue, addAndDownloadImmediately: store.addAndDownloadImmediately}))
+	const {wizardUrl, wizardUploader, wizardWriteM3u, playlistProbeLoading, playlistScopeReloading, isSubmittingToQueue, addToQueue, addAndDownloadImmediately} = useAppStore(
+		useShallow(store => ({
+			wizardUrl: store.wizardUrl,
+			wizardUploader: store.wizardUploader,
+			wizardWriteM3u: store.wizardWriteM3u,
+			playlistProbeLoading: store.playlistProbeLoading,
+			playlistScopeReloading: store.playlistScopeReloading,
+			isSubmittingToQueue: store.isSubmittingToQueue,
+			addToQueue: store.addToQueue,
+			addAndDownloadImmediately: store.addAndDownloadImmediately
+		}))
 	)
 	const formatView = useFormatSelectionView()
 	const port = createTranslationPort(t)
@@ -142,7 +151,7 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 
 	const formatValue = isBatch ? (review.inMultiProfile ? t('wizard.blueprint.mixedProfiles', {count: Math.max(1, breakdown.length)}) : review.playlistPresetLabel || t('wizard.summary.notSet')) : formatView.currentResolutionLabel
 
-	const batchQueueDisabled = review.hasNothingSelected || playlistProbeLoading || isSubmittingToQueue
+	const batchQueueDisabled = !review.allowedActions.addToQueue || playlistProbeLoading || playlistScopeReloading || isSubmittingToQueue
 	const singleQueueDisabled = singleBlocker !== null || isSubmittingToQueue
 
 	const validSb = SPONSORBLOCK_MODES.includes(state.wizardSponsorBlockMode)

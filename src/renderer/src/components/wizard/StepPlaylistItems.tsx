@@ -200,7 +200,9 @@ export function StepPlaylistItems(): ReactNode {
 		back,
 		confirmPlaylistSelection,
 		commitInlineProfiles,
-		enterMultiProfileMode
+		enterMultiProfileMode,
+		multiProfileMode,
+		applyInlineProfiles
 	} = useAppStore(
 		useShallow(state => ({
 			playlistItems: state.playlistItems,
@@ -226,17 +228,19 @@ export function StepPlaylistItems(): ReactNode {
 			back: state.back,
 			confirmPlaylistSelection: state.confirmPlaylistSelection,
 			commitInlineProfiles: state.commitInlineProfiles,
-			enterMultiProfileMode: state.enterMultiProfileMode
+			enterMultiProfileMode: state.enterMultiProfileMode,
+			multiProfileMode: state.multiProfileMode,
+			applyInlineProfiles: state.applyInlineProfiles
 		}))
 	)
 
 	const [searchQuery, setSearchQuery] = useState('')
-	const [inlineProfileMode, setInlineProfileMode] = useState(() => Object.keys(playlistProfileAssignments).length > 0)
+	const [inlineProfileMode, setInlineProfileMode] = useState(() => multiProfileMode && Object.keys(playlistProfileAssignments).length > 0)
 
 	const isBulk = wizardMode === 'bulk'
 	const folderSync = usePlaylistFolderSync()
 	const view = usePlaylistItemsView({playlistItems, removedPlaylistItemIds, selectedPlaylistItemIds, syncedDownloadedIds, playlistSortMode, bulkMetadataStatus, isBulk, searchQuery})
-	usePlaylistDeleteShortcut(selectedPlaylistItemIds, removePlaylistItems)
+	usePlaylistDeleteShortcut(view.visibleSelectedIds, handleRemove)
 
 	const profilesPrefs = settings?.profiles
 	const canOfferMultiProfile = enabledDownloadProfiles(profilesPrefs).length >= 2
@@ -254,6 +258,18 @@ export function StepPlaylistItems(): ReactNode {
 	function handleInlineAssign(entryId: string, ref: DownloadProfileRef | null): void {
 		if (!ref) resetPlaylistProfile([entryId])
 		else assignPlaylistProfile([entryId], ref)
+		applyInlineProfiles(inlineProfileMode)
+	}
+
+	function toggleInlineProfiles(): void {
+		setInlineProfileMode(!inlineProfileMode)
+		applyInlineProfiles(!inlineProfileMode)
+	}
+
+	// A removed video takes its own profile with it.
+	function handleRemove(ids: string[]): void {
+		removePlaylistItems(ids)
+		if (inlineProfileMode) applyInlineProfiles(true)
 	}
 
 	const playlistLimit = resolvePlaylistProbeLimit(settings?.common)
@@ -265,7 +281,7 @@ export function StepPlaylistItems(): ReactNode {
 	const canSortByDuration = useMemo(() => playlistItems.some(entry => entry.isContainer !== true && entry.duration !== undefined), [playlistItems])
 
 	const inlineToggleBtn = canOfferMultiProfile ? (
-		<Button type="button" size="xs" variant="outline" aria-pressed={inlineProfileMode} onClick={() => setInlineProfileMode(open => !open)} disabled={playlistBusy} className={cn(inlineProfileMode && 'border-accent-border bg-accent text-selected-foreground')} data-testid="toggle-inline-profiles">
+		<Button type="button" size="xs" variant="outline" aria-pressed={inlineProfileMode} onClick={toggleInlineProfiles} disabled={playlistBusy} className={cn(inlineProfileMode && 'border-accent-border bg-accent text-selected-foreground')} data-testid="toggle-inline-profiles">
 			<Layers className="size-3" aria-hidden />
 			<span>{t('wizard.playlist.inlineProfilesToggle')}</span>
 		</Button>
@@ -288,7 +304,7 @@ export function StepPlaylistItems(): ReactNode {
 
 					{playlistBusy ? <PlaylistProbeLoading loadingLabel={t(copyKeys.loadingItems)} progress={playlistProbeProgress} limit={playlistLimit} /> : null}
 
-					<PlaylistSelectionToolbar busy={playlistBusy} searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+					<PlaylistSelectionToolbar busy={playlistBusy} searchQuery={searchQuery} shownIds={searchQuery.trim() ? view.visibleItems.map(entry => entry.id) : undefined} onSearchChange={setSearchQuery} />
 
 					<PlaylistSortControl value={playlistSortMode} onChange={setPlaylistSortMode} canSortByUpload={view.canSortByUpload} canSortByDuration={canSortByDuration} isFetching={view.sortFetching} disabled={playlistBusy} hideUploadModes={isBulk} />
 
@@ -313,14 +329,14 @@ export function StepPlaylistItems(): ReactNode {
 					) : (
 						<PlaylistItemsList
 							visibleItems={view.visibleItems}
-							selectedPlaylistItemIds={selectedPlaylistItemIds}
+							visibleSelectedIds={view.visibleSelectedIds}
 							selectedIdSet={view.selectedIdSet}
 							syncedIdSet={view.syncedIdSet}
 							bulkMetadataById={bulkMetadataById}
 							isBulk={isBulk}
 							hasAnyThumbnail={view.hasAnyThumbnail}
 							onSelectedChange={setPlaylistItemSelected}
-							onRemove={removePlaylistItems}
+							onRemove={handleRemove}
 							inlineProfileMode={inlineProfileMode}
 							assignedProfileById={assignedProfileById}
 							profileOptions={inlineOptions}

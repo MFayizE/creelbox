@@ -23,7 +23,7 @@ import {resolveOutputContainer} from './resolveContainer.js'
 import {resolvePlaylistDir} from './playlistDir.js'
 import {playlistBaselineProfile} from './reviewedRowProfile.js'
 import {bindJobFilenameTemplate, singleTemplateMeta} from './outputTemplates.js'
-import {sortPlaylistEntries} from './playlistSort.js'
+import {orderPlaylistEntries} from './playlistSort.js'
 import {wizardVideoPart} from './videoPart.js'
 import {wizardPickedTracks} from './profileApplication.js'
 import {resolveAssignedProfile} from './playlistProfileAssignments.js'
@@ -210,12 +210,10 @@ function selectedPlaylistEntries(state: AppState): PlaylistEntry[] {
 	return state.playlistItems.filter(entry => selected.has(entry.id) && !removed.has(entry.id)).filter(isQueueableEntry)
 }
 
-// The order rows are numbered and queued in. Playlist mode follows the picker's
-// visible sort so 001..N matches what the user saw; bulk mode has no sort
-// control, so intake order is the order.
+// The order rows are numbered and queued in: the list's visible one, so 001..N
+// matches what the user saw.
 function submissionOrderEntries(state: AppState): PlaylistEntry[] {
-	const selected = selectedPlaylistEntries(state)
-	return firstOccurrencePerSource(state.wizardMode === 'bulk' ? selected : sortPlaylistEntries(selected, state.playlistSortMode))
+	return firstOccurrencePerSource(orderPlaylistEntries(selectedPlaylistEntries(state), state.playlistSortMode, state.wizardMode === 'bulk'))
 }
 
 export function prepareManualQueueSubmission(state: AppState, lane: QueueLane): PreparedQueueSubmission | null {
@@ -225,9 +223,6 @@ export function prepareManualQueueSubmission(state: AppState, lane: QueueLane): 
 	}
 
 	const playlistGroupId = generateId()
-	// Bulk rows render in intake order (the sort control is playlist-only), so
-	// submission keeps intake order even if playlistSortMode retains a stale
-	// upload mode from an earlier playlist. Playlist mode submits view order.
 	const ordered = submissionOrderEntries(state)
 	if (ordered.length === 0) return null
 	const {entries: selected, skippedAlreadyQueued} = withoutAlreadyQueued(ordered, state.queue)
@@ -242,7 +237,6 @@ export function prepareManualQueueSubmission(state: AppState, lane: QueueLane): 
 }
 
 export function prepareMultiProfileQueueSubmission(state: AppState, lane: QueueLane): PreparedQueueSubmission | null {
-	// Same intake-order rule as prepareManualQueueSubmission above.
 	const ordered = submissionOrderEntries(state)
 	if (ordered.length === 0) return null
 	const {entries: selected, skippedAlreadyQueued} = withoutAlreadyQueued(ordered, state.queue)

@@ -17,6 +17,7 @@ import type {WizardReviewState} from './wizardReviewState.js'
 import {resolveOutputContainer} from './resolveContainer.js'
 import {profileAssignmentCounts} from './playlistProfileAssignments.js'
 import {wizardVideoPart} from './videoPart.js'
+import {subfolderNameInvalid} from './singleDownloadReadiness.js'
 import {playlistBaselineProfile} from './reviewedRowProfile.js'
 
 type Translate = (key: string, params?: Record<string, unknown>) => string
@@ -225,6 +226,9 @@ export function buildDownloadReview(state: WizardReviewState, ctx: DownloadRevie
 	const batchHasNoLanguages = !inMultiProfile && state.playlistSelection?.kind === 'subtitles' && state.playlistSelection.languages.length === 0
 	const hasNothingSelected = inBatch ? !state.playlistSelection || batchHasNoLanguages || state.selectedPlaylistItemIds.length === 0 : kind === 'subtitles' ? effectiveSubtitleLanguages.length === 0 : kind === 'audio' ? audio.kind === 'none' : videoId === ''
 
+	// A single video has its own readiness check; per-video profiles bring their folders.
+	const batchFolderInvalid = inBatch && !inMultiProfile && subfolderNameInvalid(state.wizardSubfolderEnabled, state.wizardSubfolderName)
+
 	const conflictWarnings: UserVisibleConflict[] = inBatch ? [] : singleConflictWarnings(state)
 
 	return {
@@ -241,6 +245,6 @@ export function buildDownloadReview(state: WizardReviewState, ctx: DownloadRevie
 		summaryRows,
 		conflictWarnings,
 		hasNothingSelected,
-		allowedActions: {addToQueue: !hasNothingSelected, downloadNow: !inBatch && !hasNothingSelected}
+		allowedActions: {addToQueue: !hasNothingSelected && !batchFolderInvalid, downloadNow: !inBatch && !hasNothingSelected}
 	}
 }
