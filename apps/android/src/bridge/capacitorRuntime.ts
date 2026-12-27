@@ -9,7 +9,6 @@ import {applyKeyboard, attachNativeInsetsBridge, type SharedIntentPayload} from 
 export interface AndroidRuntimeCallbacks {
 	onBackAction: () => boolean
 	onIncomingUrl: (payload: SharedIntentPayload) => void
-	onNetworkChange?: (status: {connected: boolean; connectionType: string}) => void
 }
 
 export async function triggerLightHaptic(): Promise<void> {
@@ -73,13 +72,11 @@ export async function startCapacitorRuntime(callbacks: AndroidRuntimeCallbacks):
 			const initialNetwork = await Network.getStatus()
 			root.dataset.networkOffline = initialNetwork.connected ? 'false' : 'true'
 			root.dataset.networkType = initialNetwork.connectionType
-			callbacks.onNetworkChange?.(initialNetwork)
 
 			handles.push(
 				await Network.addListener('networkStatusChange', status => {
 					root.dataset.networkOffline = status.connected ? 'false' : 'true'
 					root.dataset.networkType = status.connectionType
-					callbacks.onNetworkChange?.(status)
 				})
 			)
 		} catch (error) {

@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vite-plus/test'
 import {withDetectedLinks} from '../src/bridge/androidExplorePlugin.js'
 import {remainingUrlText} from '../src/ui/playlistUtils.js'
 
-const appSrc = readFileSync(path.resolve(import.meta.dirname, '../src/AndroidApp.tsx'), 'utf8')
+const pullSrc = readFileSync(path.resolve(import.meta.dirname, '../src/ui/usePull.ts'), 'utf8')
 
 describe('IMP-046-CLOSURE remaining URLs, tabId filtering & batch continuation', () => {
 	it('removes only consumed URLs and retains remaining links in the field (M-089)', () => {
@@ -21,7 +21,7 @@ describe('IMP-046-CLOSURE remaining URLs, tabId filtering & batch continuation',
 	})
 
 	it('continues batch queuing past unreadable playlists and retains failed URLs (M-088)', () => {
-		expect(appSrc).toContain('failedUrls')
-		expect(appSrc).toContain('remainingUrlText')
+		expect(pullSrc).toContain('failedUrls')
+		expect(pullSrc).toContain('remainingUrlText')
 	})
 })

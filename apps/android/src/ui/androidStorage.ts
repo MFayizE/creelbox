@@ -34,6 +34,15 @@ export function readStoredText(key: string): string {
 	}
 }
 
+/** True as well if it cannot be read: the welcome page would come back at every start. */
+export function isOnboarded(): boolean {
+	try {
+		return window.localStorage.getItem(ONBOARDED_KEY) === 'true'
+	} catch {
+		return true
+	}
+}
+
 export function storeText(key: string, value: string): void {
 	try {
 		window.localStorage.setItem(key, value)

@@ -1,8 +1,8 @@
 import type {ReactNode} from 'react'
 import {AlertCircle, Trash2} from 'lucide-react'
 import {folderLabel} from '../bridge/savePreferences.js'
-import {RES_TO_TIER} from './androidStorage.js'
 import {BottomSheet} from './BottomSheet.js'
+import {FormatChoice} from './FormatChoice.js'
 import {isOwnProfile, type Profiles} from './useProfiles.js'
 
 interface ProfileEditorSheetProps {
@@ -49,32 +49,7 @@ export function ProfileEditorSheet({editor, saveFolderLabel}: ProfileEditorSheet
 						) : null}
 					</div>
 
-					{draft.tier === 'audio' ? null : (
-						<>
-							<div className="cb-sec-row">
-								<span>Codec</span>
-							</div>
-							<div role="group" aria-label="Codec" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-								<button type="button" aria-pressed={draft.opt === 'best'} className={`cb-btn-tonal cb-btn-sm${draft.opt === 'best' ? ' on' : ''}`} onClick={() => changeDraft({opt: 'best'})}>
-									Best quality
-								</button>
-								<button type="button" aria-pressed={draft.opt === 'tv'} className={`cb-btn-tonal cb-btn-sm${draft.opt === 'tv' ? ' on' : ''}`} onClick={() => changeDraft({opt: 'tv'})}>
-									Smart TV H.264
-								</button>
-							</div>
-						</>
-					)}
-
-					<div className="cb-sec-row">
-						<span>Resolution</span>
-					</div>
-					<div role="group" aria-label="Resolution" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-						{Object.keys(RES_TO_TIER).map(res => (
-							<button key={res} type="button" aria-pressed={draft.res === res} className={`cb-btn-tonal cb-btn-sm${draft.res === res ? ' on' : ''}`} onClick={() => changeDraft({res, tier: RES_TO_TIER[res]})}>
-								{res}
-							</button>
-						))}
-					</div>
+					<FormatChoice opt={draft.opt} tier={draft.tier} onOpt={opt => changeDraft({opt})} onTier={(tier, res) => changeDraft({tier, res})} />
 
 					<div className="cb-card" style={{background: 'var(--surf-2)', gap: '4px'}}>
 						<span style={{fontSize: '12px', color: 'var(--fg-2)'}}>Save folder</span>

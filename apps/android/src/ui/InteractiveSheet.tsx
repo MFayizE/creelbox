@@ -1,18 +1,19 @@
 import {useEffect, useMemo, useState, type ReactNode} from 'react'
 import {Check, Download, ListVideo, Loader2, Search} from 'lucide-react'
-import type {SourceItem} from '@shared/sourceItem.js'
 import type {LocalizedError, PlaylistEntry, ProbeResult} from '@shared/types.js'
 import {classifyEngineError, messageOf} from '../bridge/errorClassification.js'
 import {BottomSheet} from './BottomSheet.js'
 import {probeFailure} from './errorGuidance.js'
+import {FormatChoice} from './FormatChoice.js'
 import {formatName} from './formatName.js'
 import {useInnerBackStep} from './useInnerBackStep.js'
-import {formatDuration, formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
+import {formatDuration, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam, truncationNotice} from './playlistUtils.js'
+import {entriesOf, type PullEntry} from './usePull.js'
 
 export interface InteractiveQueueSelection {
 	/** The link that was checked. The entries of a playlist have links of their own. */
 	url: string
-	entries?: Array<{url: string; title: string; thumbnail: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}>
+	entries?: readonly PullEntry[]
 	tier: string
 	audioOnly: boolean
 	opt: 'best' | 'tv'
@@ -168,14 +169,7 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 		if (isPlaylist && probeResult?.kind === 'playlist') {
 			const chosen = selectedEntries
 			if (chosen.length === 0) return
-			onQueue({
-				url,
-				entries: chosen.map((e, i) => ({url: e.url, title: e.title, thumbnail: e.thumbnail, playlistTitle: probeResult.playlistTitle, playlistIndex: e.playlistIndex ?? i + 1, playlistCount: probeResult.entries.length, sourceItem: e.sourceItem})),
-				tier,
-				audioOnly,
-				opt,
-				subtitleLangs: subs ? resolveEnglishSubtitleLangs(probeResult) : []
-			})
+			onQueue({url, entries: entriesOf(probeResult, chosen), tier, audioOnly, opt, subtitleLangs: subs ? resolveEnglishSubtitleLangs(probeResult) : []})
 		} else {
 			const targetUrl = scopeMode === 'video' && isMixedVideoAndPlaylistUrl(url) ? stripPlaylistParam(url) : url
 			const singleEntry = probeResult?.kind === 'video' ? [{url: targetUrl, title: probeResult.title, thumbnail: probeResult.thumbnail}] : undefined
@@ -261,9 +255,9 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 										<div style={{fontSize: '12px', color: 'var(--fg-2)'}}>
 											{selectedEntries.length} of {playlistEntries.length} selected
 										</div>
-										{'truncated' in probeResult && probeResult.truncated === true ? (
+										{truncationNotice(probeResult) !== null ? (
 											<div role="status" style={{fontSize: '12px', color: 'var(--acc-fg)', fontWeight: 600, marginTop: '2px'}}>
-												{formatPlaylistTruncationNotice(playlistEntries.length, 'totalCount' in probeResult && typeof probeResult.totalCount === 'number' ? probeResult.totalCount : undefined)}
+												{truncationNotice(probeResult)}
 											</div>
 										) : null}
 									</div>
@@ -347,53 +341,15 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 								</div>
 							) : null}
 
-							{audioOnly ? null : (
-								<>
-									<div className="cb-sec-row">
-										<span>Codec</span>
-									</div>
-									<div role="group" aria-label="Codec" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-										<button type="button" aria-pressed={opt === 'best'} className={`cb-btn-tonal cb-btn-sm${opt === 'best' ? ' on' : ''}`} onClick={() => setOpt('best')}>
-											Best quality
-										</button>
-										<button type="button" aria-pressed={opt === 'tv'} className={`cb-btn-tonal cb-btn-sm${opt === 'tv' ? ' on' : ''}`} onClick={() => setOpt('tv')}>
-											Smart TV H.264
-										</button>
-									</div>
-								</>
-							)}
-
-							<div className="cb-sec-row">
-								<span>Resolution</span>
-							</div>
-							<div role="group" aria-label="Resolution" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-								{(
-									[
-										['best', 'Best quality', false],
-										['2160', 'Up to 4K', false],
-										['1080', 'Up to 1080p', false],
-										['720', 'Up to 720p', false],
-										['480', 'Up to 480p', false],
-										['audio', 'Audio only', true]
-									] as const
-								).map(([tierVal, label, audio]) => {
-									const active = audio ? audioOnly : !audioOnly && tier === tierVal
-									return (
-										<button
-											key={tierVal}
-											type="button"
-											aria-pressed={active}
-											className={`cb-btn-tonal cb-btn-sm${active ? ' on' : ''}`}
-											onClick={() => {
-												setAudioOnly(audio)
-												if (!audio) setTier(tierVal)
-											}}
-										>
-											{label}
-										</button>
-									)
-								})}
-							</div>
+							<FormatChoice
+								opt={opt}
+								tier={audioOnly ? 'audio' : tier}
+								onOpt={setOpt}
+								onTier={next => {
+									setAudioOnly(next === 'audio')
+									if (next !== 'audio') setTier(next)
+								}}
+							/>
 						</>
 					) : (
 						<>

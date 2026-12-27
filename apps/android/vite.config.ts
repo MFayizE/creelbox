@@ -2,8 +2,6 @@ import path from 'node:path'
 import {createRequire} from 'node:module'
 import {defineConfig} from 'vite-plus'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import Icons from 'unplugin-icons/vite'
 
 const require = createRequire(import.meta.url)
 const rootDir = path.resolve(import.meta.dirname, '../..')
@@ -12,7 +10,7 @@ const rootPkg = require(path.join(rootDir, 'package.json')) as {version: string}
 export default defineConfig({
 	root: import.meta.dirname,
 	base: './',
-	plugins: [react(), tailwindcss(), Icons({compiler: 'jsx', jsx: 'react'})],
+	plugins: [react()],
 	define: {__CREELBOX_ANDROID_VERSION__: JSON.stringify(rootPkg.version)},
 	resolve: {
 		alias: [

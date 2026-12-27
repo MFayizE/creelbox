@@ -26,7 +26,6 @@ interface SettingsScreenProps {
 	cookiesFilePath: string | null
 	onChooseCookieFile: () => Promise<void>
 	onClearCookieFile: () => Promise<void>
-	onRequestSignOutExplore: () => void
 	ytDlpVersion: string
 	onOpenFolder: () => void
 	askFirst: (request: ConfirmRequest) => void
@@ -54,24 +53,7 @@ function nextOf<T>(opts: readonly T[], current: T): T {
 	return opts[(opts.indexOf(current) + 1) % opts.length]
 }
 
-export const SettingsScreen = memo(function SettingsScreen({
-	initialSection = null,
-	themeMode,
-	onThemeModeChange,
-	prefs,
-	onUpdatePrefs,
-	saveFolderLabel,
-	onChooseSaveFolder,
-	cookiesFilePath,
-	onChooseCookieFile,
-	onClearCookieFile,
-	onRequestSignOutExplore,
-	ytDlpVersion,
-	onOpenFolder,
-	askFirst,
-	onToast,
-	onClose
-}: SettingsScreenProps): ReactNode {
+export const SettingsScreen = memo(function SettingsScreen({initialSection = null, themeMode, onThemeModeChange, prefs, onUpdatePrefs, saveFolderLabel, onChooseSaveFolder, cookiesFilePath, onChooseCookieFile, onClearCookieFile, ytDlpVersion, onOpenFolder, askFirst, onToast, onClose}: SettingsScreenProps): ReactNode {
 	const [section, setSection] = useState<SettingsSection>(initialSection)
 	const [search, setSearch] = useState('')
 	const goBack = (): boolean => {
@@ -119,6 +101,15 @@ export const SettingsScreen = memo(function SettingsScreen({
 	}
 
 	const handleClearCache = (): void => askFirst({title: 'Clear unfinished files?', message: 'Paused downloads lose what they have loaded so far and start again from the beginning. Saved downloads stay.', cancelLabel: 'Keep', confirmLabel: 'Clear files', onConfirm: () => void clearCache()})
+
+	const askToSignOut = (): void =>
+		askFirst({
+			title: 'Clear Explore browsing data?',
+			message: 'This signs you out of sites opened in Explore and clears cached pages. Imported Desktop cookies are kept.',
+			cancelLabel: 'Cancel',
+			confirmLabel: 'Clear data',
+			onConfirm: () => void window.appApi.explore.signOut().then(() => onToast('Explore browsing data cleared'))
+		})
 
 	async function handleSaveDiagnostics(): Promise<void> {
 		setSavingDiag(true)
@@ -272,7 +263,7 @@ export const SettingsScreen = memo(function SettingsScreen({
 									</button>
 								</div>
 							</div>
-							<button type="button" className="cb-btn-tonal danger" style={{width: '100%'}} onClick={onRequestSignOutExplore}>
+							<button type="button" className="cb-btn-tonal danger" style={{width: '100%'}} onClick={askToSignOut}>
 								<Shield size={16} aria-hidden />
 								<span>Clear Explore browsing data</span>
 							</button>

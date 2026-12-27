@@ -74,8 +74,8 @@ describe('IMP-042 honest bridge results & validated storage', () => {
 	})
 
 	it('wires pruneOrphanStaging on startup after queue snapshot while protecting active jobs (M-254)', () => {
-		const appSource = readFileSync(path.resolve(import.meta.dirname, '../src/AndroidApp.tsx'), 'utf8')
-		expect(appSource).toContain('CreelboxEngine.pruneOrphanStaging?.({activeJobIds})')
-		expect(appSource).toContain('item.status !== QUEUE_STATUS.done && item.status !== QUEUE_STATUS.cancelled')
+		const source = readFileSync(path.resolve(import.meta.dirname, '../src/ui/useQueueRows.ts'), 'utf8')
+		expect(source).toContain('CreelboxEngine.pruneOrphanStaging?.({activeJobIds})')
+		expect(source).toContain('item.status !== QUEUE_STATUS.done && item.status !== QUEUE_STATUS.cancelled')
 	})
 })

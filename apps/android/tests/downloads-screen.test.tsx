@@ -25,6 +25,7 @@ vi.mock('@capacitor/app', () => ({App: {addListener: vi.fn().mockResolvedValue({
 import {AndroidApp} from '../src/AndroidApp.js'
 import {installAndroidBridge} from '../src/bridge/installAndroidBridge.js'
 import {DownloadsScreen} from '../src/ui/DownloadsScreen.js'
+import {QueueDetailSheet} from '../src/ui/QueueDetailSheet.js'
 
 const QUEUE_KEY = 'creelbox:android:queue:v1'
 const CLEAR = /^Clear finished/
@@ -89,7 +90,7 @@ async function openDownloads(rows: QueueItem[]): Promise<void> {
 
 beforeEach(() => {
 	localStorage.clear()
-	localStorage.setItem('creelbox.android.onboarded.v1', '1')
+	localStorage.setItem('creelbox:android:onboarded:v1', 'true')
 	engine.cancelJob.mockReset().mockResolvedValue(undefined)
 	engine.openSavedUri.mockReset()
 	engine.openDownloadsFolder.mockReset()
@@ -173,6 +174,29 @@ describe('the list offers', () => {
 		press('Close')
 		press('Open details for Title one')
 		expect(screen.getByRole('button', {name: 'Prioritize'})).toBeTruthy()
+	})
+})
+
+describe('the details of a download', () => {
+	const actions = {pause: vi.fn(), resume: vi.fn(), retry: vi.fn(), bulk: vi.fn(), open: vi.fn()}
+
+	it.each([
+		['running', 'Pause'],
+		['pending', 'Pause'],
+		['paused-held', 'Resume'],
+		['error', 'Retry'],
+		['done', 'Open File']
+	] as const)('offer for one that is %s: %s (M-268)', (status, name) => {
+		render(<QueueDetailSheet item={row('one', status)} actions={actions} renderError={() => null} showToast={vi.fn()} askFirst={vi.fn()} onClose={vi.fn()} />)
+		expect(screen.getByRole('button', {name})).toBeTruthy()
+	})
+
+	it('leave a working app behind when the download goes from the list', async () => {
+		await openDownloads([row('one', 'paused-held'), row('two', 'paused-held')])
+		press('Open details for Title one')
+		await window.appApi.queue.cmd.remove({itemId: 'one'})
+		await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+		expect(document.querySelector('.cb-main')?.hasAttribute('inert')).toBe(false)
 	})
 })
 

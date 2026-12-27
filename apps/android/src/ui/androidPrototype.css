@@ -1286,15 +1286,6 @@ html[data-ime-open='true'] .cb-toast.in-explore {
 .cb-onboard-scroll::-webkit-scrollbar {
 	display: none;
 }
-.cb-step-btn {
-	width: 48px;
-	height: 48px;
-	min-width: 48px;
-	min-height: 48px;
-	padding: 0;
-	font-size: 18px;
-	font-weight: 700;
-}
 
 @keyframes cbSheetUp {
 	from {

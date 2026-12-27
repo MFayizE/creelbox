@@ -1,4 +1,5 @@
 import {classifyUrlIntent, isMixedUrlIntent} from '@shared/urlIntent.js'
+import type {AndroidPlaylistProbeResult} from '../bridge/androidEnginePlugin.js'
 
 function matchesHost(host: string, domain: string): boolean {
 	return host === domain || host.endsWith(`.${domain}`)
@@ -77,4 +78,9 @@ export function formatPlaylistTruncationNotice(count: number, totalCount?: numbe
 		return `Showing first ${count} of ${totalCount} videos`
 	}
 	return `Showing first ${count} videos (playlist was cut at ${count})`
+}
+
+/** Null if the whole playlist was read. */
+export function truncationNotice(playlist: AndroidPlaylistProbeResult): string | null {
+	return playlist.truncated === true ? formatPlaylistTruncationNotice(playlist.entries.length, playlist.totalCount) : null
 }

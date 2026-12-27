@@ -54,7 +54,6 @@ describe('IMP-057 Android UI & accessibility', () => {
 				cookiesFilePath={null}
 				onChooseCookieFile={vi.fn(async () => {})}
 				onClearCookieFile={vi.fn(async () => {})}
-				onRequestSignOutExplore={vi.fn()}
 				ytDlpVersion="2026.12.06"
 				onOpenFolder={vi.fn()}
 				askFirst={vi.fn()}
