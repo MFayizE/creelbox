@@ -1,4 +1,5 @@
 import type {PinnedDownloadProfile} from '@shared/intake/intakeSchemas.js'
+import type {InterfaceSizeChange} from '@shared/menuSchemas.js'
 import type {StoreApi} from 'zustand'
 import type {FormatSelectionSource} from '@shared/ytdlp/selectableFormat.js'
 import type {ExploreSignInSite} from './exploreSignInSite.js'
@@ -499,6 +500,7 @@ export interface UiSlice {
 	explorePendingAddress: string | null
 
 	setUiZoom: (zoom: number) => void
+	changeInterfaceSize: (change: InterfaceSizeChange) => void
 	setUiTheme: (theme: UiTheme) => void
 	setAboutDialogOpen: (open: boolean) => void
 	setFeedbackDialogOpen: (open: boolean) => void

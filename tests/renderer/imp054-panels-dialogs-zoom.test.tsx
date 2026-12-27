@@ -15,15 +15,11 @@ import {setupUser} from '../helpers/userEvent.js'
 
 function resetStore(): void {
 	Object.assign(window, {appApi: buildMockAppApi()})
-	document.documentElement.style.zoom = ''
 	useAppStore.setState({initialize: vi.fn(async () => undefined), initialized: false, splashDismissed: false, uiZoom: 1, warmupBlocking: [], warmupDiagnostics: null, warmupProgress: null})
 }
 
 beforeEach(resetStore)
-afterEach(() => {
-	cleanup()
-	document.documentElement.style.zoom = ''
-})
+afterEach(cleanup)
 
 describe('IMP-054 panels, dialogs, overlays, zoom, and tooltip hover', () => {
 	it('M-113: caps DialogContent and AlertDialogContent height to the viewport and enables scrolling', () => {
@@ -81,15 +77,28 @@ describe('IMP-054 panels, dialogs, overlays, zoom, and tooltip hover', () => {
 		})
 	})
 
-	it('M-112: supports uiZoom up to 200% and applies it on documentElement so dialogs and menus scale', async () => {
+	// CSS zoom does not reach viewport units and media queries: the page grew
+	// taller than the window, and dialogs and menus ran off screen.
+	it('M-112: supports uiZoom up to 200% and leaves the scaling to the window, never to CSS', () => {
 		expect(ZOOM_MAX).toBe(2)
 		useAppStore.setState({uiZoom: 1.5, splashDismissed: true})
 		render(<App />)
 
-		await waitFor(() => {
-			expect(document.documentElement.style.zoom).toBe('1.5')
-		})
-		expect(screen.getByTestId('ui-zoom').style.zoom).toBe('')
+		expect(document.documentElement.style.zoom).toBe('')
+		expect(screen.getByTestId('app-root').getAttribute('style')).toBeNull()
+	})
+
+	it('changes the interface size with the zoom keys, within its limits', () => {
+		const {changeInterfaceSize} = useAppStore.getState()
+		changeInterfaceSize('larger')
+		expect(useAppStore.getState().uiZoom).toBeCloseTo(1.1)
+		changeInterfaceSize('smaller')
+		changeInterfaceSize('smaller')
+		expect(useAppStore.getState().uiZoom).toBeCloseTo(0.9)
+		for (let i = 0; i < 20; i++) changeInterfaceSize('larger')
+		expect(useAppStore.getState().uiZoom).toBe(ZOOM_MAX)
+		changeInterfaceSize('reset')
+		expect(useAppStore.getState().uiZoom).toBe(1)
 	})
 
 	it('M-290: ExploreTabStrip uses roving tabIndex and moves focus with ArrowRight/ArrowLeft/Home/End', async () => {

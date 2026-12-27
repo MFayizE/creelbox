@@ -72,8 +72,9 @@ test('[playlist] search filter, shortest sort, and inline profile toggles work i
 })
 
 test('[rtl+zoom] wizard stepper and cards keep zero overflow in he locale at uiZoom 1.25', async ({page}) => {
-	await page.setViewportSize({width: 900, height: 760})
-	await page.goto('/?scenario=playlist-normal&mockStep=options&locale=he&uiZoom=1.25&theme=dark')
+	// The interface size is the window's zoom, which a page sees as a smaller window.
+	await page.setViewportSize({width: 900 / 1.25, height: 760 / 1.25})
+	await page.goto('/?scenario=playlist-normal&mockStep=options&locale=he&theme=dark')
 	await page.waitForSelector('[data-testid="step-options"]')
 
 	const overflow = await checkNoHorizontalOverflow(page)

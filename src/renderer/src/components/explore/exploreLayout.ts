@@ -17,9 +17,8 @@ export function hasBlockingOverlay(): boolean {
 
 // The placeholder's rect as the view must cover it: clipped by every scrolling
 // or clipping ancestor and the window, so a scrolled-away part never paints
-// over the title bar or footer. Viewport CSS px — `getBoundingClientRect`
-// already includes the content wrapper's CSS `zoom`; main multiplies by the
-// main window's zoom factor (Cmd/Ctrl +/-) to get DIP.
+// over the title bar or footer. Viewport CSS px; main multiplies by the main
+// window's zoom factor (the interface size) to get DIP.
 export function visibleBounds(element: HTMLElement): ExploreViewBounds {
 	const rect = element.getBoundingClientRect()
 	let left = rect.left

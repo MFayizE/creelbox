@@ -1,0 +1,1 @@
+With an interface size above 100 %, the window no longer scrolls its own title bar away, dialogs and menus stay on the screen, and pages change their layout like in a smaller window. Ctrl and + or − now change this setting too, so your choice is kept.
