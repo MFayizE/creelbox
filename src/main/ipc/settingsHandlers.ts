@@ -45,6 +45,7 @@ interface SettingsHandlerDeps {
 	onMenuStateChanged?: () => void
 	// Keeps Chromium's colour scheme (and so the Explore page) in step with the app theme.
 	onThemeChanged?: (theme: UiTheme) => void
+	onInterfaceSizeChanged?: (zoom: number) => void
 	// The "Links checked at once" count, for the probe slots.
 	onConcurrentProbesChanged?: (limit: number) => void
 	// Broadcasts updated (proxy-masked) settings to the renderer so main and UI stay in step.
@@ -52,7 +53,7 @@ interface SettingsHandlerDeps {
 }
 
 export function registerSettingsHandlers(deps: SettingsHandlerDeps): void {
-	const {settingsStore, clipboardWatcher, queueService, hotkeyService, exploreView, onProxyChanged, onMenuStateChanged, onThemeChanged, onConcurrentProbesChanged, onSettingsChanged} = deps
+	const {settingsStore, clipboardWatcher, queueService, hotkeyService, exploreView, onProxyChanged, onMenuStateChanged, onThemeChanged, onInterfaceSizeChanged, onConcurrentProbesChanged, onSettingsChanged} = deps
 
 	handleRaw(IPC_CHANNELS.settingsGet, async () => {
 		try {
@@ -118,6 +119,9 @@ export function registerSettingsHandlers(deps: SettingsHandlerDeps): void {
 		if (data.common?.uiTheme !== undefined) {
 			onThemeChanged?.(data.common.uiTheme)
 			exploreView.applyThemeSetting()
+		}
+		if (data.common?.uiZoom !== undefined) {
+			onInterfaceSizeChanged?.(data.common.uiZoom)
 		}
 		if (data.common?.uiTheme !== undefined || data.common?.limitRate !== undefined) {
 			onMenuStateChanged?.()

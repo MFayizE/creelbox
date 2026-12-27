@@ -6,7 +6,7 @@ import {buildAppMenuTemplate, buildWinLinuxMenuTemplate, type AppMenuDeps} from 
 
 function makeDeps(overrides: Partial<AppMenuDeps> = {}): AppMenuDeps & {sent: MenuAction[]} {
 	const sent: MenuAction[] = []
-	return {appName: 'Creelbox', t: key => `«${key}»`, language: 'en', theme: 'system', limitRate: undefined, send: action => sent.push(action), sent, ...overrides}
+	return {appName: 'Creelbox', t: key => `«${key}»`, language: 'en', theme: 'system', limitRate: undefined, send: action => sent.push(action), onZoom: () => undefined, sent, ...overrides}
 }
 
 function submenuOf(template: MenuItemConstructorOptions[], label: string): MenuItemConstructorOptions[] {
@@ -119,12 +119,9 @@ describe('buildAppMenuTemplate', () => {
 
 	it('builds a minimal Windows/Linux menu with Edit, Zoom, and Ctrl+W closing Explore tab (M-241)', () => {
 		let closed = 0
-		const template = buildWinLinuxMenuTemplate({onCloseTab: () => void closed++})
+		const template = buildWinLinuxMenuTemplate({onCloseTab: () => void closed++, onZoom: () => undefined})
 		const view = submenuOf(template, 'View')
 		const roles = view.map(item => item.role).filter(Boolean)
-		expect(roles).toContain('resetZoom')
-		expect(roles).toContain('zoomIn')
-		expect(roles).toContain('zoomOut')
 		expect(roles).not.toContain('reload')
 		expect(roles).not.toContain('forceReload')
 		expect(roles).not.toContain('toggleDevTools')
@@ -134,5 +131,19 @@ describe('buildAppMenuTemplate', () => {
 		expect(closeTab).toBeDefined()
 		closeTab?.click?.({} as never, undefined, {})
 		expect(closed).toBe(1)
+	})
+})
+
+describe('zoom keys', () => {
+	// Electron's zoom roles change the window without Settings knowing of it.
+	it.each(['mac', 'windows and linux'])('ask for another interface size on %s', platform => {
+		const changes: string[] = []
+		const onZoom = (change: string): void => void changes.push(change)
+		const template = platform === 'mac' ? buildAppMenuTemplate(makeDeps({onZoom})) : buildWinLinuxMenuTemplate({onCloseTab: () => undefined, onZoom})
+		const view = submenuOf(template, 'View')
+		expect(view.map(item => item.role).filter(role => role?.toLowerCase().includes('zoom'))).toEqual([])
+
+		for (const key of ['0', 'Plus', '=', '-']) view.find(item => item.accelerator === `CommandOrControl+${key}`)?.click?.({} as never, undefined, {})
+		expect(changes).toEqual(['reset', 'larger', 'larger', 'smaller'])
 	})
 })

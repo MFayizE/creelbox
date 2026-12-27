@@ -41,6 +41,7 @@ import {createExploreSignIns} from '@main/services/exploreSignIns.js'
 import {QueueService} from '@main/services/QueueService.js'
 import {reportStartupFailure} from './startupFailure.js'
 import {schedulePortableUnpackCleanup} from '@main/services/portableUnpackCleanup.js'
+import {keepInterfaceSize} from './interfaceSize.js'
 import {resolveWindowMinHeight} from './windowBounds.js'
 import {attachMainWindowCloseHandler} from './mainWindowClose.js'
 import {hasLinuxStatusNotifierWatcher} from '@main/services/linuxTraySupport.js'
@@ -234,7 +235,7 @@ const linkInbox = hasSingleInstanceLock
 
 const HEARTBEAT_CHECK_INTERVAL_MS = 60 * 60 * 1000
 
-function createMainWindow(presentation: MainWindowPresentationOptions, systemLanguage: SupportedLang): BrowserWindow {
+function createMainWindow(presentation: MainWindowPresentationOptions, systemLanguage: SupportedLang, zoomFactor: number): BrowserWindow {
 	const winState = windowStateKeeper({defaultWidth: WINDOW_DEFAULT_WIDTH, defaultHeight: WINDOW_DEFAULT_HEIGHT})
 	const preloadPath = resolveMainWindowPreloadPath(import.meta.dirname)
 
@@ -266,7 +267,7 @@ function createMainWindow(presentation: MainWindowPresentationOptions, systemLan
 		autoHideMenuBar: true,
 		...presentation,
 		show: !headless,
-		webPreferences: mainWindowWebPreferences({preloadPath, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage)]})
+		webPreferences: mainWindowWebPreferences({preloadPath, zoomFactor, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage)]})
 	})
 
 	registerPreloadDiagnostics(mainWindow, preloadPath)
@@ -469,7 +470,9 @@ if (hasSingleInstanceLock) {
 			// Before the window exists, so the first paint and the Explore view agree with the saved theme.
 			applyNativeThemeSource(nativeTheme, initialSettings.common.uiTheme)
 			restrictMainWindowPermissions(session.defaultSession)
-			const mainWindow = createMainWindow(buildMainWindowOptions(initialSettings.common.uiTheme, nativeTheme.shouldUseDarkColors), systemLanguage)
+			const interfaceSize = (): number => settingsStore.getSync().common.uiZoom ?? DEFAULTS.uiZoom
+			const mainWindow = createMainWindow(buildMainWindowOptions(initialSettings.common.uiTheme, nativeTheme.shouldUseDarkColors), systemLanguage, interfaceSize())
+			keepInterfaceSize(mainWindow, interfaceSize)
 
 			// Linux resolves the desktop colour scheme through xdg-desktop-portal over
 			// D-Bus, which is activated on demand, so a cold start can create the window

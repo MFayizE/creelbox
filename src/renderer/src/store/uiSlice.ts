@@ -24,6 +24,12 @@ export function createUiSlice(set: SetState, get: GetState): UiSlice {
 			void enqueueSettingsUpdate(set, 'uiZoom', {common: {uiZoom: clamped}})
 		},
 
+		// The zoom keys; twice the step of the buttons in Settings, so a few presses are enough.
+		changeInterfaceSize: change => {
+			const {uiZoom, setUiZoom} = get()
+			setUiZoom(change === 'reset' ? DEFAULTS.uiZoom : uiZoom + (change === 'larger' ? 2 : -2) * ZOOM_STEP)
+		},
+
 		setUiTheme: theme => {
 			recordStartupPick({uiTheme: theme})
 			set({uiTheme: theme})
