@@ -10,6 +10,7 @@ import {RESET_WIZARD_STATE} from '@renderer/store/wizard/commands.js'
 import {defaultAppSettings} from '@shared/constants.js'
 import type {AppApi} from '@shared/api.js'
 import type {PlaylistEntry, QueueItem} from '@shared/types.js'
+import {setupUser} from '../helpers/userEvent.js'
 import {buildMockAppApi} from '../shared/mockAppApi.js'
 
 vi.mock('@tanstack/react-virtual', () => ({useVirtualizer: ({count}: {count: number}) => ({getTotalSize: () => count * 56, getVirtualItems: () => Array.from({length: count}, (_, index) => ({index, key: index, size: 56, start: index * 56})), measureElement: () => undefined})}))
@@ -47,7 +48,9 @@ beforeEach(() => {
 })
 
 const selected = (): string[] => useAppStore.getState().selectedPlaylistItemIds
-const search = (text: string): void => void fireEvent.change(screen.getByTestId('playlist-search-input'), {target: {value: text}})
+async function search(text: string): Promise<void> {
+	await setupUser().type(screen.getByTestId('playlist-search-input'), text)
+}
 
 function queued(): QueueItem[] {
 	return vi.mocked(api.queue.cmd.add).mock.calls.flatMap(call => call[0])
@@ -123,28 +126,28 @@ it('queues pasted links in the order the list shows them', async () => {
 })
 
 describe('with a search active', () => {
-	it('Select all adds the rows it shows', () => {
+	it('Select all adds the rows it shows', async () => {
 		useAppStore.setState({selectedPlaylistItemIds: []})
 		render(<StepPlaylistItems />)
-		search('live')
+		await search('live')
 
 		fireEvent.click(screen.getByRole('button', {name: 'Select all'}))
 
 		expect(selected()).toEqual(['e1', 'e3'])
 	})
 
-	it('Select none leaves the hidden rows as they are', () => {
+	it('Select none leaves the hidden rows as they are', async () => {
 		render(<StepPlaylistItems />)
-		search('live')
+		await search('live')
 
 		fireEvent.click(screen.getByRole('button', {name: 'Select none'}))
 
 		expect(selected()).toEqual(['e2'])
 	})
 
-	it('Delete removes no hidden row', () => {
+	it('Delete removes no hidden row', async () => {
 		render(<StepPlaylistItems />)
-		search('live')
+		await search('live')
 
 		fireEvent.keyDown(document.body, {key: 'Delete'})
 
