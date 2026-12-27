@@ -45,7 +45,9 @@ export function SavesAsControl(): ReactNode {
 		return (
 			<span className="inline-flex items-center gap-x-2" data-testid="saves-as">
 				<span>{t('wizard.formats.savesAs.label')}</span>
-				<span className="font-medium text-foreground">.{audioExt}</span>
+				<span dir="ltr" className="font-medium text-foreground">
+					.{audioExt}
+				</span>
 			</span>
 		)
 	}
@@ -75,7 +77,7 @@ export function SavesAsControl(): ReactNode {
 			>
 				<SelectTrigger size="sm" className="min-w-28" data-testid="saves-as-trigger" aria-label={t('wizard.formats.savesAs.label')}>
 					{/* Auto, or a choice something overrides (embedded subtitles make an .mkv), names the file it makes. */}
-					<SelectValue>{(selected: unknown) => (isFileType(selected) ? (selected === 'auto' || (selected !== ext && ext !== 'unknown') ? `.${ext}` : t(FILE_TYPE_LABEL_KEYS[selected])) : '')}</SelectValue>
+					<SelectValue>{(selected: unknown) => (isFileType(selected) ? selected === 'auto' || (selected !== ext && ext !== 'unknown') ? <bdi dir="ltr">.{ext}</bdi> : t(FILE_TYPE_LABEL_KEYS[selected]) : '')}</SelectValue>
 				</SelectTrigger>
 				<SelectContent align="start" alignItemWithTrigger={false} className="w-auto">
 					<SelectGroup>

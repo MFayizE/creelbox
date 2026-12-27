@@ -229,7 +229,7 @@ function defaultTrackOf(formats: readonly FormatOption[], tracks: readonly strin
 	return tracks.includes(track) ? track : tracks[0]
 }
 
-function nativeAudioRow(format: FormatOption, profileAudioId: string | null, scale: SizeScale): BaseAudioRow {
+function nativeAudioRow(format: FormatOption, profileAudioId: string | null, scale: SizeScale, language: string | undefined): BaseAudioRow {
 	const scaledSize = format.filesize ? scale.bytes(format.filesize) : undefined
 	const details = [dolbyVariant(format.audioCodec), format.isDrc ? 'DRC' : null, channelLabel(format.audioChannels), sampleRateLabel(format.sampleRateHz)].flatMap(part => (part ? [part] : []))
 	return {
@@ -240,7 +240,7 @@ function nativeAudioRow(format: FormatOption, profileAudioId: string | null, sca
 		track: trackOf(format),
 		codec: audioCodecName(format.audioCodec) ?? format.audioCodec ?? null,
 		kbps: format.abr ?? null,
-		bitrate: format.abr ? `${Math.round(format.abr)} kbps` : null,
+		bitrate: format.abr ? humanBitrate(format.abr, language) : null,
 		details,
 		size: scaledSize === undefined ? null : scale.text(scaledSize),
 		isDrc: format.isDrc === true,
@@ -467,7 +467,7 @@ export function selectView(state: SelectViewInput): FormatSelectionView {
 	// The stream a conversion converts stays listed too, even as a folded copy:
 	// the one it names, else the one yt-dlp picks.
 	const conversionSourceId = audioSelection.kind === 'convert-lossy' || audioSelection.kind === 'convert-lossless' ? (selectedConversionSource(conversionSelection, audioSelection.target, audioSelection.sourceFormatId)?.formatId ?? null) : null
-	const audioRows = listedAudioFormats(wizardFormats, [nativeAudioId, profileAudioId, conversionSourceId]).map(format => nativeAudioRow(format, profileAudioId, scale))
+	const audioRows = listedAudioFormats(wizardFormats, [nativeAudioId, profileAudioId, conversionSourceId]).map(format => nativeAudioRow(format, profileAudioId, scale, state.language))
 	const lines = audioLines(audioRows)
 	const namedTracks = [...new Set(audioRows.flatMap(row => (row.track ? [row.track] : [])))]
 	const convertTargets = convertDisabled ? [] : AUDIO_CONVERT_TARGETS.map(spec => spec.target)
