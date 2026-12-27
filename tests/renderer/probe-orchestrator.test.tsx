@@ -486,7 +486,7 @@ describe('quickDownload', () => {
 		const api = buildMockAppApi()
 		window.appApi = api
 		const realQuickDownload = useAppStore.getState().quickDownload
-		const quickDownload = vi.fn(async () => {})
+		const quickDownload = vi.fn(async () => 'placed' as const)
 		const mixedUrl = `${YOUTUBE_URL}&list=PLtest`
 		const settings = defaultAppSettings('/tmp')
 		useAppStore.setState({settings: {...settings, common: {...settings.common, playlistProbeLimit: 250}}, quickDownload})
