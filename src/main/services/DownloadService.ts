@@ -101,7 +101,8 @@ export class DownloadService extends EventEmitter {
 		this.progressParser = new ProgressParser(
 			(jobId, stage, statusKey, params, error, resumeContext) => this.emitStatus(jobId, stage, statusKey, params, error, resumeContext),
 			event => this.emit('progress', event),
-			event => this.emit('artifact', event)
+			event => this.emit('artifact', event),
+			event => this.emit('outputLine', event)
 		)
 		this.lifecycle = new JobLifecycle(this.recentJobsStore)
 		this.exploreSession = {
