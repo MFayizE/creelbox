@@ -1,1 +1,1 @@
-Updated parts of the app close known weaknesses and make the in-app update more reliable: its download no longer starts from a wrong copy of an older version, and it follows only safe web addresses.
+Newer building blocks close known weaknesses and make the in-app update sturdier: on Windows it no longer plans a partial download against another version, which could make it fail.
