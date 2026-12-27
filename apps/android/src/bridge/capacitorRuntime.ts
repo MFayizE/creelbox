@@ -4,7 +4,7 @@ import {Haptics, ImpactStyle} from '@capacitor/haptics'
 import {Keyboard} from '@capacitor/keyboard'
 import {Network} from '@capacitor/network'
 import {StatusBar, Style} from '@capacitor/status-bar'
-import {attachNativeInsetsBridge, type SharedIntentPayload} from './insetsPlugin.js'
+import {applyKeyboard, attachNativeInsetsBridge, type SharedIntentPayload} from './insetsPlugin.js'
 
 export interface AndroidRuntimeCallbacks {
 	onBackAction: () => boolean
@@ -65,18 +65,10 @@ export async function startCapacitorRuntime(callbacks: AndroidRuntimeCallbacks):
 
 			handles.push(
 				await Keyboard.addListener('keyboardWillShow', info => {
-					root.dataset.imeOpen = 'true'
-					if (info.keyboardHeight > 0) {
-						root.style.setProperty('--inset-ime', `${Math.round(info.keyboardHeight)}px`)
-					}
+					if (info.keyboardHeight > 0) applyKeyboard(info.keyboardHeight, true)
 				})
 			)
-			handles.push(
-				await Keyboard.addListener('keyboardWillHide', () => {
-					root.dataset.imeOpen = 'false'
-					root.style.setProperty('--inset-ime', '0px')
-				})
-			)
+			handles.push(await Keyboard.addListener('keyboardWillHide', () => applyKeyboard(0, false)))
 
 			const initialNetwork = await Network.getStatus()
 			root.dataset.networkOffline = initialNetwork.connected ? 'false' : 'true'

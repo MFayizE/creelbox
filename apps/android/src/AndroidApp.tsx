@@ -1,10 +1,10 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react'
 import {App as CapacitorApp} from '@capacitor/app'
-import {AlertCircle, Check, Compass, FolderOpen, Inbox, Link2, ListVideo, Loader2, Moon, Play, Plus, RotateCcw, Search, Settings, Sun, Users, Zap} from 'lucide-react'
+import {Check, Compass, FolderOpen, Inbox, Link2, ListVideo, Loader2, Moon, Play, Plus, RotateCcw, Search, Settings, Sun, Users, Zap} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {SourceItem} from '@shared/sourceItem.js'
 import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, QueueItem} from '@shared/types.js'
-import {registerAndroidBackHandler, runBackChain} from './bridge/androidBackButton.js'
+import {registerAndroidBackHandler, runBackChain, runInnerBackStep} from './bridge/androidBackButton.js'
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
 import {CreelboxExplore, withDetectedLinks, type DetectedExploreLink, type DetectedLinksByTab} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
@@ -12,9 +12,9 @@ import {deleteCookieFile} from './bridge/downloadRequest.js'
 import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
 import {withWaitingLink} from './bridge/incomingLinks.js'
-import {folderLabel, setWifiOnly} from './bridge/savePreferences.js'
+import {setWifiOnly} from './bridge/savePreferences.js'
 import {buildQueueItemForUrl, createUuid} from './ui/androidQueueBuilders.js'
-import {ACTIVE_PROFILE_KEY, applyThemeToDocument, LAST_CLIPBOARD_KEY, ONBOARDED_KEY, PINNED_PROFILES_KEY, PREFS_STORAGE_KEY, PROFILES_STORAGE_KEY, readStoredPrefs, readStoredProfiles, readStoredText, readStoredTheme, RES_TO_TIER, storeText, THEME_STORAGE_KEY, type ThemeMode} from './ui/androidStorage.js'
+import {applyThemeToDocument, LAST_CLIPBOARD_KEY, ONBOARDED_KEY, PREFS_STORAGE_KEY, readStoredPrefs, readStoredText, readStoredTheme, storeText, THEME_STORAGE_KEY, type ThemeMode} from './ui/androidStorage.js'
 import {BottomSheet} from './ui/BottomSheet.js'
 import {BulkActionsSheet} from './ui/BulkActionsSheet.js'
 import {ConfirmDialog, type ConfirmRequest} from './ui/ConfirmDialog.js'
@@ -24,27 +24,19 @@ import {probeFailure} from './ui/errorGuidance.js'
 import {ErrorNotice} from './ui/ErrorNotice.js'
 import {ExploreScreen} from './ui/ExploreScreen.js'
 import {ExploreTabsSheet} from './ui/ExploreTabsSheet.js'
-import {codecName} from './ui/formatName.js'
 import {InteractiveSheet, type InteractiveQueueSelection} from './ui/InteractiveSheet.js'
 import {formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, remainingUrlText, stripPlaylistParam} from './ui/playlistUtils.js'
+import {ProfileEditorSheet} from './ui/ProfileEditorSheet.js'
 import {ProfilesScreen} from './ui/ProfilesScreen.js'
 import {newestFirst, withAddedRows} from './ui/queueRows.js'
 import {statusLabel} from './ui/queueStatus.js'
-import {ProfileIcon, PullScreen, type AndroidProfileSummary} from './ui/PullScreen.js'
+import {ProfileIcon, PullScreen} from './ui/PullScreen.js'
+import {applyTextCap} from './ui/textScale.js'
 import {useDownloadActions} from './ui/useDownloadActions.js'
+import {useProfiles} from './ui/useProfiles.js'
 import {SettingsScreen, type AndroidPrefsState, type SettingsSection} from './ui/SettingsScreen.js'
 
 type AndroidTab = 'pull' | 'explore' | 'downloads' | 'profiles'
-
-interface ProfileDraft {
-	id: string
-	isNew: boolean
-	name: string
-	opt: 'best' | 'tv'
-	res: string
-	tier: string
-	icon: AndroidProfileSummary['icon']
-}
 
 const NO_LINKS: readonly DetectedExploreLink[] = []
 
@@ -65,7 +57,6 @@ export function AndroidApp(): ReactNode {
 	const [ytDlpVersion, setYtDlpVersion] = useState('loading…')
 	const [isOffline, setIsOffline] = useState(() => document.documentElement.dataset.networkOffline === 'true')
 	const [prefs, setPrefs] = useState<AndroidPrefsState>(readStoredPrefs)
-	const [profiles, setProfiles] = useState<AndroidProfileSummary[]>(readStoredProfiles)
 	const [splashPhase, setSplashPhase] = useState<'boot' | 'engine' | 'done' | 'hidden'>('boot')
 	const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
 		try {
@@ -76,26 +67,6 @@ export function AndroidApp(): ReactNode {
 	})
 	const [notifGranted, setNotifGranted] = useState(false)
 
-	const [activeProfileId, setActiveProfileId] = useState<string>(() => {
-		try {
-			return window.localStorage.getItem(ACTIVE_PROFILE_KEY) ?? '1080p'
-		} catch {
-			return '1080p'
-		}
-	})
-	const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
-		try {
-			const raw = window.localStorage.getItem(PINNED_PROFILES_KEY)
-			if (raw) {
-				const parsed: unknown = JSON.parse(raw)
-				if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string')
-			}
-		} catch {
-			// ignore
-		}
-		return ['1080p', 'best', '720p', 'audio']
-	})
-
 	// Explore native state + live DOM sniffer
 	const [exploreState, setExploreState] = useState<ExploreViewState>({url: '', title: '', canGoBack: false, canGoForward: false, loading: false, signedIn: false, error: null, adBlock: 'on', adBlockCount: 0})
 	const [exploreTabs, setExploreTabs] = useState<ExploreTabsState>({tabs: [{id: 'tab-1', title: 'New page', url: '', atHome: true, muted: false}], activeTabId: 'tab-1'})
@@ -105,8 +76,6 @@ export function AndroidApp(): ReactNode {
 
 	// Bottom sheets & modals
 	const [profilePickerOpen, setProfilePickerOpen] = useState(false)
-	const [profileDraft, setProfileDraft] = useState<ProfileDraft | null>(null)
-	const [profileDraftErr, setProfileDraftErr] = useState('')
 	const [exploreTabsOpen, setExploreTabsOpen] = useState(false)
 	const [sniffSheetOpen, setSniffSheetOpen] = useState(false)
 	const [selectedQueueItemId, setSelectedQueueItemId] = useState<string | null>(null)
@@ -162,6 +131,8 @@ export function AndroidApp(): ReactNode {
 		setToastState({msg, persistent: true})
 	}, [])
 
+	const profileList = useProfiles({showToast, askFirst: setConfirmDialog})
+	const {profiles, activeProfile, pinnedIds, quickProfiles} = profileList
 	const downloadActions = useDownloadActions({items: queueItems, showToast, showWarning, askFirst: setConfirmDialog})
 	const openBulkMenu = useCallback(() => setBulkMenuOpen(true), [])
 	const goToPull = useCallback(() => setTab('pull'), [])
@@ -177,15 +148,6 @@ export function AndroidApp(): ReactNode {
 		[showToast]
 	)
 
-	const persistProfiles = useCallback((next: AndroidProfileSummary[]) => {
-		setProfiles(next)
-		try {
-			window.localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(next))
-		} catch {
-			// ignore
-		}
-	}, [])
-
 	const updatePrefs = useCallback((patch: Partial<AndroidPrefsState>) => {
 		setPrefs(prev => {
 			const next = {...prev, ...patch}
@@ -200,8 +162,6 @@ export function AndroidApp(): ReactNode {
 		})
 	}, [])
 
-	const activeProfile = useMemo(() => profiles.find(p => p.id === activeProfileId) ?? profiles[0], [profiles, activeProfileId])
-	const quickProfiles = useMemo(() => pinnedIds.map(id => profiles.find(p => p.id === id && !p.hidden)).filter((p): p is AndroidProfileSummary => p !== undefined), [profiles, pinnedIds])
 	const selectedQueueItem = useMemo(() => (selectedQueueItemId ? (queueItems.find(q => q.id === selectedQueueItemId) ?? null) : null), [queueItems, selectedQueueItemId])
 
 	const handleThemeChange = useCallback((mode: ThemeMode) => {
@@ -213,80 +173,26 @@ export function AndroidApp(): ReactNode {
 		}
 		setResolvedTheme(applyThemeToDocument(mode))
 	}, [])
+	useEffect(() => {
+		if (themeMode !== 'system') return
+		const phone = window.matchMedia('(prefers-color-scheme: dark)')
+		const follow = (): void => setResolvedTheme(applyThemeToDocument('system'))
+		phone.addEventListener('change', follow)
+		return () => phone.removeEventListener('change', follow)
+	}, [themeMode])
 
-	const handleSelectProfile = useCallback((id: string) => {
-		setActiveProfileId(id)
-		try {
-			window.localStorage.setItem(ACTIVE_PROFILE_KEY, id)
-		} catch {
-			// ignore
+	useEffect(applyTextCap, [])
+
+	const chooseSaveFolder = useCallback(async (): Promise<void> => {
+		const res = await window.appApi.dialog.chooseFolder()
+		if (!res.ok) {
+			showWarning(res.error.message)
+		} else if (res.data.path) {
+			setSaveFolderLabel(res.data.path)
+			await window.appApi.settings.update({common: {defaultOutputDir: res.data.path}})
+			showToast(`Save folder set to ${res.data.path}`)
 		}
-		void triggerLightHaptic()
-	}, [])
-
-	const handleTogglePin = useCallback(
-		(id: string) => {
-			setPinnedIds(prev => {
-				const removing = prev.includes(id)
-				const next = removing ? prev.filter(x => x !== id) : prev.length < 5 ? [...prev, id] : [...prev.slice(0, 4), id]
-				try {
-					window.localStorage.setItem(PINNED_PROFILES_KEY, JSON.stringify(next))
-				} catch {
-					// ignore
-				}
-				if (removing) {
-					showToast('Unpinned from Pull', () => {
-						setPinnedIds(prev)
-						try {
-							window.localStorage.setItem(PINNED_PROFILES_KEY, JSON.stringify(prev))
-						} catch {
-							// ignore
-						}
-					})
-				}
-				return next
-			})
-		},
-		[showToast]
-	)
-
-	const handleToggleHidden = useCallback(
-		(id: string) => {
-			const next = profiles.map(p => (p.id === id ? {...p, hidden: !p.hidden} : p))
-			persistProfiles(next)
-			if (next.find(p => p.id === id)?.hidden) {
-				setPinnedIds(prev => prev.filter(x => x !== id))
-			}
-		},
-		[profiles, persistProfiles]
-	)
-
-	const openNewProfileSheet = useCallback(() => {
-		setProfileDraftErr('')
-		setProfileDraft({id: `custom-${Date.now()}`, isNew: true, name: 'Mobile 1080p', opt: 'tv', res: 'Up to 1080p', tier: '1080', icon: 'sliders'})
-	}, [])
-
-	const openEditProfileSheet = useCallback((p: AndroidProfileSummary) => {
-		setProfileDraftErr('')
-		setProfileDraft({id: p.id, isNew: false, name: p.name, opt: p.opt, res: p.res, tier: p.tier, icon: p.icon})
-	}, [])
-
-	const saveProfileDraft = useCallback(() => {
-		if (!profileDraft) return
-		const cleanName = profileDraft.name.trim()
-		if (!cleanName) {
-			setProfileDraftErr('Give this profile a name before saving.')
-			return
-		}
-		const tier = RES_TO_TIER[profileDraft.res] ?? profileDraft.tier
-		const isAudio = tier === 'audio'
-		const updated: AndroidProfileSummary = {id: profileDraft.id, name: cleanName, opt: profileDraft.opt, res: profileDraft.res, tier, codec: isAudio ? 'M4A · Opus' : codecName(profileDraft.opt), subfolder: cleanName, icon: isAudio ? 'audio' : profileDraft.icon}
-		const exists = profiles.some(p => p.id === updated.id)
-		const next = exists ? profiles.map(p => (p.id === updated.id ? {...p, ...updated} : p)) : [updated, ...profiles]
-		persistProfiles(next)
-		setProfileDraft(null)
-		showToast(`Saved "${cleanName}"`)
-	}, [profileDraft, profiles, persistProfiles, showToast])
+	}, [showToast, showWarning])
 
 	const stopReadingPlaylist = useCallback(() => {
 		const ownerKey = playlistReadRef.current
@@ -625,26 +531,33 @@ export function AndroidApp(): ReactNode {
 
 	// Hardware Back button coordination via synthetic Escape
 	useEffect(() => {
-		const onKeyDown = (e: KeyboardEvent): void => {
-			if (e.key !== 'Escape') return
+		const closeTop = (): boolean => {
 			if (confirmDialog) setConfirmDialog(null)
 			else if (pullFailure) setPullFailure(null)
 			else if (sharedUrlSheet) answerSharedLink()
-			else if (profileDraft) setProfileDraft(null)
-			else if (interactiveUrl) setInteractiveUrl(null)
-			else if (selectedQueueItemId) setSelectedQueueItemId(null)
+			else if (profileList.draft) profileList.closeDraft()
+			else if (interactiveUrl) {
+				if (!runInnerBackStep()) setInteractiveUrl(null)
+			} else if (selectedQueueItemId) setSelectedQueueItemId(null)
 			else if (bulkMenuOpen) setBulkMenuOpen(false)
 			else if (sniffSheetOpen) setSniffSheetOpen(false)
 			else if (profilePickerOpen) setProfilePickerOpen(false)
 			else if (exploreTabsOpen) setExploreTabsOpen(false)
-			else if (settingsOpen) setSettingsOpen(false)
-			else if (tab !== 'pull') setTab('pull')
+			else if (settingsOpen) {
+				if (!runInnerBackStep()) setSettingsOpen(false)
+			} else if (tab !== 'pull') setTab('pull')
+			else return false
+			return true
+		}
+		// The Back button asks whether something took the key.
+		const onKeyDown = (e: KeyboardEvent): void => {
+			if (e.key === 'Escape' && closeTop()) e.preventDefault()
 		}
 		const unregisterBack = registerAndroidBackHandler(() =>
 			runBackChain([
 				() => {
 					if (!settingsOpen) return false
-					setSettingsOpen(false)
+					if (!runInnerBackStep()) setSettingsOpen(false)
 					return true
 				},
 				() => {
@@ -664,7 +577,7 @@ export function AndroidApp(): ReactNode {
 			unregisterBack()
 			document.removeEventListener('keydown', onKeyDown)
 		}
-	}, [confirmDialog, pullFailure, sharedUrlSheet, answerSharedLink, profileDraft, interactiveUrl, selectedQueueItemId, bulkMenuOpen, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab, exploreState.canGoBack])
+	}, [confirmDialog, pullFailure, sharedUrlSheet, answerSharedLink, profileList.draft, profileList.closeDraft, interactiveUrl, selectedQueueItemId, bulkMenuOpen, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab, exploreState.canGoBack])
 
 	const badgeCount = queueItems.filter(q => q.status === QUEUE_STATUS.running || q.status === QUEUE_STATUS.probing || q.status === QUEUE_STATUS.needsChoice || q.status === QUEUE_STATUS.error).length
 	const activeJob = queueItems.find(q => q.status === QUEUE_STATUS.running) ?? null
@@ -698,7 +611,7 @@ export function AndroidApp(): ReactNode {
 		</div>
 	) : null
 
-	const anyOverlayOpen = showOnboarding || settingsOpen || profilePickerOpen || profileDraft !== null || exploreTabsOpen || sniffSheetOpen || bulkMenuOpen || selectedQueueItemId !== null || interactiveUrl !== null || pullFailure !== null || sharedUrlSheet !== null || confirmDialog !== null
+	const anyOverlayOpen = showOnboarding || settingsOpen || profilePickerOpen || profileList.draft !== null || exploreTabsOpen || sniffSheetOpen || bulkMenuOpen || selectedQueueItemId !== null || interactiveUrl !== null || pullFailure !== null || sharedUrlSheet !== null || confirmDialog !== null
 
 	const renderError = (error: LocalizedError, url: string | null, close: () => void, options: {title?: string; onRetry?: () => void} = {}): ReactNode => (
 		<ErrorNotice
@@ -747,7 +660,7 @@ export function AndroidApp(): ReactNode {
 								</button>
 							) : null}
 							{tab === 'profiles' ? (
-								<button type="button" className="cb-btn-cta cb-btn-sm" onClick={openNewProfileSheet}>
+								<button type="button" className="cb-btn-cta cb-btn-sm" onClick={profileList.openNew}>
 									<Plus size={16} aria-hidden />
 									<span>New</span>
 								</button>
@@ -782,7 +695,7 @@ export function AndroidApp(): ReactNode {
 							isOffline={isOffline}
 							readingPlaylist={readingPlaylist}
 							onStopReading={stopReadingPlaylist}
-							onSelectProfile={handleSelectProfile}
+							onSelectProfile={profileList.select}
 							onOpenProfilePicker={() => setProfilePickerOpen(true)}
 							onManageProfiles={() => setTab('profiles')}
 							onQuickPull={urls => void enqueueUrls(urls)}
@@ -826,7 +739,7 @@ export function AndroidApp(): ReactNode {
 						<DownloadsScreen items={queueItems} searchOpen={searchOpen} isOffline={isOffline} onSelectItem={openQueueItem} onPause={downloadActions.pause} onResume={downloadActions.resume} onRetry={downloadActions.retry} onBulk={downloadActions.bulk} onOpenBulk={openBulkMenu} onGoToPull={goToPull} />
 					) : null}
 
-					{tab === 'profiles' ? <ProfilesScreen profiles={profiles} activeProfileId={activeProfileId} pinnedIds={pinnedIds} onActivate={handleSelectProfile} onTogglePin={handleTogglePin} onEdit={openEditProfileSheet} onToggleHidden={handleToggleHidden} /> : null}
+					{tab === 'profiles' ? <ProfilesScreen profiles={profiles} activeProfileId={activeProfile.id} pinnedIds={pinnedIds} onActivate={profileList.select} onTogglePin={profileList.togglePin} onEdit={profileList.openEdit} onToggleHidden={profileList.toggleHidden} /> : null}
 				</main>
 			</div>
 
@@ -885,19 +798,7 @@ export function AndroidApp(): ReactNode {
 							<div className="cb-mono" style={{fontSize: '12px', color: 'var(--acc-fg)'}}>
 								{saveFolderLabel}
 							</div>
-							<button
-								type="button"
-								className="cb-btn-tonal cb-btn-sm"
-								style={{alignSelf: 'flex-start'}}
-								onClick={() => {
-									void window.appApi.dialog.chooseFolder().then(res => {
-										if (res.ok && res.data.path) {
-											setSaveFolderLabel(res.data.path)
-											void window.appApi.settings.update({common: {defaultOutputDir: res.data.path}})
-										}
-									})
-								}}
-							>
+							<button type="button" className="cb-btn-tonal cb-btn-sm" style={{alignSelf: 'flex-start'}} onClick={() => void chooseSaveFolder()}>
 								Choose save folder
 							</button>
 						</div>
@@ -972,18 +873,12 @@ export function AndroidApp(): ReactNode {
 						if (patch.showExplore === false && tab === 'explore') setTab('pull')
 					}}
 					saveFolderLabel={saveFolderLabel}
-					onChooseSaveFolder={async () => {
-						const res = await window.appApi.dialog.chooseFolder()
-						if (res.ok && res.data.path) {
-							setSaveFolderLabel(res.data.path)
-							await window.appApi.settings.update({common: {defaultOutputDir: res.data.path}})
-							showToast(`Save folder set to ${res.data.path}`)
-						}
-					}}
+					onChooseSaveFolder={chooseSaveFolder}
 					cookiesFilePath={cookiesFilePath}
 					onChooseCookieFile={async () => {
 						const res = await window.appApi.dialog.chooseFile()
-						if (res.ok && res.data.path) {
+						if (!res.ok) showWarning(res.error.message)
+						else if (res.data.path) {
 							setCookiesFilePath(res.data.path)
 							await window.appApi.settings.update({common: {cookiesMode: 'file', cookiesPath: res.data.path}})
 							showToast('Cookies file imported')
@@ -1034,10 +929,11 @@ export function AndroidApp(): ReactNode {
 						<button
 							key={p.id}
 							type="button"
+							aria-pressed={p.id === activeProfile.id}
 							className={`cb-btn-tonal${p.id === activeProfile.id ? ' on' : ''}`}
 							style={{justifyContent: 'space-between', width: '100%'}}
 							onClick={() => {
-								handleSelectProfile(p.id)
+								profileList.select(p.id)
 								setProfilePickerOpen(false)
 							}}
 						>
@@ -1050,82 +946,7 @@ export function AndroidApp(): ReactNode {
 					))}
 			</BottomSheet>
 
-			{/* Profile Editor (+ New / Edit) Bottom Sheet */}
-			<BottomSheet
-				open={profileDraft !== null}
-				title={profileDraft?.isNew ? 'New Profile' : `Edit ${profileDraft?.name ?? 'Profile'}`}
-				onClose={() => setProfileDraft(null)}
-				footer={
-					<>
-						<button type="button" className="cb-btn-tonal" style={{flex: 1}} onClick={() => setProfileDraft(null)}>
-							Cancel
-						</button>
-						<button type="button" className="cb-btn-cta" style={{flex: 1.4}} onClick={saveProfileDraft}>
-							Save Profile
-						</button>
-					</>
-				}
-			>
-				{profileDraft ? (
-					<>
-						<div>
-							<label htmlFor="cb-pe-name" style={{fontSize: '12.5px', fontWeight: 700, color: 'var(--fg-2)', display: 'block', marginBottom: '6px'}}>
-								Profile name
-							</label>
-							<input
-								id="cb-pe-name"
-								type="text"
-								value={profileDraft.name}
-								onChange={e => {
-									setProfileDraftErr('')
-									setProfileDraft(prev => (prev ? {...prev, name: e.target.value} : null))
-								}}
-								style={{width: '100%', minHeight: '48px', borderRadius: '13px', border: `1px solid ${profileDraftErr ? 'var(--err)' : 'var(--border-med)'}`, background: 'var(--input)', color: 'var(--fg)', padding: '0 14px', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700}}
-							/>
-							{profileDraftErr ? (
-								<div style={{fontSize: '12.5px', fontWeight: 600, color: 'var(--err)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px'}}>
-									<AlertCircle size={14} aria-hidden />
-									<span>{profileDraftErr}</span>
-								</div>
-							) : null}
-						</div>
-
-						{profileDraft.tier === 'audio' ? null : (
-							<>
-								<div className="cb-sec-row">
-									<span>Codec</span>
-								</div>
-								<div role="group" aria-label="Codec" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-									<button type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.opt === 'best' ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, opt: 'best'} : null))}>
-										Best quality
-									</button>
-									<button type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.opt === 'tv' ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, opt: 'tv'} : null))}>
-										Smart TV H.264
-									</button>
-								</div>
-							</>
-						)}
-
-						<div className="cb-sec-row">
-							<span>Resolution</span>
-						</div>
-						<div role="group" aria-label="Resolution" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-							{Object.keys(RES_TO_TIER).map(resLabel => (
-								<button key={resLabel} type="button" className={`cb-btn-tonal cb-btn-sm${profileDraft.res === resLabel ? ' on' : ''}`} onClick={() => setProfileDraft(p => (p ? {...p, res: resLabel, tier: RES_TO_TIER[resLabel]} : null))}>
-									{resLabel}
-								</button>
-							))}
-						</div>
-
-						<div className="cb-card" style={{background: 'var(--surf-2)', gap: '4px'}}>
-							<span style={{fontSize: '12px', color: 'var(--fg-2)'}}>Save folder</span>
-							<span className="cb-mono" style={{fontSize: '12px', color: 'var(--acc-fg)'}}>
-								{folderLabel(saveFolderLabel, profileDraft.name.trim())}
-							</span>
-						</div>
-					</>
-				) : null}
-			</BottomSheet>
+			<ProfileEditorSheet editor={profileList} saveFolderLabel={saveFolderLabel} />
 
 			{/* Explore Detected Links ("N found") Bottom Sheet */}
 			<BottomSheet open={sniffSheetOpen} title={`Detected on Page (${detectedLinks.length})`} onClose={() => setSniffSheetOpen(false)}>
@@ -1222,11 +1043,11 @@ export function AndroidApp(): ReactNode {
 				{sharedLinks.length > 1 ? <div style={{fontSize: '12.5px', fontWeight: 600, color: 'var(--fg-2)'}}>{sharedLinks.length === 2 ? '1 more link is waiting' : `${sharedLinks.length - 1} more links are waiting`}</div> : null}
 				{sharedUrlSheet && isMixedVideoAndPlaylistUrl(sharedUrlSheet) ? (
 					<div className="cb-chips">
-						<button type="button" className={`cb-chip${sharedScope === 'playlist' ? ' active' : ''}`} onClick={() => setSharedScope('playlist')}>
+						<button type="button" aria-pressed={sharedScope === 'playlist'} className={`cb-chip${sharedScope === 'playlist' ? ' active' : ''}`} onClick={() => setSharedScope('playlist')}>
 							<ListVideo size={14} aria-hidden />
 							<span>{sharedProbe?.kind === 'playlist' ? `Entire playlist (${sharedProbe.entries.length})` : 'Entire playlist'}</span>
 						</button>
-						<button type="button" className={`cb-chip${sharedScope === 'video' ? ' active' : ''}`} onClick={() => setSharedScope('video')}>
+						<button type="button" aria-pressed={sharedScope === 'video'} className={`cb-chip${sharedScope === 'video' ? ' active' : ''}`} onClick={() => setSharedScope('video')}>
 							<span>This video only</span>
 						</button>
 					</div>
@@ -1261,7 +1082,7 @@ export function AndroidApp(): ReactNode {
 				</div>
 				<div className="cb-chips">
 					{quickProfiles.map(p => (
-						<button key={p.id} type="button" className={`cb-chip${p.id === activeProfile.id ? ' active' : ''}`} onClick={() => handleSelectProfile(p.id)}>
+						<button key={p.id} type="button" aria-pressed={p.id === activeProfile.id} className={`cb-chip${p.id === activeProfile.id ? ' active' : ''}`} onClick={() => profileList.select(p.id)}>
 							{p.name}
 						</button>
 					))}
@@ -1390,13 +1211,13 @@ export function AndroidApp(): ReactNode {
 				{selectedQueueItem ? (
 					<>
 						<div className="cb-chips">
-							<button type="button" className={`cb-chip${queueDetailTab === 'overview' ? ' active' : ''}`} onClick={() => setQueueDetailTab('overview')}>
+							<button type="button" aria-pressed={queueDetailTab === 'overview'} className={`cb-chip${queueDetailTab === 'overview' ? ' active' : ''}`} onClick={() => setQueueDetailTab('overview')}>
 								Overview
 							</button>
-							<button type="button" className={`cb-chip${queueDetailTab === 'files' ? ' active' : ''}`} onClick={() => setQueueDetailTab('files')}>
+							<button type="button" aria-pressed={queueDetailTab === 'files'} className={`cb-chip${queueDetailTab === 'files' ? ' active' : ''}`} onClick={() => setQueueDetailTab('files')}>
 								Files ({selectedQueueItem.artifacts.length})
 							</button>
-							<button type="button" className={`cb-chip${queueDetailTab === 'logs' ? ' active' : ''}`} onClick={() => setQueueDetailTab('logs')}>
+							<button type="button" aria-pressed={queueDetailTab === 'logs'} className={`cb-chip${queueDetailTab === 'logs' ? ' active' : ''}`} onClick={() => setQueueDetailTab('logs')}>
 								Logs
 							</button>
 						</div>

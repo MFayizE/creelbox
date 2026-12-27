@@ -20,7 +20,6 @@ import android.os.PowerManager
 import android.os.StatFs
 import android.provider.DocumentsContract
 import android.provider.MediaStore
-import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Log
 import android.webkit.CookieManager
@@ -672,7 +671,7 @@ class CreelboxEnginePlugin : Plugin() {
             putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "application/octet-stream", "*/*"))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivityForResult(call, intent, "handleFilePicked")
+        pick(call, intent, "handleFilePicked")
     }
 
     @ActivityCallback
@@ -689,33 +688,31 @@ class CreelboxEnginePlugin : Plugin() {
         }
         executor.execute {
             try {
-                var displayName = "cookies.txt"
-                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                    if (cursor.moveToFirst()) {
-                        val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                        if (idx >= 0) {
-                            val name = cursor.getString(idx)
-                            if (!name.isNullOrBlank()) displayName = name
-                        }
-                    }
-                }
-                val cookiesDir = importedCookies().apply { mkdirs() }
-                val safeName = displayName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-                val dest = File(cookiesDir, safeName)
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    FileOutputStream(dest).use { output ->
-                        input.copyTo(output, bufferSize = 32 * 1024)
-                    }
-                } ?: throw IllegalStateException("Could not read selected file")
+                val file = context.contentResolver.openInputStream(uri)?.use { CookieFiles.import(it, importedCookies()) }
+                    ?: return@execute call.resolve(notPicked("not_cookies"))
                 call.resolve(JSObject().apply {
                     put("cancelled", false)
-                    put("path", dest.absolutePath)
-                    put("displayName", displayName)
+                    put("path", file.absolutePath)
                 })
             } catch (e: Exception) {
                 Log.e(TAG, "handleFilePicked failed", e)
-                call.resolve(JSObject().apply { put("cancelled", true) })
+                call.resolve(notPicked("unreadable"))
             }
+        }
+    }
+
+    private fun notPicked(reason: String) = JSObject().apply {
+        put("cancelled", false)
+        put("reason", reason)
+    }
+
+    /** Some phones, and work profiles, have no app that shows files. Not caught, the app would end. */
+    private fun pick(call: PluginCall, intent: Intent, callback: String) {
+        try {
+            startActivityForResult(call, intent, callback)
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "No app to choose a file", e)
+            call.resolve(notPicked("no_picker"))
         }
     }
 
@@ -744,7 +741,7 @@ class CreelboxEnginePlugin : Plugin() {
                     Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
             )
         }
-        startActivityForResult(call, intent, "handleFolderPicked")
+        pick(call, intent, "handleFolderPicked")
     }
 
     @ActivityCallback

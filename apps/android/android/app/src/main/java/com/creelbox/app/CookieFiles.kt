@@ -1,6 +1,8 @@
 package com.creelbox.app
 
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 
 /** The cookie files yt-dlp reads: one per run in a private folder, gone when the run ends in any way. */
 class CookieFiles(private val dir: File) {
@@ -44,6 +46,37 @@ class CookieFiles(private val dir: File) {
             if (!file.isAbsolute) return null
             val real = file.canonicalFile
             return real.takeIf { it.parentFile == dir.canonicalFile && it.isFile }
+        }
+
+        /** More than any browser exports. A larger file is something else. */
+        internal const val MAX_IMPORT_BYTES = 4 * 1024 * 1024
+
+        /**
+         * Keeps a copy of a picked file in [dir], in the place of every one from before: their sign-ins must not stay
+         * behind. Null, with nothing changed, when it has no cookies.
+         */
+        fun import(input: InputStream, dir: File): File? {
+            val text = readLimited(input)?.takeIf(SiteCookies::isReadable) ?: return null
+            dir.mkdirs()
+            val next = File(dir, "cookies.new").apply { writeText(text) }
+            val kept = File(dir, "cookies.txt")
+            if (!next.renameTo(kept)) {
+                kept.delete()
+                check(next.renameTo(kept)) { "Could not keep the cookies file" }
+            }
+            dir.listFiles()?.forEach { if (it != kept) it.delete() }
+            return kept
+        }
+
+        private fun readLimited(input: InputStream): String? {
+            val read = ByteArrayOutputStream()
+            val part = ByteArray(32 * 1024)
+            while (true) {
+                val count = input.read(part)
+                if (count < 0) return read.toString("UTF-8")
+                read.write(part, 0, count)
+                if (read.size() > MAX_IMPORT_BYTES) return null
+            }
         }
 
         /** Deletes the file [imported] finds, so never one from elsewhere. False when it is still there. */

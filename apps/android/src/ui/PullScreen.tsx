@@ -194,7 +194,7 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 				</button>
 
 				{/* Dual Action Row: Interactive | Quick Pull */}
-				<div style={{display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: '10px'}}>
+				<div className="cb-pull-actions">
 					{readingPlaylist ? (
 						<>
 							{/* Not in the place of Quick Pull: a double tap there must not stop what it started. */}

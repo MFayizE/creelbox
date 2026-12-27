@@ -3,7 +3,7 @@ import {fail, ok, type Result} from '@shared/result.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
 import {admitAgainstLive, canApplyQueueActionToItem, isLiveQueueItem} from '@shared/queueActions.js'
 import {isCollectionUrl} from '@shared/urlIntent.js'
-import type {AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
+import type {AppError, AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
 import type {AppApi, SettingsPatch} from '@shared/api.js'
 import {createNativeWarmUpOutput, createUnavailableExploreApi, type AndroidAppApi} from './androidAppApi.js'
 import type {SharedIntentPayload} from './insetsPlugin.js'
@@ -26,6 +26,13 @@ declare const __CREELBOX_ANDROID_VERSION__: string
 
 const SETTINGS_STORAGE_KEY = 'creelbox:android:settings:v1'
 const incomingLinks = new IncomingLinks()
+
+/** Why nothing was picked although the user wanted to, by the reason the plugin gives. */
+const PICK_FAILURES: ReadonlyMap<string, string> = new Map([
+	['not_cookies', 'This is not a cookies.txt file. Nothing was changed.'],
+	['no_picker', 'No app on this phone can show files.']
+])
+const pickFailure = (reason: string): AppError => ({code: 'unknown', message: PICK_FAILURES.get(reason) ?? 'Could not read this file. Try again or choose another one.'})
 
 /** Why Android did not show a file, by the reason the plugin gives. */
 const OPEN_FAILURES: ReadonlyMap<string, string> = new Map([
@@ -635,6 +642,7 @@ function createNativeAndroidApi(): AndroidAppApi {
 		dialog: {
 			chooseFolder: async () => {
 				const picked = await CreelboxEngine.chooseFolder()
+				if (picked.reason) return fail(pickFailure(picked.reason))
 				if (picked.cancelled || !picked.treeUri) {
 					return ok({path: null})
 				}
@@ -648,10 +656,8 @@ function createNativeAndroidApi(): AndroidAppApi {
 			},
 			chooseFile: async () => {
 				const picked = await CreelboxEngine.chooseFile()
-				if (picked.cancelled || !picked.path) {
-					return ok({path: null})
-				}
-				return ok({path: picked.path})
+				if (picked.reason) return fail(pickFailure(picked.reason))
+				return ok({path: picked.path ?? null})
 			}
 		},
 		logs: {

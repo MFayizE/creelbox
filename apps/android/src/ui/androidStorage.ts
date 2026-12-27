@@ -55,6 +55,18 @@ export function readStoredProfiles(): AndroidProfileSummary[] {
 	return [...DEFAULT_PROFILES]
 }
 
+/** Never a profile that is hidden or gone: it would take a place that nobody sees. */
+export function readStoredPins(profiles: readonly AndroidProfileSummary[]): string[] {
+	let pins = ['1080p', 'best', '720p', 'audio']
+	try {
+		const parsed: unknown = JSON.parse(readStoredText(PINNED_PROFILES_KEY) || 'null')
+		if (Array.isArray(parsed)) pins = parsed.filter((id): id is string => typeof id === 'string')
+	} catch {
+		// ignore
+	}
+	return pins.filter(id => profiles.some(profile => profile.id === id && !profile.hidden))
+}
+
 export function readStoredPrefs(): AndroidPrefsState {
 	let stored: Record<string, unknown> = {}
 	try {

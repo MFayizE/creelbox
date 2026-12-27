@@ -4,6 +4,7 @@ import type {UpdateCheckStatus} from '@shared/updaterTypes.js'
 import {CreelboxEngine} from '../bridge/androidEnginePlugin.js'
 import {EngineUpdateCard} from './EngineUpdateCard.js'
 import {SEARCH_ENGINES, type SearchEngine} from './searchEngines.js'
+import {useInnerBackStep} from './useInnerBackStep.js'
 
 export type SettingsSection = null | 'downloads' | 'storage' | 'cookies' | 'explore' | 'media' | 'system'
 
@@ -70,6 +71,11 @@ export const SettingsScreen = memo(function SettingsScreen({
 }: SettingsScreenProps): ReactNode {
 	const [section, setSection] = useState<SettingsSection>(initialSection)
 	const [search, setSearch] = useState('')
+	const goBack = (): boolean => {
+		setSection(null)
+		return section !== null
+	}
+	useInnerBackStep(true, goBack)
 	const [cacheMb, setCacheMb] = useState<number>(0)
 	const [abi, setAbi] = useState('arm64-v8a')
 	const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>({kind: 'idle'})
@@ -141,8 +147,7 @@ export const SettingsScreen = memo(function SettingsScreen({
 						className="cb-ic-btn"
 						aria-label={section ? 'Back to Settings' : 'Close Settings'}
 						onClick={() => {
-							if (section) setSection(null)
-							else onClose()
+							if (!goBack()) onClose()
 						}}
 					>
 						<ArrowLeft size={20} aria-hidden />
@@ -248,9 +253,7 @@ export const SettingsScreen = memo(function SettingsScreen({
 
 							<div className="cb-card">
 								<strong style={{fontSize: '14.5px'}}>Cookies file (cookies.txt)</strong>
-								<div className="cb-mono" style={{fontSize: '12px', color: cookiesFilePath ? 'var(--acc-fg)' : 'var(--fg-2)', wordBreak: 'break-all'}}>
-									{cookiesFilePath ?? 'No cookies file selected'}
-								</div>
+								<div style={{fontSize: '13px', color: cookiesFilePath ? 'var(--acc-fg)' : 'var(--fg-2)'}}>{cookiesFilePath ? 'A cookies file is imported' : 'No cookies file selected'}</div>
 								<div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
 									<button type="button" className="cb-btn-cta cb-btn-sm" onClick={() => void onChooseCookieFile()}>
 										Import cookies.txt

@@ -220,6 +220,33 @@ describe('androidPrototype.css style contract', () => {
 		expect(railDockBottom).toContain('--inset-bottom')
 	})
 
+	it('keeps a sheet on the screen while the keyboard is open', () => {
+		const root = readCss()
+		const height = resolveRuleDecl(root, '.cb-sheet', ['max-height'], 'dark')
+		for (const part of ['86dvh', '100dvh', 'var(--inset-ime)', 'var(--inset-top)']) expect(height).toContain(part)
+		// The keyboard covers the system's bar at the bottom, so that space counts once.
+		expect(resolveRuleDecl(root, "html[data-ime-open='true'] body", ['--inset-bottom'], 'dark')).toBe('0px')
+		expect(resolveRuleDecl(root, "html[data-ime-open='true'] .cb-toast", ['bottom'], 'dark')).toContain('var(--inset-ime)')
+	})
+
+	it.each(['light', 'dark'] as const)('shows the knob of a switch that is on, in %s theme', theme => {
+		const root = readCss()
+		const tokens = collectThemeTokens(root, theme)
+		const knob = resolveValue(resolveRuleDecl(root, '.cb-sw.on .cb-sw-thumb', ['background'], theme)!, tokens)
+		const track = parse(resolveValue('var(--border-acc)', tokens))!
+		const surface = parse(resolveValue('var(--surf-1)', tokens))!
+		const alpha = track.alpha ?? 1
+		const mix = (part: 'r' | 'g' | 'b'): number => (track.mode === 'rgb' && surface.mode === 'rgb' ? track[part] * alpha + surface[part] * (1 - alpha) : NaN)
+		expect(wcagContrast(parse(knob)!, {mode: 'rgb', r: mix('r'), g: mix('g'), b: mix('b')})).toBeGreaterThanOrEqual(3)
+	})
+
+	it('keeps the names in the bottom bar apart at a large text size', () => {
+		const root = readCss()
+		expect(resolveRuleDecl(root, '.cb-nav-lbl', ['font-size'], 'dark')).toContain('var(--text-cap)')
+		expect(resolveRuleDecl(root, '.cb-nav-lbl', ['text-overflow'], 'dark')).toBe('ellipsis')
+		expect(resolveRuleDecl(root, '.cb-nav-item', ['min-width'], 'dark')).toBe('0')
+	})
+
 	it('allows .cb-dialog to scroll cleanly at 200% font scale (M-125)', () => {
 		const root = readCss()
 		expect(resolveRuleDecl(root, '.cb-dialog', ['max-height'], 'dark')).toBe('100%')

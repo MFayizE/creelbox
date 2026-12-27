@@ -88,8 +88,9 @@ export interface CreelboxEnginePlugin {
 	hasCookieFile(options: {path: string}): Promise<{exists: boolean}>
 	/** Deletes an imported cookies file, and nothing else. `ok` when it is gone, also when it was before. */
 	deleteCookieFile(options: {path: string}): Promise<{ok: boolean}>
-	chooseFolder(): Promise<{cancelled: boolean; treeUri?: string; displayName?: string}>
-	chooseFile(): Promise<{cancelled: boolean; path?: string; displayName?: string}>
+	chooseFolder(): Promise<{cancelled: boolean; treeUri?: string; displayName?: string; reason?: string}>
+	/** Lets the user pick a cookies file, and keeps a copy of it. */
+	chooseFile(): Promise<{cancelled: boolean; path?: string; reason?: string}>
 	readClipboard(): Promise<{text: string}>
 	probe(options: {url: string; playlistMode?: string; jobId?: string; cookieFile?: string}): Promise<{json: string}>
 	startDownload(options: NativeDownloadRequest): Promise<NativeDownloadResult>

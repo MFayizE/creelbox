@@ -276,6 +276,7 @@ it('a row with high priority is the next to start', async () => {
 
 describe('a cookies file', () => {
 	const PATH = '/data/user/0/com.creelbox.app/files/cookies/cookies.txt'
+	const IMPORTED = 'A cookies file is imported'
 	const shown = async (): Promise<void> => {
 		localStorage.setItem('creelbox:android:settings:v1', JSON.stringify({common: {cookiesMode: 'file', cookiesPath: PATH}}))
 		open()
@@ -285,7 +286,7 @@ describe('a cookies file', () => {
 
 	it('that is there is shown', async () => {
 		await shown()
-		expect(await screen.findByText(PATH)).toBeTruthy()
+		expect(await screen.findByText(IMPORTED)).toBeTruthy()
 	})
 
 	it('that did not come along to a new phone is not called active', async () => {
@@ -302,7 +303,7 @@ describe('a cookies file', () => {
 
 	it('is deleted from the phone by "Clear", and used no more', async () => {
 		await shown()
-		await screen.findByText(PATH)
+		await screen.findByText(IMPORTED)
 		click('Clear')
 		click('Remove')
 		expect(await screen.findByText('Cookies cleared')).toBeTruthy()
@@ -317,11 +318,11 @@ describe('a cookies file', () => {
 	])('is not called cleared when it $name, so that the user can try again', async ({answer}) => {
 		engine.deleteCookieFile.mockImplementationOnce(answer)
 		await shown()
-		await screen.findByText(PATH)
+		await screen.findByText(IMPORTED)
 		click('Clear')
 		click('Remove')
 		expect(await screen.findByText('Could not delete the cookies file')).toBeTruthy()
-		expect(screen.getByText(PATH)).toBeTruthy()
+		expect(screen.getByText(IMPORTED)).toBeTruthy()
 		expect(await common()).toMatchObject({cookiesMode: 'file', cookiesPath: PATH})
 		click('Clear')
 		click('Remove')

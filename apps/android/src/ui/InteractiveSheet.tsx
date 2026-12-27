@@ -6,6 +6,7 @@ import {classifyEngineError, messageOf} from '../bridge/errorClassification.js'
 import {BottomSheet} from './BottomSheet.js'
 import {probeFailure} from './errorGuidance.js'
 import {formatName} from './formatName.js'
+import {useInnerBackStep} from './useInnerBackStep.js'
 import {formatDuration, formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
 
 export interface InteractiveQueueSelection {
@@ -182,12 +183,12 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 		}
 	}
 
-	const handleBack = () => {
-		if (step === 'review') setStep('format')
-		else if (step === 'format' && isPlaylist) setStep('videos')
-	}
-
 	const canGoBack = step === 'review' || (step === 'format' && isPlaylist)
+	const handleBack = (): boolean => {
+		if (canGoBack) setStep(step === 'review' ? 'format' : 'videos')
+		return canGoBack
+	}
+	useInnerBackStep(url !== null, handleBack)
 	const primaryDisabled = probeLoading || (step === 'videos' && selectedEntries.length === 0) || (step === 'review' && isPlaylist && selectedEntries.length === 0)
 
 	const primaryLabel = step === 'videos' ? `Format (${selectedEntries.length})` : step === 'format' ? 'Review' : isPlaylist ? `Queue ${selectedEntries.length} ${selectedEntries.length === 1 ? 'Video' : 'Videos'}` : 'Queue Download'
@@ -352,10 +353,10 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 										<span>Codec</span>
 									</div>
 									<div role="group" aria-label="Codec" style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px'}}>
-										<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'best' ? ' on' : ''}`} onClick={() => setOpt('best')}>
+										<button type="button" aria-pressed={opt === 'best'} className={`cb-btn-tonal cb-btn-sm${opt === 'best' ? ' on' : ''}`} onClick={() => setOpt('best')}>
 											Best quality
 										</button>
-										<button type="button" className={`cb-btn-tonal cb-btn-sm${opt === 'tv' ? ' on' : ''}`} onClick={() => setOpt('tv')}>
+										<button type="button" aria-pressed={opt === 'tv'} className={`cb-btn-tonal cb-btn-sm${opt === 'tv' ? ' on' : ''}`} onClick={() => setOpt('tv')}>
 											Smart TV H.264
 										</button>
 									</div>
@@ -381,6 +382,7 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 										<button
 											key={tierVal}
 											type="button"
+											aria-pressed={active}
 											className={`cb-btn-tonal cb-btn-sm${active ? ' on' : ''}`}
 											onClick={() => {
 												setAudioOnly(audio)
