@@ -23,7 +23,7 @@ export async function writeDiagnosticsFile({logPath, outputDir, context, now = n
 	const content = [
 		'Creelbox diagnostics',
 		`Generated: ${now.toISOString()}`,
-		'User folder names and URL secrets are redacted. Video links and titles are kept.',
+		'User folder names are removed. Links keep only what names the video or playlist. Titles are kept.',
 		'',
 		'== Session context ==',
 		JSON.stringify(context, null, 2),

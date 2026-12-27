@@ -57,6 +57,41 @@ beforeEach(() => {
 	vi.mocked(probeElectronNodeRuntime).mockResolvedValue({ok: true, runtime: {kind: 'electron-node', executablePath: '/mock/Creelbox', version: '24.16.0'}, output: 'v24.16.0'})
 })
 
+describe('ProbeService — the log', () => {
+	const LINK = 'https://vimeo.com/123456789?h=PRIVATEKEY'
+
+	// A user attaches the log to a public issue; the link may open a private video.
+	it.each([
+		['a video', {_type: 'video', id: '123456789', title: 'Clip', extractor: 'vimeo', extractor_key: 'Vimeo', webpage_url: LINK, formats: [{format_id: '1', ext: 'mp4', vcodec: 'avc1', acodec: 'mp4a', height: 720}]}, 0],
+		[
+			'a playlist',
+			{
+				_type: 'playlist',
+				id: 'p',
+				title: 'List',
+				extractor: 'vimeo:album',
+				extractor_key: 'VimeoAlbum',
+				webpage_url: LINK,
+				entries: [
+					{_type: 'url', id: 'no-link', title: 'No link'},
+					{_type: 'url', id: '1', url: 'https://vimeo.com/1', title: 'One'}
+				]
+			},
+			0
+		],
+		['an empty playlist', {_type: 'playlist', id: 'p', title: 'List', extractor: 'vimeo:album', extractor_key: 'VimeoAlbum', webpage_url: LINK, entries: []}, 0],
+		['a failure', {}, 1]
+	])('names the video but not the key of its link for %s', async (_name, answer, exitCode) => {
+		vi.mocked(spawnYtDlp).mockImplementation(() => makeFakeProcessEmitting(JSON.stringify(answer), exitCode) as never)
+
+		await makeProbeService().probe(LINK, {kind: 'interactive', playlistMode: 'playlist'})
+
+		const logged = JSON.stringify(vi.mocked(log.info).mock.calls)
+		expect(logged).toContain('https://vimeo.com/123456789')
+		expect(vi.mocked(log.info).mock.calls.filter(call => JSON.stringify(call).includes('PRIVATEKEY'))).toEqual([])
+	})
+})
+
 describe('ProbeService — mockMode', () => {
 	it('returns a canned video result without spawning yt-dlp', async () => {
 		const svc = makeProbeService(true)

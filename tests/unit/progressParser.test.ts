@@ -167,6 +167,12 @@ describe('ProgressParser — ffmpeg logging', () => {
 		new ProgressParser(vi.fn(), vi.fn()).consume(makeActive(BASE_INPUT_SINGLE_FORMAT), `${lines.join('\n')}\n`)
 		expect(loggedLines()).toEqual([page, "ERROR: unable to open 'https://rr4.googlevideo.com'", 'WARNING: [generic] Retrying https://rr4.googlevideo.com'])
 	})
+
+	it('hides the key to a private video in a page link', () => {
+		vi.mocked(log.info).mockClear()
+		new ProgressParser(vi.fn(), vi.fn()).consume(makeActive(BASE_INPUT_SINGLE_FORMAT), '[vimeo] Extracting URL: https://vimeo.com/123456789?h=9f8e7d6c5b\n')
+		expect(loggedLines()).toEqual(['[vimeo] Extracting URL: https://vimeo.com/123456789?h=<redacted>'])
+	})
 })
 
 describe('ProgressParser — stream framing', () => {
