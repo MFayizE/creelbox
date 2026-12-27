@@ -82,14 +82,6 @@
 	--brand: var(--primary);
 	--brand-dim: hsl(81 100% 50% / 0.12);
 	--brand-hover: hsl(81 100% 42%);
-	/* Queue status aliases over the semantic status tokens (`--success`,
-	   `--warning`, `--destructive`, defined per sky). */
-	--color-status-done: var(--success);
-	--color-status-done-glow: color-mix(in srgb, var(--success) 5%, transparent);
-	--color-status-paused: var(--warning);
-	--color-status-paused-glow: color-mix(in srgb, var(--warning) 5%, transparent);
-	--color-status-error: var(--destructive);
-	--color-status-error-glow: color-mix(in srgb, var(--destructive) 5%, transparent);
 }
 
 :root,
@@ -230,121 +222,9 @@ body {
 	stroke-width: 2.2;
 }
 
-.quick-icon-tile {
-	color: var(--quick-icon-ink);
-	border-color: var(--quick-icon-border);
-	background:
-		radial-gradient(105% 105% at 26% 18%, var(--quick-icon-tint-start), transparent 44%) padding-box,
-		radial-gradient(110% 125% at 72% 108%, var(--quick-icon-tint-end), transparent 48%) padding-box,
-		var(--quick-icon-fill) padding-box,
-		linear-gradient(var(--quick-icon-plate), var(--quick-icon-plate)) padding-box !important;
-	box-shadow: var(--quick-icon-shadow);
-}
-
-.quick-card-overlay {
-	background: var(--quick-card-overlay);
-}
-
-.quick-profile-cluster {
-	position: relative;
-	isolation: isolate;
-	border: 1px solid transparent;
-	background:
-		linear-gradient(180deg, var(--quick-cluster-veil), var(--quick-cluster-veil)) padding-box,
-		radial-gradient(95% 130% at 4% 4%, var(--quick-card-tint-start), transparent 42%) padding-box,
-		radial-gradient(95% 130% at 96% 104%, var(--quick-card-tint-end), transparent 50%) padding-box,
-		linear-gradient(var(--surface-tile), var(--surface-tile)) padding-box,
-		var(--edge-hot) border-box;
-	box-shadow: var(--quick-cluster-shadow);
-	color: var(--quick-card-ink);
-}
-.quick-profile-cluster::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	pointer-events: none;
-	background: var(--quick-card-overlay);
-	opacity: 0.72;
-}
-.quick-profile-action {
-	border: 0;
-	border-radius: calc(1.25rem - 1px);
-	background: radial-gradient(120% 140% at 0% 0%, var(--quick-card-tint-start), transparent 48%), radial-gradient(105% 130% at 100% 100%, var(--quick-card-tint-end), transparent 54%), var(--primary-fill);
-	color: var(--quick-card-ink);
-	box-shadow: var(--quick-action-shadow);
-}
-.quick-profile-video {
-	/* This video, outlined beside the list button: the same corners as the filled one. */
-	border-radius: calc(1.25rem - 1px);
-}
-.quick-profile-selector {
-	position: relative;
-	border: 0 !important;
-	color: var(--quick-selector-ink);
-	background: linear-gradient(180deg, var(--quick-selector-veil), transparent 82%), linear-gradient(var(--surface-raised), var(--surface-raised)) !important;
-	box-shadow: var(--quick-selector-shadow);
-}
-.quick-profile-selector::before {
-	content: '';
-	position: absolute;
-	inset: 1px;
-	border-radius: inherit;
-	pointer-events: none;
-	background: var(--quick-selector-sheen);
-}
-.quick-profile-selector-title {
-	color: var(--quick-selector-ink);
-}
-.quick-profile-selector-meta {
-	color: var(--quick-selector-muted);
-}
-.quick-profile-selector-trigger {
-	color: var(--quick-selector-ink);
-}
-.quick-profile-selector-trigger:hover {
-	background: transparent !important;
-}
-.quick-profile-inline-action {
-	border: 1px solid var(--quick-chevron-border);
-	background: var(--quick-chevron-fill);
-	box-shadow: var(--quick-chevron-shadow);
-}
-.quick-profile-destination {
-	border: 1px solid var(--quick-chevron-border);
-	background: color-mix(in oklab, var(--surface-raised) 70%, transparent);
-}
-.quick-profile-action:focus-visible,
-.quick-profile-video:focus-visible,
-.quick-profile-selector:focus-visible,
-.quick-profile-selector-trigger:focus-visible,
-.quick-profile-inline-action:focus-visible {
-	z-index: 2;
-	box-shadow:
-		inset 0 0 0 3px var(--quick-card-focus),
-		var(--quick-focus-glow);
-}
-.quick-profile-chevron {
-	border: 1px solid var(--quick-chevron-border);
-	background: var(--quick-chevron-fill);
-	box-shadow: var(--quick-chevron-shadow);
-	color: var(--quick-chevron-ink);
-}
-
-.footer-action-button:hover {
-	background: var(--brand-dim);
-	color: var(--foreground);
-}
-
 .chrome-glass {
 	background: var(--surface-chrome);
 	box-shadow: inset 0 1px 0 var(--glass-sheen);
-}
-
-/* A QR code needs dark modules on a light field, whatever the theme: the white
-   frame doubles as its quiet zone, so a scanner reads it over a dark surface. */
-.qr-code-surface {
-	background: #fff;
 }
 
 /* The surface and the "new" dot live here rather than as arbitrary values in
@@ -549,8 +429,7 @@ body {
 	.console-two .console-nav-items::-webkit-scrollbar {
 		display: none;
 	}
-	.console-two .console-nav-group-label,
-	.console-two > .console-nav > .console-nav-heading {
+	.console-two .console-nav-group-label {
 		display: none;
 	}
 	.console-two .console-nav-item {
@@ -591,12 +470,6 @@ body {
 	border-inline-end: 1px solid var(--border);
 	background: var(--surface-raised);
 }
-.console-nav-heading {
-	font: var(--text-label);
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: var(--subtle-foreground);
-}
 .console-nav-item[aria-current] {
 	background: var(--primary);
 	color: var(--primary-foreground);
@@ -604,14 +477,6 @@ body {
 }
 .console-nav-item[data-done] {
 	color: var(--foreground);
-}
-.console-nav-badge {
-	display: inline-flex;
-	align-items: center;
-	color: var(--primary);
-}
-.console-nav-item[aria-current] .console-nav-badge {
-	color: var(--primary-foreground);
 }
 
 .console-rail .explore-new-dot {
@@ -982,12 +847,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	will-change: transform, opacity;
 }
 
-/* ── Progress bar glow ─────────────────────────────────── */
-.progress-glow [data-slot='progress-indicator'] {
-	background: linear-gradient(90deg, var(--brand), var(--brand-hover));
-	box-shadow: 0 0 8px var(--brand-glow);
-}
-
 /* ── Spinner ───────────────────────────────────────────── */
 @keyframes spin {
 	to {
@@ -1129,13 +988,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	color: var(--muted-foreground);
 	line-height: var(--text-xs--line-height);
 }
-.splash-warning {
-	font-size: var(--text-caption);
-	font-weight: 500;
-	line-height: var(--text-caption--line-height);
-	color: var(--color-status-paused);
-	margin-top: 4px;
-}
 .splash-progress {
 	width: 176px;
 	height: 3px;
@@ -1231,21 +1083,8 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 		transform: scale(1) translateY(0);
 	}
 }
-@keyframes nudge-out {
-	from {
-		opacity: 1;
-		transform: scale(1) translateY(0);
-	}
-	to {
-		opacity: 0;
-		transform: scale(0.8) translateY(6px);
-	}
-}
 .nudge-in {
 	animation: nudge-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-.nudge-out {
-	animation: nudge-out 0.22s ease forwards;
 }
 
 /* ── Feedback button pulse while nudge is visible ─────── */
@@ -1273,10 +1112,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--color-accent-border: var(--accent-border);
 	--color-switch-off: var(--switch-off);
 	/* Scoped to the Quick Download / profile signature control. */
-	--color-quick-card-ink: var(--quick-card-ink);
-	--color-quick-card-muted: var(--quick-card-muted);
-	--color-quick-selector-ink: var(--quick-selector-ink);
-	--color-quick-selector-muted: var(--quick-selector-muted);
 	--color-success: var(--success);
 	--color-warning: var(--warning);
 	--color-info: var(--info);
@@ -1284,7 +1119,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	   and the ring around the current selection. Everything else is a surface
 	   utility (glow-panel, glow-tile) or nothing. */
 	--shadow-glow: 0 4px 14px var(--brand-glow);
-	--shadow-selected: 0 0 0 2px var(--brand-dim);
 	--color-ring: var(--ring);
 	--color-input: var(--input);
 	--color-border: var(--border);
@@ -1308,7 +1142,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) * 1.4);
 	--radius-2xl: calc(var(--radius) * 1.8);
-	--radius-3xl: calc(var(--radius) * 2.2);
 	--radius-4xl: calc(var(--radius) * 2.6);
 	/* The rail's destination square, which the design sheet draws at 11px --
 	   between `md` and `lg` on the scale above, and a shape of its own rather
@@ -1372,33 +1205,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--field-glow-tint-end: transparent;
 	--field-glow-shadow: inset 0 1px 2px 0 color-mix(in srgb, var(--shade) 12%, transparent), 0 0 0 1px color-mix(in srgb, var(--glow) 45%, transparent), 0 6px 20px -12px color-mix(in srgb, var(--glow) 45%, transparent);
 
-	--quick-card-ink: var(--primary-foreground);
-	--quick-card-muted: color-mix(in oklab, var(--primary-foreground) 86%, var(--primary));
-	--quick-card-focus: color-mix(in srgb, var(--ring) 42%, transparent);
-	--quick-card-tint-start: color-mix(in srgb, var(--tint-start) 34%, transparent);
-	--quick-card-tint-end: color-mix(in srgb, var(--tint-end) 48%, transparent);
-	--quick-card-overlay: radial-gradient(130% 90% at 0% 0%, color-mix(in srgb, var(--tint-start) 16%, transparent), transparent 52%), radial-gradient(110% 120% at 100% 120%, color-mix(in srgb, var(--tint-end) 20%, transparent), transparent 50%);
-	--quick-cluster-veil: color-mix(in srgb, var(--sheen) 38%, transparent);
-	--quick-cluster-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sheen) 72%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--glow) 12%, transparent), 0 0 40px -20px color-mix(in srgb, var(--glow) 34%, transparent), 0 16px 38px -28px color-mix(in srgb, var(--shade) 28%, transparent);
-	--quick-action-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sheen) 36%, transparent), inset 0 -34px 76px -34px color-mix(in srgb, var(--tint-end) 54%, transparent), 0 0 44px -17px color-mix(in srgb, var(--glow) 50%, transparent);
-	--quick-selector-veil: color-mix(in srgb, var(--sheen) 36%, transparent);
-	--quick-selector-sheen: linear-gradient(145deg, color-mix(in srgb, var(--tint-start) 24%, transparent), transparent 38%), radial-gradient(120% 90% at 88% 100%, color-mix(in srgb, var(--tint-end) 14%, transparent), transparent 62%);
-	--quick-selector-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sheen) 86%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--glow) 22%, transparent), inset 0 -28px 58px -42px color-mix(in srgb, var(--tint-end) 26%, transparent);
-	--quick-selector-ink: var(--foreground);
-	--quick-selector-muted: var(--muted-foreground);
-	--quick-focus-glow: 0 0 30px -10px color-mix(in srgb, var(--glow) 48%, transparent);
-	--quick-chevron-border: var(--line);
-	--quick-chevron-fill: linear-gradient(180deg, var(--surface-raised), color-mix(in srgb, var(--surface-raised) 80%, transparent));
-	--quick-chevron-shadow: inset 0 1px 0 color-mix(in srgb, var(--sheen) 82%, transparent), 0 0 18px -12px color-mix(in srgb, var(--glow) 42%, transparent);
-	--quick-chevron-ink: color-mix(in oklab, var(--foreground) 70%, var(--muted-foreground));
-	--quick-icon-ink: var(--primary-foreground);
-	--quick-icon-border: color-mix(in srgb, var(--primary-foreground) 24%, transparent);
-	--quick-icon-plate: color-mix(in srgb, var(--primary-foreground) 10%, transparent);
-	--quick-icon-tint-start: color-mix(in srgb, var(--tint-start) 34%, transparent);
-	--quick-icon-tint-end: color-mix(in srgb, var(--tint-end) 44%, transparent);
-	--quick-icon-fill: linear-gradient(145deg, color-mix(in srgb, var(--glow) 62%, transparent), color-mix(in srgb, var(--tint-end) 30%, transparent) 52%, color-mix(in srgb, var(--tint-end) 34%, transparent));
-	--quick-icon-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sheen) 40%, transparent), inset 0 -14px 28px -13px color-mix(in srgb, var(--tint-end) 50%, transparent), 0 0 0 1px color-mix(in srgb, var(--tint-start) 22%, transparent), 0 0 28px -8px color-mix(in srgb, var(--glow) 50%, transparent);
-
 	--wizard-divider: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tint-start) 32%, transparent) 18%, color-mix(in srgb, var(--glow) 24%, transparent) 52%, color-mix(in srgb, var(--tint-end) 28%, transparent) 82%, transparent), linear-gradient(90deg, transparent, var(--border) 18% 82%, transparent);
 	--wizard-footer-fill: var(--surface-bar);
 	--wizard-footer-edge: var(--edge);
@@ -1418,14 +1224,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--wizard-choice-selected-shadow: inset 0 0 0 1.5px var(--primary), inset 0 2px 0 color-mix(in srgb, var(--sheen) 60%, transparent), 0 4px 18px -10px var(--brand-glow);
 	--queue-row-selected-fill: var(--selected-fill);
 	--queue-row-selected-shadow: none;
-
-	--tabs-active-bg: var(--selected-fill), var(--brand-dim);
-	--tabs-active-shadow: inset 0 0 0 1.5px var(--primary), inset 0 2px 0 color-mix(in srgb, var(--sheen) 60%, transparent), 0 8px 14px -14px var(--brand-glow);
-	--tabs-hover-bg: color-mix(in srgb, var(--popover) 72%, transparent);
-	--tabs-hover-shadow: inset 0 0 0 1px var(--border-strong), 0 4px 8px -8px color-mix(in srgb, var(--shade) 35%, transparent);
-	--tabs-hover-ink: var(--foreground);
-	--tabs-active-ink: var(--selected-foreground);
-	--tabs-active-text-shadow: 0 0 14px color-mix(in srgb, var(--tint-start) 18%, transparent);
 }
 
 .dark {
@@ -1462,25 +1260,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--field-glow-tint-end: var(--glass-tint-end);
 	--field-glow-shadow: inset 0 1px 0 0 var(--field-highlight), inset 0 -18px 44px -28px color-mix(in srgb, var(--tint-end) 24%, transparent), 0 0 0 1px color-mix(in srgb, var(--sheen) 12%, transparent), 0 0 30px -18px var(--brand-glow);
 
-	--quick-card-focus: color-mix(in srgb, var(--selected-foreground) 58%, transparent);
-	--quick-card-tint-start: color-mix(in srgb, var(--tint-start) 28%, transparent);
-	--quick-card-tint-end: color-mix(in srgb, var(--tint-end) 36%, transparent);
-	--quick-card-overlay: radial-gradient(130% 90% at 0% 0%, color-mix(in srgb, var(--tint-start) 24%, transparent), transparent 52%), radial-gradient(110% 120% at 100% 120%, color-mix(in srgb, var(--tint-end) 28%, transparent), transparent 50%);
-	--quick-cluster-veil: color-mix(in srgb, var(--shade) 52%, transparent);
-	--quick-cluster-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sheen) 26%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--sheen) 6%, transparent), 0 0 50px -18px color-mix(in srgb, var(--glow) 48%, transparent), 0 18px 54px -18px color-mix(in srgb, var(--shade) 78%, transparent);
-	--quick-action-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sheen) 34%, transparent), inset 0 -34px 76px -34px color-mix(in srgb, var(--tint-end) 52%, transparent), 0 0 46px -17px color-mix(in srgb, var(--glow) 52%, transparent);
-	--quick-selector-veil: color-mix(in srgb, var(--shade) 38%, transparent);
-	--quick-selector-sheen: linear-gradient(145deg, color-mix(in srgb, var(--tint-start) 10%, transparent), transparent 38%), radial-gradient(120% 90% at 88% 100%, color-mix(in srgb, var(--tint-end) 18%, transparent), transparent 62%);
-	--quick-selector-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sheen) 12%, transparent), inset 0 -30px 64px -38px color-mix(in srgb, var(--tint-end) 32%, transparent);
-	--quick-focus-glow: 0 0 34px -10px color-mix(in srgb, var(--glow) 50%, transparent);
-	--quick-chevron-fill: linear-gradient(180deg, color-mix(in srgb, var(--glow) 18%, var(--surface-raised)), var(--surface-raised));
-	--quick-chevron-shadow: inset 0 1px 0 color-mix(in srgb, var(--sheen) 18%, transparent), 0 0 24px -14px color-mix(in srgb, var(--glow) 52%, transparent);
-	--quick-chevron-ink: color-mix(in oklab, var(--foreground) 80%, var(--muted-foreground));
-	--quick-icon-tint-start: color-mix(in srgb, var(--tint-start) 30%, transparent);
-	--quick-icon-tint-end: color-mix(in srgb, var(--tint-end) 42%, transparent);
-	--quick-icon-fill: linear-gradient(145deg, color-mix(in srgb, var(--glow) 38%, transparent), color-mix(in srgb, var(--tint-end) 20%, transparent) 52%, color-mix(in srgb, var(--tint-end) 24%, transparent));
-	--quick-icon-shadow: inset 0 1px 0 0 color-mix(in srgb, var(--sheen) 38%, transparent), inset 0 -14px 28px -13px color-mix(in srgb, var(--tint-end) 56%, transparent), 0 0 0 1px color-mix(in srgb, var(--tint-start) 18%, transparent), 0 0 28px -8px color-mix(in srgb, var(--glow) 58%, transparent);
-
 	--wizard-divider: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tint-start) 24%, transparent) 18%, color-mix(in srgb, var(--glow) 18%, transparent) 52%, color-mix(in srgb, var(--tint-end) 22%, transparent) 82%, transparent), linear-gradient(90deg, transparent, var(--border) 18% 82%, transparent);
 	--wizard-footer-shadow: inset 0 1px 0 color-mix(in srgb, var(--sheen) 16%, transparent), inset 0 18px 42px -34px color-mix(in srgb, var(--tint-start) 18%, transparent), 0 -18px 42px -32px color-mix(in srgb, var(--shade) 92%, transparent);
 	--wizard-summary-sheen: linear-gradient(110deg, color-mix(in srgb, var(--sheen) 12%, transparent), transparent 34%), radial-gradient(90% 130% at 100% 120%, color-mix(in srgb, var(--tint-end) 14%, transparent), transparent 58%);
@@ -1492,14 +1271,6 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	--wizard-choice-selected-shadow: inset 0 1px 0 color-mix(in srgb, var(--sheen) 18%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--sheen) 12%, transparent), 0 0 30px -18px var(--brand-glow);
 	--queue-row-selected-fill: var(--selected-fill);
 	--queue-row-selected-shadow: none;
-
-	--tabs-active-bg: var(--selected-fill), linear-gradient(var(--brand-dim), var(--brand-dim)), color-mix(in srgb, var(--background) 72%, transparent);
-	--tabs-active-shadow: inset 0 0 0 1px color-mix(in srgb, var(--selected-foreground) 24%, transparent), inset 0 1px 0 color-mix(in srgb, var(--sheen) 8%, transparent), 0 6px 18px -18px var(--brand-glow);
-	--tabs-hover-bg: color-mix(in srgb, var(--selected-foreground) 10%, transparent);
-	--tabs-hover-shadow: inset 0 0 0 1px color-mix(in srgb, var(--selected-foreground) 22%, transparent);
-	--tabs-hover-ink: color-mix(in oklab, var(--foreground) 88%, var(--muted-foreground));
-	--tabs-active-ink: var(--foreground);
-	--tabs-active-text-shadow: 0 0 12px color-mix(in srgb, var(--glow) 22%, transparent), 0 0 18px color-mix(in srgb, var(--tint-end) 14%, transparent);
 }
 
 /* Warmup verification has no byte count to report, so the bar carries the fact

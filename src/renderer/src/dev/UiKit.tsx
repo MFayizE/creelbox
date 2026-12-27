@@ -12,7 +12,6 @@ import {SettingRow} from '../components/shared/SettingRow.js'
 import {SettingSwitch} from '../components/shared/SettingSwitch.js'
 import {SpeechBubble} from '../components/shared/SpeechBubble.js'
 import {ThemeToggle} from '../components/system/ThemeToggle.js'
-import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from '../components/ui/accordion.js'
 import {Alert, AlertDescription, AlertTitle} from '../components/ui/alert.js'
 import {AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger} from '../components/ui/alert-dialog.js'
 import {Badge} from '../components/ui/badge.js'
@@ -479,16 +478,6 @@ export function UiKit({onExit}: {onExit: () => void}): ReactNode {
 								</DropdownMenuContent>
 							</DropdownMenu>
 						</div>
-						<Accordion defaultValue={['first']} className="rounded-lg border">
-							<AccordionItem value="first" className="px-3">
-								<AccordionTrigger>Accordion row</AccordionTrigger>
-								<AccordionContent>One row open at a time; its editor opens in place.</AccordionContent>
-							</AccordionItem>
-							<AccordionItem value="second" className="px-3">
-								<AccordionTrigger>Another row</AccordionTrigger>
-								<AccordionContent>Opening this one closes the first.</AccordionContent>
-							</AccordionItem>
-						</Accordion>
 					</Section>
 
 					<Section title="Composites: settings">

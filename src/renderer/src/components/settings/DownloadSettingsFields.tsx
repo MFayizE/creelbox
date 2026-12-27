@@ -1,4 +1,4 @@
-import {useState, type ReactNode} from 'react'
+import type {ReactNode} from 'react'
 import {useShallow} from 'zustand/react/shallow'
 import {useTranslation} from 'react-i18next'
 import {FileArchive, FileText, Gauge} from 'lucide-react'
@@ -22,7 +22,6 @@ import {FilenameTemplateField} from '../shared/FilenameTemplateField.js'
 import {SectionLabel} from '../shared/SectionLabel.js'
 import {useFieldDraft} from '../shared/useFieldDraft.js'
 import {cn} from '@renderer/lib/utils.js'
-import {isAndroidHost} from '@renderer/lib/platform.js'
 
 const NATIVE_AUDIO_LABEL_KEYS = {compatible: 'wizard.url.nativeAudioPreference.compatible', surround: 'wizard.url.nativeAudioPreference.surround'} as const satisfies Record<NativeAudioPreference, string>
 
@@ -216,30 +215,6 @@ export function ConcurrencyFields(): ReactNode {
 	)
 }
 
-const ANDROID_WIFI_ONLY_KEY = 'creelbox:android:wifi-only:v1'
-
-function AndroidWifiOnlySwitch(): ReactNode {
-	const {t} = useTranslation()
-	const [wifiOnly, setWifiOnly] = useState<boolean>(() => {
-		try {
-			return window.localStorage.getItem(ANDROID_WIFI_ONLY_KEY) === 'true'
-		} catch {
-			return false
-		}
-	})
-
-	function handleChange(checked: boolean): void {
-		setWifiOnly(checked)
-		try {
-			window.localStorage.setItem(ANDROID_WIFI_ONLY_KEY, checked ? 'true' : 'false')
-		} catch {
-			// Ignore storage quota errors
-		}
-	}
-
-	return <SettingSwitch id="profiles-settings-android-wifi-only" label={t('settings.androidWifiOnly.label')} description={t('settings.androidWifiOnly.description')} checked={wifiOnly} onCheckedChange={handleChange} testId="android-wifi-only-switch" />
-}
-
 // What happens when a download fails, and what happens to one that finished.
 export function FailureFields(): ReactNode {
 	const {t} = useTranslation()
@@ -247,7 +222,6 @@ export function FailureFields(): ReactNode {
 	const common = settings?.common
 	return (
 		<>
-			{isAndroidHost() ? <AndroidWifiOnlySwitch /> : null}
 			<NumericSettingRow
 				id="profiles-settings-auto-retry"
 				label={t('wizard.url.autoRetry.label')}

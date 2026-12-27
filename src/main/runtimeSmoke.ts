@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {app} from 'electron'
 import type {DependencySource} from '@shared/types.js'
+import {errorMessage} from '@shared/errorMessage.js'
 import type {BinaryManager} from './services/BinaryManager.js'
 import {envWithFfmpegPaths} from './utils/process.js'
 import {applyJsRuntimeEnv, buildYtDlpJsRuntimeArgs, probeElectronNodeRuntime, type YtDlpJsRuntime} from './services/ytDlpJsRuntime.js'
@@ -60,10 +61,6 @@ function pass(label: string, detail = ''): void {
 
 function fail(label: string, detail: string): void {
 	out(`  ${RED}FAIL${RESET}  ${label}  ${detail}`)
-}
-
-function errorMessage(err: unknown): string {
-	return err instanceof Error ? err.message : String(err)
 }
 
 function sourceLabel(source: DependencySource | null | undefined): string | null {

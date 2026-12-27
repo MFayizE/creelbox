@@ -14,6 +14,7 @@ import {useCopyFeedback} from '../shared/useCopyFeedback.js'
 import {formatLocalizedError, useAppStore} from '../../store/useAppStore.js'
 import {selectItemTransfer} from '../../store/queueTransfers.js'
 import {QueueInspectorLogs} from './QueueInspectorLogs.js'
+import {queueItemSite} from './queueFiltering.js'
 import {QueueStatusBadge} from './QueueStatusBadge.js'
 import {formatTransferRate, queueItemSizeBytes} from './queueFileSize.js'
 import {compactSize, humanSize} from '@shared/format.js'
@@ -23,14 +24,6 @@ import {PathText} from '../shared/PathText.js'
 // The nine statuses, read down to the four tones a pill can carry. The pill
 // still says the status in words; the tone only sorts them apart at a glance.
 const TONE: Record<QueueItemStatus, StateTone> = {probing: 'waiting', 'needs-choice': 'waiting', pending: 'waiting', running: 'running', 'paused-held': 'stopped', 'paused-active': 'stopped', done: 'done', error: 'stopped', cancelled: 'stopped'}
-
-function hostOf(url: string): string | null {
-	try {
-		return new URL(url).host.replace(/^www\./, '')
-	} catch {
-		return null
-	}
-}
 
 // The request names either language codes or picked tracks; both read out as
 // a list of codes, and an empty list is honestly "off" rather than blank.
@@ -107,7 +100,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 		)
 	}
 
-	const host = hostOf(item.url)
+	const host = queueItemSite(item) || null
 	const files = item.artifacts.filter(artifact => !artifact.internal)
 	const sizeBytes = queueItemSizeBytes(item.artifacts)
 	const sponsorBlock = sponsorBlockSummary(item, t('queue.inspector.off'))

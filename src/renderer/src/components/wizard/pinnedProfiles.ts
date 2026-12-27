@@ -21,13 +21,6 @@ export function pinnedProfileOptions(prefs: DownloadProfilesPrefs | undefined, o
 		.slice(0, PINNED_PROFILE_SLOTS)
 }
 
-// Whether this profile is one the URL screen shows, as the user set it: a
-// fallback strip is not a pin, so unpinning from it would have nothing to
-// remove.
-export function isPinnedProfile(prefs: DownloadProfilesPrefs | undefined, profileId: string): boolean {
-	return (prefs?.pinned ?? []).includes(profileId)
-}
-
 // The pins after this one is turned on or off. Pinning adds to the end, where
 // the strip shows it; the slot limit is the strip's, not the list's, so a pin
 // beyond it is kept and shows once an earlier one is removed.

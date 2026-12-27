@@ -223,36 +223,32 @@ Depth is **glass over an aurora-lit canvas, lit at the edges**. Not flat tonal l
 
 - **`glow-panel`** — the outermost / standalone surface (the Download input panel, the helper card, a manage card). Owns the backdrop blur (`--glass-blur`, 14px: frosted, so the aurora's shapes still read through; not opaque), a diagonal inner sheen, a gradient teal/cyan edge, a top highlight, and a soft outer bloom (`--panel-glow`).
 - **`glow-tile`** — a tile that lives *inside* a glow-panel (the URL field and secondary action rows). Same lit edge + gradient, **no backdrop blur of its own** (the parent already blurred the canvas; re-blurring blurred content only muddies it). One blur layer per stack.
-- **`quick-profile-cluster`** — the signature split Quick Download/profile control. The outer cluster owns the hot gradient edge and shared bloom; `quick-profile-action` is the saturated primary half, and `quick-profile-selector` is the raised active-profile half. This is the main screen's primary treatment.
 
 Glow carries meaning at two intensities: the soft edge gradient says "this is a surface in the Aurora Console"; the bright bloom says "primary / live". Status glow (green/amber/red, very low alpha) tints a completed/paused/failed row.
 
 ### Shadow Vocabulary
 
 - **Panel glow** (`--panel-glow`): the ambient bloom under every glow-panel/tile. Mode-aware.
-- **Primary bloom** (`--quick-action-shadow` / `--quick-cluster-shadow`): only the Quick Download side and its containing split control. The lit-from-within hero.
-- **Edge gradient** (`var(--glow-gradient)` / `var(--glow-gradient-hot)`): the luminous cyan-to-teal border on glass surfaces.
+- **Edge** (`--edge`, `--edge-soft`, `--edge-selected`): the luminous cyan-to-teal border on glass surfaces.
 - **Focus ring** (`box-shadow: 0 0 0 3px var(--ring)/0.5`): keyboard focus on any control.
 - **Primary glow** (`shadow-glow`, `0 4px 14px var(--brand-glow)`): under the one `glow` button per view.
-- **Selection ring** (`shadow-selected`, `0 0 0 2px var(--brand-dim)`): reserved; selected options use the choice surface instead (see Components).
-- **Progress glow** (`box-shadow: 0 0 8px var(--brand-glow)` on the indicator): the download bar reads as energy moving.
 
 ### Named Rules
 
 **The Glass-Floats, Background-Recedes Rule.** Only floating/elevated surfaces are glass. The background, void in dark, field in light, is never glass and never blurred; it is the solid canvas the aurora lives in. Glass is frosted white (~60%) in light, translucent teal (~55%) in dark, both lit at the edge.
 
-**The One-Blur Rule.** Exactly one element in any nested stack owns the backdrop blur (the `glow-panel`); tiles inside it use `glow-tile` or quick-profile classes (no blur). Never stack backdrop-blurs, blurring already-blurred glass turns it to mud and costs frames. Edge gradients and glow may nest freely; blur may not.
+**The One-Blur Rule.** Exactly one element in any nested stack owns the backdrop blur (the `glow-panel`); tiles inside it use `glow-tile` (no blur). Never stack backdrop-blurs, blurring already-blurred glass turns it to mud and costs frames. Edge gradients and glow may nest freely; blur may not.
 
 **The Nothing-Moves-Behind-Glass Rule.** Backdrop blur costs what it re-composites. Over an animated backdrop it was charged every frame, which measured 21 fps against 38 fps without it, and that is why Creelbox no longer paints one (ADR 0023). Blur is affordable now because the canvas behind it is still: keep it that way, and never animate what sits behind a blurred surface.
 
-**The Bloom-Is-Rationed Rule.** The soft edge gradient is the default and may appear on every glass surface. The bright *outer bloom* is rationed: one primary split control per view, plus genuine live/focused states. If three things on a screen have a strong outer bloom, two are wrong, dial them back to the edge gradient.
+**The Bloom-Is-Rationed Rule.** The soft edge gradient is the default and may appear on every glass surface. The bright *outer bloom* is rationed: one primary control per view, plus genuine live/focused states. If three things on a screen have a strong outer bloom, two are wrong, dial them back to the edge gradient.
 
 ## 5. Components
 
 ### Buttons
 
 - **Shape:** 16px radius (`{rounded.lg}`), compact 32px height. Icon buttons are square at the same height.
-- **Primary:** `variant="glow"`: Deep Teal fill with `shadow-glow` beneath. Exactly one per view (Continue, + Queue, Save profile). It always sits last in a button row. Hover deepens to Teal Deepen; disabled drops the glow. The Quick Download half of the split control is the home screen's own primary.
+- **Primary:** `variant="glow"`: Deep Teal fill with `shadow-glow` beneath. Exactly one per view (Continue, + Queue, Save profile). It always sits last in a button row. Hover deepens to Teal Deepen; disabled drops the glow.
 - **Hover / Focus:** All buttons transition `all` ~150-200ms. Focus-visible draws the 3px brand ring.
 - **Secondary / Outline / Ghost:** `outline` (strong border) carries Back, Skip, and every other secondary action; ghost is text-only until hover; `link` with `size="inline"` sits inside running text. Never restate a button's size, colour, or shadow at the call site.
 - **Destructive:** Low-alpha Error Red fill (`destructive/10`) with Error Red text, not a solid red block. Hover deepens the alpha.
@@ -277,11 +273,6 @@ Glow carries meaning at two intensities: the soft edge gradient says "this is a 
 
 - **Style:** Vertical icon rail down the left edge (URL / Explore / Downloads / Profiles / Settings), under a slim custom title bar (window controls + min/max). Each destination is icon-only with its name in a hover hint; the active one takes a filled shape and a marker on its inline end, and carries `aria-current="page"`. The rail is the only top-level nav; there is no top tab bar and no control footer. Theme cycles from a button at the foot of the rail; everything else that used to sit in the footer is in Settings.
 - **Title bar:** Draggable region, frameless-window controls, app icon + name lockup at the leading edge.
-
-### Quick Download / Profile Control (signature)
-
-- **Style:** A single split control with a hot gradient edge. The left half is the primary Quick Download action with the strongest bloom, a lit download icon tile, and a forward chevron. The right half is the active profile selector, raised but quieter, with the profile icon, `ACTIVE PROFILE` label, profile name, summary, and a circular chevron.
-- **Behavior:** Disabled state reduces opacity and saturation when no URL is ready. Preparing state swaps the download icon for a spinner and keeps the profile context visible. The profile half opens a popover for switching, editing, creating, or managing profiles.
 
 ### Choice Surfaces (signature)
 
@@ -336,7 +327,7 @@ Glow carries meaning at two intensities: the soft edge gradient says "this is a 
 - **Don't** expose **raw yt-dlp flag soup**; depth (formats, SponsorBlock, subtitle modes) lives behind the friendly wizard, never in the newcomer's face.
 - **Don't** make it a **bloated legacy media suite**: no modal stacks, no clutter. Exhaust inline/progressive before reaching for a modal.
 - **Don't** blur the background canvas or stack backdrop-blurs (One-Blur Rule). Blurring blurred glass turns it to mud and costs frames.
-- **Don't** give three+ surfaces a strong *outer bloom*; the bright bloom belongs to the primary split control. Everything else gets the soft edge gradient (Bloom-Is-Rationed).
+- **Don't** give three+ surfaces a strong *outer bloom*; the bright bloom belongs to the primary control. Everything else gets the soft edge gradient (Bloom-Is-Rationed).
 - **Don't** make the light field warm: no cream / sand / beige / parchment near-white. The light sky is cool-teal, the dark sky's inverse, never a warm-neutral default.
 - **Don't** treat light mode as a second-class recolor; both skies are designed peers.
 - **Don't** use side-stripe borders (`border-left`/`right` > 1px as a colored accent), gradient text (`background-clip: text`), or all-caps body copy.
@@ -370,11 +361,11 @@ enforced by `tests/unit/style-contract.test.ts`.*
 1. **Identity: fixed.** Brand hue (`--primary`, `--brand`, `--brand-hover`, `--brand-dim`), status hues (`--success`, `--warning`, `--destructive`, `--info`), fonts and type scale, spacing, radii, border widths and motion durations. Changing one is a brand decision.
 2. **The contract: what the stylesheet defines, for light and dark.**
    - *Ink and surface* (shadcn names): `--background`, `--foreground`, `--card`, `--card-foreground`, `--popover`, `--popover-foreground`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--accent`, `--accent-foreground`, `--border`, `--border-strong`, `--input`, `--ring`, `--text-subtle`, `--selected-foreground`.
-   - *Surfaces*: `--surface-stage` (the one stage per view), `--surface-tile` (fields and rows inside a stage), `--surface-raised` (popovers, the active-profile half), `--surface-bar` (sticky bars, a gradient image), `--surface-filter` (the stage's backdrop filter; `none` for no blur).
-   - *Edges*: `--line` (field and control rings), `--edge-soft` (resting edge paint), `--edge` (stage and tile edge), `--edge-hot` (primary control edge), `--edge-selected` (selected-option edge). All are gradient images; a flat edge repeats one colour.
+   - *Surfaces*: `--surface-stage` (the one stage per view), `--surface-tile` (fields and rows inside a stage), `--surface-raised` (popovers), `--surface-bar` (sticky bars, a gradient image), `--surface-filter` (the stage's backdrop filter; `none` for no blur).
+   - *Edges*: `--line` (field and control rings), `--edge-soft` (resting edge paint), `--edge` (stage and tile edge), `--edge-selected` (selected-option edge). All are gradient images; a flat edge repeats one colour.
    - *Light*: `--tint-start` and `--tint-end` (the two hues a surface catches), `--sheen` (highlight), `--glow` (bloom hue), `--shade` (shadow hue). Setting all four to `transparent` erases every sheen, tint and bloom derived from them.
-   - *Fills*: `--primary-fill` (paint of the primary action) and `--selected-fill` (paint of a selected option or tab), `--hover-brightness` (the brightness an action row takes on hover; below `1` darkens, above lifts).
-3. **Component tokens: derived, never authored.** `--quick-*`, `--wizard-*`, `--tabs-*`, `--field-*`, `--queue-*`, `--glass-*`, `--brand-glow`, `--panel-glow` and other per-component tokens are computed from the contract once, in `styles.css`, with `color-mix` over contract colours. The stylesheet never sets one.
+   - *Fills*: `--selected-fill` (paint of a selected option or tab).
+3. **Component tokens: derived, never authored.** `--wizard-*`, `--field-*`, `--queue-*`, `--glass-*`, `--brand-glow`, `--panel-glow` and other per-component tokens are computed from the contract once, in `styles.css`, with `color-mix` over contract colours. The stylesheet never sets one.
 
 ### Named Rules
 

@@ -8,13 +8,13 @@ import {canApplyCopiedLink, resolveCopiedLink} from './clipboardIntake.js'
 // fills an empty field, and a link that would replace what is already there is
 // handed to `onOffer` instead: the deck shows it and waits. Nothing the user
 // typed is ever taken away, so there is nothing to undo.
-export function useCopiedLinkIntake({bulkOpen, downloadTabActive, setWizardUrl, onOffer}: {bulkOpen: boolean; downloadTabActive: boolean; setWizardUrl: (url: string) => void; onOffer: (url: string) => void}): void {
+export function useCopiedLinkIntake({downloadTabActive, setWizardUrl, onOffer}: {downloadTabActive: boolean; setWizardUrl: (url: string) => void; onOffer: (url: string) => void}): void {
 	const {t} = useTranslation()
 	const copiedLink = useAppStore(state => state.copiedLink)
 	const formatsLoading = useAppStore(state => state.formatsLoading)
 
 	useEffect(() => {
-		if (copiedLink === null || !canApplyCopiedLink({bulkOpen, downloadTabActive, formatsLoading})) return
+		if (copiedLink === null || !canApplyCopiedLink({downloadTabActive, formatsLoading})) return
 		useAppStore.setState({copiedLink: null})
 		const action = resolveCopiedLink(copiedLink.url, useAppStore.getState().wizardUrl)
 		if (action.kind === 'none') return
@@ -24,5 +24,5 @@ export function useCopiedLinkIntake({bulkOpen, downloadTabActive, setWizardUrl, 
 		}
 		setWizardUrl(action.url)
 		notify.clipboard(copiedLink.from === 'link' ? t('wizard.url.openedLink.added') : t('wizard.url.clipboard.autofilledLink'))
-	}, [bulkOpen, copiedLink, downloadTabActive, formatsLoading, onOffer, setWizardUrl, t])
+	}, [copiedLink, downloadTabActive, formatsLoading, onOffer, setWizardUrl, t])
 }

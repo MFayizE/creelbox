@@ -3,10 +3,11 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import {defaultAppSettings} from '@shared/constants.js'
 import {ok} from '../shared/fixtures.js'
 import {useAppStore} from '@renderer/store/useAppStore.js'
-import {useWhatsNewDialog} from '@renderer/components/system/useWhatsNewDialog.js'
+import {useLazyWhatsNewDialog} from '@renderer/components/system/useLazyWhatsNewDialog.js'
 import {WhatsNewDialog} from '@renderer/components/system/WhatsNewDialog.js'
 
-const CHANGELOG = `# Changelog
+vi.mock('../../CHANGELOG.md?raw', () => ({
+	default: `# Changelog
 
 ## 1.2.0
 
@@ -38,9 +39,10 @@ Ancient notes.
 
 - The first release.
 `
+}))
 
 function Harness() {
-	const state = useWhatsNewDialog(CHANGELOG)
+	const state = useLazyWhatsNewDialog()
 	return <WhatsNewDialog open={state.open} digest={state.digest} onClose={state.close} onOpenFullNotes={state.openFullNotes} />
 }
 
@@ -49,7 +51,7 @@ function setSettings(lastReleaseNotesVersionShown: string | undefined): void {
 	useAppStore.setState({initialized: true, initializing: false, splashDismissed: true, settings: {...base, common: {...base.common, launchCount: 3, lastReleaseNotesVersionShown}}})
 }
 
-describe('useWhatsNewDialog', () => {
+describe('useLazyWhatsNewDialog', () => {
 	beforeEach(() => {
 		window.appVersion = '1.2.0'
 		const settings = {...defaultAppSettings('/tmp'), common: {...defaultAppSettings('/tmp').common, launchCount: 3, lastReleaseNotesVersionShown: '1.1.0'}}

@@ -2,7 +2,6 @@ import {useEffect, useState, type ReactNode} from 'react'
 import {Minus, Square, Minimize2, X} from 'lucide-react'
 import {useTranslation} from 'react-i18next'
 import {cn} from '@renderer/lib/utils.js'
-import {isAndroidHost} from '@renderer/lib/platform.js'
 import appIcon from '@renderer/assets/App-icon-HQ.png'
 
 const drag: React.CSSProperties = {WebkitAppRegion: 'drag'} as React.CSSProperties
@@ -28,17 +27,13 @@ function WinLinuxControls({isMaximized}: {isMaximized: boolean}): ReactNode {
 // `aboveSplash`: the start screen covers the whole window, and a setup that
 // takes minutes or fails must still leave the window's own buttons in reach.
 export function TitleBar({aboveSplash = false}: {aboveSplash?: boolean}): ReactNode {
-	const android = isAndroidHost()
 	const isMac = window.platform === 'darwin'
 	const [isMaximized, setIsMaximized] = useState(false)
 
 	useEffect(() => {
-		if (android) return undefined
 		void window.appApi.window.isMaximized().then(setIsMaximized)
 		return window.appApi.window.onMaximizedChange(setIsMaximized)
-	}, [android])
-
-	if (android) return null
+	}, [])
 
 	return (
 		<header className={cn('chrome-glass flex h-9 shrink-0 select-none items-center border-b border-border', aboveSplash && 'relative z-90', isMac ? 'ps-0 pe-2' : 'ps-4 pe-0')} style={drag} data-testid="title-bar">

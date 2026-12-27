@@ -5,7 +5,7 @@ import {useAppStore} from '@renderer/store/useAppStore.js'
 import {StepUrlInput} from '@renderer/components/wizard/StepUrlInput.js'
 import {notify} from '@renderer/lib/notify.js'
 import {bindOpenedLinks} from '@renderer/store/wizard/copiedLinkIntake.js'
-import {selectProfilesTab} from '@renderer/components/wizard/homeTabRoute.js'
+import {replaceHash} from '@renderer/lib/navigation.js'
 import {buildMockAppApi} from '../shared/mockAppApi.js'
 import {defaultAppSettings} from '@shared/constants.js'
 import type {AppApi} from '@shared/api.js'
@@ -100,12 +100,12 @@ describe('a link opened in Creelbox', () => {
 	it('waits for the Download tab', () => {
 		unbind = bindOpenedLinks(useAppStore.setState)
 		render(<StepUrlInput />)
-		act(() => selectProfilesTab('queue'))
+		act(() => replaceHash('queue'))
 
 		open(OPENED_URL)
 		expect(useAppStore.getState().wizardUrl).toBe('')
 
-		act(() => selectProfilesTab('download'))
+		act(() => replaceHash('download'))
 		expect(useAppStore.getState().wizardUrl).toBe(OPENED_URL)
 	})
 

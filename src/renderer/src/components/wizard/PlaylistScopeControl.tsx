@@ -6,6 +6,7 @@ import {useTranslation} from 'react-i18next'
 import {playlistScopeSchema, PLAYLIST_PROBE_LIMIT_MAX, PLAYLIST_PROBE_LIMIT_MIN} from '@shared/schemas.js'
 import type {PlaylistScope} from '@shared/types.js'
 import {resolvePlaylistProbeLimit} from '@shared/networkPacing.js'
+import {errorMessage} from '@shared/errorMessage.js'
 import {classifyUrlIntent} from '@shared/urlIntent.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {Alert, AlertDescription} from '../ui/alert.js'
@@ -32,12 +33,6 @@ interface PlaylistScopeControlProps {
 
 function scopeSummary(scope: PlaylistScope, appLimit: number, t: TFunction): string {
 	return scope.items.kind === 'app-limit' ? t('wizard.url.playlistScope.summaryAppLimit', {count: appLimit}) : scope.items.kind === 'first' ? t('wizard.url.playlistScope.summaryFirst', {count: scope.items.count}) : t('wizard.url.playlistScope.summaryRange', {from: scope.items.from, to: scope.items.to})
-}
-
-function errorMessage(error: unknown, fallback: string): string {
-	if (error instanceof Error && error.message) return error.message
-	if (typeof error === 'string' && error.length > 0) return error
-	return fallback
 }
 
 // react-doctor-disable-next-line react-doctor/prefer-useReducer -- independent dialog draft fields are clearer as local state than reducer actions here
@@ -88,7 +83,7 @@ export function PlaylistScopeControl({onApplyScope, applyLabel, pendingLabel, di
 			await onApplyScope(parsedScope)
 			setOpen(false)
 		} catch (error) {
-			setApplyError(t('wizard.url.playlistScope.applyError', {message: errorMessage(error, t('common.unknownError'))}))
+			setApplyError(t('wizard.url.playlistScope.applyError', {message: errorMessage(error) || t('common.unknownError')}))
 		} finally {
 			setApplying(false)
 		}
