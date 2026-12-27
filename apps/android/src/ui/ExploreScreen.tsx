@@ -1,7 +1,8 @@
 import {memo, useEffect, useRef, useState, type ReactNode, type SyntheticEvent} from 'react'
-import {ArrowLeft, Compass, Home, RotateCw, Settings, ShieldCheck, ShieldOff} from 'lucide-react'
+import {ArrowLeft, Compass, Home, RotateCw, Settings, ShieldCheck, ShieldOff, X} from 'lucide-react'
 import type {ExploreTabsState, ExploreViewState} from '@shared/types.js'
 import type {DetectedExploreLink} from '../bridge/androidExplorePlugin.js'
+import {readStoredText, storeText, YOUTUBE_NOTICE_KEY} from './androidStorage.js'
 import {searchAddress, type SearchEngine} from './searchEngines.js'
 
 interface ExploreScreenProps {
@@ -53,6 +54,7 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 	const addressInputRef = useRef<HTMLInputElement>(null)
 	const [addressDraft, setAddressDraft] = useState(viewState.url || '')
 	const [editingAddress, setEditingAddress] = useState(false)
+	const [noticeClosed, setNoticeClosed] = useState(() => readStoredText(YOUTUBE_NOTICE_KEY) === 'true')
 
 	const activeTab = tabsState.tabs.find(t => t.id === tabsState.activeTabId) ?? tabsState.tabs[0]
 	const atHome = activeTab ? activeTab.atHome : !viewState.url
@@ -104,13 +106,24 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 
 	return (
 		<div className="cb-exp-wrap">
-			{isYoutube ? (
+			{isYoutube && !hasCookies && !noticeClosed ? (
 				<div className="cb-exp-notice">
-					<span>
-						<strong>YouTube:</strong> {hasCookies ? 'Desktop cookies active' : 'Google blocks sign-in in built-in browsers'}
+					<span style={{flex: '1 1 140px', minWidth: 0}}>
+						<strong>YouTube:</strong> Google blocks sign-in in built-in browsers
 					</span>
-					<button type="button" className="cb-sec-link" style={{minHeight: '36px', fontSize: '12.5px'}} onClick={onOpenCookiesSettings}>
-						{hasCookies ? 'Manage' : 'Import cookies'}
+					<button type="button" className="cb-sec-link" onClick={onOpenCookiesSettings}>
+						Import cookies
+					</button>
+					<button
+						type="button"
+						className="cb-ic-btn"
+						aria-label="Close this notice"
+						onClick={() => {
+							storeText(YOUTUBE_NOTICE_KEY, 'true')
+							setNoticeClosed(true)
+						}}
+					>
+						<X size={18} aria-hidden />
 					</button>
 				</div>
 			) : null}
@@ -174,7 +187,7 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 						inputMode="url"
 						enterKeyHint="go"
 						aria-label="Explore address bar"
-						placeholder="Search or enter URL…"
+						placeholder="Search or type a link"
 						value={displayedAddress}
 						onFocus={() => {
 							setAddressDraft(viewState.url || '')
@@ -204,11 +217,11 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 					{tabsState.tabs.length}
 				</button>
 
-				<button type="button" className={`cb-ic-btn${adBlockOn ? ' on' : ''}`} aria-label={adBlockOn ? 'Disable ad blocker' : 'Enable ad blocker'} aria-pressed={adBlockOn} onClick={() => onToggleAdBlock(!adBlockOn)}>
+				<button type="button" className={`cb-ic-btn cb-exp-extra${adBlockOn ? ' on' : ''}`} aria-label={adBlockOn ? 'Disable ad blocker' : 'Enable ad blocker'} aria-pressed={adBlockOn} onClick={() => onToggleAdBlock(!adBlockOn)}>
 					{adBlockOn ? <ShieldCheck size={19} aria-hidden /> : <ShieldOff size={19} aria-hidden />}
 				</button>
 
-				<button type="button" className="cb-ic-btn" aria-label="Open Settings" onClick={onOpenSettings}>
+				<button type="button" className="cb-ic-btn cb-exp-extra" aria-label="Open Settings" onClick={onOpenSettings}>
 					<Settings size={19} aria-hidden />
 				</button>
 			</div>

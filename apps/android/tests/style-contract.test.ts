@@ -97,6 +97,10 @@ describe('androidPrototype.css style contract', () => {
 		expect(contrastRatio(resolveValue(rawFg!, tokens), resolveValue(rawBg!, tokens))).toBeGreaterThanOrEqual(4.5)
 	})
 
+	it.each(['.cb-sheet-body > *', '.cb-onboard-scroll > *'])('lets %s keep its height, because its parent scrolls', selector => {
+		expect(resolveRuleDecl(readCss(), selector, ['flex-shrink'], 'dark')).toBe('0')
+	})
+
 	it('stops endless animations under prefers-reduced-motion: reduce', () => {
 		const root = readCss()
 		const blocks = getReducedMotionBlocks(root)
@@ -196,8 +200,10 @@ describe('androidPrototype.css style contract', () => {
 		const root = readCss()
 		expect(resolveRuleDecl(root, '.cb-sheet-bg', ['padding-bottom'], 'dark')).toContain('--inset-ime')
 		expect(resolveRuleDecl(root, '.cb-sheet-body', ['padding-bottom'], 'dark') ?? resolveRuleDecl(root, '.cb-sheet-body', ['padding'], 'dark')).toContain('--inset-bottom')
-		expect(resolveRuleDecl(root, '.cb-settings-overlay', ['padding-top', 'padding'], 'dark')).toContain('--inset-top')
-		expect(resolveRuleDecl(root, '.cb-settings-overlay', ['padding-bottom', 'padding'], 'dark')).toContain('--inset-bottom')
+		// Settings has the same top bar as every screen: that bar carries the top inset, and only that bar.
+		expect(resolveRuleDecl(root, '.cb-topbar', ['padding'], 'dark')).toContain('--inset-top')
+		expect(resolveRuleDecl(root, '.cb-settings-overlay', ['padding'], 'dark')).not.toContain('--inset-top')
+		expect(resolveRuleDecl(root, '.cb-settings-overlay .cb-body', ['padding-bottom', 'padding'], 'dark')).toContain('--inset-bottom')
 		expect(resolveRuleDecl(root, '.cb-settings-overlay', ['padding-left', 'padding'], 'dark')).toContain('--inset-left')
 		expect(resolveRuleDecl(root, '.cb-settings-overlay', ['padding-right', 'padding'], 'dark')).toContain('--inset-right')
 
