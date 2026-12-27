@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {DownloadService} from '@main/services/DownloadService.js'
 import {YtDlp} from '@main/services/YtDlp.js'
+import type {ActiveDownload} from '@main/services/phases/types.js'
 import type {DownloadJob} from '@shared/types.js'
 import type {PreparedJob} from '@shared/preparedJob.js'
 
@@ -69,6 +70,21 @@ describe('DownloadService (mock mode)', () => {
 		expect(statuses).toContain('download')
 		expect(statuses).toContain('done')
 		expect(recentJobsStore.push).toHaveBeenCalledOnce()
+	})
+
+	it('hands what a run says to its listeners, and keeps the progress records to itself', async () => {
+		vi.useFakeTimers()
+		const {service} = makeService()
+		const lines: unknown[] = []
+		service.on('outputLine', event => lines.push(event))
+
+		const result = await service.start({url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', outputDir: '/tmp', job: DEFAULT_JOB})
+		const jobId = result.ok ? result.data.job.id : ''
+		const internals = service as unknown as {activeJobs: Map<string, ActiveDownload>; consumeProgress: (active: ActiveDownload | undefined, text: string) => void}
+		internals.consumeProgress(internals.activeJobs.get(jobId), '[youtube] dQw4w9WgXcQ: Downloading webpage\n')
+		await finishMockDownloadTimers()
+
+		expect(lines).toEqual([{jobId, line: '[youtube] dQw4w9WgXcQ: Downloading webpage'}])
 	})
 
 	it("cancels an active mock download and leaves other downloads' partial files in its folder", async () => {

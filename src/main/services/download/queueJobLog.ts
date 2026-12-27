@@ -5,10 +5,10 @@
 // not to the row, and a restart starts a fresh one rather than resurrecting
 // lines whose files may be long gone.
 //
-// Kept by job rather than by row because that is what the events carry; the
-// caller maps a row to its job when it asks. A row that is retried gets a new
-// job and so a new log, which is the honest answer -- the lines from the run
-// that failed describe a different attempt.
+// Kept by row, because a row that has ended no longer names its job, and that is
+// when its log is read. A row that is retried gets a new job, and the first line
+// of that job starts a fresh log: the lines of the run that failed describe a
+// different attempt.
 
 import {redactDiagnosticLog} from '../diagnosticRedaction.js'
 import {sanitizeLogLine} from './progressParser.js'
@@ -16,52 +16,47 @@ import {sanitizeLogLine} from './progressParser.js'
 // Enough to carry the format choice, the destination and the failure that
 // followed, which is what a log is read for. Older lines fall off the front.
 const QUEUE_LOG_MAX_LINES = 400
-// A ceiling on the jobs held at once, so a long session cannot grow without
-// bound; the least recently written job goes first.
-const QUEUE_LOG_MAX_JOBS = 40
+// A ceiling on the rows held at once, so a long session cannot grow without
+// bound; the least recently written row goes first.
+const QUEUE_LOG_MAX_ROWS = 40
+
+interface RowLog {
+	jobId: string
+	lines: string[]
+}
 
 export class QueueJobLog {
-	// Insertion order is recency of write: re-recording a job moves it to the end.
-	private readonly lines = new Map<string, string[]>()
+	// Insertion order is recency of write: re-recording a row moves it to the end.
+	private readonly rows = new Map<string, RowLog>()
 
-	/** One line of a job's output, trimmed and redacted; blank lines are not kept. */
-	record(jobId: string, line: string): void {
+	/** One line of a row's running job, trimmed and redacted; blank lines are not kept. */
+	record(itemId: string, jobId: string, line: string): void {
 		const raw = line.trimEnd()
 		if (raw.trim() === '') return
 		const text = redactDiagnosticLog(sanitizeLogLine(raw))
-		const existing = this.lines.get(jobId)
-		if (existing) this.lines.delete(jobId)
-		const next = existing ?? []
-		next.push(text)
-		if (next.length > QUEUE_LOG_MAX_LINES) next.splice(0, next.length - QUEUE_LOG_MAX_LINES)
-		this.lines.set(jobId, next)
+		const existing = this.rows.get(itemId)
+		if (existing) this.rows.delete(itemId)
+		const lines = existing?.jobId === jobId ? existing.lines : []
+		lines.push(text)
+		if (lines.length > QUEUE_LOG_MAX_LINES) lines.splice(0, lines.length - QUEUE_LOG_MAX_LINES)
+		this.rows.set(itemId, {jobId, lines})
 		this.evict()
 	}
 
-	/** The lines a job has written, oldest first; empty when it wrote none. */
-	read(jobId: string | undefined): string[] {
-		if (jobId === undefined) return []
-		return [...(this.lines.get(jobId) ?? [])]
-	}
-
-	forget(jobId: string): void {
-		this.lines.delete(jobId)
+	/** The lines of the row's latest job, oldest first; empty when it wrote none. */
+	read(itemId: string): string[] {
+		return [...(this.rows.get(itemId)?.lines ?? [])]
 	}
 
 	clear(): void {
-		this.lines.clear()
-	}
-
-	/** How many jobs are held, for the tests and for the ceiling above. */
-	size(): number {
-		return this.lines.size
+		this.rows.clear()
 	}
 
 	private evict(): void {
-		while (this.lines.size > QUEUE_LOG_MAX_JOBS) {
-			const oldest = this.lines.keys().next()
+		while (this.rows.size > QUEUE_LOG_MAX_ROWS) {
+			const oldest = this.rows.keys().next()
 			if (oldest.done) return
-			this.lines.delete(oldest.value)
+			this.rows.delete(oldest.value)
 		}
 	}
 }
