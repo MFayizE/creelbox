@@ -15,11 +15,12 @@ export const QueueProgressCell = memo(function QueueProgressCell({value, status,
 
 	return (
 		<div className="min-w-0">
-			{/* Percent left, live rate on the right, as the prototype lays it out. */}
-			<div className="flex items-baseline justify-between gap-1 font-mono text-xs text-muted-foreground tabular-nums">
+			{/* Percent left, live rate on the right, as the prototype lays it out. A
+			    column too narrow for both puts the rate below rather than cutting it. */}
+			<div className="flex flex-wrap items-baseline justify-between gap-x-1 font-mono text-xs text-muted-foreground tabular-nums">
 				<span className="shrink-0">{Math.round(value)}%</span>
 				{speedBps > 0 ? (
-					<span className="min-w-0 truncate text-subtle-foreground" data-testid={`queue-row-rate-${itemId}`}>
+					<span className="text-subtle-foreground" data-testid={`queue-row-rate-${itemId}`}>
 						{formatTransferRate(speedBps)}
 					</span>
 				) : null}

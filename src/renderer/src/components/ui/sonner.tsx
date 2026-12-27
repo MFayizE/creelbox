@@ -26,7 +26,17 @@ export function Toaster(props: ToasterProps) {
 			// rendered flat white and flat black instead of picking up the app's
 			// surface tokens.
 			style={{'--normal-bg': 'var(--popover)', '--normal-text': 'var(--popover-foreground)', '--normal-border': 'var(--border)', '--border-radius': 'var(--radius)'} as React.CSSProperties}
-			toastOptions={{classNames: {toast: 'chrome-glass border border-border text-foreground', description: 'text-muted-foreground', closeButton: 'border-[1.5px] border-[var(--border-strong)]'}}}
+			// Its buttons take their colours from the same stylesheet, black or white,
+			// so theirs have to be marked important.
+			toastOptions={{
+				classNames: {
+					toast: 'chrome-glass border border-border text-foreground',
+					description: 'text-muted-foreground',
+					closeButton: 'border-[1.5px] border-[var(--border-strong)]',
+					actionButton: 'bg-primary! font-semibold! text-primary-foreground! focus-visible:ring-3! focus-visible:ring-ring/50!',
+					cancelButton: 'bg-secondary! text-secondary-foreground! focus-visible:ring-3! focus-visible:ring-ring/50!'
+				}
+			}}
 			{...props}
 		/>
 	)

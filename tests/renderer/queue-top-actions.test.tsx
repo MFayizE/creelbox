@@ -94,6 +94,15 @@ describe('QueueTopActions', () => {
 		expect(screen.getByTestId('queue-resume-all')).not.toHaveAttribute('aria-disabled', 'true')
 	})
 
+	it('offers to resume only when something is paused', () => {
+		useAppStore.setState({queue: [makeItem({id: 'a', title: 'A video', status: 'running'})], schedulerPaused: false})
+		render(<QueueTopActions />)
+		expect(screen.getByTestId('queue-resume-all')).toHaveAttribute('aria-disabled', 'true')
+
+		act(() => useAppStore.setState({queue: [makeItem({id: 'a', title: 'A video', status: 'paused-active'})]}))
+		expect(screen.getByTestId('queue-resume-all')).not.toHaveAttribute('aria-disabled', 'true')
+	})
+
 	it('turns the inspector off and on, and says which it is', () => {
 		render(<QueueTopActions />)
 		const toggle = screen.getByTestId('queue-inspector-toggle')

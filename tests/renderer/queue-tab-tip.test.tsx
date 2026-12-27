@@ -25,6 +25,16 @@ describe('queue tab first-run cue', () => {
 		expect(result.current.dismissQueueTabTip).toBe(first)
 	})
 
+	it('is over once Downloads was opened, where it would lie over the first row', () => {
+		const view = renderHook(({activeTab}: {activeTab: 'download' | 'queue'}) => useQueueTabTip({activeTab, initialBrowserMockScenario: null}), {initialProps: {activeTab: 'download'}})
+		expect(view.result.current.queueTabTipVisible).toBe(true)
+
+		view.rerender({activeTab: 'queue'})
+		expect(view.result.current.queueTabTipVisible).toBe(false)
+		view.rerender({activeTab: 'download'})
+		expect(view.result.current.queueTabTipVisible).toBe(false)
+	})
+
 	it('dismisses on schedule even while the home keeps re-rendering', () => {
 		vi.useFakeTimers()
 		const {result, rerender} = renderHook(() => useQueueTabTip({activeTab: 'download', initialBrowserMockScenario: null}))

@@ -1,4 +1,4 @@
-import {render, screen, fireEvent} from '@testing-library/react'
+import {act, render, screen, fireEvent} from '@testing-library/react'
 import {beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import {QueueInspector} from '@renderer/components/queue/QueueInspector.js'
 import {useAppStore} from '@renderer/store/useAppStore.js'
@@ -82,6 +82,34 @@ describe('Queue inspector', () => {
 		expect(await screen.findByTestId('queue-inspector-no-logs')).toBeInTheDocument()
 	})
 
+	it('reads the log again while the download runs, and once more when it ends', async () => {
+		vi.useFakeTimers()
+		try {
+			const lines = ['[download] 1%']
+			const api = buildMockAppApi()
+			api.queue.cmd.getLog = vi.fn(async () => ({ok: true as const, data: [...lines]}))
+			window.appApi = api
+			const {rerender} = render(<QueueInspector item={makeItem({id: 'going', status: 'running'})} />)
+			fireEvent.click(screen.getByTestId('queue-inspector-tab-logs'))
+			await act(() => vi.advanceTimersByTimeAsync(0))
+			expect(screen.getByTestId('queue-inspector-logs')).toHaveTextContent('1%')
+
+			lines.push('[download] 50%')
+			await act(() => vi.advanceTimersByTimeAsync(2_000))
+			expect(screen.getByTestId('queue-inspector-logs')).toHaveTextContent('50%')
+
+			lines.push('[Merger] done')
+			rerender(<QueueInspector item={makeItem({id: 'going', status: 'done'})} />)
+			await act(() => vi.advanceTimersByTimeAsync(0))
+			expect(screen.getByTestId('queue-inspector-logs')).toHaveTextContent('[Merger] done')
+			vi.mocked(api.queue.cmd.getLog).mockClear()
+			await act(() => vi.advanceTimersByTimeAsync(10_000))
+			expect(api.queue.cmd.getLog).not.toHaveBeenCalled()
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
 	it('sends a failed row from its error card to the logs', async () => {
 		const getLog = vi.fn().mockResolvedValue({ok: true, data: ['[ERROR] nope']})
 		const api = buildMockAppApi()
@@ -98,6 +126,7 @@ describe('Queue inspector', () => {
 		render(<QueueInspector item={null} />)
 
 		expect(screen.getByTestId('queue-inspector-empty')).toBeInTheDocument()
+		expect(screen.getAllByText('Nothing selected')).toHaveLength(1)
 	})
 
 	it('names the row, its source and its state', () => {

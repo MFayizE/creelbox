@@ -10,6 +10,7 @@ import {ok} from '@shared/result.js'
 import {queueItemStatusSchema} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
 import {makeItem} from '../shared/fixtures.js'
+import {setupUser} from '../helpers/userEvent.js'
 import {buildMockAppApi} from '../shared/mockAppApi.js'
 import {expectHint} from '../shared/hint.js'
 
@@ -95,7 +96,7 @@ beforeEach(() => {
 	virtualRange.start = 0
 	virtualRange.count = 12
 	virtualRange.estimateSize = 62
-	stubViewport(1280)
+	stubViewport(1680)
 	window.localStorage.clear()
 	for (const fn of Object.values(actions)) fn.mockReset()
 	actions.applyQueueSelectionAction.mockResolvedValue({ok: true, data: {action: 'pause', appliedIds: [], skipped: []}})
@@ -591,10 +592,10 @@ describe('QueueManagerTab', () => {
 		expect(screen.getByTestId('queue-manager-row-done')).toHaveTextContent('Finished video')
 	})
 
-	// Nine statuses, five pills: the queue's own states say how a row got where
+	// Nine statuses, six pills: the queue's own states say how a row got where
 	// it is, which is a poor way to find one. Every row still lands under exactly
 	// one pill.
-	it('puts every queue status under one of the five pills, which add up to All', () => {
+	it('puts every queue status under one of the pills, which add up to All', () => {
 		const statuses = queueItemStatusSchema.options
 		const unresolved: QueueItem['job'] = {kind: 'unresolved', extractor: '', extractorKey: ''}
 		const placeholder = {probing: {job: unresolved, probeMode: 'video'}, 'needs-choice': {job: unresolved, probeMode: 'playlist', choice: {kind: 'list-size', loaded: 3, capped: false}}} as const
@@ -607,13 +608,45 @@ describe('QueueManagerTab', () => {
 		expect(screen.getByTestId('queue-filter-active')).toHaveTextContent('3')
 		// needs-choice + paused-held + paused-active: all of them yours to move
 		expect(screen.getByTestId('queue-filter-paused')).toHaveTextContent('3')
-		// done + cancelled: both over with
-		expect(screen.getByTestId('queue-filter-done')).toHaveTextContent('2')
+		expect(screen.getByTestId('queue-filter-done')).toHaveTextContent('1')
+		// A stopped download is not a completed one.
+		expect(screen.getByTestId('queue-filter-cancelled')).toHaveTextContent('Cancelled1')
 		expect(screen.getByTestId('queue-filter-error')).toHaveTextContent('1')
 
 		fireEvent.click(screen.getByTestId('queue-filter-error'))
 		expect(screen.getByTestId('queue-manager-row-error')).toBeInTheDocument()
 		expect(screen.queryByTestId('queue-manager-row-pending')).not.toBeInTheDocument()
+	})
+
+	it('has no Cancelled pill while nothing was cancelled', () => {
+		useAppStore.setState({queue: [makeItem({id: 'done', status: 'done'})]})
+		render(<QueueManagerTab />)
+		expect(screen.queryByTestId('queue-filter-cancelled')).toBeNull()
+	})
+
+	// A search or a pill hides a ticked row; Remove would delete what nobody sees.
+	it('acts only on the ticked rows a filter leaves', async () => {
+		const user = setupUser()
+		useAppStore.setState({queue: [makeItem({id: 'reel', title: 'Nordic reel', status: 'done'}), makeItem({id: 'set', title: 'Berlin set', status: 'done'})]})
+		render(<QueueManagerTab />)
+		fireEvent.click(screen.getByTestId('queue-select-reel'))
+		fireEvent.click(screen.getByTestId('queue-select-set'))
+		await user.type(screen.getByTestId('queue-search'), 'nordic')
+
+		expect(screen.getByTestId('queue-batch-count')).toHaveTextContent('1 selected')
+		fireEvent.click(screen.getByTestId('queue-batch-remove'))
+		expect(actions.applyQueueSelectionAction).toHaveBeenCalledWith('remove', ['reel'])
+
+		await user.clear(screen.getByTestId('queue-search'))
+		expect(screen.getByTestId('queue-batch-count')).toHaveTextContent('2 selected')
+	})
+
+	it('says the time left under a running row, not the percent and speed beside it again', () => {
+		useAppStore.setState({queue: [makeItem({id: 'going', status: 'running', progressPercent: 71, progressDetail: '18.40MiB/s • ETA 0:42'})], queueTransfers: {going: {speedBps: 18.4 * 1024 ** 2, etaSeconds: 42}}})
+		render(<QueueManagerTab />)
+		const row = screen.getByTestId('queue-manager-row-going')
+		expect(row).toHaveTextContent('ETA 0:42')
+		expect(row.textContent?.match(/MiB\/s/g)).toHaveLength(1)
 	})
 
 	it('finds a row by its title, its address or its format', () => {
@@ -929,7 +962,7 @@ describe('QueueManagerTab', () => {
 		act(() => resizeViewport(840))
 		expect(artifactsCell()).toHaveAttribute('colspan', '6')
 
-		act(() => resizeViewport(1280))
+		act(() => resizeViewport(1680))
 		expect(artifactsCell()).toHaveAttribute('colspan', '9')
 	})
 
@@ -1336,7 +1369,7 @@ describe('QueueManagerTab', () => {
 	})
 
 	it('shows error subtext and status-toned progress bars in card view', () => {
-		useAppStore.setState({queue: [makeItem({id: 'broken', title: 'Broken card', status: 'error', error: {kind: 'network', raw: 'Timed out'}})], queueView: 'cards'})
+		useAppStore.setState({queue: [makeItem({id: 'broken', title: 'Broken card', status: 'error', progressPercent: 40, error: {kind: 'network', raw: 'Timed out'}})], queueView: 'cards'})
 
 		render(<QueueManagerTab />)
 		const card = screen.getByTestId('queue-card-broken')

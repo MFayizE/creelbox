@@ -1,6 +1,6 @@
 import {z} from 'zod'
 import {QUEUE_TABLE_COLUMN_IDS, queueTableColumnIdSchema, type QueueTableColumnId} from '@shared/schemas.js'
-import {DEFAULT_QUEUE_COLUMN_WIDTHS} from './queueColumnWidths.js'
+import {DEFAULT_QUEUE_COLUMN_WIDTHS, withoutOldDefaultWidths} from './queueColumnWidths.js'
 
 export type {QueueTableColumnId}
 
@@ -57,7 +57,7 @@ const columnWidthFieldsSchema = z.object({
 	finishedAt: width('finishedAt'),
 	actions: width('actions')
 } satisfies Record<QueueTableColumnId, z.ZodType<number, unknown>>)
-const columnWidthsSchema = columnWidthFieldsSchema.catch(() => columnWidthFieldsSchema.parse({}))
+const columnWidthsSchema = columnWidthFieldsSchema.catch(() => columnWidthFieldsSchema.parse({})).transform(withoutOldDefaultWidths)
 
 const preferenceFieldsSchema = z.object({sorting: lenientList(sortingRuleSchema), columnOrder: columnOrderSchema, columnVisibility: columnVisibilitySchema, columnWidths: columnWidthsSchema})
 

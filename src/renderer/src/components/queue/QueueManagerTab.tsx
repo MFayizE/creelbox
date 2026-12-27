@@ -32,12 +32,16 @@ import {QueueInspector} from './QueueInspector.js'
 // How long a row shown by a View command stays highlighted.
 const FOCUS_HIGHLIGHT_MS = 2_400
 
-// The row's own actions go with the other columns a narrow window has no room
-// for: the selection bar, the context menu and the details panel all still
-// offer the same actions, and the status badge needs the width more.
-const RESPONSIVE_COLUMN_HIDE_MAX_WIDTH: Partial<Record<QueueTableColumnId, number>> = {formatLabel: 820, outputDir: 1200, fileSize: 1000, addedAt: 1120, finishedAt: 1120}
+// The columns a narrow window has no room for, each with the widest window that
+// still hides it. The title needs the width more, and the details panel says
+// all of it.
+const RESPONSIVE_COLUMN_HIDE_MAX_WIDTH: Partial<Record<QueueTableColumnId, number>> = {artifacts: 760, formatLabel: 820, fileSize: 900, addedAt: 1120, finishedAt: 1120, outputDir: 1280}
 const INSPECTOR_OVERLAY_MAX_WIDTH = 1099
-const RESPONSIVE_QUEUE_BREAKPOINTS = [INSPECTOR_OVERLAY_MAX_WIDTH, ...Object.values(RESPONSIVE_COLUMN_HIDE_MAX_WIDTH).filter(width => width !== undefined)]
+// What the details panel takes from the list when it stands beside it (`.console-split`).
+const DOCKED_INSPECTOR_WIDTH = 332
+const COLUMN_BREAKPOINTS = Object.values(RESPONSIVE_COLUMN_HIDE_MAX_WIDTH).filter(width => width !== undefined)
+const DOCKED_COLUMN_BREAKPOINTS = COLUMN_BREAKPOINTS.map(width => width + DOCKED_INSPECTOR_WIDTH)
+const INSPECTOR_BREAKPOINTS = [INSPECTOR_OVERLAY_MAX_WIDTH]
 
 function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
 	if (typeof updater !== 'function') return updater
@@ -45,10 +49,11 @@ function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
 	return updaterFn(previous)
 }
 
-function isResponsiveRenderedColumn(columnId: QueueTableColumnId, viewportWidth: number): boolean {
+function isResponsiveRenderedColumn(columnId: QueueTableColumnId, listWidth: number): boolean {
 	const hiddenMaxWidth = RESPONSIVE_COLUMN_HIDE_MAX_WIDTH[columnId]
-	return hiddenMaxWidth === undefined || viewportWidth > hiddenMaxWidth
+	return hiddenMaxWidth === undefined || listWidth > hiddenMaxWidth
 }
+
 export function QueueManagerTab(): ReactNode {
 	const {t} = useTranslation()
 	const queue = useAppStore(state => state.queue)
@@ -74,8 +79,9 @@ export function QueueManagerTab(): ReactNode {
 	const [highlightedId, setHighlightedId] = useState<string | null>(null)
 	const [state, dispatch] = useReducer(queueManagerReducer, undefined, createQueueManagerState)
 	const {filters, selection, expandedIds, tablePreferences} = state
-	const widthBreakpoint = useWidthBreakpoint(RESPONSIVE_QUEUE_BREAKPOINTS)
-	const isOverlayInspector = widthBreakpoint <= INSPECTOR_OVERLAY_MAX_WIDTH
+	const isOverlayInspector = useWidthBreakpoint(INSPECTOR_BREAKPOINTS) <= INSPECTOR_OVERLAY_MAX_WIDTH
+	const inspectorDocked = inspectorOpen && !isOverlayInspector
+	const listWidth = useWidthBreakpoint(inspectorDocked ? DOCKED_COLUMN_BREAKPOINTS : COLUMN_BREAKPOINTS) - (inspectorDocked ? DOCKED_INSPECTOR_WIDTH : 0)
 	const prevOverlayInspectorRef = useRef(isOverlayInspector)
 	useEffect(() => {
 		const wasOverlay = prevOverlayInspectorRef.current
@@ -94,13 +100,15 @@ export function QueueManagerTab(): ReactNode {
 	// "Waiting"), so the banner is the only feedback surface — show it while the
 	// queue is globally paused and anything is actually waiting for it.
 	const hasWaitingItems = useMemo(() => queue.some(item => item.status === QUEUE_STATUS.pending), [queue])
-	const selectedItems = useQueueItemsWithIds(queue, selectedIds)
+	// A filter can hide a selected row. Actions take only what is in front of the
+	// user; the row is still selected once the filter goes.
+	const selectedItems = useQueueItemsWithIds(filteredQueue, selectedIds)
 	const selectedIdList = useMemo(() => selectedItems.map(item => item.id), [selectedItems])
 	// Set lookup instead of `.includes` — contextIds can be the whole
 	// selection, and queue can be large, so this scans per rendered item
 	// otherwise (same concern as the playlist-profiles table's contextIdSet).
 	const contextIdSet = useMemo(() => new Set(contextIds), [contextIds])
-	const contextItems = useQueueItemsWithIds(queue, contextIdSet)
+	const contextItems = useQueueItemsWithIds(filteredQueue, contextIdSet)
 	const queueIdSignature = useMemo(() => queue.map(item => item.id).join('\0'), [queue])
 	const queueRef = useRef(queue)
 	queueRef.current = queue
@@ -273,7 +281,8 @@ export function QueueManagerTab(): ReactNode {
 	const bottomVirtualPadding = Math.max(0, rowVirtualizer.getTotalSize() - (lastVirtualRow?.start ?? 0) - (lastVirtualRow?.size ?? 0))
 	// A View command: clear a filter that hides its row, scroll to it,
 	// highlight it, and consume the command. A row gone from the queue
-	// (cancelled meanwhile) spends the command instead.
+	// (cancelled meanwhile) spends the command instead. Cards scroll by themselves
+	// to the highlighted one.
 	useEffect(() => {
 		if (!queueFocus) return
 		const index = rows.findIndex(row => row.original.id === queueFocus.itemId)
@@ -298,24 +307,36 @@ export function QueueManagerTab(): ReactNode {
 	const renderedColumnIds = visibleColumns
 		.map(column => column.id)
 		.filter(isQueueTableColumnId)
-		.filter(columnId => isResponsiveRenderedColumn(columnId, widthBreakpoint))
+		.filter(columnId => isResponsiveRenderedColumn(columnId, listWidth))
 	const renderedColumnCount = Math.max(1, renderedColumnIds.length)
 
 	// The inspector follows the focused/selected row, and when multiple rows are
 	// ticked it keeps the anchor/last row rather than blanking out.
 	const inspected = selectedItems.length === 1 ? (selectedItems[0] ?? null) : selectedItems.length > 1 ? (selectedItems.find(item => item.id === selection.anchorId) ?? selectedItems.at(-1) ?? null) : null
 
+	const emptyLabel = queueIsFiltered ? t('queue.find.noMatches') : t('queue.empty')
+	const emptyDescription = queueIsFiltered ? (
+		<span className="flex flex-col items-center gap-2">
+			{t('queue.find.noMatchesDescription')}
+			<Button type="button" variant="outline" size="sm" onClick={() => dispatch({type: 'clear-filters'})} data-testid="queue-reset-filters">
+				{t('queue.find.reset')}
+			</Button>
+		</span>
+	) : (
+		t('queue.emptyDescription')
+	)
+
 	const activeCancelCount = useMemo(() => queue.filter(item => item.status === QUEUE_STATUS.running || item.status === QUEUE_STATUS.pending || item.status === QUEUE_STATUS.pausedActive || item.status === QUEUE_STATUS.pausedHeld).length, [queue])
 
 	return (
-		<section className="console-split grid min-h-0 w-full flex-1" data-inspector={inspectorOpen && !isOverlayInspector ? 'open' : 'closed'} data-testid="queue-manager-tab">
+		<section className="console-split grid min-h-0 w-full flex-1" data-inspector={inspectorDocked ? 'open' : 'closed'} data-testid="queue-manager-tab">
 			<div className="flex min-h-0 min-w-0 flex-col px-3 py-3 sm:px-4.5 sm:py-3.5" data-testid="queue-manager-main">
 				<div className="flex min-h-0 flex-1 flex-col gap-2.5" data-testid="queue-manager-panel">
 					<QueueManagerToolbar
 						t={t}
 						queue={queue}
 						filters={filters}
-						columns={table.getAllLeafColumns()}
+						columns={table.getAllLeafColumns().filter(column => isQueueTableColumnId(column.id) && isResponsiveRenderedColumn(column.id, listWidth))}
 						onFiltersChange={filters => dispatch({type: 'set-filters', filters})}
 						view={view}
 						onViewChange={setQueueView}
@@ -348,29 +369,12 @@ export function QueueManagerTab(): ReactNode {
 
 					<QueueSelectionProvider selection={selectionColumn}>
 						{view === 'cards' ? (
-							<QueueCards
-								items={rows.map(row => row.original)}
-								selectedIds={selectedIds}
-								onSelectRow={itemId => dispatchSelection({type: 'replace', id: itemId})}
-								emptyLabel={queueIsFiltered ? t('queue.find.noMatches') : t('queue.empty')}
-								emptyDescription={
-									queueIsFiltered ? (
-										<span className="flex flex-col items-center gap-2">
-											{t('queue.find.noMatchesDescription')}
-											<Button type="button" variant="outline" size="sm" onClick={() => dispatch({type: 'clear-filters'})} data-testid="queue-reset-filters">
-												{t('queue.find.reset')}
-											</Button>
-										</span>
-									) : (
-										t('queue.emptyDescription')
-									)
-								}
-							/>
+							<QueueCards items={rows.map(row => row.original)} selectedIds={selectedIds} highlightedId={highlightedId} onSelectRow={itemId => dispatchSelection({type: 'replace', id: itemId})} onCancelProbing={cancelProbing} emptyLabel={emptyLabel} emptyDescription={emptyDescription} />
 						) : (
 							<QueueManagerTable
 								t={t}
-								filtered={queueIsFiltered}
-								onResetFilters={() => dispatch({type: 'clear-filters'})}
+								emptyLabel={emptyLabel}
+								emptyDescription={emptyDescription}
 								table={table}
 								rows={rows}
 								virtualRows={virtualRows}

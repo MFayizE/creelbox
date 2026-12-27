@@ -63,6 +63,14 @@ describe('queue table preferences', () => {
 		expect(sanitizeQueueTablePreferences({columnWidths: 'wide'}).columnWidths).toEqual(columnWidths)
 	})
 
+	// Sorting the table stored the widths of the day with it, so users kept a title
+	// column too narrow to read. Widths someone chose stay.
+	it('replaces the stored widths of an older version only when nobody changed them', () => {
+		const old = {title: 19, status: 17, progressPercent: 10, formatLabel: 13, outputDir: 10, artifacts: 6, fileSize: 7, addedAt: 7, finishedAt: 8, actions: 11}
+		expect(sanitizeQueueTablePreferences({columnWidths: old}).columnWidths).toEqual(DEFAULT_QUEUE_TABLE_PREFERENCES.columnWidths)
+		expect(sanitizeQueueTablePreferences({columnWidths: {...old, title: 20}}).columnWidths).toEqual({...old, title: 20})
+	})
+
 	it('loads defaults for missing or unparsable storage and round-trips saved preferences', () => {
 		expect(loadQueueTablePreferences({getItem: () => null})).toEqual(DEFAULT_QUEUE_TABLE_PREFERENCES)
 		expect(loadQueueTablePreferences({getItem: () => '{not json'})).toEqual(DEFAULT_QUEUE_TABLE_PREFERENCES)
