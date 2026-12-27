@@ -50,6 +50,20 @@ function progressLine(formatId: string, fields: Record<string, number | string>)
 	return `[yt-dlp-bridge:progress] ${JSON.stringify({progress: {status: 'downloading', ...fields}, format_id: formatId})}`
 }
 
+// The row's Logs tab: what the run said, without the records printed for the app.
+describe('ProgressParser — lines for the row log', () => {
+	it('passes on destinations, merges, retries and errors, and no machine text', () => {
+		const lines: string[] = []
+		const parser = new ProgressParser(vi.fn(), vi.fn(), undefined, event => lines.push(event.line))
+		const said = ['[youtube] test: Downloading webpage', '[download] Destination: video.f395.mp4', '[download] Got error: HTTP Error 503. Retrying (1/10)...', '[Merger] Merging formats into "video.mp4"', 'ERROR: unable to download video data: HTTP Error 403: Forbidden']
+		const progress = [10, 50, 90].map(downloaded => progressLine('395', {downloaded_bytes: downloaded, total_bytes: 100}))
+
+		parser.consume(makeActive(BASE_INPUT_SINGLE_FORMAT), `${[said[0], REQUESTED_395_250, said[1], ...progress, ...said.slice(2)].join('\n')}\n`)
+
+		expect(lines).toEqual(said)
+	})
+})
+
 // yt-dlp redraws its progress line several times a second. Logging every redraw
 // made progress a third of a user's log and rotated away the lines that explain
 // a failure (issue #222), so the log keeps one line per 10% step.

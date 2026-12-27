@@ -9,6 +9,7 @@ import log from 'electron-log/main.js'
 import type {DependencyFailureKind} from '@shared/schemas.js'
 import type {WarmupProgressEvent} from '@shared/types.js'
 import {cancelError, isAbortError} from './BinaryProbe.js'
+import {downloadProxyOptions} from './downloadProxy.js'
 
 const logger = log.scope('binary-downloader')
 
@@ -182,7 +183,8 @@ interface DownloadTextOptions {
 }
 
 async function fetchText(url: string, signal: AbortSignal): Promise<string> {
-	const res = await fetch(url, {headers: HTTP_HEADERS, retry: TEXT_HTTP_RETRY, timeout: TEXT_HTTP_TIMEOUT_MS, redirect: 'follow', signal} as FetchOptions)
+	const proxy = await downloadProxyOptions(url)
+	const res = await fetch(url, {headers: HTTP_HEADERS, retry: TEXT_HTTP_RETRY, timeout: TEXT_HTTP_TIMEOUT_MS, redirect: 'follow', signal, ...proxy} as FetchOptions)
 	if (!res.ok) throw new Error(`HTTP ${res.status} while downloading ${url}`)
 	return res.text()
 }
@@ -443,7 +445,7 @@ export async function downloadFile(url: string, destination: string, onProgress?
 		// precisely when it looks stuck, which is the same window, so the cancel
 		// appeared to hang. Racing the signal surfaces the abort at once; the retry
 		// chain behind it unwinds against an already-aborted signal.
-		const pendingResponse = fetch(url, {headers, retry: HTTP_RETRY, timeout: maxDurationMs, redirect: 'follow', signal: combinedSignal} as FetchOptions)
+		const pendingResponse = downloadProxyOptions(url).then(proxy => fetch(url, {headers, retry: HTTP_RETRY, timeout: maxDurationMs, redirect: 'follow', signal: combinedSignal, ...proxy} as FetchOptions))
 		pendingResponse.catch(() => undefined)
 		const response = await Promise.race([pendingResponse, rejectOnAbort(combinedSignal)])
 		const contentLength = numericHeader(response.headers.get('content-length'))
