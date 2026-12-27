@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react'
+import {act, cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import {DownloadProfilesSettingsTab} from '@renderer/components/wizard/DownloadProfilesSettingsTab.js'
 import {TooltipProvider} from '@renderer/components/ui/tooltip.js'
@@ -117,6 +117,22 @@ describe('Explore settings panel', () => {
 		fireEvent.click(toggle)
 
 		await waitFor(() => expect(settingsWrites()).toContainEqual({common: {exploreEnabled: false}}))
+	})
+
+	it('says why Explore starts off where the OS sandbox is missing, and only there', () => {
+		const realRuntime = window.runtimeInfo
+		try {
+			mount({exploreEnabled: false})
+			expect(screen.queryByTestId('explore-settings-no-sandbox')).not.toBeInTheDocument()
+			cleanup()
+
+			window.runtimeInfo = {...realRuntime, osSandboxMissing: true}
+			mount({exploreEnabled: false})
+			expect(within(screen.getByTestId('explore-settings')).getByTestId('explore-settings-no-sandbox')).toHaveTextContent('open only websites you trust')
+			expect(screen.getByRole('switch', {name: 'Show the Explore tab'})).toHaveAttribute('aria-checked', 'false')
+		} finally {
+			window.runtimeInfo = realRuntime
+		}
 	})
 
 	it('searches DuckDuckGo until another engine is picked, and saves the pick', async () => {
