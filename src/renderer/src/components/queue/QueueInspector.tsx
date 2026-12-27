@@ -17,6 +17,7 @@ import {QueueInspectorLogs} from './QueueInspectorLogs.js'
 import {queueItemSite} from './queueFiltering.js'
 import {QueueStatusBadge} from './QueueStatusBadge.js'
 import {formatTransferRate, queueItemSizeBytes} from './queueFileSize.js'
+import {formatDateTime} from '@renderer/lib/dateTimeFormat.js'
 import {compactSize, humanSize} from '@shared/format.js'
 import {requestedSubtitles} from '@shared/subtitleTracks.js'
 import {PathText} from '../shared/PathText.js'
@@ -223,8 +224,8 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 							</span>
 						}
 					/>
-					<KeyValue label={t('queue.inspector.added')} value={item.addedAt ? new Date(item.addedAt).toLocaleString() : null} placeholder="—" />
-					<KeyValue label={t('queue.inspector.finished')} value={item.finishedAt ? new Date(item.finishedAt).toLocaleString() : null} placeholder="—" />
+					<KeyValue label={t('queue.inspector.added')} value={formatDateTime(item.addedAt, i18n.language)} placeholder="—" />
+					<KeyValue label={t('queue.inspector.finished')} value={formatDateTime(item.finishedAt, i18n.language)} placeholder="—" />
 				</KeyValueList>
 			) : tab === 'files' ? (
 				<KeyValueList testId="queue-inspector-files">
