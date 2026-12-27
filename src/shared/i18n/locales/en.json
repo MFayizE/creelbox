@@ -887,7 +887,6 @@
 			"downloads": "Downloads",
 			"explore": "Explore",
 			"files": "Files and folders",
-			"heading": "Settings",
 			"label": "Settings sections",
 			"network": "Network",
 			"playlists": "Playlists",
@@ -900,12 +899,8 @@
 			"system": "System"
 		},
 		"navPill": {
-			"all": "All",
 			"hidden": "Hidden",
 			"off": "Off"
-		},
-		"network": {
-			"pacingValuesSub": "Values are in seconds"
 		},
 		"savedFlash": "Saved ✓",
 		"search": {
@@ -2065,7 +2060,7 @@
 				"activeWarning": "Active downloads keep their current limit. Pause + Resume to apply changes.",
 				"custom": "Custom…",
 				"customPlaceholder": "e.g. 750K or 1.5M",
-				"description": "Cap bandwidth for media downloads. Request pacing below is usually the stronger rate-limit lever.",
+				"description": "Cap bandwidth for media downloads. To avoid limits of a site, Pacing under Network helps more.",
 				"invalid": "Use a number followed by K or M (e.g. 500K, 1.5M)",
 				"label": "Download speed limit",
 				"off": "Off"

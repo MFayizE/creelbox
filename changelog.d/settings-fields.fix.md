@@ -1,0 +1,1 @@
+A proxy address typed in **Settings, Network** is now saved whole, with its password, when you press Enter or leave the field. Before, every key was saved, which could lose the password and single characters.
