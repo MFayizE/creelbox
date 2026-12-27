@@ -89,7 +89,6 @@ export function ThemeToggle({variant = 'compact'}: {variant?: 'compact' | 'cards
 						<ToggleGroupItem
 							key={card.value}
 							value={card.value}
-							aria-label={t(card.labelKey)}
 							className={cn('flex h-auto flex-col items-stretch gap-2 rounded-xl border p-2.5 text-start whitespace-normal transition-colors', active ? 'border-accent-border bg-accent text-foreground' : 'border-border bg-secondary text-foreground hover:border-border-strong')}
 							data-testid={`theme-card-${card.value}`}
 						>

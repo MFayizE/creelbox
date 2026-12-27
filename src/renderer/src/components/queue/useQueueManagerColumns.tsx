@@ -76,7 +76,7 @@ export function useQueueManagerColumns({expandedIds, onToggleExpanded, onCancelP
 						)
 					}
 				}),
-				columnHelper.accessor('progressPercent', {header: ({column}) => sortableHeader(t('queue.table.progress'), column, t), cell: info => <QueueProgressCell value={info.getValue()} status={info.row.original.status} itemId={info.row.original.id} />}),
+				columnHelper.accessor('progressPercent', {header: ({column}) => sortableHeader(t('queue.table.progress'), column, t), cell: info => <QueueProgressCell value={info.getValue()} status={info.row.original.status} itemId={info.row.original.id} title={info.row.original.title} />}),
 				columnHelper.accessor('formatLabel', {header: ({column}) => sortableHeader(t('queue.table.format'), column, t), cell: info => <QueueMetadataCell value={info.getValue()} className="block truncate text-xs text-muted-foreground" />}),
 				columnHelper.accessor('outputDir', {header: ({column}) => sortableHeader(t('queue.table.outputTarget'), column, t), cell: info => <QueueMetadataCell value={info.getValue()} className="block max-w-56 truncate font-mono text-caption text-muted-foreground" />}),
 				columnHelper.accessor('artifacts', {
@@ -93,7 +93,7 @@ export function useQueueManagerColumns({expandedIds, onToggleExpanded, onCancelP
 								size="xs"
 								disabled={count === 0}
 								aria-expanded={expanded}
-								aria-label={t(expanded ? 'queue.table.hideArtifactsFor' : 'queue.table.showArtifactsFor', {title: item.title})}
+								aria-label={`${t(expanded ? 'queue.table.hideArtifactsFor' : 'queue.table.showArtifactsFor', {title: item.title})}: ${count}`}
 								onClick={event => {
 									event.stopPropagation()
 									onToggleExpanded(item.id)

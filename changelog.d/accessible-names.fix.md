@@ -1,0 +1,1 @@
+Screen readers now say which download a progress bar belongs to, the value of the speed limit, how many files a download has and the chosen setting beside each section. The summary in the download steps can be scrolled with the keyboard.
