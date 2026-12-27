@@ -9,6 +9,7 @@ import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} fro
 import {useAppStore} from '../../store/useAppStore.js'
 import {UpdateCheckControl} from './UpdateCheckControl.js'
 import appIcon from '../../assets/App-icon-HQ.png'
+import {openLink} from '@renderer/lib/hostActions.js'
 
 const GITHUB_URL = 'https://github.com/MFayizE/creelbox'
 const NOTICES_URL = 'https://github.com/MFayizE/creelbox/blob/main/THIRD_PARTY_NOTICES.txt'
@@ -19,7 +20,7 @@ function sourceTagUrl(): string {
 }
 
 function openExternalUrl(url: string): void {
-	void window.appApi.shell.openExternal(url)
+	void openLink(url)
 }
 
 export function AboutDialog(): ReactNode {
