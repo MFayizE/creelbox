@@ -1,9 +1,11 @@
 import {useEffect, useRef} from 'react'
 import log from 'electron-log/renderer.js'
 import {openTallyPopup} from '../../lib/tallyWidget.js'
+import {generateId} from '../../store/helpers.js'
 import {useAppStore} from '../../store/useAppStore.js'
 import {feedbackFormId} from './feedbackForms.js'
 import {buildFeedbackHiddenFields} from './feedbackSnapshot.js'
+import {errorMessage} from '@shared/errorMessage.js'
 
 const logger = log.scope('feedback')
 
@@ -26,7 +28,7 @@ export function FeedbackDialog({open, onOpenChange}: FeedbackDialogProps): null 
 			onOpenChange(false)
 			return
 		}
-		const reportId = createReportId()
+		const reportId = generateId()
 		logger.info('Opening Tally feedback popup', {reportId, source: 'footer'})
 
 		void openTallyPopup(formId, {
@@ -63,18 +65,4 @@ async function uploadDiagnostic(reportId: string): Promise<void> {
 	} catch (error) {
 		logger.warn('Feedback diagnostic upload failed', {reportId, message: errorMessage(error)})
 	}
-}
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error)
-}
-
-function createReportId(): string {
-	if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID()
-	const bytes = new Uint8Array(16)
-	globalThis.crypto.getRandomValues(bytes)
-	bytes[6] = (bytes[6] & 0x0f) | 0x40
-	bytes[8] = (bytes[8] & 0x3f) | 0x80
-	const hex = [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('')
-	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }

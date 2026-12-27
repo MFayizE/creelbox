@@ -12,7 +12,3 @@ export function hostPlatform(): NodeJS.Platform {
 	if (typeof process !== 'undefined' && process.platform) return process.platform
 	return 'linux'
 }
-
-export function isAndroidHost(): boolean {
-	return hostPlatform() === 'android'
-}

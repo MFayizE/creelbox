@@ -5,7 +5,7 @@ import {useAppStore} from '@renderer/store/useAppStore.js'
 import {StepUrlInput} from '@renderer/components/wizard/StepUrlInput.js'
 import {notify} from '@renderer/lib/notify.js'
 import {bindCopiedLinks} from '@renderer/store/wizard/copiedLinkIntake.js'
-import {selectProfilesTab} from '@renderer/components/wizard/homeTabRoute.js'
+import {replaceHash} from '@renderer/lib/navigation.js'
 import {buildMockAppApi} from '../shared/mockAppApi.js'
 import {defaultAppSettings} from '@shared/constants.js'
 import type {AppApi} from '@shared/api.js'
@@ -157,12 +157,12 @@ describe('wizard clipboard auto-fill', () => {
 
 	it('waits while another home tab is shown', () => {
 		render(<StepUrlInput />)
-		act(() => selectProfilesTab('queue'))
+		act(() => replaceHash('queue'))
 
 		copy(FRESH_URL)
 		expect(useAppStore.getState().wizardUrl).toBe('')
 
-		act(() => selectProfilesTab('download'))
+		act(() => replaceHash('download'))
 		expect(useAppStore.getState().wizardUrl).toBe(FRESH_URL)
 	})
 

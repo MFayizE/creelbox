@@ -280,3 +280,45 @@ test('Downloads and Inspector fill an ultra-wide window edge-to-edge when Inspec
 	const closedMainRight = await page.evaluate(() => document.querySelector<HTMLElement>('[data-testid="queue-manager-main"]')!.getBoundingClientRect().right)
 	expect(closedMainRight).toBeGreaterThanOrEqual(2199)
 })
+
+for (const locale of ['en', 'de', 'ru'] as const) {
+	test(`[${locale}] column headings stay inside their columns`, async ({page}) => {
+		await page.setViewportSize({width: 1024, height: 860})
+		await page.goto(`/?scenario=queue-parallel&locale=${locale}`)
+		await page.getByTestId('home-tab-queue').click()
+		await expect(page.getByTestId('queue-manager-row-queue-parallel-1')).toBeVisible()
+
+		const headings = await page.locator('th[data-column-id]').evaluateAll(cells =>
+			cells.map(cell => {
+				const button = cell.querySelector('button[aria-label]') ?? cell
+				const label = button.querySelector('span')
+				return {column: cell.getAttribute('data-column-id'), past: Math.round(button.getBoundingClientRect().right - cell.getBoundingClientRect().right), cut: label !== null && label.scrollWidth > label.clientWidth}
+			})
+		)
+
+		expect(headings.filter(heading => heading.past > 0)).toEqual([])
+		// The default widths are chosen for the English words; a longer word of another language may end in an ellipsis.
+		if (locale === 'en') expect(headings.filter(heading => heading.cut)).toEqual([])
+	})
+}
+
+test('the size of a download is shown whole at the default widths', async ({page}) => {
+	await page.setViewportSize({width: 1024, height: 860})
+	await openQueueScenario(page, 'queue-artifacts')
+	const size = page.locator('[data-testid^="queue-manager-row-"]').getByText('137 MiB', {exact: true})
+	await expect(size).toBeVisible()
+	// Room for the longest size too, "1,023 MiB".
+	const room = await size.evaluate(element => ({text: element.scrollWidth, box: element.clientWidth}))
+	expect(room.text).toBeLessThanOrEqual(room.box)
+	expect(room.box).toBeGreaterThanOrEqual(56)
+})
+
+test('a long word for Retry stays inside the cell of a failed download', async ({page}) => {
+	await page.setViewportSize({width: 1024, height: 860})
+	await page.goto('/?scenario=queue-errors&locale=de')
+	await page.getByTestId('home-tab-queue').click()
+	const retry = page.locator('[data-testid^="queue-row-retry-"]').first()
+	await expect(retry).toHaveAccessibleName('Erneut versuchen')
+	const past = await retry.evaluate(element => element.closest('td')!.getBoundingClientRect().left - element.getBoundingClientRect().left)
+	expect(past).toBeLessThanOrEqual(0)
+})

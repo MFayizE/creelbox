@@ -1,13 +1,14 @@
 import {render, screen} from '@testing-library/react'
 import {afterEach, describe, expect, it} from 'vite-plus/test'
 import {QueueDateCell} from '@renderer/components/queue/QueueDateCell.js'
+import {dateLocale} from '@renderer/lib/dateTimeFormat.js'
 import {i18next} from '@shared/i18n/index.js'
 
 const FINISHED_AT = '2026-06-19T09:00:00.000Z'
 const originalTimeZone = process.env.TZ
 
 function formatIn(timeZone: string, value: string): string {
-	return new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short', timeZone}).format(new Date(value))
+	return new Intl.DateTimeFormat(dateLocale('en'), {dateStyle: 'medium', timeStyle: 'short', timeZone}).format(new Date(value))
 }
 
 afterEach(() => {

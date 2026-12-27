@@ -44,20 +44,17 @@
 	--surface-filter: none;
 	--edge-soft: linear-gradient(#dfeae3, #dfeae3);
 	--edge: linear-gradient(#dfeae3, #dfeae3);
-	--edge-hot: linear-gradient(#c8dcd0, #c8dcd0);
 	--edge-selected: linear-gradient(#0e3d2e, #0e3d2e);
 	--tint-start: transparent;
 	--tint-end: transparent;
 	--sheen: transparent;
 	--glow: transparent;
 	--shade: transparent;
-	--primary-fill: linear-gradient(hsl(81 100% 50%), hsl(81 100% 50%));
 	--selected-fill: linear-gradient(var(--accent), var(--accent));
 	--active-card-fill: linear-gradient(135deg, #e7ffe9 0%, #f4fff5 100%);
 	--backdrop: rgba(7, 27, 24, 0.34);
 	--shadow-deck: 0 20px 54px rgba(7, 27, 24, 0.08), 0 0 0 1px rgba(7, 27, 24, 0.06);
 	--splash-wash: linear-gradient(135deg, #f8faf8, #e7ffe9);
-	--hover-brightness: 0.94;
 }
 
 .dark {
@@ -94,7 +91,6 @@
 	--surface-filter: none;
 	--edge-soft: linear-gradient(rgb(242 244 243 / 0.12), rgb(242 244 243 / 0.12));
 	--edge: linear-gradient(rgb(242 244 243 / 0.12), rgb(242 244 243 / 0.12));
-	--edge-hot: linear-gradient(rgb(242 244 243 / 0.2), rgb(242 244 243 / 0.2));
 	--edge-selected: linear-gradient(#a7ff00, #a7ff00);
 	--tint-start: transparent;
 	--tint-end: transparent;
@@ -103,8 +99,6 @@
 	--shade: transparent;
 	--selected-fill: linear-gradient(var(--accent), var(--accent));
 	--active-card-fill: linear-gradient(135deg, #2a390d 0%, #151810 100%);
-	--primary-fill: linear-gradient(hsl(81 100% 50%), hsl(81 100% 50%));
-	--hover-brightness: 1.12;
 	--backdrop: rgb(0 0 0 / 0.7);
 	--shadow-deck: 0 0 0 1px rgb(242 244 243 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.045);
 	--splash-wash: linear-gradient(135deg, #000000 0%, #101110 100%);

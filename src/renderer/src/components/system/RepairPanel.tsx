@@ -117,8 +117,7 @@ function showLinuxPackageHint(): boolean {
 
 function ManualToolRow({id, diagnostic, onChoose}: {id: DependencyId; diagnostic: DependencyDiagnostic | undefined; onChoose: (id: DependencyId) => void}): ReactNode {
 	const {t} = useTranslation()
-	const repairYtDlpWithHomebrew = useAppStore(s => s.repairYtDlpWithHomebrew)
-	const repairYtDlpWithWinget = useAppStore(s => s.repairYtDlpWithWinget)
+	const repairYtDlpWithPackageManager = useAppStore(s => s.repairYtDlpWithPackageManager)
 	const clearBinaryOverride = useAppStore(s => s.clearBinaryOverride)
 	const warmupRunning = useAppStore(s => s.warmupRunning)
 	const overrides = useAppStore(s => s.settings?.common?.binaryOverrides)
@@ -144,7 +143,7 @@ function ManualToolRow({id, diagnostic, onChoose}: {id: DependencyId; diagnostic
 					<FileSearch /> {t('repair.actions.chooseExecutable')}
 				</Button>
 				{id === 'yt-dlp' && manager && (
-					<Button size="sm" variant="outline" onClick={() => void (manager === 'homebrew' ? repairYtDlpWithHomebrew() : repairYtDlpWithWinget())} disabled={warmupRunning}>
+					<Button size="sm" variant="outline" onClick={() => void repairYtDlpWithPackageManager(manager)} disabled={warmupRunning}>
 						<PackagePlus /> {t(INSTALL_LABEL_KEY[manager])}
 					</Button>
 				)}

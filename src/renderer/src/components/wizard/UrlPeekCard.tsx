@@ -72,7 +72,7 @@ export function UrlPeekCard({peek, profile, onPickTracks}: {peek: UrlPeek; profi
 				<span className="relative grid h-[52px] w-[92px] shrink-0 place-items-center overflow-hidden rounded-deck-chip bg-popover">
 					{peek.thumbnail ? <img src={peek.thumbnail} alt="" referrerPolicy="no-referrer" className="size-full object-cover" data-testid="deck-peek-thumb" /> : <ListVideo aria-hidden className="size-5 text-subtle-foreground" />}
 					{site ? (
-						<span className="thumb-chip absolute start-1 top-1 rounded px-1 text-deck-micro font-bold uppercase tracking-wide" data-testid="deck-peek-site">
+						<span className="thumb-chip absolute start-1 top-1 max-w-20 truncate rounded px-1 text-deck-micro font-bold" data-testid="deck-peek-site">
 							{site}
 						</span>
 					) : null}

@@ -14,6 +14,7 @@ import {quickDownloadToasts} from './quickDownload/quickDownloadToasts.js'
 import {notify} from '../lib/notify.js'
 import {markSettingsSaved} from './settingsSavePulse.js'
 import {EMPTY_WARMUP_DOWNLOADS, trackWarmupDownloads} from './warmupDownloads.js'
+import {createSetupRepair, drainOverrideRepair, repairAfterOverrideSave} from './setupRepair.js'
 import {recordStartupPick, takeStartupPicks, watchStartupPicks} from './startupPicks.js'
 
 let unbindWarmupProgress: (() => void) | null = null
@@ -59,27 +60,6 @@ function queueSettingsWrite<T>(run: () => Promise<T>): Promise<T> {
 		() => undefined
 	)
 	return next
-}
-
-// A saved dependency override must be verified by a forced warmup, but every
-// warmup entry point returns early while another warmup holds warmupRunning.
-// An override saved during any warmup — its own earlier repair, startup, a
-// manual retry, Homebrew, or winget — records the request here instead, and
-// whichever warmup finishes runs one forced repair against what landed.
-let overrideRepairPending = false
-
-async function repairAfterOverrideSave(get: GetState): Promise<void> {
-	if (get().warmupRunning) {
-		overrideRepairPending = true
-		return
-	}
-	await get().repairWarmup()
-}
-
-function drainOverrideRepair(get: GetState): void {
-	if (!overrideRepairPending) return
-	overrideRepairPending = false
-	void get().repairWarmup()
 }
 
 // Mirrors main's deepMerge one level down: each section named by the patch
@@ -395,114 +375,7 @@ export function createSystemSlice(set: SetState, get: GetState): SystemSlice {
 			set({splashDismissed: dismissed})
 		},
 
-		cancelWarmup: async () => {
-			try {
-				await window.appApi.app.cancelWarmup()
-			} catch (err) {
-				notify.warmupFailed('cancel threw', err)
-			}
-		},
-
-		repairWarmup: async () => {
-			if (get().warmupRunning) return
-			set({warmupRunning: true, warmupCancellable: true})
-			try {
-				const result = await window.appApi.app.warmUp({force: true})
-				if (result.ok) {
-					set({warmupDiagnostics: result.data.dependencies, warmupBlocking: result.data.blockingFailures, warmupStopped: result.data.cancelled})
-				} else {
-					notify.warmupFailed('repair failed', result.error)
-				}
-			} catch (err) {
-				notify.warmupFailed('repair threw', err)
-			} finally {
-				set({warmupRunning: false, warmupCancellable: false, packageInstall: null})
-				drainOverrideRepair(get)
-			}
-		},
-
-		repairYtDlpWithHomebrew: async () => {
-			if (get().warmupRunning) return
-			set({warmupRunning: true, warmupCancellable: false})
-			try {
-				set({packageInstall: 'homebrew'})
-				const install = await window.appApi.app.installYtDlpWithHomebrew()
-				set({packageInstall: null})
-				if (!install.ok) {
-					notify.warmupFailed('homebrew repair failed', install.error)
-					return
-				}
-				set({warmupCancellable: true})
-				const result = await window.appApi.app.warmUp({force: true})
-				if (result.ok) {
-					set({warmupDiagnostics: result.data.dependencies, warmupBlocking: result.data.blockingFailures, warmupStopped: result.data.cancelled})
-				} else {
-					notify.warmupFailed('post-homebrew repair failed', result.error)
-				}
-			} catch (err) {
-				notify.warmupFailed('homebrew repair threw', err)
-			} finally {
-				set({warmupRunning: false, warmupCancellable: false, packageInstall: null})
-				drainOverrideRepair(get)
-			}
-		},
-
-		repairYtDlpWithWinget: async () => {
-			if (get().warmupRunning) return
-			set({warmupRunning: true, warmupCancellable: false})
-			try {
-				set({packageInstall: 'winget'})
-				const install = await window.appApi.app.installYtDlpWithWinget()
-				set({packageInstall: null})
-				if (!install.ok) {
-					notify.warmupFailed('winget repair failed', install.error)
-					return
-				}
-				set({warmupCancellable: true})
-				const result = await window.appApi.app.warmUp({force: true})
-				if (result.ok) {
-					set({warmupDiagnostics: result.data.dependencies, warmupBlocking: result.data.blockingFailures, warmupStopped: result.data.cancelled})
-				} else {
-					notify.warmupFailed('post-winget repair failed', result.error)
-				}
-			} catch (err) {
-				notify.warmupFailed('winget repair threw', err)
-			} finally {
-				set({warmupRunning: false, warmupCancellable: false, packageInstall: null})
-				drainOverrideRepair(get)
-			}
-		},
-
-		// Installs FFmpeg with the machine's package manager, then points Creelbox at
-		// that copy directly. A retry that went through the managed download first
-		// would sit on an unreachable server for a minute before falling back to it.
-		repairFfmpegWithPackageManager: async manager => {
-			if (get().warmupRunning) return
-			set({warmupRunning: true, warmupCancellable: false})
-			try {
-				set({packageInstall: manager})
-				const install = manager === 'homebrew' ? await window.appApi.app.installFfmpegWithHomebrew() : await window.appApi.app.installFfmpegWithWinget()
-				set({packageInstall: null})
-				if (!install.ok) {
-					notify.warmupFailed(`${manager} ffmpeg repair failed`, install.error)
-					return
-				}
-				const saved = await queueSettingsWrite(() => writeSettings(set, 'binaryOverrides', {common: {binaryOverrides: {ffmpeg: install.data.ffmpegPath, ffprobe: install.data.ffprobePath}}}))
-				if (!saved) return
-				set({warmupCancellable: true})
-				const result = await window.appApi.app.warmUp({force: true})
-				if (result.ok) {
-					set({warmupDiagnostics: result.data.dependencies, warmupBlocking: result.data.blockingFailures, warmupStopped: result.data.cancelled})
-				} else {
-					notify.warmupFailed(`post-${manager} ffmpeg repair failed`, result.error)
-				}
-			} catch (err) {
-				notify.warmupFailed(`${manager} ffmpeg repair threw`, err)
-			} finally {
-				set({warmupRunning: false, warmupCancellable: false, packageInstall: null})
-				drainOverrideRepair(get)
-			}
-		},
+		...createSetupRepair({set, get, saveMediaTools: paths => queueSettingsWrite(() => writeSettings(set, 'binaryOverrides', {common: {binaryOverrides: paths}}))}),
 
 		setBinaryOverride: async (id, path) => {
 			const saved = await queueSettingsWrite(() => writeSettings(set, 'binaryOverrides', makeBinaryOverridePatch(id, path)))

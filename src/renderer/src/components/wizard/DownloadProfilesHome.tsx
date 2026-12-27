@@ -18,7 +18,8 @@ import {QueueTransferPill} from '../queue/QueueTransferPill.js'
 import {ExploreTabStrip} from '../explore/ExploreTabStrip.js'
 import {ErrorBoundary} from '../shared/ErrorBoundary.js'
 import {resolveExploreTabsState, sendExploreTabCommand} from '../explore/exploreTabs.js'
-import {isProfilesTab, selectProfilesTab, useProfilesTabRoute, useQueueTabSummary, type ProfilesTab} from './homeTabRoute.js'
+import {replaceHash} from '@renderer/lib/navigation.js'
+import {isProfilesTab, useProfilesTabRoute, useQueueTabSummary, type ProfilesTab} from './homeTabRoute.js'
 import {useCopiedLinkIntake} from './downloadHomeIntake.js'
 import {usePinnedProfiles} from './usePinnedProfiles.js'
 import {ProfileEditorDialog} from './ProfileEditorDialog.js'
@@ -56,10 +57,10 @@ export function DownloadProfilesHome(): ReactNode {
 
 	// A copied link the deck is offering, rather than pasting over what is there.
 	const [offeredLink, setOfferedLink] = useState<string | null>(null)
-	useCopiedLinkIntake({bulkOpen: false, downloadTabActive: activeTab === 'download', setWizardUrl, onOffer: setOfferedLink})
+	useCopiedLinkIntake({downloadTabActive: activeTab === 'download', setWizardUrl, onOffer: setOfferedLink})
 	const editor = useProfileEditor({initiallyOpen: initialBrowserMockScenario === 'profiles-editor', profilesPrefs, removeDownloadProfile})
 	const {openEditor} = editor
-	const manageProfiles = (): void => selectProfilesTab('profiles')
+	const manageProfiles = (): void => replaceHash('profiles')
 	const activateProfile = (profile: DownloadProfile): void => {
 		void setActiveDownloadProfile(downloadProfileRefFor(profile, profilesPrefs))
 	}
@@ -68,7 +69,7 @@ export function DownloadProfilesHome(): ReactNode {
 
 	function handleTabChange(value: unknown): void {
 		if (!isProfilesTab(value)) return
-		selectProfilesTab(value)
+		replaceHash(value)
 	}
 
 	return (
@@ -118,7 +119,7 @@ export function DownloadProfilesHome(): ReactNode {
 					>
 						<TabsContent value="download" className="flex min-h-0 flex-1 flex-col">
 							<ErrorBoundary scope="tab" key="download" onSaveDiagnostics={() => void window.appApi.logs.saveDiagnostics()}>
-								<DownloadTabPanel view={view} onEditProfile={openEditor} onManageProfiles={manageProfiles} offeredLink={offeredLink} onOfferedLink={setOfferedLink} onOpenQueue={() => selectProfilesTab('queue')} />
+								<DownloadTabPanel view={view} onEditProfile={openEditor} onManageProfiles={manageProfiles} offeredLink={offeredLink} onOfferedLink={setOfferedLink} onOpenQueue={() => replaceHash('queue')} />
 							</ErrorBoundary>
 						</TabsContent>
 
@@ -145,7 +146,7 @@ export function DownloadProfilesHome(): ReactNode {
 								<Suspense fallback={null}>
 									<ActiveProfilesManageTab
 										onReorderPinned={pins.reorder}
-										onPreviewUrl={() => selectProfilesTab('download')}
+										onPreviewUrl={() => replaceHash('download')}
 										activeProfile={activeProfile}
 										onEdit={openEditor}
 										onMove={(id, targetId) => void moveDownloadProfile(id, targetId)}

@@ -16,7 +16,7 @@ const SHADOWS = [...THEME.matchAll(/^\s*--shadow-([a-z]+):/gm)].map(match => `sh
 describe('cn with the project design tokens', () => {
 	it('finds the custom tokens in styles.css', () => {
 		expect(FONT_SIZES).toEqual(expect.arrayContaining(['text-label', 'text-caption', 'text-title']))
-		expect(SHADOWS).toEqual(expect.arrayContaining(['shadow-glow', 'shadow-selected']))
+		expect(SHADOWS).toEqual(expect.arrayContaining(['shadow-glow', 'shadow-accent']))
 	})
 
 	it('keeps every custom font size next to a text colour', () => {

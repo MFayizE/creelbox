@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vite-plus/test'
-import {isPinnedProfile, pinnedProfileOptions, PINNED_PROFILE_SLOTS, togglePinnedProfile} from '@renderer/components/wizard/pinnedProfiles.js'
+import {pinnedProfileOptions, PINNED_PROFILE_SLOTS, togglePinnedProfile} from '@renderer/components/wizard/pinnedProfiles.js'
 import type {ProfilePickerOption} from '@renderer/components/wizard/profilePickerOptions.js'
 import type {DownloadProfilesPrefs} from '@shared/types.js'
 
@@ -39,10 +39,5 @@ describe('pinned profiles', () => {
 		// Unpinning one of the fallback five must leave the other four, not wipe
 		// the strip: the fallback is what the user sees, so it is what they edit.
 		expect(togglePinnedProfile(prefs(), 'b', ['a', 'b', 'c', 'd', 'e'])).toEqual(['a', 'c', 'd', 'e'])
-	})
-
-	it('counts only the user’s own pins as pinned', () => {
-		expect(isPinnedProfile(prefs(), 'a')).toBe(false)
-		expect(isPinnedProfile(prefs(['a']), 'a')).toBe(true)
 	})
 })
