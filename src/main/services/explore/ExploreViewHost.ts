@@ -159,16 +159,8 @@ export class ExploreViewHost {
 		if (currentActive.view && isExploreAdBlockOn(this.deps.settings()) && this.deps.adBlock.getStatus() === 'unavailable') {
 			await this.startAdBlock(currentActive, currentActive.view)
 		}
-		for (const tab of this.tabs) {
-			if (!tab.view || !tab.proxyRefused) continue
-			if (tab === currentActive) await (tab.resumeUrl === null ? this.openStart(tab) : this.loadInTab(tab, tab.resumeUrl))
-			else {
-				tab.proxyRefused = false
-				tab.error = null
-				if (tab.resumeUrl !== null) tab.url = tab.resumeUrl
-				tab.needsThemeReload = true
-			}
-		}
+		// A stopped page in another tab comes back when the user opens that tab.
+		if (currentActive.view && currentActive.proxyRefused) await this.resume(currentActive, currentActive.view)
 	}
 
 	private silent(tab: ExploreHostTab): boolean {
@@ -238,7 +230,8 @@ export class ExploreViewHost {
 		if (tab.view) {
 			this.syncAttachedView()
 			this.applyViewBackground(tab.view)
-			if (tab.needsThemeReload && !tab.proxyRefused && tab.view.webContents.getURL() !== '') {
+			if (tab.proxyRefused) await this.resume(tab, tab.view)
+			else if (tab.needsThemeReload && tab.view.webContents.getURL() !== '') {
 				tab.needsThemeReload = false
 				await this.whenProxyReady(tab, tab.view, wc => wc.reload())
 			}
@@ -344,7 +337,7 @@ export class ExploreViewHost {
 			case 'home':
 				return this.loadInTab(tab, this.homeUrl)
 			case 'reload':
-				if (tab.proxyRefused || view.webContents.getURL() === '') return tab.resumeUrl === null ? this.openStart(tab) : this.loadInTab(tab, tab.resumeUrl)
+				if (tab.proxyRefused || view.webContents.getURL() === '') return this.resume(tab, view)
 				return this.whenProxyReady(tab, view, wc => wc.reload())
 			case 'back':
 				return this.whenProxyReady(tab, view, wc => wc.navigationHistory.goBack())
@@ -575,6 +568,12 @@ export class ExploreViewHost {
 			this.emitState()
 			if (this.visible && !tab.atHome) void this.setVisible(true)
 		}
+	}
+
+	// Opens again what a refused proxy setting stopped: the page that was open, or the address that never got to load.
+	private resume(tab: ExploreHostTab, view: WebContentsView): Promise<void> {
+		const url = tab.resumeUrl ?? (tab.snapshot === null && view.webContents.getURL() === '' ? tab.url : '')
+		return url === '' ? this.openStart(tab) : this.loadInTab(tab, url)
 	}
 
 	private openStart(tab: ExploreHostTab): Promise<void> {

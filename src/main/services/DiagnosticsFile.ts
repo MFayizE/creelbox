@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import {setImmediate as nextTurn} from 'node:timers/promises'
 import {redactDiagnosticLog} from './diagnosticRedaction.js'
 
 export interface DiagnosticsFileInput {
@@ -10,6 +11,9 @@ export interface DiagnosticsFileInput {
 	context: Record<string, unknown>
 	now?: Date
 }
+
+// Small enough that one part takes a few milliseconds.
+const REDACTION_PART_CHARS = 64 * 1024
 
 // One file a user can attach to a bug report: the session context followed by
 // both log files, oldest first, redacted the same way as the feedback upload.
@@ -36,8 +40,23 @@ export async function writeDiagnosticsFile({logPath, outputDir, context, now = n
 	].join('\n')
 
 	const filePath = path.join(outputDir, `creelbox-diagnostics-${fileStamp(now)}.txt`)
-	await fs.writeFile(filePath, redactDiagnosticLog(content), 'utf8')
+	await fs.writeFile(filePath, await redactInParts(content), 'utf8')
 	return filePath
+}
+
+// Both logs together take about a second to redact, and in one go nothing else in
+// the app could run: windows froze and downloads stood still. A part ends where a
+// new log record starts ("[2026-…"), so no value is ever cut in two.
+async function redactInParts(text: string): Promise<string> {
+	let redacted = ''
+	for (let start = 0; start < text.length;) {
+		const recordEnd = text.indexOf('\n[', start + REDACTION_PART_CHARS)
+		const end = recordEnd === -1 ? text.length : recordEnd + 1
+		redacted += redactDiagnosticLog(text.slice(start, end))
+		start = end
+		await nextTurn()
+	}
+	return redacted
 }
 
 async function readIfPresent(filePath: string): Promise<string | null> {

@@ -197,7 +197,7 @@ function buildPlaylistProbeResult(info: PlaylistInfo | MultiVideoInfo, jobUrl: s
 		isMultiVideo: info._type === 'multi_video',
 		playlistId: info.playlist_id ?? info.id ?? '',
 		playlistTitle: info.playlist_title ?? info.title ?? '',
-		entries: mapPlaylistEntries(info.entries, jobUrl, site)
+		entries: mapPlaylistEntries(info.entries, jobUrl, site, 'requested_entries' in info ? info.requested_entries : undefined)
 	}
 }
 
