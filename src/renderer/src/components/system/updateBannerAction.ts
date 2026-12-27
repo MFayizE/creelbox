@@ -1,5 +1,6 @@
 import {HOMEBREW_CASK, RELEASES_URL} from '@shared/constants.js'
 import type {InstallChannel, UpdateAvailablePayload} from '@shared/types.js'
+import type {UpdateProgressPayload} from '@shared/updaterTypes.js'
 
 // `runnable` commands also get a Run button: the main process executes the
 // matching upgrade itself. Copy-only commands are ones the app cannot run.
@@ -15,7 +16,9 @@ export interface BannerCopy {
 	buttonKey?: BannerButtonKey
 }
 
-export function resolveAction(channel: InstallChannel, platform: NodeJS.Platform, homebrewAvailable = false, macSelfUpdateAvailable = false, appImageSelfUpdateAvailable = true): Action {
+// Takes the whole notice, so no caller can leave out what main found on this machine.
+export function resolveAction(info: UpdateAvailablePayload, platform: NodeJS.Platform): Action {
+	const channel: InstallChannel = info.installChannel
 	switch (channel) {
 		case 'scoop':
 			return {kind: 'command', cmd: 'scoop update creelbox', runnable: false}
@@ -29,11 +32,11 @@ export function resolveAction(channel: InstallChannel, platform: NodeJS.Platform
 		case 'tarball':
 			return {kind: 'download'}
 		case 'appimage':
-			return appImageSelfUpdateAvailable ? {kind: 'install'} : {kind: 'download'}
+			return info.appImageSelfUpdateAvailable === false ? {kind: 'download'} : {kind: 'install'}
 		case 'direct':
 			if (platform !== 'darwin') return {kind: 'install'}
-			if (macSelfUpdateAvailable) return {kind: 'install'}
-			return homebrewAvailable ? {kind: 'download', homebrewCommand: `brew install --cask --force ${HOMEBREW_CASK}`} : {kind: 'download'}
+			if (info.macSelfUpdateAvailable) return {kind: 'install'}
+			return info.homebrewAvailable ? {kind: 'download', homebrewCommand: `brew install --cask --force ${HOMEBREW_CASK}`} : {kind: 'download'}
 		// Creelbox's Flatpak repo serves updates; the sandboxed app cannot replace
 		// its own files, so the user runs the update.
 		case 'flatpak':
@@ -61,4 +64,9 @@ export function resolveBannerCopy(info: UpdateAvailablePayload, platform: NodeJS
 		return {messageKey: info.homebrewAvailable ? 'update.message.macosDirectHomebrew' : 'update.message.macosDirect', buttonKey: 'update.downloadDmg'}
 	}
 	return {messageKey: 'update.message.generic'}
+}
+
+// Null until the first bytes arrive.
+export function updatePercent(progress: UpdateProgressPayload | null): number | null {
+	return progress && progress.percent > 0 ? Math.min(100, Math.round(progress.percent)) : null
 }

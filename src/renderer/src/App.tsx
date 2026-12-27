@@ -10,6 +10,7 @@ import {isFeedbackConfigured} from './components/system/feedbackForms.js'
 import {resolveFeedbackNudgeDelay} from './components/layout/feedbackNudgeDelay.js'
 import {WizardPanel} from './components/layout/WizardPanel.js'
 import {ConnectedWarmupSplash} from './components/system/WarmupSplash.js'
+import {SetupNotice} from './components/system/SetupNotice.js'
 import {UpdateBanner} from './components/system/UpdateBanner.js'
 import {Toaster} from './components/ui/sonner.js'
 import {useToastSink} from './lib/toastSink.js'
@@ -198,7 +199,9 @@ export function App(): ReactNode {
 	return (
 		<TooltipProvider>
 			<div className="relative flex flex-col h-screen w-screen overflow-hidden" data-testid="app-root">
-				<TitleBar />
+				<TitleBar aboveSplash={!startupReady} />
+
+				<SetupNotice />
 
 				{update.info && <UpdateBanner info={update.info} installing={update.installing} installError={update.error} progress={update.progress} onInstall={update.install} onDownload={update.download} onDismiss={update.dismiss} />}
 
