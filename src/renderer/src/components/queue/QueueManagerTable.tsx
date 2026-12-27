@@ -10,22 +10,19 @@ import {ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuSh
 import {SelectableVirtualTable} from '../shared/SelectableVirtualTable.js'
 import type {RowSelectionInteractions} from '../shared/useRowSelectionInteractions.js'
 import {QueueArtifactsRow} from './QueueArtifactsRow.js'
-import {DownloadErrorGuidanceRow, QueueAttentionRow} from './QueueAttentionRow.js'
-import {QueueListOfferRow} from './QueueListOffer.js'
-import {hasListOffer, isDownloadErrorRow, needsAttention} from './queueAttention.js'
+import {QueueRowNotes, type QueueNoteFrame} from './QueueRowNotes.js'
 import type {QueueTableFeatures} from './queueTableFeatures.js'
 import {isQueueTableColumnId, type QueueTableColumnId} from './queueTablePreferences.js'
 import type {QueueColumnWidths} from './queueColumnWidths.js'
-import {Button} from '../ui/button.js'
+import {TableCell, TableRow} from '../ui/table.js'
 import {QueueTableHeaderRow} from './QueueTableHeaderRow.js'
 import {SELECTED_ACTIONS, actionButtonDisabled, actionDisabledTooltip, type QueueSelectedAction} from './queueManagerActions.js'
 
 interface QueueManagerTableProps {
 	t: TFunction
-	// Whether the queue has rows that the filters are hiding. An empty table
-	// means something different then: nothing matched, rather than nothing to do.
-	filtered: boolean
-	onResetFilters: () => void
+	// Said when no row is shown.
+	emptyLabel: string
+	emptyDescription: ReactNode
 	table: Table<QueueTableFeatures, QueueItem>
 	rows: Row<QueueTableFeatures, QueueItem>[]
 	virtualRows: VirtualItem[]
@@ -96,8 +93,8 @@ const QueueContextMenuItems = memo(function QueueContextMenuItems({items, onActi
 
 export function QueueManagerTable({
 	t,
-	filtered,
-	onResetFilters,
+	emptyLabel,
+	emptyDescription,
 	table,
 	rows,
 	virtualRows,
@@ -117,6 +114,14 @@ export function QueueManagerTable({
 	highlightedId,
 	onContextAction
 }: QueueManagerTableProps): ReactNode {
+	// A note takes a table row of its own. An offer reads as part of the row above it.
+	const noteFrame: QueueNoteFrame = ({kind, testId, content}) => (
+		<TableRow data-testid={testId} className={kind === 'offer' ? 'queue-row-continuation hover:bg-transparent' : 'bg-muted/20 hover:bg-muted/20'}>
+			<TableCell colSpan={renderedColumnCount} className={cn('min-w-0 overflow-hidden whitespace-normal px-3', kind === 'offer' ? 'pt-0 pb-2' : 'py-2')}>
+				<div className={kind === 'offer' ? 'ms-13' : 'ms-8 min-w-0 max-w-3xl sm:ms-11'}>{content}</div>
+			</TableCell>
+		</TableRow>
+	)
 	return (
 		<SelectableVirtualTable
 			table={table}
@@ -130,19 +135,8 @@ export function QueueManagerTable({
 			selectedIds={selectedIds}
 			interactions={interactions}
 			getRowId={row => row.original.id}
-			emptyLabel={filtered ? t('queue.find.noMatches') : t('queue.empty')}
-			emptyDescription={
-				filtered ? (
-					<span className="flex flex-col items-center gap-2">
-						{t('queue.find.noMatchesDescription')}
-						<Button type="button" variant="outline" size="sm" onClick={onResetFilters} data-testid="queue-reset-filters">
-							{t('queue.find.reset')}
-						</Button>
-					</span>
-				) : (
-					t('queue.emptyDescription')
-				)
-			}
+			emptyLabel={emptyLabel}
+			emptyDescription={emptyDescription}
 			emptyMedia={<ListVideo aria-hidden />}
 			scrollTestId="queue-manager-scroll"
 			// Size containment keeps the rows out of the page height, so the table takes
@@ -158,9 +152,8 @@ export function QueueManagerTable({
 			renderContextMenu={() => <QueueContextMenuItems items={contextItems} onAction={onContextAction} />}
 			renderExtraRows={row => (
 				<>
-					{needsAttention(row.original) ? <QueueAttentionRow columnsLength={renderedColumnCount} item={row.original} /> : isDownloadErrorRow(row.original) ? <DownloadErrorGuidanceRow columnsLength={renderedColumnCount} item={row.original} /> : null}
-					{hasListOffer(row.original) ? <QueueListOfferRow columnsLength={renderedColumnCount} item={row.original} /> : null}
-					{expandedIds.has(row.original.id) ? <QueueArtifactsRow columnsLength={renderedColumnCount} item={row.original} /> : null}
+					<QueueRowNotes item={row.original} frame={noteFrame} />
+					{expandedIds.has(row.original.id) && renderedColumnIds.includes('artifacts') ? <QueueArtifactsRow columnsLength={renderedColumnCount} item={row.original} /> : null}
 				</>
 			)}
 		/>

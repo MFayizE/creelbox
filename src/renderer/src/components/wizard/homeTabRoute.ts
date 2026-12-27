@@ -86,10 +86,15 @@ export function useQueueTabTip({activeTab, initialBrowserMockScenario}: {activeT
 	// over it: hold it (unseen) until another tab is active.
 	const queueTabTipVisible = showQueueTabTip && activeTab !== 'explore'
 
+	// Once Downloads is open the cue has nothing left to say, and it would lie over
+	// the first row.
+	const queueOpened = activeTab === 'queue' && initialBrowserMockScenario !== 'queue-tab-tip'
+	if (queueOpened && showQueueTabTip) setShowQueueTabTip(false)
+
 	useEffect(() => {
-		if (!queueTabTipVisible || initialBrowserMockScenario === 'queue-tab-tip') return
+		if (!queueOpened && (!queueTabTipVisible || initialBrowserMockScenario === 'queue-tab-tip')) return
 		markQueueTabTipSeen()
-	}, [initialBrowserMockScenario, queueTabTipVisible])
+	}, [initialBrowserMockScenario, queueOpened, queueTabTipVisible])
 
 	useEffect(() => {
 		const previousQueueCount = previousQueueCountRef.current

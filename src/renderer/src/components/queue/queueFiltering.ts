@@ -2,13 +2,14 @@ import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem, QueueItemStatus} from '@shared/types.js'
 
 /**
- * The five states a download is in as far as someone looking for one cares.
+ * The states a download is in as far as someone looking for one cares.
  *
  * The queue keeps nine, which say how a row got where it is -- probing, held,
  * waiting on a choice. Those matter to the row; they are a poor way to find
- * something. A row is working, waiting for you, finished, or broken.
+ * something. A row is working, waiting for you, finished, broken, or stopped by
+ * you.
  */
-export const QUEUE_STATUS_GROUPS = ['all', 'active', 'paused', 'done', 'error'] as const
+export const QUEUE_STATUS_GROUPS = ['all', 'active', 'paused', 'done', 'error', 'cancelled'] as const
 export type QueueStatusGroup = (typeof QUEUE_STATUS_GROUPS)[number]
 
 const GROUP_OF: Record<QueueItemStatus, Exclude<QueueStatusGroup, 'all'>> = {
@@ -21,8 +22,7 @@ const GROUP_OF: Record<QueueItemStatus, Exclude<QueueStatusGroup, 'all'>> = {
 	[QUEUE_STATUS.pausedActive]: 'paused',
 	[QUEUE_STATUS.done]: 'done',
 	[QUEUE_STATUS.error]: 'error',
-	// Stopped on purpose and over with, which is where a finished row lives.
-	[QUEUE_STATUS.cancelled]: 'done'
+	[QUEUE_STATUS.cancelled]: 'cancelled'
 }
 
 export function queueStatusGroup(status: QueueItemStatus): Exclude<QueueStatusGroup, 'all'> {
@@ -90,7 +90,7 @@ export function filterQueue(queue: readonly QueueItem[], filters: QueueSearchFil
 
 /** How many rows each status pill stands for, counted before the pills filter. */
 export function queueGroupCounts(queue: readonly QueueItem[]): Record<QueueStatusGroup, number> {
-	const counts: Record<QueueStatusGroup, number> = {all: queue.length, active: 0, paused: 0, done: 0, error: 0}
+	const counts: Record<QueueStatusGroup, number> = {all: queue.length, active: 0, paused: 0, done: 0, error: 0, cancelled: 0}
 	for (const item of queue) counts[queueStatusGroup(item.status)] += 1
 	return counts
 }

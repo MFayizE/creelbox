@@ -12,13 +12,22 @@ import type {QueueItem} from '@shared/types.js'
 const logger = log.scope('queue')
 
 export class QueueArtifactCleanup {
-	constructor(private readonly probeInfoJsonCache?: ProbeInfoJsonCache) {}
+	constructor(
+		private readonly probeInfoJsonCache?: ProbeInfoJsonCache,
+		// Drops what is kept for the item's playlist, unless another row needs it.
+		private readonly releasePlaylist: (item: QueueItem) => Promise<void> = () => Promise.resolve()
+	) {}
 
 	// Resume temp dir + probe info-json in one call — the shape every
 	// cancel/remove/clear path needs.
 	async cleanup(item: QueueItem): Promise<void> {
 		await this.cleanupResumeContext(item)
 		await this.cleanupProbeInfoJson(item)
+		try {
+			await this.releasePlaylist(item)
+		} catch (err) {
+			logger.warn('playlist cleanup failed', {itemId: item.id, error: err instanceof Error ? err.message : String(err)})
+		}
 	}
 
 	async cleanupProbeInfoJson(item: QueueItem): Promise<void> {

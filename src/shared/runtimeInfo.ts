@@ -15,10 +15,14 @@ export interface RuntimeInfo {
 	// the preload may not load the language list (it would bundle zod), so the
 	// renderer narrows it. Null when main passed none (the browser-mock renderer).
 	systemLanguage: string | null
+	// True where the app runs without Chromium's OS sandbox. Only the desktop app
+	// on some Linux systems sets it; absent means nothing to warn about.
+	osSandboxMissing?: boolean
 }
 
 const INSTALL_CHANNEL_ARG_PREFIX = '--creelbox-install-channel='
 const SYSTEM_LANGUAGE_ARG_PREFIX = '--creelbox-system-language='
+const OS_SANDBOX_MISSING_ARG = '--creelbox-os-sandbox=missing'
 
 export function installChannelArg(channel: InstallChannel): string {
 	return `${INSTALL_CHANNEL_ARG_PREFIX}${channel}`
@@ -36,4 +40,12 @@ export function systemLanguageArg(lang: SupportedLang): string {
 export function parseSystemLanguageArg(argv: readonly string[]): string | null {
 	const value = argv.find(arg => arg.startsWith(SYSTEM_LANGUAGE_ARG_PREFIX))?.slice(SYSTEM_LANGUAGE_ARG_PREFIX.length)
 	return value === undefined || value === '' ? null : value
+}
+
+export function osSandboxArgs({missing}: {missing: boolean}): string[] {
+	return missing ? [OS_SANDBOX_MISSING_ARG] : []
+}
+
+export function parseOsSandboxMissing(argv: readonly string[]): boolean {
+	return argv.includes(OS_SANDBOX_MISSING_ARG)
 }

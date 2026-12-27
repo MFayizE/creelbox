@@ -1,10 +1,11 @@
 import type {ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import type {QueueItem} from '@shared/types.js'
-import {useAppStore} from '../../store/useAppStore.js'
-import {cn} from '@renderer/lib/utils.js'
+import {QUEUE_STATUS} from '@shared/schemas.js'
+import {formatLocalizedError, useAppStore} from '../../store/useAppStore.js'
 import {Button} from '../ui/button.js'
 import {Progress} from '../ui/progress.js'
+import {QueueStatusBadge} from '../queue/QueueStatusBadge.js'
 
 // What is being pulled right now, on the screen the pull was asked for: the
 // deck would otherwise go quiet the moment it did its job. Only the few most
@@ -39,11 +40,19 @@ export function DeckPullsTray({items: itemsOverride, onClearCompleted, onOpenQue
 					<li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-deck-chip border border-border bg-secondary px-3 py-2 sm:flex-nowrap" data-testid={`deck-pull-${item.id}`}>
 						<span className="min-w-36 flex-1">
 							<span className="block truncate text-deck-action font-semibold">{item.title}</span>
-							<span className="block truncate text-deck-micro text-subtle-foreground">{item.progressDetail ?? item.formatLabel}</span>
+							<span className="block truncate text-deck-micro text-subtle-foreground">{item.status === QUEUE_STATUS.error ? formatLocalizedError(item.error) || t('queue.item.defaultError') : (item.progressDetail ?? item.formatLabel)}</span>
 						</span>
 						<span className="flex shrink-0 items-center gap-2">
-							<Progress value={item.progressPercent} className={cn('h-1.5 w-20 sm:w-28', item.status === 'done' && 'opacity-60')} />
-							<span className="w-10 text-end font-mono text-deck-micro text-muted-foreground">{Math.round(item.progressPercent)}%</span>
+							{/* Only a row on the move has a bar worth reading: on any other the
+							    percent says nothing about what became of it. */}
+							{item.status === QUEUE_STATUS.running ? (
+								<>
+									<Progress value={item.progressPercent} aria-label={item.title} className="h-1.5 w-20 sm:w-28" />
+									<span className="w-10 text-end font-mono text-deck-micro text-muted-foreground">{Math.round(item.progressPercent)}%</span>
+								</>
+							) : (
+								<QueueStatusBadge item={item} />
+							)}
 						</span>
 					</li>
 				))}

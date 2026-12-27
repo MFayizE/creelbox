@@ -16,7 +16,7 @@ describe('Console status strip', () => {
 	it('reads the whole queue at a glance, zeroes included', () => {
 		render(<StatusStrip />)
 
-		expect(screen.getByTestId('console-status-summary')).toHaveTextContent('0 active • 0 paused • 0 completed • 0 errors')
+		expect(screen.getByTestId('console-status-summary')).toHaveTextContent('0 active • 0 paused • 0 completed • 0 failed')
 	})
 
 	it('counts a waiting row as active, as the pills do', () => {
@@ -24,7 +24,7 @@ describe('Console status strip', () => {
 
 		render(<StatusStrip />)
 
-		expect(screen.getByTestId('console-status-summary')).toHaveTextContent('3 active • 0 paused • 0 completed • 0 errors')
+		expect(screen.getByTestId('console-status-summary')).toHaveTextContent('3 active • 0 paused • 0 completed • 0 failed')
 	})
 
 	it('reports paused, finished and failed work in the one line', () => {
@@ -32,6 +32,6 @@ describe('Console status strip', () => {
 
 		render(<StatusStrip />)
 
-		expect(screen.getByTestId('console-status-summary')).toHaveTextContent('0 active • 1 paused • 2 completed • 1 errors')
+		expect(screen.getByTestId('console-status-summary')).toHaveTextContent('0 active • 1 paused • 2 completed • 1 failed')
 	})
 })

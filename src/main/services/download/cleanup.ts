@@ -38,7 +38,8 @@ export async function cleanupTempDirByPath(tempDir: string, outputDir?: string):
 		return
 	}
 	try {
-		await rm(tempDir, {recursive: true, force: true})
+		// On Windows a virus scanner or the indexer can hold a file for a moment.
+		await rm(tempDir, {recursive: true, force: true, maxRetries: 5, retryDelay: 200})
 		logger.info('cleanupTempDir — removed', {tempDir})
 	} catch {
 		logger.warn('cleanupTempDir — failed to remove', {tempDir})

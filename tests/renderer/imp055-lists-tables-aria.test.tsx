@@ -74,7 +74,7 @@ describe('IMP-055 lists, tables, keyboard, and ARIA semantics', () => {
 	})
 
 	it('M-115 & M-292: QueueCards uses list/listitem semantics with logical start-0 positioning and zero axe violations', async () => {
-		const {container} = render(<QueueCards items={[makeQueueItem('q1')]} selectedIds={new Set()} onSelectRow={vi.fn()} emptyLabel="Empty" emptyDescription="None" />)
+		const {container} = render(<QueueCards items={[makeQueueItem('q1')]} selectedIds={new Set()} highlightedId={null} onSelectRow={vi.fn()} onCancelProbing={vi.fn()} emptyLabel="Empty" emptyDescription="None" />)
 
 		expect(screen.getByRole('list')).toBeInTheDocument()
 		const item = screen.getByRole('listitem')

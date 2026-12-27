@@ -24,6 +24,7 @@ export function QueueTopActions(): ReactNode {
 	const {t} = useTranslation()
 	const failedIds = useAppStore(useShallow(state => state.queue.flatMap(item => (item.status === QUEUE_STATUS.error ? [item.id] : []))))
 	const schedulerPaused = useAppStore(state => state.schedulerPaused)
+	const anyPaused = useAppStore(state => state.schedulerPaused || state.queue.some(item => item.status === QUEUE_STATUS.pausedActive || item.status === QUEUE_STATUS.pausedHeld))
 	const pauseAll = useAppStore(state => state.pauseAll)
 	const resumeAll = useAppStore(state => state.resumeAll)
 	const retryRow = useAppStore(state => state.retryRow)
@@ -63,7 +64,7 @@ export function QueueTopActions(): ReactNode {
 				</Button>
 			</Hint>
 			<Hint label={t('queue.resumeAllTitle')}>
-				<Button type="button" variant="outline" size="default" className="bg-card font-semibold" onClick={() => void resumeAll()} data-testid="queue-resume-all">
+				<Button type="button" variant="outline" size="default" className="bg-card font-semibold" disabled={!anyPaused} focusableWhenDisabled onClick={() => void resumeAll()} data-testid="queue-resume-all">
 					<Play data-icon="inline-start" aria-hidden />
 					<span className="max-lg:sr-only">{t('queue.resumeAll')}</span>
 				</Button>
