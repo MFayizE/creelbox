@@ -14,8 +14,8 @@ const TAILS: Record<Tail, {position: string; outer: string; inner: string; shape
 	bottom: {position: 'end-5', outer: '-bottom-[7px]', inner: '-bottom-[5.5px]', shape: color => ({borderInlineStart: SIDE, borderInlineEnd: SIDE, borderTop: `7px solid ${color}`})}
 }
 
-// How the app speaks to the user: every speech bubble (format hint, loading
-// state, first-run cue, feedback nudge) is this one shape.
+// How the app speaks to the user: every speech bubble (first-run cue, feedback
+// nudge) is this one shape.
 export function SpeechBubble({tail, className, children}: {tail: Tail; className?: string; children: ReactNode}): ReactNode {
 	const shape = TAILS[tail]
 	return (

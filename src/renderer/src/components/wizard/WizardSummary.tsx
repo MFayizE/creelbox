@@ -19,6 +19,7 @@ import {KeyValue, KeyValueList} from '../console/KeyValue.js'
 import {Button} from '../ui/button.js'
 import {Hint} from '../shared/Hint.js'
 import {blockerHintKey, singleDownloadBlocker} from '../../store/wizard/singleDownloadReadiness.js'
+import {PathText} from '../shared/PathText.js'
 
 function durationLabel(seconds: number | undefined): string | null {
 	if (seconds === undefined || !Number.isFinite(seconds)) return null
@@ -88,11 +89,12 @@ function BatchBlueprintCollage({selectedCount, totalCount}: {selectedCount: numb
 export function WizardSummaryContent({className}: {className?: string}): ReactNode {
 	const {t, i18n} = useTranslation()
 	const state = useAppStore(useShallow(selectWizardReviewState))
-	const {wizardUrl, wizardUploader, wizardWriteM3u, playlistProbeLoading, playlistScopeReloading, isSubmittingToQueue, addToQueue, addAndDownloadImmediately} = useAppStore(
+	const {wizardUrl, wizardUploader, wizardWriteM3u, formatsLoading, playlistProbeLoading, playlistScopeReloading, isSubmittingToQueue, addToQueue, addAndDownloadImmediately} = useAppStore(
 		useShallow(store => ({
 			wizardUrl: store.wizardUrl,
 			wizardUploader: store.wizardUploader,
 			wizardWriteM3u: store.wizardWriteM3u,
+			formatsLoading: store.formatsLoading,
 			playlistProbeLoading: store.playlistProbeLoading,
 			playlistScopeReloading: store.playlistScopeReloading,
 			isSubmittingToQueue: store.isSubmittingToQueue,
@@ -125,8 +127,11 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 	const batchHasSponsorBlock = isBatch && !review.inMultiProfile && isYouTubeExtractor(state.wizardExtractor) && (state.playlistSelection ? playlistSelectionProducesVideo(state.playlistSelection) : true)
 	const batchEstimate = isBatch ? estimateBatchSizeBytes(state) : null
 
-	const heading = isBatch ? (state.wizardMode === 'bulk' ? t('wizard.playlist.bulkHeading') : state.playlistTitle || t('wizard.summary.untitled')) : state.wizardTitle || t('wizard.summary.untitled')
-	const subheading = isBatch ? (playlistProbeLoading ? t('wizard.playlist.loadingItems') : [host, t('wizard.blueprint.loadedCount', {count: totalCount})].filter(Boolean).join(' · ')) : [wizardUploader, host, t('wizard.blueprint.probedReady')].filter(Boolean).join(' · ')
+	// Until the link has been read there is no title and no format, and what the
+	// format view falls back to ("Audio only") would be read as this link's.
+	const readingLink = !isBatch && formatsLoading
+	const heading = isBatch ? (state.wizardMode === 'bulk' ? t('wizard.playlist.bulkHeading') : state.playlistTitle || t('wizard.summary.untitled')) : readingLink ? t('wizard.url.deck.peekLooking') : state.wizardTitle || t('wizard.summary.untitled')
+	const subheading = isBatch ? (playlistProbeLoading ? t('wizard.playlist.loadingItems') : [host, t('wizard.blueprint.loadedCount', {count: totalCount})].filter(Boolean).join(' · ')) : [wizardUploader, host, readingLink ? null : t('wizard.blueprint.probedReady')].filter(Boolean).join(' · ')
 
 	const batchSubtitlesText = (() => {
 		if (review.inMultiProfile) return t('wizard.blueprint.perItem')
@@ -149,7 +154,7 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 		return extras.length > 0 ? extras.join(', ') : t('wizard.blueprint.none')
 	})()
 
-	const formatValue = isBatch ? (review.inMultiProfile ? t('wizard.blueprint.mixedProfiles', {count: Math.max(1, breakdown.length)}) : review.playlistPresetLabel || t('wizard.summary.notSet')) : formatView.currentResolutionLabel
+	const formatValue = isBatch ? (review.inMultiProfile ? t('wizard.blueprint.mixedProfiles', {count: Math.max(1, breakdown.length)}) : review.playlistPresetLabel || t('wizard.summary.notSet')) : readingLink ? t('wizard.summary.notSet') : formatView.currentResolutionLabel
 
 	const batchQueueDisabled = !review.allowedActions.addToQueue || playlistProbeLoading || playlistScopeReloading || isSubmittingToQueue
 	const singleQueueDisabled = singleBlocker !== null || isSubmittingToQueue
@@ -186,7 +191,7 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 					<KeyValue label={t('wizard.summary.subtitles')} value={isBatch ? batchSubtitlesText : singleSummary.subtitlesOn ? singleSummary.subtitles : t('wizard.blueprint.off')} testId="wizard-summary-subtitles" />
 					{(isBatch ? batchHasSponsorBlock : sponsorBlockApplies(state) && validSb) ? <KeyValue label={t('wizard.summary.sponsorBlock')} value={sponsorBlockSummary(state, t)} testId="wizard-summary-sponsorblock" /> : null}
 					<KeyValue label={t('wizard.summary.extras')} value={isBatch ? batchExtrasText : extrasSummaryList(state, false, wizardWriteM3u, t, i18n.language)} testId="wizard-summary-extras" />
-					<KeyValue label={t('wizard.summary.savingTo')} value={<span className="font-mono text-deck-micro break-all">{isBatch && review.inMultiProfile ? t('wizard.blueprint.perProfileFolders') : review.shortPath}</span>} testId="wizard-summary-saveto" />
+					<KeyValue label={t('wizard.summary.savingTo')} value={<span className="font-mono text-deck-micro wrap-anywhere">{isBatch && review.inMultiProfile ? t('wizard.blueprint.perProfileFolders') : <PathText>{review.shortPath}</PathText>}</span>} testId="wizard-summary-saveto" />
 					<KeyValue
 						label={t('wizard.summary.estimated')}
 						value={isBatch ? (batchEstimate === null ? t('wizard.summary.unknownSize') : `~${humanSize(batchEstimate, i18n.language)}`) : formatView.selectedFilesize === undefined ? null : humanSize(formatView.selectedFilesize, i18n.language)}

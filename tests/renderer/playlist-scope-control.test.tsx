@@ -134,7 +134,7 @@ describe('PlaylistScopeControl', () => {
 		fireEvent.click(screen.getByTestId('playlist-scope-apply'))
 
 		await waitFor(() => {
-			expect(screen.getByTestId('playlist-scope-error')).toHaveTextContent('No videos matched that playlist scope. Your previous list is still shown.')
+			expect(screen.getByTestId('playlist-scope-error')).toHaveTextContent('No videos in that scopeYour previous list is still shown.')
 		})
 		expect(useAppStore.getState().wizardStep).toBe('playlistItems')
 		expect(useAppStore.getState().playlistItems.map(entry => entry.title)).toEqual(['Video 1', 'Video 2'])

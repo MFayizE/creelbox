@@ -110,7 +110,7 @@ function CookiesFileField(): ReactNode {
 				{t('wizard.url.cookies.fileLabel')}
 			</FieldLabel>
 			<InputGroup className="h-9">
-				<InputGroupInput id="profiles-settings-cookies-path" readOnly value={cookiesPath ? formatHomeRelativePath(cookiesPath, commonPaths) : ''} placeholder={t('wizard.url.cookies.placeholder')} className="text-xs font-mono" data-testid="profiles-settings-cookies-path" />
+				<InputGroupInput id="profiles-settings-cookies-path" dir="ltr" readOnly value={cookiesPath ? formatHomeRelativePath(cookiesPath, commonPaths) : ''} placeholder={t('wizard.url.cookies.placeholder')} className="text-xs font-mono" data-testid="profiles-settings-cookies-path" />
 				<InputGroupAddon align="inline-end">
 					<InputGroupButton type="button" onClick={() => void chooseCookiesFile()}>
 						{t('wizard.url.cookies.choose')}
@@ -194,7 +194,7 @@ function CookiesBrowserProfileField(): ReactNode {
 				{t('wizard.url.cookies.profileLabel')}
 			</FieldLabel>
 			<InputGroup className="h-9">
-				<InputGroupInput id="profiles-settings-cookies-browser-profile" readOnly value={profile ? formatHomeRelativePath(profile, commonPaths) : ''} placeholder={t('wizard.url.cookies.profilePlaceholder')} className="text-xs font-mono" data-testid="profiles-settings-cookies-browser-profile" />
+				<InputGroupInput id="profiles-settings-cookies-browser-profile" dir="ltr" readOnly value={profile ? formatHomeRelativePath(profile, commonPaths) : ''} placeholder={t('wizard.url.cookies.profilePlaceholder')} className="text-xs font-mono" data-testid="profiles-settings-cookies-browser-profile" />
 				<InputGroupAddon align="inline-end">
 					<InputGroupButton type="button" onClick={() => void chooseProfileFolder()} data-testid="profiles-settings-cookies-browser-profile-choose">
 						{t('wizard.url.cookies.choose')}

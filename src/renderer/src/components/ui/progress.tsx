@@ -19,7 +19,7 @@ function ProgressTrack({className, ...props}: ProgressPrimitive.Track.Props): Re
 }
 
 function ProgressIndicator({className, ...props}: ProgressPrimitive.Indicator.Props): ReactNode {
-	return <ProgressPrimitive.Indicator data-slot="progress-indicator" className={cn('h-full rounded-full bg-linear-to-r from-[#16A34A] to-primary transition-[width] duration-150 ease-out', className)} {...props} />
+	return <ProgressPrimitive.Indicator data-slot="progress-indicator" className={cn('h-full rounded-full bg-linear-to-r from-success to-primary transition-[width] duration-150 ease-out', className)} {...props} />
 }
 
 function ProgressLabel({className, ...props}: ProgressPrimitive.Label.Props): ReactNode {

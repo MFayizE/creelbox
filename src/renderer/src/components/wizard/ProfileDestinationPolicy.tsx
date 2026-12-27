@@ -12,6 +12,7 @@ import {Field, FieldError, FieldLabel} from '../ui/field.js'
 import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from '../ui/input-group.js'
 import {Hint} from '../shared/Hint.js'
 import type {ProfileDestinationControls} from './useProfileDestinationControls.js'
+import {PathText} from '../shared/PathText.js'
 
 function readablePath(path: string, commonPaths: CommonSettings['commonPaths'], t: TFunction): string {
 	const trimmed = path.trim()
@@ -63,7 +64,9 @@ export function ProfileDestinationPolicy({draft, commonPaths, globalDestination,
 			<div className="rounded-lg border border-border-strong bg-background/35 px-3 py-2" data-testid="profiles-editor-final-destination">
 				<p className="text-caption font-medium text-subtle-foreground">{t('wizard.profileEditor.destination.resolved')}</p>
 				<Hint label={resolvedDestination || resolvedDestinationLabel} reveal>
-					<p className="mt-1 truncate font-mono text-xs text-foreground">{resolvedDestinationLabel}</p>
+					<p className="mt-1 truncate font-mono text-xs text-foreground">
+						<PathText>{resolvedDestinationLabel}</PathText>
+					</p>
 				</Hint>
 			</div>
 		</div>
@@ -89,7 +92,9 @@ function GlobalDestinationCard({globalDestinationRoot, commonPaths, hasDestinati
 					<Badge variant={hasDestinationOverride ? 'outline' : 'secondary'}>{t(hasDestinationOverride ? 'wizard.profileEditor.destination.globalInherited' : 'wizard.profileEditor.destination.globalActive')}</Badge>
 				</div>
 				<Hint label={globalDestinationRoot} reveal>
-					<p className="mt-1 truncate font-mono text-xs text-subtle-foreground">{readablePath(globalDestinationRoot, commonPaths, t)}</p>
+					<p className="mt-1 truncate font-mono text-xs text-subtle-foreground">
+						<PathText>{readablePath(globalDestinationRoot, commonPaths, t)}</PathText>
+					</p>
 				</Hint>
 			</div>
 			<div className="mt-2 flex flex-wrap gap-2">

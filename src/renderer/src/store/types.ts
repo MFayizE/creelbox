@@ -79,6 +79,11 @@ export type MixedPromptAnswer = {kind: 'video'} | {kind: 'list'} | {kind: 'first
 // The home tab a wizard run started from, and lands back on when it ends.
 export type WizardOrigin = 'download' | 'explore'
 
+// Why another part of the playlist did not load. The list on screen stays as it
+// was, and the picker says so in the app's language. `message` is what yt-dlp or
+// the app reported.
+export type PlaylistScopeFailure = {kind: 'no-match'} | {kind: 'failed'; message: string}
+
 // A list pasted into Bulk URLs that went past the load limit and was cut there.
 export interface BulkCappedList {
 	url: string
@@ -150,7 +155,7 @@ export interface ProbeOrchestratorSlice {
 	playlistProbeLoading: boolean
 	playlistProbeProgress: ProbeProgressEvent | null
 	playlistScopeReloading: boolean
-	playlistScopeError: string | null
+	playlistScopeError: PlaylistScopeFailure | null
 	playlistScope: PlaylistScope
 	playlistSelection: PlaylistSelection | null
 	// View-only sort for the playlist picker. Never recomputed onto entries:

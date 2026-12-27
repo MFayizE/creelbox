@@ -6,6 +6,7 @@ import {cn} from '@renderer/lib/utils.js'
 import {Hint} from '../shared/Hint.js'
 import {Button} from '../ui/button.js'
 import {Popover, PopoverContent, PopoverTrigger} from '../ui/popover.js'
+import {PathText} from '../shared/PathText.js'
 
 // Where the next pull lands, changed from the screen that starts it. The
 // profile still owns the folder — this writes to the same override the editor
@@ -23,7 +24,9 @@ export function DeckDestinationMenu({profile, destination, detail, onPick, onRes
 						<Button type="button" variant="ghost" className={cn('h-8 max-w-56 min-w-0 shrink gap-1.5 rounded-deck-control border bg-card px-2.5 text-muted-foreground sm:max-w-64', overridden ? 'border-primary/45 text-foreground' : 'border-border')} data-testid="profiles-profile-destination">
 							<FolderOpen aria-hidden className={cn('size-4 shrink-0', overridden && 'text-selected')} />
 							<span className="sr-only">{t('wizard.url.profile.savesTo')}</span>
-							<span className="truncate font-mono text-deck-micro">{destination}</span>
+							<span className="truncate font-mono text-deck-micro">
+								<PathText>{destination}</PathText>
+							</span>
 						</Button>
 					}
 				/>
@@ -31,7 +34,9 @@ export function DeckDestinationMenu({profile, destination, detail, onPick, onRes
 			<PopoverContent align="start" className="flex w-72 flex-col gap-2 p-3" data-testid="deck-destination-menu">
 				<span className="flex flex-col gap-1">
 					<span className="text-label uppercase text-muted-foreground">{t('wizard.url.profile.savesTo')}</span>
-					<span className="wrap-anywhere font-mono text-deck-micro">{destination}</span>
+					<span className="wrap-anywhere font-mono text-deck-micro">
+						<PathText>{destination}</PathText>
+					</span>
 					<span className="text-deck-micro text-subtle-foreground">{detail}</span>
 				</span>
 				<span className="flex flex-col gap-1.5">

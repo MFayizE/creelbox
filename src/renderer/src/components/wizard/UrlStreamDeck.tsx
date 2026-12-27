@@ -32,6 +32,7 @@ import {ProfileSummaryContent} from './ProfileSummaryContent.js'
 import {DOWNLOAD_LIST_KEY, LIST_KIND_ICONS} from './listKindCopy.js'
 import {PROFILE_ICONS} from './downloadProfileVisuals.js'
 import {pickFolder} from '@renderer/lib/hostActions.js'
+import {PathText} from '../shared/PathText.js'
 
 // What the line under the heading says. With nothing pasted it is the deck's
 // own subtitle; once there is a link it says what that link is and what the
@@ -307,7 +308,8 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 					{batch ? <UrlBatchList preview={preview} onRemove={removeFromBatch} /> : <UrlPeekCard peek={urlPeek} profile={activeProfile} onPickTracks={runInteractive} />}
 
 					<div className="flex flex-wrap items-center gap-3 border-t border-border bg-secondary px-3.5 py-3 sm:px-4 @3xl:flex-nowrap" data-testid="deck-dock">
-						<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 @3xl:flex-nowrap">
+						{/* Sized by what it holds until the row stops wrapping, so the buttons drop below it instead of over it. */}
+						<div className="flex min-w-0 grow flex-wrap items-center gap-2 @3xl:flex-1 @3xl:flex-nowrap">
 							<span className="flex shrink-0 items-center gap-2" data-testid="profiles-active-profile-card">
 								<Popover open={menuOpen} onOpenChange={setMenuOpen}>
 									<Hint
@@ -405,11 +407,12 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 				<section className="flex flex-col gap-2.5" data-testid="deck-profile-strip-section">
 					<div className="flex items-center justify-between px-1 text-deck-meta font-bold uppercase tracking-widest text-subtle-foreground">
 						<span>{t('wizard.url.deck.quickProfiles')}</span>
-						<Button type="button" variant="ghost" onClick={onManageProfiles} className="uppercase tracking-widest transition-colors hover:text-foreground" data-testid="deck-all-profiles">
+						<Button type="button" variant="ghost" onClick={onManageProfiles} className="h-auto px-1 py-0.5 text-deck-meta font-bold uppercase tracking-widest transition-colors hover:text-foreground" data-testid="deck-all-profiles">
 							{t('wizard.url.deck.allProfiles', {count: model.options.length})}
 						</Button>
 					</div>
-					<div className="grid grid-cols-2 gap-2.5 @2xl:grid-cols-3 @4xl:grid-cols-5" data-testid="deck-profile-strip">
+					{/* Cards share out each row, so a fifth one never sits alone beside empty space. */}
+					<div className="flex flex-wrap gap-2.5" data-testid="deck-profile-strip">
 						{pinned.map(option => (
 							<ProfileStripCard key={option.profile.id} profile={option.profile} current={option.current} name={nameOf(option.profile)} spec={profileSpecLabel(option.profile, t)} onPick={() => void setActiveDownloadProfile(option.ref)} />
 						))}
@@ -425,7 +428,9 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 				<div className="flex flex-wrap items-center justify-between gap-3 rounded-deck-panel border border-dashed border-border-strong bg-card px-4 py-[11px] text-deck-meta" data-testid="deck-blueprint">
 					<span className="flex min-w-0 flex-wrap items-center gap-2">
 						<span className="text-deck-micro font-bold uppercase tracking-wider text-muted-foreground">{t('wizard.url.deck.output')}</span>
-						<span className="truncate font-mono text-deck-meta text-muted-foreground">{activeProfileDestination}</span>
+						<span className="truncate font-mono text-deck-meta text-muted-foreground">
+							<PathText>{activeProfileDestination}</PathText>
+						</span>
 						{outputFilename ? (
 							<span className="truncate rounded-md bg-accent px-2 py-0.5 font-mono text-deck-meta font-semibold text-selected" data-testid="deck-blueprint-file">
 								{outputFilename}
@@ -499,7 +504,7 @@ function ProfileStripCard({current, name, onPick, profile, spec}: {current: bool
 			size="card"
 			aria-pressed={current}
 			onClick={onPick}
-			className={cn('relative rounded-deck-tile border transition-all hover:-translate-y-px', current ? 'card-active-fill border-primary shadow-accent-soft' : 'border-border bg-card hover:border-border-strong')}
+			className={cn('relative max-w-1/2 min-w-0 grow basis-40 rounded-deck-tile border transition-all hover:-translate-y-px', current ? 'card-active-fill border-primary shadow-accent-soft' : 'border-border bg-card hover:border-border-strong')}
 			data-testid={`deck-profile-${profile.id}`}
 		>
 			<span className="flex items-center justify-between">

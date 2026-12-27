@@ -21,24 +21,31 @@ function RemovedPlaylistItemsRestore({removedCount, onRestore}: {removedCount: n
 	)
 }
 
+// A place in the list as typed: a whole number from 1 up, or null.
+function listPosition(text: string): number | null {
+	return /^\s*\d+\s*$/.test(text) && Number(text) > 0 ? Number(text) : null
+}
+
 function PlaylistRangeSelect({disabled, onSelectRange}: {disabled: boolean; onSelectRange: (from: number, to: number) => void}): ReactNode {
 	const {t} = useTranslation()
 	const [rangeFrom, setRangeFrom] = useState('1')
 	const [rangeTo, setRangeTo] = useState('10')
+	const from = listPosition(rangeFrom)
+	const to = listPosition(rangeTo)
+	// A range past the end of the list would only clear the selection.
+	const holdsItems = useAppStore(s => from !== null && to !== null && s.playlistItems.some(item => item.playlistIndex >= Math.min(from, to) && item.playlistIndex <= Math.max(from, to)))
 
 	function applyRange(): void {
-		const from = parseInt(rangeFrom, 10)
-		const to = parseInt(rangeTo, 10)
-		if (!isNaN(from) && !isNaN(to)) onSelectRange(from, to)
+		if (from !== null && to !== null) onSelectRange(from, to)
 	}
 
 	return (
 		<div className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 py-1 text-xs text-muted-foreground tabular-nums">
 			<span>{t('wizard.playlist.rangeFrom')}</span>
-			<Input className="h-6.5 w-12 px-1.5 text-center font-mono text-xs" value={rangeFrom} onChange={e => setRangeFrom(e.target.value)} placeholder="1" disabled={disabled} aria-label={t('wizard.playlist.rangeFrom')} />
+			<Input className="h-6.5 w-12 px-1.5 text-center font-mono text-xs" inputMode="numeric" value={rangeFrom} onChange={e => setRangeFrom(e.target.value)} placeholder="1" disabled={disabled} aria-invalid={from === null || !holdsItems} aria-label={t('wizard.playlist.rangeFrom')} />
 			<span>{t('wizard.playlist.rangeTo')}</span>
-			<Input className="h-6.5 w-12 px-1.5 text-center font-mono text-xs" value={rangeTo} onChange={e => setRangeTo(e.target.value)} placeholder="10" disabled={disabled} aria-label={t('wizard.playlist.rangeTo')} />
-			<Button type="button" variant="outline" size="xs" onClick={applyRange} disabled={disabled} className="h-6.5 px-2 text-xs font-semibold" aria-label={t('wizard.playlist.rangeApply')} data-testid="playlist-range-apply">
+			<Input className="h-6.5 w-12 px-1.5 text-center font-mono text-xs" inputMode="numeric" value={rangeTo} onChange={e => setRangeTo(e.target.value)} placeholder="10" disabled={disabled} aria-invalid={to === null || !holdsItems} aria-label={t('wizard.playlist.rangeTo')} />
+			<Button type="button" variant="outline" size="xs" onClick={applyRange} disabled={disabled || !holdsItems} className="h-6.5 px-2 text-xs font-semibold" aria-label={t('wizard.playlist.rangeApply')} data-testid="playlist-range-apply">
 				{t('wizard.playlist.rangeApplyShort')}
 			</Button>
 		</div>

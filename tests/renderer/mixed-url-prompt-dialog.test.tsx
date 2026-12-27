@@ -66,25 +66,25 @@ describe('the video-in-a-list dialog', () => {
 	})
 
 	describe('from the list button', () => {
-		it('offers four answers, the video alone first, names only, what each does in its hint', () => {
+		it('offers four answers, the video alone first, each naming what it does under its name', () => {
 			useAppStore.setState({settings: buildSettings({playlistProbeLimit: 250})})
 			open(MIXED_URL, 'url-tab')
 			render(<MixedUrlPromptDialog />)
 			const video = screen.getByTestId('mixed-video-choice')
 			expect(video).toHaveTextContent('Just this video')
-			expect(video).toHaveAttribute('aria-description', "Only the video you opened, with Balanced 720p. The list isn't loaded.")
+			expect(video).toHaveAccessibleDescription("Only the video you opened, with Balanced 720p. The list isn't loaded.")
 			const answers = screen.getAllByRole('button').filter(button => button.dataset.testid?.endsWith('-choice'))
 			expect(answers.map(button => button.dataset.testid)).toEqual(['mixed-video-choice', 'mixed-list-choice', 'mixed-first-choice', 'mixed-pick-choice'])
 			const list = screen.getByTestId('mixed-list-choice')
 			const first = screen.getByTestId('mixed-first-choice')
 			const pick = screen.getByTestId('mixed-pick-choice')
 			expect(list).toHaveTextContent('Download in the background')
-			expect(list).toHaveAttribute('aria-description', 'With Balanced 720p. If it has more than 250 videos, Downloads asks how many.')
+			expect(list).toHaveAccessibleDescription('With Balanced 720p. If it has more than 250 videos, Downloads asks how many.')
 			expect(first).toHaveTextContent('Download the first250')
 			expect(screen.getByTestId('mixed-first-count')).toHaveTextContent('250')
-			expect(first).toHaveAttribute('aria-description', 'Exactly the first 250, with Balanced 720p.')
+			expect(first).toHaveAccessibleDescription('Exactly the first 250, with Balanced 720p.')
 			expect(pick).toHaveTextContent('Interactive download…')
-			expect(pick).toHaveAttribute('aria-description', expect.stringContaining('Pick from the first 250 videos'))
+			expect(pick).toHaveAccessibleDescription(expect.stringContaining('Pick from the first 250 videos'))
 			expect(screen.getByTestId('mixed-limit')).toHaveTextContent('Limit')
 			expect(screen.getByText('Esc cancels.')).toBeInTheDocument()
 		})
@@ -224,7 +224,7 @@ describe('the video-in-a-list dialog', () => {
 			render(<MixedUrlPromptDialog />)
 			const video = screen.getByTestId('mixed-video-choice')
 			expect(video).toHaveTextContent('Just this video')
-			expect(video).toHaveAttribute('aria-description', "Set up only the video you opened. The list isn't loaded.")
+			expect(video).toHaveAccessibleDescription("Set up only the video you opened. The list isn't loaded.")
 
 			fireEvent.click(video)
 
@@ -280,7 +280,7 @@ describe('the video-in-a-list dialog', () => {
 		open(MIXED_URL, 'url-tab')
 		render(<MixedUrlPromptDialog />)
 		// No saved prefs: the default profile, Balanced 720p.
-		expect(screen.getByTestId('mixed-list-choice')).toHaveAttribute('aria-description', expect.stringContaining('With Balanced 720p.'))
+		expect(screen.getByTestId('mixed-list-choice')).toHaveAccessibleDescription(expect.stringContaining('With Balanced 720p.'))
 		expect(screen.getByTestId('mixed-playlist-probe-limit-trigger')).toHaveTextContent('100')
 	})
 })
