@@ -6581,6 +6581,10 @@ msgctxt "wizard.url.proxy.description"
 msgid "Route traffic through a proxy server."
 msgstr "ส่งทราฟฟิกผ่านเซิร์ฟเวอร์พร็อกซี"
 
+msgctxt "wizard.url.proxy.invalid"
+msgid "This is not a proxy address. Write it as http://host:port or socks5://host:port."
+msgstr "นี่ไม่ใช่ที่อยู่พร็อกซี ให้เขียนเป็น http://host:port หรือ socks5://host:port"
+
 msgctxt "wizard.url.proxy.label"
 msgid "Proxy URL"
 msgstr "URL พร็อกซี"

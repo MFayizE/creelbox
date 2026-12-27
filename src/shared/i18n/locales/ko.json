@@ -2190,6 +2190,7 @@
 			"proxy": {
 				"clear": "지우기",
 				"description": "프록시 서버를 통해 트래픽을 라우팅합니다.",
+				"invalid": "프록시 주소가 아닙니다. http://host:port 또는 socks5://host:port 형식으로 입력하세요.",
 				"label": "프록시 URL",
 				"placeholder": "http://host:port"
 			},

@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Futa",
 				"description": "Elekeza trafiki kupitia seva ya proksi.",
+				"invalid": "Hii si anwani ya proksi. Iandike kama http://host:port au socks5://host:port.",
 				"label": "Proxy URL",
 				"placeholder": "http://host:port"
 			},

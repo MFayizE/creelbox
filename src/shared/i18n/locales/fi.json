@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Tyhjennä",
 				"description": "Ohjaa liikenne välityspalvelimen kautta.",
+				"invalid": "Tämä ei ole välityspalvelimen osoite. Kirjoita se muodossa http://host:port tai socks5://host:port.",
 				"label": "Välityspalvelimen URL",
 				"placeholder": "http://host:port"
 			},

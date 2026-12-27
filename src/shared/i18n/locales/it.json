@@ -2290,6 +2290,7 @@
 			"proxy": {
 				"clear": "Cancella",
 				"description": "Instrada il traffico tramite un server proxy.",
+				"invalid": "Questo non è un indirizzo proxy. Scrivilo come http://host:port o socks5://host:port.",
 				"label": "URL proxy",
 				"placeholder": "http://host:port"
 			},

@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Rensa",
 				"description": "Skicka trafik via en proxyserver.",
+				"invalid": "Det här är inte en proxyadress. Skriv den som http://host:port eller socks5://host:port.",
 				"label": "Proxyadress",
 				"placeholder": "http://värd:port"
 			},

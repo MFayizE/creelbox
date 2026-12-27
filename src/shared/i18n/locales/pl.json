@@ -2340,6 +2340,7 @@
 			"proxy": {
 				"clear": "Wyczyść",
 				"description": "Kieruj ruch przez serwer proxy.",
+				"invalid": "To nie jest adres proxy. Wpisz go w postaci http://host:port lub socks5://host:port.",
 				"label": "Adres URL proxy",
 				"placeholder": "http://host:port"
 			},

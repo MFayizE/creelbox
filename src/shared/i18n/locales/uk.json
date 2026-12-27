@@ -2340,6 +2340,7 @@
 			"proxy": {
 				"clear": "Очистити",
 				"description": "Направляти трафік через проксі-сервер.",
+				"invalid": "Це не адреса проксі. Вкажіть її у вигляді http://host:port або socks5://host:port.",
 				"label": "Адреса проксі",
 				"placeholder": "http://host:port"
 			},

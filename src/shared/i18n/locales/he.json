@@ -2290,6 +2290,7 @@
 			"proxy": {
 				"clear": "ניקוי",
 				"description": "ניתוב התעבורה דרך שרת Proxy.",
+				"invalid": "זו אינה כתובת Proxy. יש לכתוב אותה כך: http://host:port או socks5://host:port.",
 				"label": "כתובת Proxy",
 				"placeholder": "http://host:port"
 			},

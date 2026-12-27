@@ -2190,6 +2190,7 @@
 			"proxy": {
 				"clear": "Jernih",
 				"description": "Arahkan lalu lintas melalui server proksi.",
+				"invalid": "Ini bukan alamat proksi. Tulis sebagai http://host:port atau socks5://host:port.",
 				"label": "URL proksi",
 				"placeholder": "http://host:port"
 			},

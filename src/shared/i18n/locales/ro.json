@@ -2290,6 +2290,7 @@
 			"proxy": {
 				"clear": "Șterge",
 				"description": "Direcționează traficul printr-un server proxy.",
+				"invalid": "Aceasta nu este o adresă de proxy. Scrieți-o sub forma http://host:port sau socks5://host:port.",
 				"label": "URL proxy",
 				"placeholder": "http://host:port"
 			},

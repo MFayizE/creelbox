@@ -2340,6 +2340,7 @@
 			"proxy": {
 				"clear": "Počisti",
 				"description": "Promet usmeri prek strežnika proxy.",
+				"invalid": "To ni naslov proxyja. Zapišite ga kot http://host:port ali socks5://host:port.",
 				"label": "URL proxyja",
 				"placeholder": "http://gostitelj:vrata"
 			},

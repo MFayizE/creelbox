@@ -2340,6 +2340,7 @@
 			"proxy": {
 				"clear": "Išvalyti",
 				"description": "Nukreipti srautą per tarpinį serverį.",
+				"invalid": "Tai nėra tarpinio serverio adresas. Įrašykite jį taip: http://host:port arba socks5://host:port.",
 				"label": "Tarpinio serverio URL",
 				"placeholder": "http://host:port"
 			},

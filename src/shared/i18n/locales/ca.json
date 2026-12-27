@@ -2290,6 +2290,7 @@
 			"proxy": {
 				"clear": "Esborra",
 				"description": "Encamina el trànsit mitjançant un servidor intermediari.",
+				"invalid": "Això no és una adreça de servidor intermediari. Escriviu-la com a http://host:port o socks5://host:port.",
 				"label": "URL del servidor intermediari",
 				"placeholder": "http://host:port"
 			},

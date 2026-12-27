@@ -6831,6 +6831,10 @@ msgctxt "wizard.url.proxy.description"
 msgid "Route traffic through a proxy server."
 msgstr "Насочва трафика през прокси сървър."
 
+msgctxt "wizard.url.proxy.invalid"
+msgid "This is not a proxy address. Write it as http://host:port or socks5://host:port."
+msgstr "Това не е адрес на прокси. Напишете го като http://host:port или socks5://host:port."
+
 msgctxt "wizard.url.proxy.label"
 msgid "Proxy URL"
 msgstr "URL на прокси"

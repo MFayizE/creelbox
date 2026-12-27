@@ -2290,6 +2290,7 @@
 			"proxy": {
 				"clear": "Обриши",
 				"description": "Преусмери саобраћај кроз прокси сервер.",
+				"invalid": "Ово није адреса проксија. Упишите је као http://host:port или socks5://host:port.",
 				"label": "Адреса проксија",
 				"placeholder": "http://host:port"
 			},

@@ -7331,6 +7331,10 @@ msgctxt "wizard.url.proxy.description"
 msgid "Route traffic through a proxy server."
 msgstr "Nukreipti srautą per tarpinį serverį."
 
+msgctxt "wizard.url.proxy.invalid"
+msgid "This is not a proxy address. Write it as http://host:port or socks5://host:port."
+msgstr "Tai nėra tarpinio serverio adresas. Įrašykite jį taip: http://host:port arba socks5://host:port."
+
 msgctxt "wizard.url.proxy.label"
 msgid "Proxy URL"
 msgstr "Tarpinio serverio URL"

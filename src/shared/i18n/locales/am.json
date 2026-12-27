@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "አጽዳ",
 				"description": "ትራፊክን በፕሮክሲ አገልጋይ ያስተላልፉ።",
+				"invalid": "ይህ የፕሮክሲ አድራሻ አይደለም። እንደ http://host:port ወይም socks5://host:port ይጻፉት።",
 				"label": "የፕሮክሲ አድራሻ",
 				"placeholder": "http://host:port"
 			},

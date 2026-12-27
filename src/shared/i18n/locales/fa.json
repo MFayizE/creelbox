@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "پاک کردن",
 				"description": "عبور ترافیک از یک سرور پراکسی.",
+				"invalid": "این نشانی پراکسی نیست. آن را به شکل http://host:port یا socks5://host:port بنویسید.",
 				"label": "URL پراکسی",
 				"placeholder": "http://host:port"
 			},

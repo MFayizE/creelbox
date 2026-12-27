@@ -2190,6 +2190,7 @@
 			"proxy": {
 				"clear": "クリア",
 				"description": "プロキシサーバー経由でトラフィックを転送します。",
+				"invalid": "これはプロキシのアドレスではありません。http://host:port または socks5://host:port の形式で入力してください。",
 				"label": "プロキシ URL",
 				"placeholder": "http://host:port"
 			},

@@ -2190,6 +2190,7 @@
 			"proxy": {
 				"clear": "Xóa",
 				"description": "Định tuyến lưu lượng qua một máy chủ proxy.",
+				"invalid": "Đây không phải là địa chỉ proxy. Hãy viết dưới dạng http://host:port hoặc socks5://host:port.",
 				"label": "URL Proxy",
 				"placeholder": "http://host:port"
 			},

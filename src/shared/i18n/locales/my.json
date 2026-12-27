@@ -2190,6 +2190,7 @@
 			"proxy": {
 				"clear": "ရှင်းလင်း",
 				"description": "Proxy ဆာဗာမှတဆင့် traffic ကို လမ်းကြောင်းလွှဲပါ။",
+				"invalid": "ဤသည် Proxy လိပ်စာ မဟုတ်ပါ။ http://host:port သို့မဟုတ် socks5://host:port ပုံစံဖြင့် ရေးပါ။",
 				"label": "Proxy လိပ်စာ",
 				"placeholder": "http://host:port"
 			},

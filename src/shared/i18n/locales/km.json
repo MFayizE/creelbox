@@ -2190,6 +2190,7 @@
 			"proxy": {
 				"clear": "សម្អាត",
 				"description": "បញ្ជូនចរាចរណ៍តាមម៉ាស៊ីនមេប្រូកស៊ី។",
+				"invalid": "នេះមិនមែនជាអាសយដ្ឋានប្រូកស៊ីទេ។ សូមសរសេរជា http://host:port ឬ socks5://host:port។",
 				"label": "URL ប្រូកស៊ី",
 				"placeholder": "http://host:port"
 			},

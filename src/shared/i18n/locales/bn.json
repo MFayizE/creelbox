@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "মুছুন",
 				"description": "একটি প্রক্সি সার্ভারের মাধ্যমে ট্র্যাফিক পাঠান।",
+				"invalid": "এটি কোনো প্রক্সি ঠিকানা নয়। এভাবে লিখুন: http://host:port বা socks5://host:port।",
 				"label": "প্রক্সি ঠিকানা",
 				"placeholder": "http://host:port"
 			},

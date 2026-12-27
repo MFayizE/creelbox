@@ -2440,6 +2440,7 @@
 			"proxy": {
 				"clear": "مسح",
 				"description": "توجيه حركة البيانات عبر خادم وكيل.",
+				"invalid": "هذا ليس عنوان وكيل. اكتبه بالشكل http://host:port أو socks5://host:port.",
 				"label": "عنوان الوكيل",
 				"placeholder": "http://host:port"
 			},

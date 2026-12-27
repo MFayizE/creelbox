@@ -2190,6 +2190,7 @@
 			"proxy": {
 				"clear": "清除",
 				"description": "透過代理伺服器路由流量。",
+				"invalid": "這不是代理伺服器位址。請寫成 http://host:port 或 socks5://host:port。",
 				"label": "代理伺服器 URL",
 				"placeholder": "http://host:port"
 			},

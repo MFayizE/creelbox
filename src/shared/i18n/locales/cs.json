@@ -2340,6 +2340,7 @@
 			"proxy": {
 				"clear": "Vymazat",
 				"description": "Směruje provoz přes proxy server.",
+				"invalid": "Tohle není adresa proxy serveru. Zapište ji jako http://host:port nebo socks5://host:port.",
 				"label": "URL proxy serveru",
 				"placeholder": "http://host:port"
 			},

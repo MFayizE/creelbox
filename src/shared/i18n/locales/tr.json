@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Temizle",
 				"description": "Trafiği bir proxy sunucusu üzerinden yönlendir.",
+				"invalid": "Bu bir proxy adresi değil. http://host:port veya socks5://host:port biçiminde yazın.",
 				"label": "Proxy URL’si",
 				"placeholder": "http://host:port"
 			},

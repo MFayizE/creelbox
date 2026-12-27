@@ -7081,6 +7081,10 @@ msgctxt "wizard.url.proxy.description"
 msgid "Route traffic through a proxy server."
 msgstr "Encamina el trànsit mitjançant un servidor intermediari."
 
+msgctxt "wizard.url.proxy.invalid"
+msgid "This is not a proxy address. Write it as http://host:port or socks5://host:port."
+msgstr "Això no és una adreça de servidor intermediari. Escriviu-la com a http://host:port o socks5://host:port."
+
 msgctxt "wizard.url.proxy.label"
 msgid "Proxy URL"
 msgstr "URL del servidor intermediari"

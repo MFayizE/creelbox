@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Εκκαθάριση",
 				"description": "Δρομολόγηση κίνησης μέσω διακομιστή proxy.",
+				"invalid": "Αυτή δεν είναι διεύθυνση proxy. Γράψτε την ως http://host:port ή socks5://host:port.",
 				"label": "Διεύθυνση proxy",
 				"placeholder": "http://host:port"
 			},

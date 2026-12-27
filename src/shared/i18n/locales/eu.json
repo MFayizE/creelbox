@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Garbitu",
 				"description": "Bideratu trafikoa proxy zerbitzari baten bidez.",
+				"invalid": "Hau ez da proxy helbide bat. Idatzi http://host:port edo socks5://host:port gisa.",
 				"label": "Proxy URLa",
 				"placeholder": "http://host:port"
 			},

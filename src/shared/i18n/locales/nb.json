@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Tøm",
 				"description": "Send trafikken via en proxy-server.",
+				"invalid": "Dette er ikke en proxy-adresse. Skriv den som http://host:port eller socks5://host:port.",
 				"label": "Proxy-adresse",
 				"placeholder": "http://vert:port"
 			},

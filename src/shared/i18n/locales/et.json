@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Tühjenda",
 				"description": "Suunake liiklus läbi puhverserveri.",
+				"invalid": "See ei ole puhverserveri aadress. Kirjutage see kujul http://host:port või socks5://host:port.",
 				"label": "Puhverserveri URL",
 				"placeholder": "http://host:port"
 			},

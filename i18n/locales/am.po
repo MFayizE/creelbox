@@ -6831,6 +6831,10 @@ msgctxt "wizard.url.proxy.description"
 msgid "Route traffic through a proxy server."
 msgstr "ትራፊክን በፕሮክሲ አገልጋይ ያስተላልፉ።"
 
+msgctxt "wizard.url.proxy.invalid"
+msgid "This is not a proxy address. Write it as http://host:port or socks5://host:port."
+msgstr "ይህ የፕሮክሲ አድራሻ አይደለም። እንደ http://host:port ወይም socks5://host:port ይጻፉት።"
+
 msgctxt "wizard.url.proxy.label"
 msgid "Proxy URL"
 msgstr "የፕሮክሲ አድራሻ"

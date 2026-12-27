@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "صاف کریں",
 				"description": "ٹریفک کو پراکسی سرور کے ذریعے روٹ کرتا ہے۔",
+				"invalid": "یہ پراکسی ایڈریس نہیں ہے۔ اسے http://host:port یا socks5://host:port کی شکل میں لکھیں۔",
 				"label": "پراکسی ایڈریس",
 				"placeholder": "http://host:port"
 			},

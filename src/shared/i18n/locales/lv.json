@@ -2290,6 +2290,7 @@
 			"proxy": {
 				"clear": "Notīrīt",
 				"description": "Novirza datplūsmu caur starpniekserveri.",
+				"invalid": "Šī nav starpniekservera adrese. Rakstiet to kā http://host:port vai socks5://host:port.",
 				"label": "Starpniekservera URL",
 				"placeholder": "http://host:port"
 			},

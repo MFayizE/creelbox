@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Ryd",
 				"description": "Send trafik gennem en proxyserver.",
+				"invalid": "Dette er ikke en proxyadresse. Skriv den som http://host:port eller socks5://host:port.",
 				"label": "Proxy-URL",
 				"placeholder": "http://host:port"
 			},

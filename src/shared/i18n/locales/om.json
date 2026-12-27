@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Haquu",
 				"description": "Geejjiba proxy sarvarii darbii ergi.",
+				"invalid": "Kun teessoo proxy miti. Akka http://host:port yookaan socks5://host:port tti barreessi.",
 				"label": "Proxy URL",
 				"placeholder": "http://host:port"
 			},

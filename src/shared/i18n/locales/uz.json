@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Tozalash",
 				"description": "Trafikni proxy server orqali yo'naltirish.",
+				"invalid": "Bu proxy manzili emas. Uni http://host:port yoki socks5://host:port ko'rinishida yozing.",
 				"label": "Proxy URL",
 				"placeholder": "http://host:port"
 			},

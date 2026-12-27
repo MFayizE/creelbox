@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Изчистване",
 				"description": "Насочва трафика през прокси сървър.",
+				"invalid": "Това не е адрес на прокси. Напишете го като http://host:port или socks5://host:port.",
 				"label": "URL на прокси",
 				"placeholder": "http://host:port"
 			},

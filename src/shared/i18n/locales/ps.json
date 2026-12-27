@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "پاکول",
 				"description": "ټرافیک د پراکسي سرور له لارې لیږي.",
+				"invalid": "دا د پراکسي پته نه ده. د http://host:port یا socks5://host:port په بڼه یې ولیکئ.",
 				"label": "د پراکسي پته",
 				"placeholder": "http://host:port"
 			},

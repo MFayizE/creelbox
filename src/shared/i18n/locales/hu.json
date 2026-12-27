@@ -2240,6 +2240,7 @@
 			"proxy": {
 				"clear": "Törlés",
 				"description": "A forgalmat proxykiszolgálón keresztül irányítja.",
+				"invalid": "Ez nem proxycím. Írja be így: http://host:port vagy socks5://host:port.",
 				"label": "Proxy URL",
 				"placeholder": "http://host:port"
 			},
