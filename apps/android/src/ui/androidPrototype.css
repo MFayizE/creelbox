@@ -1,12 +1,13 @@
 /* ============================================================================
    Creelbox for Android — Exact Prototype Design System
-   Matches dev-docs/prototypes/android-prototype.html 1-to-1
-   Dark Ink: #071B18 | Card: #0B221E | Surface: #0F2C26 | Acid Lime: #A6FF00
+   Layout from dev-docs/prototypes/android-prototype.html. The dark scheme is
+   the desktop's Blackout (src/renderer/src/styles/minimal.css), value for value.
+   Canvas: #000000 | Card: #101110 | Surface: #202120 | Ink: #071B18 | Lime: #A7FF00
    ============================================================================ */
 
 :root {
 	--ink: #071b18;
-	--accent: #a6ff00;
+	--accent: #a7ff00;
 	--mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 	--ease: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -21,35 +22,37 @@
 html[data-theme='dark'],
 html.dark {
 	color-scheme: dark;
-	--bg: #071b18;
-	--surf-1: #0b221e;
-	--surf-2: #0f2c26;
-	--surf-3: #153b33;
-	--nav-bg: #071b18;
-	--input: #051411;
-	--border: rgba(231, 255, 233, 0.09);
-	--border-med: rgba(231, 255, 233, 0.18);
-	--border-acc: rgba(166, 255, 0, 0.52);
-	--fg: #f2faf6;
-	--fg-2: #a4beb5;
-	--fg-3: #7e9d93;
-	--acc-fg: #a6ff00;
-	--acc-soft: rgba(166, 255, 0, 0.12);
-	--cta-bg: #a6ff00;
+	--bg: #000000;
+	--surf-1: #101110;
+	--surf-2: #202120;
+	--surf-3: #2b2d2c;
+	--nav-bg: #000000;
+	--input: #070707;
+	--border: rgba(242, 244, 243, 0.12);
+	--border-med: rgba(242, 244, 243, 0.2);
+	--border-acc: rgba(167, 255, 0, 0.52);
+	--fg: #f2f4f3;
+	--fg-2: #b2b6b4;
+	--fg-3: #a2a6a3;
+	--acc-fg: #a7ff00;
+	--acc-soft: rgba(167, 255, 0, 0.12);
+	--cta-bg: #a7ff00;
 	--cta-fg: #071b18;
 	--ok: #34d399;
 	--ok-bg: rgba(52, 211, 153, 0.14);
 	--warn: #fbbf24;
 	--warn-bg: rgba(251, 191, 36, 0.13);
 	--warn-bd: rgba(251, 191, 36, 0.36);
-	--err: #fb7185;
+	--err: #ff8396;
 	--err-fg: #071b18;
-	--err-bg: rgba(251, 113, 133, 0.14);
-	--err-bd: rgba(251, 113, 133, 0.38);
+	--err-bg: rgba(255, 131, 150, 0.14);
+	--err-bd: rgba(255, 131, 150, 0.38);
 	--info: #38bdf8;
 	--info-bg: rgba(56, 189, 248, 0.14);
-	--scrim: rgba(2, 10, 8, 0.78);
+	--scrim: rgba(0, 0, 0, 0.78);
 	--knob-on: #071b18;
+	--toast: #161717;
+	--splash: linear-gradient(160deg, #000000 0%, #070707 55%, #101110 100%);
 }
 
 html[data-theme='light'] {
@@ -68,7 +71,7 @@ html[data-theme='light'] {
 	--fg-3: #567067;
 	--acc-fg: #0e3d2e;
 	--acc-soft: #e7ffe9;
-	--cta-bg: #a6ff00;
+	--cta-bg: #a7ff00;
 	--cta-fg: #071b18;
 	--ok: #047857;
 	--ok-bg: #dcfce7;
@@ -83,6 +86,8 @@ html[data-theme='light'] {
 	--info-bg: #e0f2fe;
 	--scrim: rgba(7, 27, 24, 0.52);
 	--knob-on: #ffffff;
+	--toast: #0b241f;
+	--splash: linear-gradient(160deg, #04120f 0%, #071b18 55%, #0e3d2e 100%);
 }
 
 * {
@@ -675,7 +680,7 @@ html[data-ime-open='true'] body {
 .cb-prog > span {
 	display: block;
 	height: 100%;
-	background: linear-gradient(90deg, #16a34a, #a6ff00);
+	background: linear-gradient(90deg, #16a34a, #a7ff00);
 	transition: width 0.3s linear;
 }
 html[data-theme='light'] .cb-prog > span {
@@ -760,7 +765,7 @@ html[data-theme='light'] .cb-prog > span {
 	border-radius: 10px;
 	flex-shrink: 0;
 	overflow: hidden;
-	background: linear-gradient(135deg, #091914, #1b5e38, #a6ff00);
+	background: linear-gradient(135deg, #091914, #1b5e38, #a7ff00);
 	display: grid;
 	place-items: center;
 	color: #fff;
@@ -1128,9 +1133,9 @@ html[data-theme='light'] .cb-prog > span {
 	left: 16px;
 	right: 16px;
 	z-index: 88;
-	background: #0b241f;
-	color: #f2faf6;
-	border: 1px solid rgba(166, 255, 0, 0.52);
+	background: var(--toast);
+	color: #f2f4f3;
+	border: 1px solid rgba(167, 255, 0, 0.52);
 	padding: 6px 8px 6px 16px;
 	min-height: 50px;
 	border-radius: 15px;
@@ -1157,8 +1162,8 @@ html[data-ime-open='true'] .cb-toast.in-explore {
 	font-family: inherit;
 	font-size: 13.5px;
 	font-weight: 800;
-	color: #a6ff00;
-	background: rgba(166, 255, 0, 0.12);
+	color: #a7ff00;
+	background: rgba(167, 255, 0, 0.12);
 	border: none;
 	border-radius: 10px;
 	min-height: 48px;
@@ -1212,12 +1217,12 @@ html[data-ime-open='true'] .cb-toast.in-explore {
 	cursor: pointer;
 }
 
-/* Adaptive Dark Ink Splash Screen (matches android-prototype.html) */
+/* Splash: dark in both schemes, as the system splash before it is. */
 .cb-splash {
 	position: fixed;
 	inset: 0;
 	z-index: 95;
-	background: radial-gradient(circle at 60% 34%, rgba(166, 255, 0, 0.2), transparent 52%), linear-gradient(160deg, #04120f 0%, #071b18 55%, #0e3d2e 100%);
+	background: radial-gradient(circle at 60% 34%, rgba(167, 255, 0, 0.2), transparent 52%), var(--splash);
 	color: #ffffff;
 	display: flex;
 	flex-direction: column;
@@ -1239,10 +1244,10 @@ html[data-ime-open='true'] .cb-toast.in-explore {
 	height: 96px;
 	border-radius: 26px;
 	background: linear-gradient(140deg, #155a42, #071b18);
-	border: 2px solid rgba(166, 255, 0, 0.65);
+	border: 2px solid rgba(167, 255, 0, 0.65);
 	box-shadow:
 		0 24px 60px rgba(0, 0, 0, 0.55),
-		0 0 36px rgba(166, 255, 0, 0.22);
+		0 0 36px rgba(167, 255, 0, 0.22);
 	display: grid;
 	place-items: center;
 }
@@ -1256,7 +1261,7 @@ html[data-ime-open='true'] .cb-toast.in-explore {
 .cb-splash-track > span {
 	display: block;
 	height: 100%;
-	background: #a6ff00;
+	background: #a7ff00;
 	transition: width 0.28s ease;
 }
 
@@ -1437,7 +1442,7 @@ html[data-ime-open='true'] .cb-pl-head {
 
 .cb-pl-row.checked {
 	border-color: var(--border-acc);
-	background: rgba(166, 255, 0, 0.1);
+	background: rgba(167, 255, 0, 0.1);
 }
 
 [data-theme='light'] .cb-pl-row.checked {

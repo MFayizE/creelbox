@@ -59,14 +59,14 @@ color override file, and no raw hex colors in components.
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
-| `--background` | `#f8faf8` | `#071b18` | App canvas & system bars |
-| `--card` | `#ffffff` | `#0b221e` | Cards, sheets, surfaces |
-| `--secondary` | `#f2f7f4` | `#0f2c26` | Inset panels, tonal buttons |
-| `--primary` | `hsl(81 100% 50%)` | `hsl(81 100% 50%)` | Primary CTA fill (`#a6ff00`) |
+| `--background` | `#f8faf8` | `#000000` | App canvas & system bars |
+| `--card` | `#ffffff` | `#101110` | Cards, sheets, surfaces |
+| `--secondary` | `#f2f7f4` | `#202120` | Inset panels, tonal buttons |
+| `--primary` | `hsl(81 100% 50%)` | `hsl(81 100% 50%)` | Primary CTA fill (`#a7ff00`) |
 | `--primary-foreground` | `hsl(171 59% 7%)` | same | Ink on lime (`#071b18`) |
-| `--muted-foreground` | `#4b665d` | `#9ab7ad` | Secondary copy (AA ≥ 4.5:1) |
-| `--text-subtle` | `#5f7970` | `#6e8c82` | Captions & metadata (AA ≥ 4.5:1) |
-| `--destructive` | `hsl(0, 72%, 51%)` | `hsl(351, 95%, 71%)` | Errors & destructive actions |
+| `--muted-foreground` | `#4b665d` | `#b2b6b4` | Secondary copy (AA ≥ 4.5:1) |
+| `--text-subtle` | `#567067` | `#a2a6a3` | Captions & metadata (AA ≥ 4.5:1) |
+| `--destructive` | `hsl(0, 72%, 51%)` | `#ff8396` | Errors & destructive actions |
 | `--success` | `hsl(155, 80%, 24%)` | `#34d399` | Completed & verified states |
 | `--warning` | `hsl(32, 95%, 36%)` | `#fbbf24` | Held, metered, or action-needed states |
 

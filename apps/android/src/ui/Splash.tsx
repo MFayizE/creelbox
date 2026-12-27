@@ -16,7 +16,7 @@ export function Splash({phase}: {phase: SplashPhase}): ReactNode {
 			<div className="cb-splash-track">
 				<span style={{width}} />
 			</div>
-			<div className="cb-mono" style={{fontSize: '12.5px', color: '#9AB7AD'}}>
+			<div className="cb-mono" style={{fontSize: '12.5px', color: '#B2B6B4'}}>
 				{text}
 			</div>
 		</div>
