@@ -31,6 +31,7 @@ import {ProfilePickerMenu} from './ProfilePicker.js'
 import {ProfileSummaryContent} from './ProfileSummaryContent.js'
 import {DOWNLOAD_LIST_KEY, LIST_KIND_ICONS} from './listKindCopy.js'
 import {PROFILE_ICONS} from './downloadProfileVisuals.js'
+import {pickFolder} from '@renderer/lib/hostActions.js'
 
 // What the line under the heading says. With nothing pasted it is the deck's
 // own subtitle; once there is a link it says what that link is and what the
@@ -78,13 +79,8 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 	// picked here is the profile's folder everywhere, not a one-off for today.
 	async function chooseDestination(): Promise<void> {
 		const current = activeProfile.output.kind === 'fixed' ? activeProfile.output.dir : undefined
-		const result = await window.appApi.dialog.chooseFolder(current)
-		if (!result.ok) {
-			notify.folderPickerFailed(result.error)
-			return
-		}
-		if (!result.data.path) return
-		await saveDownloadProfile({...activeProfile, output: {kind: 'fixed', dir: result.data.path}})
+		const dir = await pickFolder(current)
+		if (dir) await saveDownloadProfile({...activeProfile, output: {kind: 'fixed', dir}})
 	}
 
 	async function resetDestination(): Promise<void> {

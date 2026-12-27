@@ -32,6 +32,7 @@ import IconBuffer from '~icons/simple-icons/buffer'
 import IconDiaspora from '~icons/simple-icons/diaspora'
 import {Hint} from '../shared/Hint.js'
 import {useCopyFeedback} from '../shared/useCopyFeedback.js'
+import {openLink} from '@renderer/lib/hostActions.js'
 
 // Viber dropped: viber://forward URL is rejected by shell.openExternal's
 // http(s)-only allowlist (fileHandlers.ts), so the button silently did nothing.
@@ -49,10 +50,6 @@ interface SocialDestination {
 	// `currentColor`). `logos:*` icons embed their own multi-tone fills and
 	// ignore this — leave undefined for them.
 	color?: string
-}
-
-function openExternal(url: string): void {
-	void window.appApi.shell.openExternal(url)
 }
 
 const SOCIAL_DESTINATIONS: SocialDestination[] = [
@@ -93,7 +90,7 @@ export function ShareDialog(): ReactNode {
 	const {t} = useTranslation()
 	const open = useAppStore(s => s.shareDialogOpen)
 	const closeShareDialog = useAppStore(s => s.closeShareDialog)
-	const {copied, markCopied, reset: resetCopied} = useCopyFeedback(1500)
+	const {copied, copy, reset: resetCopied} = useCopyFeedback()
 
 	const sortedDestinations = useMemo(() => POPULARITY_ORDER.map(id => SOCIAL_DESTINATIONS.find(d => d.id === id)).filter((d): d is SocialDestination => d !== undefined), [])
 
@@ -104,13 +101,9 @@ export function ShareDialog(): ReactNode {
 		}
 	}
 
-	function handleCopy(): void {
-		void navigator.clipboard.writeText(WEBSITE_URL).then(() => markCopied(true))
-	}
-
 	function handleSocial(dest: SocialDestination): void {
 		const msg = t('share.defaultMessage')
-		openExternal(dest.buildUrl(WEBSITE_URL, msg))
+		void openLink(dest.buildUrl(WEBSITE_URL, msg))
 	}
 
 	return (
@@ -123,7 +116,7 @@ export function ShareDialog(): ReactNode {
 
 				<div className="flex items-center gap-2 rounded-md border border-border-strong bg-muted/40 px-3 py-2">
 					<span className="flex-1 truncate text-xs font-mono text-foreground">{WEBSITE_URL}</span>
-					<Button type="button" variant="outline" size="sm" onClick={handleCopy} data-testid="share-copy-link">
+					<Button type="button" variant="outline" size="sm" onClick={() => void copy(WEBSITE_URL)} data-testid="share-copy-link">
 						{copied ? <CopyCheck size={14} /> : <Copy size={14} />}
 						<span>{copied ? t('share.copied') : t('share.copyLink')}</span>
 					</Button>

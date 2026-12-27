@@ -244,7 +244,7 @@ export interface QuickDownloadSlice {
 	// answer to the mixed-URL prompt; without it the intake policy decides.
 	// `downloads` is the Downloads screen's own quick add: it raises no "added"
 	// toast, because the row appearing in front of you is the answer.
-	quickDownload: (request: {url: string; entry: InAppQuickDownloadEntry; title?: string; playlistMode?: Extract<ProbePlaylistMode, 'video' | 'playlist'>; take?: QuickProbeTake}) => Promise<void>
+	quickDownload: (request: {url: string; entry: InAppQuickDownloadEntry; title?: string; playlistMode?: Extract<ProbePlaylistMode, 'video' | 'playlist'>; take?: QuickProbeTake}) => Promise<QuickDownloadOutcome>
 	// Bulk URLs' Quick Download: every accepted link placed through intake, one
 	// toast for the batch. True when the dialog's work is done (something was
 	// placed, or the batch went to Bulk's review); false keeps the dialog open.
@@ -275,6 +275,10 @@ export type ExploreRetryTarget = {kind: 'row'; itemId: string} | {kind: 'downloa
 // Where an in-app quick download started. `downloads`: a Retry or a choice on
 // the row itself, which needs no "Added" toast.
 export type InAppQuickDownloadEntry = 'url-tab' | 'explore' | 'downloads'
+
+// What became of the link: a row in Downloads, a question for the user, or
+// nothing (a toast said why).
+export type QuickDownloadOutcome = 'placed' | 'asked' | 'not-added'
 
 // A needs-choice row's answers: all of the collection, the first N loaded, or the wizard's review.
 // A list-size row: All, First N, Review. A video-or-list row (#581): This video, the list, Review (Pick from it).
@@ -462,6 +466,8 @@ export interface QueueSlice {
 	pauseAll: () => Promise<void>
 	resumeAll: () => Promise<void>
 	cancelAll: () => Promise<void>
+	// Adds a copy of a finished item, prepared by the caller, as a new download.
+	queueCopy: (item: QueueItem) => Promise<void>
 	openItemFolder: (itemId: string) => Promise<void>
 	openItemUrl: (itemId: string) => void
 	// Opens the Downloads tab (leaving an open wizard) and asks it to show the

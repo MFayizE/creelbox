@@ -7,6 +7,7 @@ import type {ConfiguredCookiesMode, CookiesGuidance} from '@renderer/store/wizar
 import {Alert, AlertDescription} from '@renderer/components/ui/alert.js'
 import {Button} from '@renderer/components/ui/button.js'
 import {cn} from '@renderer/lib/utils.js'
+import {openLink} from '@renderer/lib/hostActions.js'
 
 const DPAPI_DOCS_URL = 'https://github.com/yt-dlp/yt-dlp/issues/10927'
 type GuidanceDensity = 'full' | 'compact'
@@ -139,7 +140,7 @@ function DpapiFixSteps({density}: {density: GuidanceDensity}): ReactNode {
 			</li>
 			<li>
 				<span className="font-medium">{t('wizard.formats.cookiesError.dpapi.fixUnsafeLabel')}.</span> <span className="leading-snug">{t('wizard.formats.cookiesError.dpapi.fixUnsafeBody')}</span>{' '}
-				<Button type="button" variant="link" size="inline" onClick={() => void window.appApi.shell.openExternal(DPAPI_DOCS_URL)} data-testid="cookies-error-dpapi-docs-link">
+				<Button type="button" variant="link" size="inline" onClick={() => void openLink(DPAPI_DOCS_URL)} data-testid="cookies-error-dpapi-docs-link">
 					{t('wizard.formats.cookiesError.dpapi.docsLinkLabel')}
 					<ExternalLink data-icon="inline-end" />
 				</Button>

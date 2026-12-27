@@ -11,6 +11,7 @@ import {Collapsible, CollapsibleContent, CollapsibleTrigger} from '../ui/collaps
 import {Hint} from '../shared/Hint.js'
 import {repairGroups, sharedCause, type RepairCause, type RepairGroup} from './repairGroups.js'
 import {SETUP_GROUP_NAMES, type SetupToolGroup} from '../../store/warmupDownloads.js'
+import {pickExecutable} from '@renderer/lib/hostActions.js'
 
 interface Props {
 	diagnostics: Record<DependencyId, DependencyDiagnostic>
@@ -176,9 +177,8 @@ export function RepairPanel({diagnostics, blocking}: Props): ReactNode {
 	}, [])
 
 	async function chooseExecutable(id: DependencyId): Promise<void> {
-		const result = await window.appApi.dialog.chooseExecutable(id)
-		if (!result.ok || !result.data.path) return
-		await setBinaryOverride(id, result.data.path)
+		const file = await pickExecutable(id)
+		if (file) await setBinaryOverride(id, file)
 	}
 
 	return (
