@@ -7,34 +7,33 @@
 <meta charset="utf-8">
 <style>
   {{FONT_CSS}}
-  html, body { margin: 0; background: #04110E; }
-  .frame { width: 1200px; height: 630px; position: relative; overflow: hidden; font-family: {{FAMILY}}; color: #F2FAF6; }
+  html, body { margin: 0; background: #000000; }
+  .frame { width: 1200px; height: 630px; position: relative; overflow: hidden; font-family: {{FAMILY}}; color: #F2F4F3; }
   .aurora { position: absolute; inset: 0; background:
-      radial-gradient(62% 85% at 4% 96%, rgba(14, 61, 46, 0.78) 0%, transparent 62%),
-      radial-gradient(56% 74% at 96% 22%, rgba(20, 88, 64, 0.56) 0%, transparent 60%),
-      radial-gradient(42% 52% at 52% 0%, rgba(167, 255, 0, 0.14) 0%, transparent 72%),
-      radial-gradient(35% 40% at 18% 12%, rgba(167, 255, 0, 0.06) 0%, transparent 65%),
-      linear-gradient(135deg, #04110E 0%, #071B18 55%, #09221C 100%); }
+      radial-gradient(62% 85% at 4% 96%, rgba(242, 244, 243, 0.05) 0%, transparent 62%),
+      radial-gradient(56% 74% at 96% 22%, rgba(242, 244, 243, 0.08) 0%, transparent 60%),
+      radial-gradient(42% 52% at 52% 0%, rgba(167, 255, 0, 0.12) 0%, transparent 72%),
+      linear-gradient(135deg, #000000 0%, #070707 55%, #101110 100%); }
   .grid-lines { position: absolute; inset: 0; background-image:
-      linear-gradient(to right, rgba(167, 255, 0, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(167, 255, 0, 0.03) 1px, transparent 1px);
+      linear-gradient(to right, rgba(242, 244, 243, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(242, 244, 243, 0.03) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(85% 85% at 50% 50%, #000 35%, transparent 100%); }
   .stars { position: absolute; inset: 0; background-image:
       radial-gradient(1px 1px at 12% 18%, #D4FF7A88, transparent), radial-gradient(1px 1px at 38% 72%, #A7FF0066, transparent),
-      radial-gradient(1px 1px at 64% 12%, #FFFFFF77, transparent), radial-gradient(1px 1px at 82% 58%, #7FD4A866, transparent),
+      radial-gradient(1px 1px at 64% 12%, #FFFFFF77, transparent), radial-gradient(1px 1px at 82% 58%, #FFFFFF66, transparent),
       radial-gradient(1px 1px at 91% 22%, #D4FF7A77, transparent), radial-gradient(1px 1px at 24% 46%, #FFFFFF55, transparent); }
   .copy { position: absolute; left: 66px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column; justify-content: center; }
   .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
   .brand img { width: 48px; filter: drop-shadow(0 6px 18px rgba(167, 255, 0, 0.25)); }
   .brand span { font-family: Inter, sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; color: #FFFFFF; }
-  .head { text-align: start; font-size: 52px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; color: #F5FBF8; }
+  .head { text-align: start; font-size: 52px; line-height: 1.12; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; color: #F2F4F3; }
   .head em { font-style: normal; color: #A7FF00; }
-  .win { position: absolute; inset-inline-start: var(--x); border-radius: 19px; overflow: hidden; box-shadow: 0 0 0 1px rgba(167, 255, 0, 0.16), 0 28px 75px rgba(2, 10, 8, 0.88), 0 0 96px rgba(14, 61, 46, 0.5); }
+  .win { position: absolute; inset-inline-start: var(--x); border-radius: 19px; overflow: hidden; box-shadow: 0 0 0 1px rgba(242, 244, 243, 0.2), 0 28px 75px rgba(0, 0, 0, 0.88); }
   .win img { display: block; width: 100%; }
   .row { position: absolute; inset-inline-start: 591px; top: 498px; width: 648px; height: 47px; overflow: hidden; border-radius: 13px;
-      box-shadow: 0 0 0 1px rgba(167, 255, 0, 0.56), 0 19px 47px rgba(2, 10, 8, 0.92), 0 0 46px rgba(167, 255, 0, 0.16); }
-  .ghost { position: absolute; inset-inline-start: var(--x); height: 47px; border-radius: 13px; background: #091F1B; box-shadow: 0 0 0 1px var(--edge), 0 15px 38px rgba(2, 10, 8, 0.86); }
+      box-shadow: 0 0 0 1px rgba(167, 255, 0, 0.56), 0 19px 47px rgba(0, 0, 0, 0.92), 0 0 46px rgba(167, 255, 0, 0.16); }
+  .ghost { position: absolute; inset-inline-start: var(--x); height: 47px; border-radius: 13px; background: #101110; box-shadow: 0 0 0 1px var(--edge), 0 15px 38px rgba(0, 0, 0, 0.86); }
   .row img { display: block; width: 100%; height: 100%; object-fit: fill; }
   :is(:lang(hi), :lang(ar), :lang(ur), :lang(ps), :lang(fa), :lang(bn), :lang(my), :lang(km), :lang(th), :lang(am)) .head { line-height: 1.55; letter-spacing: normal; }
   [dir="rtl"] .copy { left: auto; right: 66px; }
