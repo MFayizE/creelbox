@@ -10,11 +10,11 @@
 
 **هیڅ اعلان نشته. هیڅ اکاونټ نشته. هیڅ اضافي پلور نشته. د ډاونلوډ پرته بل هیڅ شی ستاسو له ماشین څخه نه وځي.**
 
-[![خپرونه](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![جوړونه](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![وېبپاڼه](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![پلیټفارمونه](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![جواز](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![ژبې](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![خپرونه](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![جوړونه](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![وېبپاڼه](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![پلیټفارمونه](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![جواز](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![ژبې](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**وېبپاڼه ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Creelbox نصب کړئ**](#install) &nbsp;·&nbsp; [پرده‌ګانې وپلټئ](#the-four-screens) &nbsp;·&nbsp; [له سرچینې جوړ کړئ](#under-the-hood) &nbsp;·&nbsp; [یوه ستونزه راپور کړئ](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/ps-679a33bccf.jpg" alt="Creelbox: د وېب پتې پرده چې یو لینک د ډاونلوډ لپاره چمتو دی، د جوړ شوي براوزر تر څنګ." width="1200" />
+<img src="../../build/banners/ps-0aca7ed1f3.jpg" alt="Creelbox: د وېب پتې پرده چې یو لینک د ډاونلوډ لپاره چمتو دی، د جوړ شوي براوزر تر څنګ." width="1200" />
 
 [د ډاونلوډ 3 لارې](#three-ways-to-start-a-download) · [4 پرده‌ګانې](#the-four-screens) · [څه شی ترلاسه کوي](#what-it-can-fetch) · [2,000+ سایټونه](#sites) · [نصب](#install) · [محرمیت](#privacy) · [مکرر پوښتنې](#questions) · [جوړول](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox د شخصي کارونې لپاره د عمومي هدف ډیسکټاپ
 
 GPLv3 · د <a href="https://github.com/MFayizE">@MFayizE</a> لخوا جوړ شوی · <a href="#top">↑ پورته ته بېرته</a>
 
-<sub>وروستی تازه کول: 2026-12-26.</sub>
+<sub>وروستی تازه کول: 2026-12-27.</sub>
 
 </div>

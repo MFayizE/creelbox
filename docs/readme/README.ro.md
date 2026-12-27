@@ -10,11 +10,11 @@
 
 **Fără reclame. Fără conturi. Fără vânzări suplimentare. Nimic nu părăsește calculatorul dvs. în afară de descărcarea propriu-zisă.**
 
-[![Versiune](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Site web](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Platforme](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Licență](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Limbi](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Versiune](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Site web](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Platforme](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Licență](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Limbi](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Site web ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Instalați Creelbox**](#install) &nbsp;·&nbsp; [Explorați ecranele](#the-four-screens) &nbsp;·&nbsp; [Compilați din sursă](#under-the-hood) &nbsp;·&nbsp; [Raportați o problemă](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/ro-a3132cbc74.jpg" alt="Creelbox: ecranul URL cu un link gata de descărcat, alături de browserul încorporat." width="1200" />
+<img src="../../build/banners/ro-9bd6d56bc7.jpg" alt="Creelbox: ecranul URL cu un link gata de descărcat, alături de browserul încorporat." width="1200" />
 
 [3 moduri de descărcare](#three-ways-to-start-a-download) · [Cele 4 ecrane](#the-four-screens) · [Ce poate prelua](#what-it-can-fetch) · [2.000+ site-uri](#sites) · [Instalare](#install) · [Confidențialitate](#privacy) · [Întrebări](#questions) · [Compilare](#under-the-hood)
 
@@ -421,6 +421,6 @@ Lansat sub [**Licența Publică Generală GNU v3.0 sau ulterioară (GPLv3)**](..
 
 GPLv3 · Creat de <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Înapoi sus</a>
 
-<sub>Ultima actualizare: 2026-12-26.</sub>
+<sub>Ultima actualizare: 2026-12-27.</sub>
 
 </div>

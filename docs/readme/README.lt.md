@@ -10,11 +10,11 @@
 
 **Jokių reklamų. Jokių paskyrų. Jokių mokamų pasiūlymų. Niekas nepalieka jūsų kompiuterio, išskyrus patį atsisiuntimą.**
 
-[![Laida](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Kūrinys](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Svetainė](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Platformos](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Licencija](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Kalbos](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Laida](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Kūrinys](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Svetainė](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Platformos](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Licencija](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Kalbos](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Svetainė ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Įdiegti Creelbox**](#install) &nbsp;·&nbsp; [Apžiūrėti ekranus](#the-four-screens) &nbsp;·&nbsp; [Kurti iš šaltinio kodo](#under-the-hood) &nbsp;·&nbsp; [Pranešti apie problemą](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/lt-6510fe4516.jpg" alt="Creelbox: URL ekranas su paruošta atsisiųsti nuoroda šalia integruotos naršyklės." width="1200" />
+<img src="../../build/banners/lt-f3a33be169.jpg" alt="Creelbox: URL ekranas su paruošta atsisiųsti nuoroda šalia integruotos naršyklės." width="1200" />
 
 [3 būdai atsisiųsti](#three-ways-to-start-a-download) · [4 ekranai](#the-four-screens) · [Ką atsisiunčia](#what-it-can-fetch) · [2000+ svetainių](#sites) · [Diegimas](#install) · [Privatumas](#privacy) · [DUK](#questions) · [Kūrimas](#under-the-hood)
 
@@ -421,6 +421,6 @@ Išleista pagal [**GNU General Public License v3.0 or later (GPLv3)**](../../LIC
 
 GPLv3 · Sukūrė <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Grįžti į viršų</a>
 
-<sub>Paskutinį kartą atnaujinta: 2026-12-26.</sub>
+<sub>Paskutinį kartą atnaujinta: 2026-12-27.</sub>
 
 </div>

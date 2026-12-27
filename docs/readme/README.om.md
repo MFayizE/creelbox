@@ -10,11 +10,11 @@
 
 **Beeksisni hin jiru. Herregni hin jiru. Gurgurtaan hin jiru. Buufannaa mataa isaa malee homtuu meeshaa kee keessaa hin bahu.**
 
-[![Baasii](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Ijaarsaa](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Weebsaayitii](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Pilaatfoormota](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Hayyama](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Afaanonni](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Baasii](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Ijaarsaa](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Weebsaayitii](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Pilaatfoormota](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Hayyama](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Afaanonni](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Weebsaayitii ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Creelbox fe'i**](#install) &nbsp;·&nbsp; [Iskiriinota qoradhu](#the-four-screens) &nbsp;·&nbsp; [Madda irraa ijaari](#under-the-hood) &nbsp;·&nbsp; [Rakkoo gabaasi](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/om-13da5ba710.jpg" alt="Creelbox: iskiriinii URL liinkii buusuuf qophaa'e waliin, biraawzara keessaa cinaatti." width="1200" />
+<img src="../../build/banners/om-3823032d33.jpg" alt="Creelbox: iskiriinii URL liinkii buusuuf qophaa'e waliin, biraawzara keessaa cinaatti." width="1200" />
 
 [Karaa 3 Buusuu](#three-ways-to-start-a-download) · [Iskiriinota 4n](#the-four-screens) · [Maal Akka Fidu](#what-it-can-fetch) · [Saayitiiwwan 2,000+](#sites) · [Fe'i](#install) · [Dhuunfummaa](#privacy) · [Gaaffilee](#questions) · [Ijaarsa](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox meeshaa deeskitooppii kaayyoo waliigalaa fayyadama dhuunfaatiif oolu dh
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> tiin hojjetame · <a href="#top">↑ Gara gubbaatti deebi'i</a>
 
-<sub>Yeroo dhumaa haaromfame: 2026-12-26.</sub>
+<sub>Yeroo dhumaa haaromfame: 2026-12-27.</sub>
 
 </div>

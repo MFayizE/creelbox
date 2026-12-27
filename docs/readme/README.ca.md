@@ -10,11 +10,11 @@
 
 **Sense anuncis. Sense comptes. Sense pagaments ocults. Res no surt del teu equip excepte la descàrrega mateixa.**
 
-[![Versió](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Compilació](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Lloc web](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Plataformes](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Llicència](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Idiomes](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Versió](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Compilació](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Lloc web](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Plataformes](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Llicència](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Idiomes](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Lloc web ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Instal·la Creelbox**](#install) &nbsp;·&nbsp; [Descobreix les pantalles](#the-four-screens) &nbsp;·&nbsp; [Compila des del codi font](#under-the-hood) &nbsp;·&nbsp; [Informa d'un problema](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/ca-effdac836f.jpg" alt="Creelbox: la pantalla d'URL amb un enllaç a punt per descarregar, al costat del navegador integrat." width="1200" />
+<img src="../../build/banners/ca-c988ce361a.jpg" alt="Creelbox: la pantalla d'URL amb un enllaç a punt per descarregar, al costat del navegador integrat." width="1200" />
 
 [3 maneres de començar](#three-ways-to-start-a-download) · [Les 4 pantalles](#the-four-screens) · [Què pot baixar](#what-it-can-fetch) · [Més de 2.000 llocs](#sites) · [Instal·lació](#install) · [Privadesa](#privacy) · [Preguntes freqüents](#questions) · [Compilació](#under-the-hood)
 
@@ -421,6 +421,6 @@ Publicat sota la [**GNU General Public License v3.0 o posterior (GPLv3)**](../..
 
 GPLv3 · Desenvolupat per <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Torna a dalt</a>
 
-<sub>Última actualització: 2026-12-26.</sub>
+<sub>Última actualització: 2026-12-27.</sub>
 
 </div>

@@ -10,11 +10,11 @@
 
 **कोई विज्ञापन नहीं। कोई अकाउंट नहीं। कोई अपसेल नहीं। डाउनलोड के अलावा आपकी मशीन से कुछ भी बाहर नहीं जाता।**
 
-[![रिलीज़](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![बिल्ड](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![वेबसाइट](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![प्लेटफ़ॉर्म](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![लाइसेंस](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![भाषाएँ](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![रिलीज़](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![बिल्ड](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![वेबसाइट](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![प्लेटफ़ॉर्म](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![लाइसेंस](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![भाषाएँ](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**वेबसाइट ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Creelbox इंस्टॉल करें**](#install) &nbsp;·&nbsp; [स्क्रीन देखें](#the-four-screens) &nbsp;·&nbsp; [सोर्स से बिल्ड करें](#under-the-hood) &nbsp;·&nbsp; [समस्या रिपोर्ट करें](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/hi-023c71856c.jpg" alt="Creelbox: यूआरएल स्क्रीन, जिसमें डाउनलोड के लिए तैयार एक लिंक है, साथ में अंतर्निहित ब्राउज़र है।" width="1200" />
+<img src="../../build/banners/hi-a80f11dc0e.jpg" alt="Creelbox: यूआरएल स्क्रीन, जिसमें डाउनलोड के लिए तैयार एक लिंक है, साथ में अंतर्निहित ब्राउज़र है।" width="1200" />
 
 [डाउनलोड करने के 3 तरीके](#three-ways-to-start-a-download) · [4 स्क्रीन](#the-four-screens) · [यह क्या फ़ेच कर सकता है](#what-it-can-fetch) · [2,000+ साइटें](#sites) · [इंस्टॉल करें](#install) · [गोपनीयता](#privacy) · [अक्सर पूछे जाने वाले प्रश्न](#questions) · [बिल्ड](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox व्यक्तिगत उपयोग के लिए एक स
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> द्वारा निर्मित · <a href="#top">↑ ऊपर वापस जाएं</a>
 
-<sub>अंतिम अपडेट: 2026-12-26।</sub>
+<sub>अंतिम अपडेट: 2026-12-27।</sub>
 
 </div>

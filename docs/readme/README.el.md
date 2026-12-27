@@ -10,11 +10,11 @@
 
 **Χωρίς διαφημίσεις. Χωρίς λογαριασμούς. Χωρίς upsell. Τίποτα δεν φεύγει από το μηχάνημά σας εκτός από την ίδια τη λήψη.**
 
-[![Έκδοση](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Ιστότοπος](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Πλατφόρμες](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Άδεια](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Γλώσσες](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Έκδοση](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Ιστότοπος](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Πλατφόρμες](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Άδεια](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Γλώσσες](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Ιστότοπος ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Εγκατάσταση του Creelbox**](#install) &nbsp;·&nbsp; [Εξερεύνησε τις οθόνες](#the-four-screens) &nbsp;·&nbsp; [Κατασκευή από πηγαίο κώδικα](#under-the-hood) &nbsp;·&nbsp; [Αναφορά προβλήματος](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/el-2f072f8cf8.jpg" alt="Creelbox: η οθόνη URL με έναν σύνδεσμο έτοιμο για λήψη, δίπλα στο ενσωματωμένο πρόγραμμα περιήγησης." width="1200" />
+<img src="../../build/banners/el-920d763ed0.jpg" alt="Creelbox: η οθόνη URL με έναν σύνδεσμο έτοιμο για λήψη, δίπλα στο ενσωματωμένο πρόγραμμα περιήγησης." width="1200" />
 
 [3 Τρόποι για Λήψη](#three-ways-to-start-a-download) · [Οι 4 Οθόνες](#the-four-screens) · [Τι μπορεί να ανακτήσει](#what-it-can-fetch) · [2.000+ Ιστότοποι](#sites) · [Εγκατάσταση](#install) · [Ιδιωτικότητα](#privacy) · [Συχνές Ερωτήσεις](#questions) · [Κατασκευή](#under-the-hood)
 
@@ -421,6 +421,6 @@ bun run dist:win     # πακετάρισμα Windows targets όταν εκτε�
 
 GPLv3 · Δημιουργήθηκε από τον <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Επιστροφή στην κορυφή</a>
 
-<sub>Τελευταία ενημέρωση: 2026-12-26.</sub>
+<sub>Τελευταία ενημέρωση: 2026-12-27.</sub>
 
 </div>

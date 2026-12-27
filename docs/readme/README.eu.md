@@ -10,11 +10,11 @@
 
 **Iragarkirik gabe. Konturik gabe. Salmenta gehigarririk gabe. Ezer ez da zure makinatik ateratzen, deskarga bera izan ezik.**
 
-[![Bertsioa](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Konpilazioa](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Webgunea](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Plataformak](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Lizentzia](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Hizkuntzak](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Bertsioa](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Konpilazioa](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Webgunea](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Plataformak](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Lizentzia](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Hizkuntzak](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Webgunea ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Instalatu Creelbox**](#install) &nbsp;·&nbsp; [Arakatu pantailak](#the-four-screens) &nbsp;·&nbsp; [Eraiki iturburutik](#under-the-hood) &nbsp;·&nbsp; [Jakinarazi arazo bat](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/eu-f6833fb295.jpg" alt="Creelbox: URL pantaila deskargatzeko prest dagoen esteka batekin, nabigatzaile integratuaren ondoan." width="1200" />
+<img src="../../build/banners/eu-97d2729e69.jpg" alt="Creelbox: URL pantaila deskargatzeko prest dagoen esteka batekin, nabigatzaile integratuaren ondoan." width="1200" />
 
 [Deskargatzeko 3 modu](#three-ways-to-start-a-download) · [4 pantailak](#the-four-screens) · [Zer deskargatzen duen](#what-it-can-fetch) · [2.000+ gune](#sites) · [Instalatu](#install) · [Pribatutasuna](#privacy) · [Maiz egindako galderak](#questions) · [Eraiki](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox erabilera pertsonalerako helburu orokorreko mahaigaineko tresna bat da.
 
 GPLv3 · Egilea: <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Itzuli gora</a>
 
-<sub>Azken eguneratzea: 2026-12-26.</sub>
+<sub>Azken eguneratzea: 2026-12-27.</sub>
 
 </div>

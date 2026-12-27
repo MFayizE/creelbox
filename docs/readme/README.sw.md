@@ -10,11 +10,11 @@
 
 **Hakuna matangazo. Hakuna akaunti. Hakuna ushawishi wa kununua. Hakuna kinachoondoka kwenye mashine yako isipokuwa upakuaji wenyewe.**
 
-[![Toleo](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Ujenzi](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Tovuti](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Mifumo](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Leseni](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Lugha](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Toleo](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Ujenzi](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Tovuti](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Mifumo](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Leseni](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Lugha](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Tovuti ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Sakinisha Creelbox**](#install) &nbsp;·&nbsp; [Tazama skrini](#the-four-screens) &nbsp;·&nbsp; [Jenga kutoka chanzo](#under-the-hood) &nbsp;·&nbsp; [Ripoti tatizo](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/sw-36eff48d82.jpg" alt="Creelbox: skrini ya URL yenye kiungo kilicho tayari kupakuliwa, kando ya kivinjari kilichojengewa ndani." width="1200" />
+<img src="../../build/banners/sw-6197bf7d7e.jpg" alt="Creelbox: skrini ya URL yenye kiungo kilicho tayari kupakuliwa, kando ya kivinjari kilichojengewa ndani." width="1200" />
 
 [Njia 3 za Kupakua](#three-ways-to-start-a-download) · [Skrini 4](#the-four-screens) · [Kinachopakuliwa](#what-it-can-fetch) · [Tovuti 2,000+](#sites) · [Sakinisha](#install) · [Faragha](#privacy) · [Maswali](#questions) · [Jenga](#under-the-hood)
 
@@ -421,6 +421,6 @@ Imetolewa chini ya [**GNU General Public License v3.0 au baadaye (GPLv3)**](../.
 
 GPLv3 · Imejengwa na <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Rudi juu</a>
 
-<sub>Imesasishwa mara ya mwisho: 2026-12-26.</sub>
+<sub>Imesasishwa mara ya mwisho: 2026-12-27.</sub>
 
 </div>

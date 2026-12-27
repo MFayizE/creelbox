@@ -10,11 +10,11 @@
 
 **គ្មានការផ្សាយពាណិជ្ជកម្ម។ គ្មានគណនី។ គ្មានការលក់បន្ថែម។ គ្មានអ្វីចាកចេញពីម៉ាស៊ីនរបស់អ្នកក្រៅពីការទាញយកនោះទេ។**
 
-[![ការចេញផ្សាយ](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![គេហទំព័រ](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![វេទិកា](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![អាជ្ញាប័ណ្ណ](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![ភាសា](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![ការចេញផ្សាយ](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![គេហទំព័រ](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![វេទិកា](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![អាជ្ញាប័ណ្ណ](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![ភាសា](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**គេហទំព័រ ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ ដំឡើង Creelbox**](#install) &nbsp;·&nbsp; [រុករកអេក្រង់នានា](#the-four-screens) &nbsp;·&nbsp; [បង្កើតពីកូដប្រភព](#under-the-hood) &nbsp;·&nbsp; [រាយការណ៍បញ្ហា](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/km-3290b05cda.jpg" alt="Creelbox៖ អេក្រង់ URL ដែលមានតំណរួចរាល់សម្រាប់ការទាញយក នៅក្បែរកម្មវិធីរុករកដែលភ្ជាប់មកជាមួយ។" width="1200" />
+<img src="../../build/banners/km-e893105f12.jpg" alt="Creelbox៖ អេក្រង់ URL ដែលមានតំណរួចរាល់សម្រាប់ការទាញយក នៅក្បែរកម្មវិធីរុករកដែលភ្ជាប់មកជាមួយ។" width="1200" />
 
 [3 វិធីដើម្បីទាញយក](#three-ways-to-start-a-download) · [អេក្រង់ទាំង 4](#the-four-screens) · [អ្វីដែលវាអាចទាញយក](#what-it-can-fetch) · [គេហទំព័រជាង 2,000](#sites) · [ដំឡើង](#install) · [ឯកជនភាព](#privacy) · [សំណួរញឹកញាប់](#questions) · [ការបង្កើត](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox គឺជាឧបករណ៍កុំព្យូទ័រគោល�
 
 GPLv3 · បង្កើតដោយ <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ ត្រឡប់ទៅលើ</a>
 
-<sub>ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ 2026-12-26។</sub>
+<sub>ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖ 2026-12-27។</sub>
 
 </div>

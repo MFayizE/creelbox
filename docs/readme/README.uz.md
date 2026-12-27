@@ -10,11 +10,11 @@ YouTube va 2 000+ boshqa saytlar uchun **universal video yuklab oluvchi** — ha
 
 **Reklamasiz. Hisoblarsiz. Pullik takliflarsiz. Qurilmangizdan yuklab olishning o'zidan boshqa hech narsa chiqmaydi.**
 
-[![Reliz](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Qurish](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Veb-sayt](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Platformalar](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Litsenziya](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Tillar](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Reliz](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Qurish](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Veb-sayt](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Platformalar](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Litsenziya](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Tillar](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Veb-sayt ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Creelbox'ni o'rnating**](#install) &nbsp;·&nbsp; [Ekranlar bilan tanishish](#the-four-screens) &nbsp;·&nbsp; [Manbadan qurish](#under-the-hood) &nbsp;·&nbsp; [Muammo haqida xabar berish](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/uz-a37d761c8d.jpg" alt="Creelbox: yuklab olishga tayyor havolali URL ekrani, ichki brauzer yonida." width="1200" />
+<img src="../../build/banners/uz-ace498e1bf.jpg" alt="Creelbox: yuklab olishga tayyor havolali URL ekrani, ichki brauzer yonida." width="1200" />
 
 [3 xil boshlash usuli](#three-ways-to-start-a-download) · [4 ta ekran](#the-four-screens) · [Nimalarni oladi](#what-it-can-fetch) · [2 000+ sayt](#sites) · [O'rnatish](#install) · [Maxfiylik](#privacy) · [Savol-javob](#questions) · [Qurish](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox — shaxsiy foydalanish uchun umumiy maqsadli desktop vosita. U bilan n
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> tomonidan yaratilgan · <a href="#top">↑ Yuqoriga qaytish</a>
 
-<sub>Oxirgi yangilanish: 2026-12-26.</sub>
+<sub>Oxirgi yangilanish: 2026-12-27.</sub>
 
 </div>

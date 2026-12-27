@@ -10,11 +10,11 @@
 
 **無廣告。無帳號。無推銷。除了下載內容本身，不會有任何資料離開您的電腦。**
 
-[![釋出](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![建置](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![官方網站](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![平台](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![授權條款](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![語言](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![釋出](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![建置](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![官方網站](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![平台](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![授權條款](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![語言](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**官方網站 ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ 安裝 Creelbox**](#install) &nbsp;·&nbsp; [探索畫面](#the-four-screens) &nbsp;·&nbsp; [從原始碼建置](#under-the-hood) &nbsp;·&nbsp; [回報問題](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/zh-Hant-f05378f284.jpg" alt="Creelbox：網址畫面中已準備好下載的連結，旁邊是內建瀏覽器。" width="1200" />
+<img src="../../build/banners/zh-Hant-413b61615c.jpg" alt="Creelbox：網址畫面中已準備好下載的連結，旁邊是內建瀏覽器。" width="1200" />
 
 [3 種下載方式](#three-ways-to-start-a-download) · [4 個畫面](#the-four-screens) · [支援內容](#what-it-can-fetch) · [2,000+ 網站](#sites) · [安裝](#install) · [隱私權](#privacy) · [常見問題](#questions) · [建置](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox 是一款供個人使用的通用桌面工具。您使用它下載的�
 
 GPLv3 · 由 <a href="https://github.com/MFayizE">@MFayizE</a> 打造 · <a href="#top">↑ 回到頂部</a>
 
-<sub>最後更新：2026-12-26。</sub>
+<sub>最後更新：2026-12-27。</sub>
 
 </div>

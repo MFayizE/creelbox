@@ -10,11 +10,11 @@
 
 **Nincsenek hirdetések. Nincsenek fiókok. Nincsenek kéretlen ajánlatok. Semmi nem hagyja el a gépét, csak maga a letöltés.**
 
-[![Kiadás](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Weboldal](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Platformok](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Licenc](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Nyelvek](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Kiadás](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Weboldal](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Platformok](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Licenc](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Nyelvek](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Weboldal ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Az Creelbox telepítése**](#install) &nbsp;·&nbsp; [Képernyők bemutatása](#the-four-screens) &nbsp;·&nbsp; [Fordítás forráskódból](#under-the-hood) &nbsp;·&nbsp; [Hiba jelentése](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/hu-acc39a17a5.jpg" alt="Creelbox: a letöltésre kész hivatkozást mutató URL-képernyő a beépített böngésző mellett." width="1200" />
+<img src="../../build/banners/hu-60b975ba16.jpg" alt="Creelbox: a letöltésre kész hivatkozást mutató URL-képernyő a beépített böngésző mellett." width="1200" />
 
 [A letöltés 3 módja](#three-ways-to-start-a-download) · [A 4 képernyő](#the-four-screens) · [Mit tud letölteni](#what-it-can-fetch) · [2000+ webhely](#sites) · [Telepítés](#install) · [Adatvédelem](#privacy) · [GYIK](#questions) · [Build](#under-the-hood)
 
@@ -421,6 +421,6 @@ A [**GNU General Public License v3.0 vagy újabb (GPLv3)**](../../LICENSE) alatt
 
 GPLv3 · Készítette: <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Vissza a tetejére</a>
 
-<sub>Utolsó frissítés: 2026-12-26.</sub>
+<sub>Utolsó frissítés: 2026-12-27.</sub>
 
 </div>
