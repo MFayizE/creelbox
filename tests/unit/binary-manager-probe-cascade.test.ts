@@ -7,6 +7,10 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import {describe, expect, it, vi} from 'vite-plus/test'
+
+const cached = vi.hoisted(() => vi.fn<typeof import('@main/services/binary/InstalledYtDlp.js').usableYtDlpInstalls>(async () => []))
+vi.mock('@main/services/binary/InstalledYtDlp.js', async importOriginal => ({...(await importOriginal<typeof import('@main/services/binary/InstalledYtDlp.js')>()), usableYtDlpInstalls: cached}))
+
 import {BinaryManager, type ProbeOutcome, type RuntimeBinaryMaterializerPort} from '@main/services/BinaryManager.js'
 import type {RuntimeBinaryIndexProvider} from '@main/services/binary/RuntimeBinaryIndexService.js'
 import type {ProbeVerdictStore} from '@main/services/binary/ProbeVerdictCache.js'
@@ -89,9 +93,7 @@ describe('BinaryManager probe cascade', () => {
 		const materialize = vi.fn(async (candidate: RuntimeBinaryManifestEntry) => ({executablePath: `/managed/${candidate.channel}`, cacheKey: candidate.channel, metadataPath: '/metadata.json', manifest: candidate}))
 		const mgr = await makeMgr([managedEntry], materialize)
 		const {probedPaths} = stubProbeFailures(mgr, source => (source.kind === 'managedCache' ? 'ok' : 'timeout'))
-		vi.spyOn(mgr as unknown as {validManagedArtifactCacheEntries: () => Promise<Array<{manifest: RuntimeBinaryManifestEntry; executablePath: string; installedAt: string}>>}, 'validManagedArtifactCacheEntries').mockResolvedValue([
-			{manifest: entry({channel: 'stable'}), executablePath: '/cache/yt-dlp', installedAt: '2026-08-01T00:00:00.000Z'}
-		])
+		cached.mockResolvedValueOnce([{manifest: entry({channel: 'stable'}), cacheKey: 'cached', dir: '/cache', executablePath: '/cache/yt-dlp', installedAt: '2026-08-01T00:00:00.000Z'}])
 
 		const diag = await mgr.resolveYtDlp()
 

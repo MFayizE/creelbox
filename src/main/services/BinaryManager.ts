@@ -1,4 +1,3 @@
-import {constants as fsConstants} from 'node:fs'
 import fsPromises from 'node:fs/promises'
 import path from 'node:path'
 import {app} from 'electron'
@@ -13,9 +12,10 @@ import {classifyDownloadError, parseShaLine, parseStandaloneSha256, parsePowerSh
 import {installFfmpegWithHomebrew, installYtDlpWithHomebrew} from './binary/HomebrewRepair.js'
 import {installFfmpegWithWinget, installYtDlpWithWinget} from './binary/WingetRepair.js'
 import type {FfmpegPairPaths} from './binary/ffmpegPairOnPath.js'
-import {ffmpegPackageCacheKey, normalizeRuntimeExecutablePath, runtimeBinaryArchFor, runtimeBinaryPlatformFor, validateFfmpegPackageEntry, validateRuntimeBinaryManifestEntry} from '@shared/runtimeBinaryManifest.js'
+import {ffmpegPackageCacheKey, runtimeBinaryArchFor, runtimeBinaryPlatformFor, validateFfmpegPackageEntry} from '@shared/runtimeBinaryManifest.js'
 import {ArtifactMaterializeError, artifactErrorToDependencyFailureKind, type ArtifactErrorCode} from './binary/ArtifactInstall.js'
-import {RuntimeBinaryMaterializer, runtimeBinaryCacheKeyHash, runtimeBinaryManifestHash} from './binary/RuntimeBinaryMaterializer.js'
+import {pruneYtDlpInstalls, usableYtDlpInstalls} from './binary/InstalledYtDlp.js'
+import {RuntimeBinaryMaterializer} from './binary/RuntimeBinaryMaterializer.js'
 import {RuntimeBinaryIndexService, type RuntimeBinaryIndexProvider} from './binary/RuntimeBinaryIndexService.js'
 import {FfmpegPackageMaterializer, type FfmpegPackageInstall} from './binary/FfmpegPackageMaterializer.js'
 
@@ -164,10 +164,6 @@ function errorMessage(err: unknown): string {
 	return err instanceof Error ? err.message : String(err)
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function makeAttempt(source: DependencySource, failure?: DependencyFailure): DependencyAttempt {
 	return failure ? {source, failure} : {source}
 }
@@ -264,6 +260,13 @@ export class BinaryManager {
 	private readonly ffmpegPairRun = new SharedRun<FfmpegPair>()
 
 	private readonly ffmpegPackages: FfmpegPackageMaterializerPort
+
+	// Every yt-dlp this session tried or used: a running download may still need one.
+	private readonly usedYtDlp = new Set<string>()
+
+	// Old versions being deleted. A new resolution waits for it, so it never picks
+	// a version that is about to go.
+	private ytDlpPruning: Promise<void> = Promise.resolve()
 
 	constructor(
 		userDataPath: string,
@@ -365,6 +368,7 @@ export class BinaryManager {
 	// The check is not a shortcut around verification: it is the same verification,
 	// remembered, and any change to the file invalidates it.
 	private async probeAndAccept(id: DependencyId, source: DependencySource, candidatePath: string, attempts: DependencyAttempt[], onProgress?: ProgressEmitter, signal?: AbortSignal, budget: ProbeBudget = 'full'): Promise<ProbeOutcome> {
+		if (id === 'yt-dlp') this.usedYtDlp.add(candidatePath)
 		const memoized = await this.probeVerdicts.get(candidatePath)
 		// Emitted after the memo read, not before, so the event can say whether a
 		// real spawn is about to happen. The read is a local file check.
@@ -433,6 +437,7 @@ export class BinaryManager {
 		const onProgress = opts.onProgress
 		const signal = opts.signal
 		onProgress?.({binary: id, phase: 'starting'})
+		await this.ytDlpPruning
 
 		// Downgrades to 'shortLeash' the moment a probe proves the environment
 		// hostile, and stops the chain from buying any further downloads.
@@ -534,7 +539,9 @@ export class BinaryManager {
 		}
 		try {
 			const result = await this.runtimeBinaryMaterializer.materialize(entry, {cacheRoot: this.artifactCacheDir, onDownloadStart, onDownloadProgress: makeDownloadProgress(entry.id, source, onProgress, entry.size), onExtracting: () => onProgress?.({binary: entry.id, phase: 'extracting', source}), signal})
-			return await this.probeAndAccept(entry.id, source, result.executablePath, attempts, onProgress, signal, budget)
+			const outcome = await this.probeAndAccept(entry.id, source, result.executablePath, attempts, onProgress, signal, budget)
+			if (outcome.kind === 'accepted') this.ytDlpPruning = this.pruneYtDlp(result.executablePath)
+			return outcome
 		} catch (err) {
 			// materialize() rejects on abort too. Recording that as a download
 			// failure would append a fabricated attempt per remaining entry and keep
@@ -547,8 +554,16 @@ export class BinaryManager {
 		}
 	}
 
+	private async pruneYtDlp(activePath: string): Promise<void> {
+		try {
+			await pruneYtDlpInstalls(this.artifactCacheDir, {activePath, usedPaths: this.usedYtDlp, knownToRun: async executablePath => (await this.probeVerdicts.get(executablePath)) !== null})
+		} catch (err) {
+			logger.warn('yt-dlp cleanup failed', {error: errorMessage(err)})
+		}
+	}
+
 	private async tryManagedArtifactCache(id: 'yt-dlp', attempts: DependencyAttempt[], onProgress: ProgressEmitter | undefined, signal: AbortSignal | undefined, budget: ProbeBudget): Promise<ProbeOutcome> {
-		const cached = await this.validManagedArtifactCacheEntries(id)
+		const cached = await usableYtDlpInstalls(this.artifactCacheDir)
 		let outcome: ProbeOutcome = {kind: 'rejected'}
 		for (const candidate of cached) {
 			const source = this.sourceFromManagedCache(candidate.manifest, candidate.executablePath)
@@ -558,58 +573,6 @@ export class BinaryManager {
 			if (outcome.kind === 'environmentFatal') budget = 'shortLeash'
 		}
 		return outcome
-	}
-
-	private async validManagedArtifactCacheEntries(id: 'yt-dlp'): Promise<Array<{manifest: RuntimeBinaryManifestEntry; executablePath: string; installedAt: string}>> {
-		const artifactsDir = path.join(this.artifactCacheDir, 'artifacts')
-		let entries: string[]
-		try {
-			entries = await fsPromises.readdir(artifactsDir)
-		} catch (err) {
-			if ((err as NodeJS.ErrnoException).code === 'ENOENT') return []
-			throw err
-		}
-
-		const currentPlatform = runtimeBinaryPlatformFor()
-		const currentArch = runtimeBinaryArchFor()
-		if (!currentPlatform || !currentArch) return []
-
-		const accepted: Array<{manifest: RuntimeBinaryManifestEntry; executablePath: string; installedAt: string}> = []
-		for (const cacheKey of entries) {
-			const artifactDir = path.join(artifactsDir, cacheKey)
-			// react-doctor-disable-next-line react-doctor/async-await-in-loop -- cache entries are small metadata probes
-			const candidate = await this.readValidManagedArtifactCacheEntry(id, artifactDir, cacheKey, currentPlatform, currentArch)
-			if (candidate) accepted.push(candidate)
-		}
-		return accepted.sort((a, b) => b.installedAt.localeCompare(a.installedAt))
-	}
-
-	private async readValidManagedArtifactCacheEntry(id: 'yt-dlp', artifactDir: string, cacheKey: string, platform: RuntimeBinaryManifestEntry['platform'], arch: RuntimeBinaryManifestEntry['arch']): Promise<{manifest: RuntimeBinaryManifestEntry; executablePath: string; installedAt: string} | null> {
-		try {
-			const stat = await fsPromises.lstat(artifactDir)
-			if (!stat.isDirectory()) return null
-			const raw = await fsPromises.readFile(path.join(artifactDir, 'metadata.json'), 'utf8')
-			const parsed = JSON.parse(raw) as unknown
-			if (!isRecord(parsed)) return null
-			const manifestResult = validateRuntimeBinaryManifestEntry(parsed.manifest)
-			if (!manifestResult.ok) return null
-			const manifest = manifestResult.value
-			if (manifest.id !== id || manifest.platform !== platform || manifest.arch !== arch || manifest.format !== 'raw') return null
-			if (typeof parsed.cacheKey !== 'string' || parsed.cacheKey !== cacheKey || parsed.cacheKey !== runtimeBinaryCacheKeyHash(manifest)) return null
-			if (typeof parsed.manifestHash !== 'string' || parsed.manifestHash !== runtimeBinaryManifestHash(manifest)) return null
-			if (typeof parsed.executablePath !== 'string') return null
-			const executablePath = normalizeRuntimeExecutablePath(parsed.executablePath)
-			if (!executablePath || executablePath !== normalizeRuntimeExecutablePath(manifest.executablePath)) return null
-			const resolvedExecutablePath = path.join(artifactDir, executablePath)
-			const relative = path.relative(artifactDir, resolvedExecutablePath)
-			if (relative.startsWith('..') || path.isAbsolute(relative)) return null
-			const [exeStat, actualSha256] = await Promise.all([fsPromises.lstat(resolvedExecutablePath), sha256ForFile(resolvedExecutablePath)])
-			if (!exeStat.isFile() || exeStat.size !== manifest.size || actualSha256 !== manifest.sha256) return null
-			if (process.platform !== 'win32') await fsPromises.access(resolvedExecutablePath, fsConstants.X_OK)
-			return {manifest, executablePath: resolvedExecutablePath, installedAt: typeof parsed.installedAt === 'string' ? parsed.installedAt : ''}
-		} catch {
-			return null
-		}
 	}
 
 	async ensureYtDlp(onStatus?: StatusReporter, onDownloadProgress?: DownloadProgressCallback): Promise<string> {

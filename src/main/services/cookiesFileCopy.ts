@@ -1,6 +1,17 @@
-import {chmod, copyFile, mkdtemp, rm} from 'node:fs/promises'
+import {chmod, copyFile, lstat, mkdtemp, readdir, rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {basename, join} from 'node:path'
+import log from 'electron-log/main.js'
+
+const logger = log.scope('cookies')
+
+// The folder name carries the id of the process that made it, so the next start
+// can tell a copy a crash left behind from one another Creelbox still uses.
+const COPY_DIR_PREFIX = 'creelbox-cookies-'
+const COPY_DIR = /^creelbox-cookies-(?:(\d+)-)?[A-Za-z0-9]{6}$/
+// Versions up to 1.0.2 wrote no id, and an id can belong to another program by
+// now. No single yt-dlp run lasts this long.
+const COPY_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
 export interface CookiesFileCopyFailure {
 	ok: false
@@ -24,7 +35,7 @@ function fsErrorCode(error: unknown): string | null {
 export async function withPrivateCookiesFileCopy<T>(sourcePath: string, fn: (copyPath: string) => Promise<T>): Promise<CookiesFileCopyResult<T>> {
 	let dir: string | null = null
 	try {
-		dir = await mkdtemp(join(tmpdir(), 'creelbox-cookies-'))
+		dir = await mkdtemp(join(tmpdir(), `${COPY_DIR_PREFIX}${process.pid}-`))
 		await chmod(dir, 0o700).catch(() => undefined)
 		const copyPath = join(dir, basename(sourcePath) || 'cookies.txt')
 		await copyFile(sourcePath, copyPath)
@@ -42,4 +53,40 @@ export async function withPrivateCookiesFileCopy<T>(sourcePath: string, fn: (cop
 
 function copyErrorHappenedBeforeFn(error: unknown): boolean {
 	return error instanceof Error && 'syscall' in error && (error.syscall === 'copyfile' || error.syscall === 'open' || error.syscall === 'mkdtemp')
+}
+
+function isAlive(pid: number): boolean {
+	try {
+		process.kill(pid, 0)
+		return true
+	} catch (error) {
+		// EPERM: it runs, as another user.
+		return fsErrorCode(error) !== 'ESRCH'
+	}
+}
+
+/**
+ * Deletes the copies a crashed session left in the temp folder. Call it at start,
+ * before the first run: a copy that names this process is then an older one's.
+ * Never rejects.
+ */
+export async function sweepCookiesFileCopies(now = Date.now()): Promise<void> {
+	const names = await readdir(tmpdir()).catch(() => [])
+	let swept = 0
+	for (const name of names) {
+		const match = COPY_DIR.exec(name)
+		if (!match) continue
+		const dir = join(tmpdir(), name)
+		const pid = match[1] === undefined ? null : Number(match[1])
+		const ownerGone = pid !== null && (pid === process.pid || !isAlive(pid))
+		try {
+			if (!ownerGone && now - (await lstat(dir)).mtimeMs <= COPY_MAX_AGE_MS) continue
+			await rm(dir, {recursive: true, force: true, maxRetries: 2, retryDelay: 100})
+			swept += 1
+		} catch (error) {
+			// Code only: the message holds the path.
+			logger.warn('a copy of the cookies file could not be deleted', {code: fsErrorCode(error)})
+		}
+	}
+	if (swept > 0) logger.info('deleted copies of the cookies file from an earlier session', {count: swept})
 }
