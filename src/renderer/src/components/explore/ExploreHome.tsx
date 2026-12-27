@@ -22,14 +22,7 @@ export function ExploreHome({onOpen}: {onOpen: (entry: ExploreSpeedDialEntry) =>
 
 			<div className="grid w-full max-w-[48.75rem] grid-cols-1 gap-3 @sm:grid-cols-2 @4xl:grid-cols-4" data-testid="explore-home-dial">
 				{EXPLORE_SPEED_DIAL.map(entry => (
-					<Button
-						key={entry.id}
-						type="button"
-						variant="ghost"
-						onClick={() => onOpen(entry)}
-						className="explore-home-card h-auto items-center justify-start gap-2.5 rounded-deck-tile border border-border bg-card px-3.5 py-3.5 text-start whitespace-normal transition-all hover:-translate-y-0.5"
-						data-testid={`explore-home-dial-${entry.id}`}
-					>
+					<Button key={entry.id} type="button" variant="ghost" onClick={() => onOpen(entry)} className="explore-home-card h-auto items-center justify-start gap-2.5 rounded-deck-tile border border-border bg-card px-3.5 py-3.5 text-start whitespace-normal transition-colors" data-testid={`explore-home-dial-${entry.id}`}>
 						{/* The badge wears the site's own colours, carried as data: they
 						    identify that site, so neither belongs to our palette. */}
 						<span className="grid size-[38px] shrink-0 place-items-center rounded-deck-control text-deck-action font-extrabold" style={{backgroundColor: entry.tone, color: entry.ink}} aria-hidden>

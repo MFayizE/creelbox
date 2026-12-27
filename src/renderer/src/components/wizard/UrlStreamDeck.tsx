@@ -387,15 +387,7 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 								</Button>
 							</Hint>
 							<Hint label={t('wizard.url.quickDownloadTooltip', {profileName})}>
-								<Button
-									type="button"
-									variant="ghost"
-									aria-disabled={!ready}
-									onClick={runQuick}
-									className={cn('inline-flex items-center gap-[7px] rounded-deck-control bg-primary px-[18px] py-[9px] text-deck-action font-extrabold text-primary-foreground shadow-accent transition-transform', ready ? 'hover:-translate-y-px' : 'cursor-default opacity-50')}
-									data-testid="profiles-quick-download"
-									data-list-kind={listKind ?? undefined}
-								>
+								<Button type="button" variant="glow" aria-disabled={!ready} onClick={runQuick} className="gap-[7px] rounded-deck-control px-[18px] py-[9px] text-deck-action font-extrabold shadow-accent" data-testid="profiles-quick-download" data-list-kind={listKind ?? undefined}>
 									<QuickIcon aria-hidden className="size-4" />
 									{quickLabel}
 								</Button>
@@ -504,7 +496,7 @@ function ProfileStripCard({current, name, onPick, profile, spec}: {current: bool
 			size="card"
 			aria-pressed={current}
 			onClick={onPick}
-			className={cn('relative max-w-1/2 min-w-0 grow basis-40 rounded-deck-tile border transition-all hover:-translate-y-px', current ? 'card-active-fill border-primary shadow-accent-soft' : 'border-border bg-card hover:border-border-strong')}
+			className={cn('relative max-w-1/2 min-w-0 grow basis-40 rounded-deck-tile border transition-colors', current ? 'card-active-fill border-primary shadow-accent-soft' : 'border-border bg-card hover:border-border-strong')}
 			data-testid={`deck-profile-${profile.id}`}
 		>
 			<span className="flex items-center justify-between">
