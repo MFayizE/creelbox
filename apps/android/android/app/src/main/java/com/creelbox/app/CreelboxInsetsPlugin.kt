@@ -3,6 +3,7 @@ package com.creelbox.app
 import android.content.Intent
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -64,17 +65,15 @@ class CreelboxInsetsPlugin : Plugin() {
     }
 
     @PluginMethod
-    fun consumePendingSharedUrl(call: PluginCall) {
-        val pending = pendingSharedRef.getAndSet(null)
-        val result = JSObject().apply {
-            if (pending != null) {
-                put("url", pending.first)
-                put("source", pending.second)
-            } else {
-                put("url", JSObject.NULL)
-            }
+    fun takeWaitingLinks(call: PluginCall) {
+        val links = JSArray()
+        for ((url, source) in inbox.takeAll()) {
+            links.put(JSObject().apply {
+                put("url", url)
+                put("source", source)
+            })
         }
-        call.resolve(result)
+        call.resolve(JSObject().apply { put("links", links) })
     }
 
     internal fun emitSharedUrl(url: String, source: String) {
@@ -87,7 +86,7 @@ class CreelboxInsetsPlugin : Plugin() {
 
     companion object {
         private val instanceRef = AtomicReference<CreelboxInsetsPlugin?>(null)
-        private val pendingSharedRef = AtomicReference<Pair<String, String>?>(null)
+        private val inbox = LinkInbox<Pair<String, String>>()
 
         fun handleIntent(intent: Intent?) {
             if (intent == null) return
@@ -103,7 +102,7 @@ class CreelboxInsetsPlugin : Plugin() {
             if (active != null && active.hasListeners("sharedUrlReceived")) {
                 active.emitSharedUrl(url, source)
             } else {
-                pendingSharedRef.set(url to source)
+                inbox.add(url to source)
             }
         }
     }

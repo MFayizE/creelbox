@@ -52,8 +52,13 @@ export function remainingUrlText(currentText: string, consumedUrls: readonly str
 	if (consumed.size === 0) return currentText
 	return currentText
 		.split(/\r?\n/)
-		.map(line => line.trim())
-		.filter(line => line.length > 0 && !consumed.has(line))
+		.map(line =>
+			line
+				.split(/\s+/)
+				.filter(word => word.length > 0 && !consumed.has(word))
+				.join(' ')
+		)
+		.filter(line => line.length > 0)
 		.join('\n')
 }
 

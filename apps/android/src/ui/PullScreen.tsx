@@ -1,5 +1,5 @@
 import {memo, useState, type ReactNode} from 'react'
-import {AlertCircle, ChevronRight, ClipboardPaste, Download, Film, Headphones, ListVideo, Scissors, SlidersHorizontal, Subtitles, WandSparkles} from 'lucide-react'
+import {AlertCircle, ChevronRight, ClipboardPaste, Download, Film, Headphones, ListVideo, Loader2, Scissors, SlidersHorizontal, Subtitles, WandSparkles} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
 import {readAndroidClipboard} from '../bridge/androidEnginePlugin.js'
@@ -29,6 +29,9 @@ interface PullScreenProps {
 	saveFolderLabel: string
 	activeJob: QueueItem | null
 	isOffline: boolean
+	/** Quick Pull reads a playlist, which can take a while. */
+	readingPlaylist: boolean
+	onStopReading: () => void
 	onSelectProfile: (profileId: string) => void
 	onOpenProfilePicker: () => void
 	onManageProfiles: () => void
@@ -53,7 +56,7 @@ function extractUrls(raw: string): string[] {
 	return [...new Set(matches)]
 }
 
-export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, activeProfile, quickProfiles, saveFolderLabel, activeJob, isOffline, onSelectProfile, onOpenProfilePicker, onManageProfiles, onQuickPull, onInteractive, onOpenQueueItem}: PullScreenProps): ReactNode {
+export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, activeProfile, quickProfiles, saveFolderLabel, activeJob, isOffline, readingPlaylist, onStopReading, onSelectProfile, onOpenProfilePicker, onManageProfiles, onQuickPull, onInteractive, onOpenQueueItem}: PullScreenProps): ReactNode {
 	const [batchMode, setBatchMode] = useState(false)
 	const [urlError, setUrlError] = useState<string | null>(null)
 
@@ -76,6 +79,7 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 	}
 
 	function handleQuickPullClick(): void {
+		if (readingPlaylist) return
 		if (urls.length === 0) {
 			setUrlError('Paste a valid http:// or https:// video link first.')
 			return
@@ -134,7 +138,11 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 					</div>
 				) : null}
 
-				{urls.length > 1 ? (
+				{readingPlaylist ? (
+					<div style={{fontSize: '12.5px', color: 'var(--acc-fg)', fontWeight: 700}} role="status">
+						Reading the playlist…
+					</div>
+				) : urls.length > 1 ? (
 					<div style={{fontSize: '12.5px', color: 'var(--acc-fg)', fontWeight: 700}}>Batch ready: {urls.length} unique links</div>
 				) : urls.length === 1 && isLikelyPlaylistUrl(urls[0]) ? (
 					<div style={{fontSize: '12.5px', color: 'var(--acc-fg)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px'}}>
@@ -187,14 +195,29 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 
 				{/* Dual Action Row: Interactive | Quick Pull */}
 				<div style={{display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: '10px'}}>
-					<button type="button" className="cb-btn-tonal" onClick={handleInteractiveClick}>
-						<WandSparkles size={17} aria-hidden />
-						<span>Interactive</span>
-					</button>
-					<button type="button" className="cb-btn-cta" onClick={handleQuickPullClick}>
-						<Download size={18} aria-hidden />
-						<span>{urls.length > 1 ? `Pull ${urls.length}` : 'Quick Pull'}</span>
-					</button>
+					{readingPlaylist ? (
+						<>
+							{/* Not in the place of Quick Pull: a double tap there must not stop what it started. */}
+							<button type="button" className="cb-btn-tonal" onClick={onStopReading}>
+								Stop
+							</button>
+							<button type="button" className="cb-btn-cta" disabled aria-busy>
+								<Loader2 size={18} style={{animation: 'cb-spin 1s linear infinite'}} aria-hidden />
+								<span>Working…</span>
+							</button>
+						</>
+					) : (
+						<>
+							<button type="button" className="cb-btn-tonal" onClick={handleInteractiveClick}>
+								<WandSparkles size={17} aria-hidden />
+								<span>Interactive</span>
+							</button>
+							<button type="button" className="cb-btn-cta" onClick={handleQuickPullClick}>
+								<Download size={18} aria-hidden />
+								<span>{urls.length > 1 ? `Pull ${urls.length}` : 'Quick Pull'}</span>
+							</button>
+						</>
+					)}
 				</div>
 			</div>
 

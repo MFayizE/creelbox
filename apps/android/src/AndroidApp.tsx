@@ -11,8 +11,9 @@ import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
 import {deleteCookieFile} from './bridge/downloadRequest.js'
 import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
 import {classifyEngineError, messageOf} from './bridge/errorClassification.js'
+import {withWaitingLink} from './bridge/incomingLinks.js'
 import {folderLabel, setWifiOnly} from './bridge/savePreferences.js'
-import {buildQueueItemForUrl} from './ui/androidQueueBuilders.js'
+import {buildQueueItemForUrl, createUuid} from './ui/androidQueueBuilders.js'
 import {ACTIVE_PROFILE_KEY, applyThemeToDocument, LAST_CLIPBOARD_KEY, ONBOARDED_KEY, PINNED_PROFILES_KEY, PREFS_STORAGE_KEY, PROFILES_STORAGE_KEY, readStoredPrefs, readStoredProfiles, readStoredText, readStoredTheme, RES_TO_TIER, storeText, THEME_STORAGE_KEY, type ThemeMode} from './ui/androidStorage.js'
 import {BottomSheet} from './ui/BottomSheet.js'
 import {CreelboxMark} from './ui/CreelboxMark.js'
@@ -25,6 +26,7 @@ import {codecName} from './ui/formatName.js'
 import {InteractiveSheet, type InteractiveQueueSelection} from './ui/InteractiveSheet.js'
 import {formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, remainingUrlText, stripPlaylistParam} from './ui/playlistUtils.js'
 import {ProfilesScreen} from './ui/ProfilesScreen.js'
+import {newestFirst, withAddedRows} from './ui/queueRows.js'
 import {statusLabel} from './ui/queueStatus.js'
 import {ProfileIcon, PullScreen, type AndroidProfileSummary} from './ui/PullScreen.js'
 import {SettingsScreen, type AndroidPrefsState, type SettingsSection} from './ui/SettingsScreen.js'
@@ -115,13 +117,20 @@ export function AndroidApp(): ReactNode {
 	const [jobLogs, setJobLogs] = useState<string[]>([])
 	const [interactiveUrl, setInteractiveUrl] = useState<string | null>(null)
 	const [interactiveInitialProbe, setInteractiveInitialProbe] = useState<ProbeResult | null>(null)
-	const [sharedUrlSheet, setSharedUrlSheet] = useState<string | null>(null)
 	const [sharedProbe, setSharedProbe] = useState<ProbeResult | null>(null)
 	const [sharedProbeLoading, setSharedProbeLoading] = useState(false)
 	const [sharedProbeError, setSharedProbeError] = useState<LocalizedError | null>(null)
 	const [sharedProbeTick, setSharedProbeTick] = useState(0)
 	// A Quick Pull that stopped at a playlist it could not read.
 	const [pullFailure, setPullFailure] = useState<{url: string; error: LocalizedError; retry: () => void} | null>(null)
+	// The playlist that Quick Pull is reading, one at a time: a second press would queue everything twice.
+	const [readingPlaylist, setReadingPlaylist] = useState(false)
+	const playlistReadRef = useRef<string | null>(null)
+	// Links from other apps. Each is asked about, one after the other, and not over something the user is still busy with.
+	const [sharedLinks, setSharedLinks] = useState<readonly string[]>([])
+	const sharedUrlSheet = interactiveUrl === null && pullFailure === null && !readingPlaylist ? (sharedLinks[0] ?? null) : null
+	const askAboutLink = useCallback((url: string) => setSharedLinks(waiting => withWaitingLink(waiting, url)), [])
+	const answerSharedLink = useCallback(() => setSharedLinks(waiting => waiting.slice(1)), [])
 	const [sharedScope, setSharedScope] = useState<'playlist' | 'video'>('playlist')
 	const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null)
 	const [toastState, setToastState] = useState<{msg: string; undo?: () => void; persistent?: boolean} | null>(null)
@@ -262,6 +271,14 @@ export function AndroidApp(): ReactNode {
 		showToast(`Saved "${cleanName}"`)
 	}, [profileDraft, profiles, persistProfiles, showToast])
 
+	const stopReadingPlaylist = useCallback(() => {
+		const ownerKey = playlistReadRef.current
+		if (ownerKey === null) return
+		playlistReadRef.current = null
+		setReadingPlaylist(false)
+		void window.appApi.downloads.probeCancelOwned(ownerKey)
+	}, [])
+
 	const enqueueUrls = useCallback(
 		async (
 			urls: string[],
@@ -277,11 +294,15 @@ export function AndroidApp(): ReactNode {
 			}
 		) => {
 			if (urls.length === 0 && (!override?.entries || override.entries.length === 0)) return
+			// One time for all rows of a pull: the list is ordered by it.
+			const timeOfPull = (): string => new Date().toISOString()
 
 			// Pre-resolved entries (from Interactive playlist picker or Share Sheet)
 			if (override?.entries && override.entries.length > 0) {
+				const addedAt = timeOfPull()
 				const items = override.entries.map(e =>
 					buildQueueItemForUrl(e.url, activeProfile, saveFolderLabel, {
+						addedAt,
 						tier: override.tier,
 						audioOnly: override.audioOnly,
 						opt: override.opt,
@@ -297,7 +318,7 @@ export function AndroidApp(): ReactNode {
 				const res = await window.appApi.queue.cmd.add(items)
 				if (res.ok) {
 					showToast(items.length > 1 ? `Queued ${items.length} videos` : `Pulling with ${activeProfile.name}`)
-					setUrlText('')
+					setUrlText(remainingUrlText(urlTextRef.current, urls))
 					if (override.switchToDownloads !== false) setTab('downloads')
 					void triggerLightHaptic()
 				} else {
@@ -308,24 +329,39 @@ export function AndroidApp(): ReactNode {
 
 			// Single mixed video+playlist URL (e.g. watch?v=...&list=PL...) on Quick Pull: ask user via Share/Choice sheet
 			if (!override?.singleVideoOnly && urls.length === 1 && isMixedVideoAndPlaylistUrl(urls[0])) {
-				setSharedUrlSheet(urls[0])
+				askAboutLink(urls[0])
 				return
 			}
 
+			const isPlaylistToRead = (url: string): boolean => !override?.singleVideoOnly && isPurePlaylistUrl(url)
+			const ownerKey = `pull-${createUuid()}`
+			if (urls.some(isPlaylistToRead)) {
+				if (playlistReadRef.current !== null) {
+					showToast('Creelbox is still reading another playlist')
+					return
+				}
+				playlistReadRef.current = ownerKey
+				setReadingPlaylist(true)
+				if (override?.switchToDownloads === false) showToast('Reading the playlist…')
+			}
+
 			// Auto-expand pure playlist URLs into individual video queue items
+			const addedAt = timeOfPull()
 			const items: QueueItem[] = []
 			const failedUrls: string[] = []
 			let firstFailure: {url: string; error: LocalizedError} | null = null
 			for (const rawUrl of urls) {
-				if (!override?.singleVideoOnly && isPurePlaylistUrl(rawUrl)) {
-					showToast('Loading playlist…')
-					const probeRes = await window.appApi.downloads.probe({url: rawUrl, playlistMode: 'playlist'})
+				if (isPlaylistToRead(rawUrl)) {
+					const probeRes = await window.appApi.downloads.probe({url: rawUrl, playlistMode: 'playlist', ownerKey})
+					// Stopped by the user: nothing is queued, and the links stay in the field.
+					if (playlistReadRef.current !== ownerKey) return
 					if (probeRes.ok && probeRes.data.kind === 'playlist' && probeRes.data.entries.length > 0) {
 						const pl = probeRes.data
 						for (let i = 0; i < pl.entries.length; i += 1) {
 							const entry = pl.entries[i]
 							items.push(
 								buildQueueItemForUrl(entry.url, activeProfile, saveFolderLabel, {
+									addedAt,
 									tier: override?.tier,
 									audioOnly: override?.audioOnly,
 									opt: override?.opt,
@@ -351,7 +387,11 @@ export function AndroidApp(): ReactNode {
 					}
 				}
 				const effectiveUrl = override?.singleVideoOnly && isMixedVideoAndPlaylistUrl(rawUrl) ? stripPlaylistParam(rawUrl) : rawUrl
-				items.push(buildQueueItemForUrl(effectiveUrl, activeProfile, saveFolderLabel, override))
+				items.push(buildQueueItemForUrl(effectiveUrl, activeProfile, saveFolderLabel, {...override, addedAt}))
+			}
+			if (playlistReadRef.current === ownerKey) {
+				playlistReadRef.current = null
+				setReadingPlaylist(false)
 			}
 
 			if (items.length === 0) {
@@ -373,8 +413,11 @@ export function AndroidApp(): ReactNode {
 				showToast(res.error.message)
 			}
 		},
-		[activeProfile, saveFolderLabel, showToast]
+		[activeProfile, saveFolderLabel, showToast, askAboutLink]
 	)
+	// For what listens from the start of the app to its end: another profile must not start all of it again.
+	const enqueueUrlsRef = useRef(enqueueUrls)
+	enqueueUrlsRef.current = enqueueUrls
 
 	// Background probe whenever Share Sheet opens for a playlist or mixed link
 	useEffect(() => {
@@ -434,7 +477,7 @@ export function AndroidApp(): ReactNode {
 
 		void window.appApi.queue.cmd.getSnapshot().then(res => {
 			if (res.ok) {
-				setQueueItems(res.data.items)
+				setQueueItems(newestFirst(res.data.items))
 				const activeJobIds = res.data.items.filter(item => item.status !== QUEUE_STATUS.done && item.status !== QUEUE_STATUS.cancelled).map(item => item.id)
 				void CreelboxEngine.pruneOrphanStaging?.({activeJobIds}).catch(() => undefined)
 			}
@@ -469,12 +512,7 @@ export function AndroidApp(): ReactNode {
 		})
 
 		const unsubAdded = window.appApi.queue.events.onAdded(({items}) => {
-			setQueueItems(prev => {
-				// New rows go on top. Rows that take over one already shown (a post becoming its items) stay in its place.
-				const isReplaced = (row: QueueItem): boolean => items.some(i => i.id === row.id)
-				const at = Math.max(0, prev.findIndex(isReplaced))
-				return [...prev.slice(0, at), ...items, ...prev.slice(at).filter(row => !isReplaced(row))]
-			})
+			setQueueItems(prev => withAddedRows(prev, items))
 		})
 		const unsubUpdated = window.appApi.queue.events.onUpdated(({item}) => {
 			setQueueItems(prev => prev.map(row => (row.id === item.id ? {...item, title: item.title || row.title, thumbnail: item.thumbnail || row.thumbnail} : row)))
@@ -487,7 +525,7 @@ export function AndroidApp(): ReactNode {
 		const unsubExploreTabs = window.appApi.explore.onTabsChanged(next => setExploreTabs(next))
 		const unsubExploreLink = window.appApi.explore.onLinkAction(action => {
 			if (action.kind === 'download' || action.kind === 'download-video') {
-				void enqueueUrls([action.url], {switchToDownloads: false})
+				void enqueueUrlsRef.current([action.url], {switchToDownloads: false})
 			} else if (action.kind === 'interactive') {
 				setInteractiveInitialProbe(null)
 				setInteractiveUrl(action.url)
@@ -498,7 +536,7 @@ export function AndroidApp(): ReactNode {
 			setDetectedLinks(payload.items ?? [])
 		})
 		const unsubOpenedLink = window.appApi.events.onOpenedLink(url => {
-			setSharedUrlSheet(url)
+			askAboutLink(url)
 			setTab('pull')
 		})
 		void window.appApi.links.rendererReady()
@@ -522,7 +560,7 @@ export function AndroidApp(): ReactNode {
 			window.clearTimeout(splashEngineTimer)
 			window.clearTimeout(splashSafetyTimer)
 		}
-	}, [enqueueUrls, showWarning])
+	}, [askAboutLink, showToast, showWarning])
 
 	// Auto-fill copied URLs from Android native ClipboardManager on launch & app resume
 	useEffect(() => {
@@ -567,7 +605,7 @@ export function AndroidApp(): ReactNode {
 			if (e.key !== 'Escape') return
 			if (confirmDialog) setConfirmDialog(null)
 			else if (pullFailure) setPullFailure(null)
-			else if (sharedUrlSheet) setSharedUrlSheet(null)
+			else if (sharedUrlSheet) answerSharedLink()
 			else if (profileDraft) setProfileDraft(null)
 			else if (interactiveUrl) setInteractiveUrl(null)
 			else if (selectedQueueItemId) setSelectedQueueItemId(null)
@@ -601,7 +639,7 @@ export function AndroidApp(): ReactNode {
 			unregisterBack()
 			document.removeEventListener('keydown', onKeyDown)
 		}
-	}, [confirmDialog, pullFailure, sharedUrlSheet, profileDraft, interactiveUrl, selectedQueueItemId, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab, exploreState.canGoBack])
+	}, [confirmDialog, pullFailure, sharedUrlSheet, answerSharedLink, profileDraft, interactiveUrl, selectedQueueItemId, sniffSheetOpen, profilePickerOpen, exploreTabsOpen, settingsOpen, tab, exploreState.canGoBack])
 
 	const badgeCount = queueItems.filter(q => q.status === QUEUE_STATUS.running || q.status === QUEUE_STATUS.probing || q.status === QUEUE_STATUS.needsChoice || q.status === QUEUE_STATUS.error).length
 	const activeJob = queueItems.find(q => q.status === QUEUE_STATUS.running) ?? null
@@ -717,6 +755,8 @@ export function AndroidApp(): ReactNode {
 							saveFolderLabel={saveFolderLabel}
 							activeJob={activeJob}
 							isOffline={isOffline}
+							readingPlaylist={readingPlaylist}
+							onStopReading={stopReadingPlaylist}
 							onSelectProfile={handleSelectProfile}
 							onOpenProfilePicker={() => setProfilePickerOpen(true)}
 							onManageProfiles={() => setTab('profiles')}
@@ -1125,7 +1165,7 @@ export function AndroidApp(): ReactNode {
 			<BottomSheet
 				open={sharedUrlSheet !== null}
 				title={sharedUrlSheet && isLikelyPlaylistUrl(sharedUrlSheet) ? 'Playlist Link' : 'Shared to Creelbox'}
-				onClose={() => setSharedUrlSheet(null)}
+				onClose={answerSharedLink}
 				footer={
 					<>
 						<button
@@ -1135,7 +1175,7 @@ export function AndroidApp(): ReactNode {
 							onClick={() => {
 								const u = sharedUrlSheet
 								const cached = sharedProbe
-								setSharedUrlSheet(null)
+								answerSharedLink()
 								if (u) {
 									setInteractiveInitialProbe(cached)
 									setInteractiveUrl(u)
@@ -1153,7 +1193,7 @@ export function AndroidApp(): ReactNode {
 								const u = sharedUrlSheet
 								const cached = sharedProbe
 								const scope = sharedScope
-								setSharedUrlSheet(null)
+								answerSharedLink()
 								if (!u) return
 								if (scope === 'video') {
 									void enqueueUrls([u], {singleVideoOnly: true})
@@ -1171,6 +1211,7 @@ export function AndroidApp(): ReactNode {
 					</>
 				}
 			>
+				{sharedLinks.length > 1 ? <div style={{fontSize: '12.5px', fontWeight: 600, color: 'var(--fg-2)'}}>{sharedLinks.length === 2 ? '1 more link is waiting' : `${sharedLinks.length - 1} more links are waiting`}</div> : null}
 				{sharedUrlSheet && isMixedVideoAndPlaylistUrl(sharedUrlSheet) ? (
 					<div className="cb-chips">
 						<button type="button" className={`cb-chip${sharedScope === 'playlist' ? ' active' : ''}`} onClick={() => setSharedScope('playlist')}>
@@ -1183,7 +1224,7 @@ export function AndroidApp(): ReactNode {
 					</div>
 				) : null}
 
-				{sharedProbeError && sharedScope === 'playlist' ? renderError(sharedProbeError, sharedUrlSheet, () => setSharedUrlSheet(null), {title: 'Could not read this playlist', onRetry: () => setSharedProbeTick(t => t + 1)}) : null}
+				{sharedProbeError && sharedScope === 'playlist' ? renderError(sharedProbeError, sharedUrlSheet, answerSharedLink, {title: 'Could not read this playlist', onRetry: () => setSharedProbeTick(t => t + 1)}) : null}
 
 				{sharedProbe?.kind === 'playlist' && 'truncated' in sharedProbe && sharedProbe.truncated === true ? (
 					<div role="status" style={{fontSize: '12px', color: 'var(--acc-fg)', fontWeight: 600}}>
@@ -1247,7 +1288,7 @@ export function AndroidApp(): ReactNode {
 				onQueue={(selection: InteractiveQueueSelection) => {
 					setInteractiveUrl(null)
 					setInteractiveInitialProbe(null)
-					void enqueueUrls(selection.urls, {entries: selection.entries, tier: selection.tier, audioOnly: selection.audioOnly, opt: selection.opt, subtitleLangs: selection.subtitleLangs, singleVideoOnly: !selection.entries || selection.entries.length <= 1})
+					void enqueueUrls([selection.url], {entries: selection.entries, tier: selection.tier, audioOnly: selection.audioOnly, opt: selection.opt, subtitleLangs: selection.subtitleLangs, singleVideoOnly: !selection.entries || selection.entries.length <= 1})
 				}}
 			/>
 

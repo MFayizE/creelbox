@@ -16,7 +16,7 @@ export interface SharedIntentPayload {
 
 export interface CreelboxInsetsPlugin {
 	getInsets(): Promise<NativeInsetsPayload>
-	consumePendingSharedUrl(): Promise<{url: string | null; source?: 'share' | 'deeplink'}>
+	takeWaitingLinks(): Promise<unknown>
 	addListener(eventName: 'insetsChanged', listenerFunc: (insets: NativeInsetsPayload) => void): Promise<PluginListenerHandle>
 	addListener(eventName: 'sharedUrlReceived', listenerFunc: (payload: SharedIntentPayload) => void): Promise<PluginListenerHandle>
 }
@@ -33,6 +33,15 @@ export function applyNativeInsets(insets: NativeInsetsPayload): void {
 	root.dataset.imeOpen = insets.imeVisible || insets.ime > 0 ? 'true' : 'false'
 }
 
+function isSharedIntent(value: unknown): value is SharedIntentPayload {
+	return typeof value === 'object' && value !== null && 'url' in value && typeof value.url === 'string' && 'source' in value && (value.source === 'share' || value.source === 'deeplink')
+}
+
+/** The links that came before the page listened. */
+export function parseWaitingLinks(raw: unknown): SharedIntentPayload[] {
+	return typeof raw === 'object' && raw !== null && 'links' in raw && Array.isArray(raw.links) ? raw.links.filter(isSharedIntent) : []
+}
+
 export async function attachNativeInsetsBridge(onSharedUrl?: (payload: SharedIntentPayload) => void): Promise<() => Promise<void>> {
 	if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('CreelboxInsets')) {
 		return () => Promise.resolve(undefined)
@@ -46,10 +55,7 @@ export async function attachNativeInsetsBridge(onSharedUrl?: (payload: SharedInt
 
 		if (onSharedUrl) {
 			handles.push(await CreelboxInsets.addListener('sharedUrlReceived', onSharedUrl))
-			const pending = await CreelboxInsets.consumePendingSharedUrl()
-			if (pending.url) {
-				onSharedUrl({url: pending.url, source: pending.source ?? 'share'})
-			}
+			for (const link of parseWaitingLinks(await CreelboxInsets.takeWaitingLinks())) onSharedUrl(link)
 		}
 	} catch (error) {
 		console.warn('[creelbox:android] CreelboxInsets setup skipped:', error)

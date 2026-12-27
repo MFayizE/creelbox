@@ -41,4 +41,14 @@ class IncomingLinksTest {
         }
         assertNull("only the start of a huge text is read", IncomingLinks.shared(" ".repeat(IncomingLinks.MAX_TEXT) + "https://site.com/v"))
     }
+
+    @Test
+    fun `links that come before the page listens all wait, the newest few of a flood`() {
+        val inbox = LinkInbox<String>(max = 3)
+        listOf("a", "b", "a").forEach(inbox::add)
+        assertEquals(listOf("b", "a"), inbox.takeAll())
+        assertEquals(emptyList<String>(), inbox.takeAll())
+        (1..50).forEach { inbox.add("$it") }
+        assertEquals(listOf("48", "49", "50"), inbox.takeAll())
+    }
 }

@@ -9,7 +9,8 @@ import {formatName} from './formatName.js'
 import {formatDuration, formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, stripPlaylistParam} from './playlistUtils.js'
 
 export interface InteractiveQueueSelection {
-	urls: string[]
+	/** The link that was checked. The entries of a playlist have links of their own. */
+	url: string
 	entries?: Array<{url: string; title: string; thumbnail: string; playlistTitle?: string; playlistIndex?: number; playlistCount?: number; sourceItem?: SourceItem}>
 	tier: string
 	audioOnly: boolean
@@ -167,7 +168,7 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 			const chosen = selectedEntries
 			if (chosen.length === 0) return
 			onQueue({
-				urls: chosen.map(e => e.url),
+				url,
 				entries: chosen.map((e, i) => ({url: e.url, title: e.title, thumbnail: e.thumbnail, playlistTitle: probeResult.playlistTitle, playlistIndex: e.playlistIndex ?? i + 1, playlistCount: probeResult.entries.length, sourceItem: e.sourceItem})),
 				tier,
 				audioOnly,
@@ -177,7 +178,7 @@ export function InteractiveSheet({url, initialProbe, saveFolderLabel, defaultOpt
 		} else {
 			const targetUrl = scopeMode === 'video' && isMixedVideoAndPlaylistUrl(url) ? stripPlaylistParam(url) : url
 			const singleEntry = probeResult?.kind === 'video' ? [{url: targetUrl, title: probeResult.title, thumbnail: probeResult.thumbnail}] : undefined
-			onQueue({urls: [targetUrl], entries: singleEntry, tier, audioOnly, opt, subtitleLangs: subs ? resolveEnglishSubtitleLangs(probeResult) : []})
+			onQueue({url, entries: singleEntry, tier, audioOnly, opt, subtitleLangs: subs ? resolveEnglishSubtitleLangs(probeResult) : []})
 		}
 	}
 
