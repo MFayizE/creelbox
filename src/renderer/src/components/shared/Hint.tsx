@@ -21,7 +21,7 @@ export function Hint({label, reveal = false, delay, side, children}: {label: Rea
 	return (
 		<Tooltip disabled={empty} {...(aboveView ? {open: !empty && openedAt === pointerEntries, onOpenChange: (open: boolean) => setOpenedAt(open ? pointerEntries : null)} : {})}>
 			<TooltipTrigger delay={delay ?? (reveal ? 600 : undefined)} render={children} />
-			<TooltipContent side={aboveView ? 'top' : side} collisionAvoidance={aboveView ? ABOVE_NATIVE_VIEW : undefined} collisionPadding={aboveView ? 8 : undefined} className={reveal ? 'max-w-md break-all' : undefined}>
+			<TooltipContent side={aboveView ? 'top' : side} collisionAvoidance={aboveView ? ABOVE_NATIVE_VIEW : undefined} collisionPadding={aboveView ? 8 : undefined} className={reveal ? 'max-w-md wrap-anywhere' : undefined}>
 				{label}
 			</TooltipContent>
 		</Tooltip>

@@ -4,7 +4,7 @@ import {Compass, Inbox, Link2, Settings, Users, type LucideIcon} from 'lucide-re
 import {cn} from '@renderer/lib/utils.js'
 import {Badge} from '../ui/badge.js'
 import {Button} from '../ui/button.js'
-import {SpeechBubble} from '../shared/SpeechBubble.js'
+import {RailCue} from '../shared/RailCue.js'
 import {Hint} from '../shared/Hint.js'
 import {BrandMark} from '../shared/BrandMark.js'
 import {ThemeCycleButton} from '../system/ThemeToggle.js'
@@ -200,31 +200,30 @@ function QueueDestination({activeTab, queueCount, attentionCount, queueIsActive,
 // On the rail the count rides the icon's corner rather than following a label.
 const BADGE_ON_ICON = 'download-count-badge pointer-events-none absolute -end-0.5 -top-0.5 min-w-4 px-1 font-mono'
 
+// Three digits no longer fit on the icon.
+function badgeCount(count: number): string {
+	return count > 99 ? '99+' : String(count)
+}
+
 function QueueCountBadge({queueCount, attentionCount}: {queueCount: number; attentionCount: number}): ReactNode {
 	const {t} = useTranslation()
 	if (attentionCount > 0) {
 		return (
 			<Badge variant="warning" size="sm" className={BADGE_ON_ICON} aria-label={t('queue.attentionBadge', {count: attentionCount})} data-testid="downloads-attention-badge">
-				{attentionCount}
+				{badgeCount(attentionCount)}
 			</Badge>
 		)
 	}
 	if (queueCount > 0) {
 		return (
 			<Badge variant="secondary" size="sm" className={BADGE_ON_ICON}>
-				{queueCount}
+				{badgeCount(queueCount)}
 			</Badge>
 		)
 	}
 	return null
 }
 
-// Points out of the rail at the queue, so the tail runs along the inline axis
-// rather than down from a bar overhead. SpeechBubble mirrors it in RTL.
-//
-// `w-max` because the containing block is the rail: absolutely positioned, the
-// bubble would otherwise shrink to wrap inside 56px and read as a column one
-// word wide.
 export function QueueTabFirstRunCue({onDismiss, persistent = false}: {onDismiss: () => void; persistent?: boolean}): ReactNode {
 	const {t} = useTranslation()
 
@@ -234,11 +233,5 @@ export function QueueTabFirstRunCue({onDismiss, persistent = false}: {onDismiss:
 		return () => window.clearTimeout(timeout)
 	}, [onDismiss, persistent])
 
-	return (
-		<div className="pointer-events-none absolute start-full top-1/2 z-30 ms-2 flex -translate-y-1/2" data-testid="queue-tab-first-run-cue">
-			<div className="nudge-in pointer-events-auto w-max max-w-[min(20rem,calc(100vw-5rem))]">
-				<SpeechBubble tail="start">{t('queue.tabTip')}</SpeechBubble>
-			</div>
-		</div>
-	)
+	return <RailCue testId="queue-tab-first-run-cue">{t('queue.tabTip')}</RailCue>
 }

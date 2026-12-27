@@ -13,9 +13,9 @@ function at(url: string, overrides: Partial<QueueItem> = {}): QueueItem {
 	return makeItem({id: url, status: 'done', url, ...overrides})
 }
 
-describe('the five states a download is in', () => {
+describe('the states a download is in', () => {
 	// The queue keeps nine statuses; someone looking for a row cares about far fewer.
-	it('reads all nine queue statuses as working, waiting, finished or broken', () => {
+	it('reads all nine queue statuses as working, waiting, finished, broken or stopped', () => {
 		expect(queueStatusGroup('probing')).toBe('active')
 		expect(queueStatusGroup('pending')).toBe('active')
 		expect(queueStatusGroup('running')).toBe('active')
@@ -24,16 +24,16 @@ describe('the five states a download is in', () => {
 		// Waiting on an answer is the user's move to make, like a paused row.
 		expect(queueStatusGroup('needs-choice')).toBe('paused')
 		expect(queueStatusGroup('done')).toBe('done')
-		// Stopped on purpose and over with, which is where a finished row lives.
-		expect(queueStatusGroup('cancelled')).toBe('done')
+		// Counted as completed, a stopped download would claim files it never made.
+		expect(queueStatusGroup('cancelled')).toBe('cancelled')
 		expect(queueStatusGroup('error')).toBe('error')
 	})
 
 	it('counts every row under exactly one pill', () => {
 		const queue = [makeItem({id: 'a', status: 'running'}), makeItem({id: 'b', status: 'paused-held'}), makeItem({id: 'c', status: 'done'}), makeItem({id: 'd', status: 'cancelled'}), makeItem({id: 'e', status: 'error'})]
 		const counts = queueGroupCounts(queue)
-		expect(counts).toEqual({all: 5, active: 1, paused: 1, done: 2, error: 1})
-		expect(counts.active + counts.paused + counts.done + counts.error).toBe(counts.all)
+		expect(counts).toEqual({all: 5, active: 1, paused: 1, done: 1, error: 1, cancelled: 1})
+		expect(counts.active + counts.paused + counts.done + counts.error + counts.cancelled).toBe(counts.all)
 	})
 })
 
