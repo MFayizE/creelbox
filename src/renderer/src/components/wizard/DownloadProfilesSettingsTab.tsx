@@ -13,6 +13,7 @@ import {SETTINGS_NAV_GROUPS, SETTINGS_SECTIONS, settingsSectionPill, type Settin
 import {Field, FieldContent, FieldDescription, FieldLabel} from '../ui/field.js'
 import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from '../ui/input-group.js'
 import {SettingSwitch} from '../shared/SettingSwitch.js'
+import {useFieldDraft} from '../shared/useFieldDraft.js'
 import {HotkeySettingsSection} from './HotkeySettingsSection.js'
 import {PlaylistProbeLimitSelector} from './PlaylistProbeLimitSelector.js'
 import {ExploreSettingsFields} from '../explore/ExploreSettingsPanel.js'
@@ -41,7 +42,12 @@ export function DownloadProfilesSettingsTab({query: externalQuery, onQueryChange
 	)
 	const searching = query.trim().length > 0
 	const {matches, matchedSections} = useRowFilter(scrollportRef, query, current)
-	const savedRecently = useSavedPulse()
+
+	// In a narrow window the sections are one scrolling row: bring the open one into view.
+	const navRef = useRef<HTMLElement>(null)
+	useEffect(() => {
+		navRef.current?.querySelector('[aria-current]')?.scrollIntoView?.({block: 'nearest', inline: 'nearest'})
+	}, [current])
 
 	useEffect(() => {
 		function onKeyDown(event: KeyboardEvent): void {
@@ -82,14 +88,7 @@ export function DownloadProfilesSettingsTab({query: externalQuery, onQueryChange
 
 	return (
 		<section className="console-two grid min-h-0 w-full flex-1" data-testid="profiles-settings-tab">
-			<nav aria-label={t('settings.nav.label')} data-section-nav="" className="console-nav flex min-h-0 flex-col gap-3.5 overflow-y-auto px-3 py-4" data-testid="settings-sections">
-				<div className="flex items-center justify-between gap-2 px-1">
-					<h2 className="text-base font-extrabold tracking-tight">{t('settings.nav.heading')}</h2>
-					<span className="settings-saved-pill rounded-full px-2 py-0.5 text-label font-bold" data-testid="settings-saved-badge">
-						{t(savedRecently ? 'settings.savedFlash' : 'settings.autoSaved')}
-					</span>
-				</div>
-
+			<nav ref={navRef} aria-label={t('settings.nav.label')} data-section-nav="" className="console-nav flex min-h-0 flex-col gap-3.5 overflow-y-auto px-3 py-4" data-testid="settings-sections">
 				<div className="flex h-[34px] items-center gap-1.5 rounded-deck-control border border-border-strong bg-background px-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
 					<Search aria-hidden className="size-3.5 shrink-0 text-subtle-foreground" />
 					<Input ref={searchInputRef} variant="bare" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('settings.search.placeholder')} aria-label={t('settings.search.placeholder')} className="text-deck-meta" data-testid="settings-search" />
@@ -107,7 +106,7 @@ export function DownloadProfilesSettingsTab({query: externalQuery, onQueryChange
 							{group.items.map(section => {
 								const Icon = section.icon
 								const isCurrent = !searching && section.value === current
-								const pill = settingsSectionPill(section.value, {uiTheme, settings, appVersion, offLabel: t('settings.navPill.off'), hiddenLabel: t('settings.navPill.hidden'), allLabel: t('settings.navPill.all')})
+								const pill = settingsSectionPill(section.value, {uiTheme, settings, appVersion, t})
 								return (
 									<Button
 										key={section.value}
@@ -125,7 +124,7 @@ export function DownloadProfilesSettingsTab({query: externalQuery, onQueryChange
 										<span data-section-label="" className="min-w-0 flex-1 truncate text-start">
 											{t(section.labelKey)}
 										</span>
-										{pill ? <span className="settings-nav-pill ms-auto hidden max-w-20 truncate rounded-md px-1.5 py-0.5 text-label font-bold min-[900px]:inline">{pill}</span> : null}
+										{pill ? <span className="settings-nav-pill ms-auto hidden max-w-28 truncate rounded-md px-1.5 py-0.5 text-label font-bold min-[900px]:inline">{pill}</span> : null}
 									</Button>
 								)
 							})}
@@ -137,16 +136,7 @@ export function DownloadProfilesSettingsTab({query: externalQuery, onQueryChange
 			<div className="flex min-h-0 flex-col">
 				<div ref={scrollportRef} className="@container/settings min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-7" data-testid="settings-scrollport">
 					<div className="mx-auto flex w-full max-w-[780px] flex-col gap-[18px]">
-						{searching ? (
-							matches > 0 ? (
-								<header className="flex flex-col gap-1" data-testid="settings-search-results-heading">
-									<h1 className="text-2xl font-extrabold tracking-tight">{t('settings.search.resultsHeading', {query: query.trim()})}</h1>
-									<p className="text-deck-body text-muted-foreground">{t('settings.search.resultsCount', {count: matchedSections})}</p>
-								</header>
-							) : null
-						) : (
-							<SettingsSectionHeading section={current} />
-						)}
+						{searching ? matches > 0 ? <SettingsHeading title={t('settings.search.resultsHeading', {query: query.trim()})} lede={t('settings.search.resultsCount', {count: matchedSections})} testId="settings-search-results-heading" /> : null : <SettingsSectionHeading section={current} />}
 						{SETTINGS_SECTIONS.map(section => (
 							<div key={section.value} hidden={!searching && section.value !== current} className="flex flex-col gap-4" data-settings-section={section.value}>
 								{searching ? <SearchSectionLabel label={t(section.labelKey)} /> : null}
@@ -187,14 +177,25 @@ function SearchSectionLabel({label}: {label: string}): ReactNode {
 	return <h2 className="text-caption font-bold tracking-wider text-subtle-foreground uppercase">{label}</h2>
 }
 
-function SettingsSectionHeading({section}: {section: SettingsSection}): ReactNode {
+function SettingsHeading({title, lede, testId}: {title: string; lede: string; testId: string}): ReactNode {
 	const {t} = useTranslation()
+	const savedRecently = useSavedPulse()
 	return (
-		<header className="flex flex-col gap-1" data-testid={`settings-heading-${section}`}>
-			<h2 className="text-2xl font-extrabold tracking-tight">{t(`settings.sections.${section}.title` as 'settings.sections.appearance.title')}</h2>
-			<p className="text-deck-body text-muted-foreground">{t(`settings.sections.${section}.lede` as 'settings.sections.appearance.lede')}</p>
+		<header className="flex items-start justify-between gap-4" data-testid={testId}>
+			<div className="flex min-w-0 flex-col gap-1">
+				<h2 className="text-2xl font-extrabold tracking-tight wrap-anywhere">{title}</h2>
+				<p className="text-deck-body text-muted-foreground">{lede}</p>
+			</div>
+			<span role="status" className="settings-saved-pill mt-1.5 shrink-0 rounded-full px-2 py-0.5 text-label font-bold" data-testid="settings-saved-badge">
+				{t(savedRecently ? 'settings.savedFlash' : 'settings.autoSaved')}
+			</span>
 		</header>
 	)
+}
+
+function SettingsSectionHeading({section}: {section: SettingsSection}): ReactNode {
+	const {t} = useTranslation()
+	return <SettingsHeading title={t(`settings.sections.${section}.title`)} lede={t(`settings.sections.${section}.lede`)} testId={`settings-heading-${section}`} />
 }
 
 function SettingsSectionBody({section}: {section: SettingsSection}): ReactNode {
@@ -229,7 +230,7 @@ function SettingsSectionBody({section}: {section: SettingsSection}): ReactNode {
 					<SettingsGroup heading={t('settings.groups.connection')} testId="network-connection-group">
 						<ProxyUrlField />
 					</SettingsGroup>
-					<SettingsGroup heading={t('settings.groups.pacing')} subtitle={t('settings.network.pacingValuesSub')} testId="network-pacing-group">
+					<SettingsGroup heading={t('settings.groups.pacing')} testId="network-pacing-group">
 						<NetworkPacingSettings />
 					</SettingsGroup>
 				</>
@@ -378,7 +379,13 @@ function PlaylistProbeLimitRow(): ReactNode {
 function ProxyUrlField(): ReactNode {
 	const {t} = useTranslation()
 	const {settings, setProxyUrl} = useAppStore(useShallow(state => ({settings: state.settings, setProxyUrl: state.setProxyUrl})))
-	const proxyUrl = settings?.common?.proxyUrl ?? ''
+	const field = useFieldDraft({stored: settings?.common?.proxyUrl ?? '', save: next => void setProxyUrl(next.trim())})
+
+	function clear(): void {
+		field.discard()
+		void setProxyUrl('')
+	}
+
 	return (
 		<Field className="gap-1.5">
 			<FieldContent className="gap-0.5">
@@ -386,9 +393,22 @@ function ProxyUrlField(): ReactNode {
 				<FieldDescription>{t('wizard.url.proxy.description')}</FieldDescription>
 			</FieldContent>
 			<InputGroup className="h-9.5">
-				<InputGroupInput id="profiles-settings-proxy-url" type="url" value={proxyUrl} onChange={event => void setProxyUrl(event.target.value)} placeholder={t('wizard.url.proxy.placeholder')} className="font-mono text-xs" data-testid="profiles-settings-proxy-url" />
+				<InputGroupInput
+					id="profiles-settings-proxy-url"
+					type="url"
+					value={field.value}
+					onChange={event => field.change(event.target.value)}
+					onBlur={field.commit}
+					onKeyDown={field.onKeyDown}
+					placeholder={t('wizard.url.proxy.placeholder')}
+					spellCheck={false}
+					autoComplete="off"
+					className="font-mono text-xs"
+					data-testid="profiles-settings-proxy-url"
+				/>
 				<InputGroupAddon align="inline-end">
-					<InputGroupButton type="button" onClick={() => void setProxyUrl('')} disabled={!proxyUrl}>
+					{/* The field keeps the focus, so the text being cleared is not saved first. */}
+					<InputGroupButton type="button" onMouseDown={event => event.preventDefault()} onClick={clear} disabled={!field.value} data-testid="profiles-settings-proxy-url-clear">
 						{t('wizard.url.proxy.clear')}
 					</InputGroupButton>
 				</InputGroupAddon>
