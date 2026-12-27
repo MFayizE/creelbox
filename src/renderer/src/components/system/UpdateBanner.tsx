@@ -23,12 +23,7 @@ export function UpdateBanner({info, installing, installError, progress = null, o
 	const {t} = useTranslation()
 	const action = resolveAction(info.installChannel, window.platform, info.homebrewAvailable, info.macSelfUpdateAvailable, info.appImageSelfUpdateAvailable)
 	const copy = resolveBannerCopy(info, window.platform)
-	const {copied, markCopied} = useCopyFeedback(2_000)
-
-	async function handleCopy(cmd: string): Promise<void> {
-		await navigator.clipboard.writeText(cmd)
-		markCopied(true)
-	}
+	const {copied, copy: copyCommand} = useCopyFeedback()
 
 	const roundedPercent = progress && progress.percent > 0 ? Math.min(100, Math.round(progress.percent)) : null
 	const downloadLabel = roundedPercent !== null && roundedPercent < 100 ? t('update.downloadingPercent', {percent: roundedPercent}) : t('update.downloading')
@@ -40,7 +35,7 @@ export function UpdateBanner({info, installing, installError, progress = null, o
 				<code className="hidden md:inline font-mono text-xs px-1.5 py-0.5 rounded bg-muted text-foreground" data-testid="update-command">
 					{cmd}
 				</code>
-				<Button type="button" variant="ghost" size="icon-xs" onClick={() => void handleCopy(cmd)} aria-label={copied ? t('update.copied') : t('update.copy')}>
+				<Button type="button" variant="ghost" size="icon-xs" onClick={() => void copyCommand(cmd)} aria-label={copied ? t('update.copied') : t('update.copy')}>
 					{copied ? <CopyCheck aria-hidden /> : <Copy aria-hidden />}
 				</Button>
 				{runnable && (

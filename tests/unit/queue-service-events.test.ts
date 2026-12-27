@@ -273,6 +273,8 @@ describe('QueueService — output target changes', () => {
 			await fs.mkdir(fromDir, {recursive: true})
 			await fs.writeFile(path.join(fromDir, 'video.mkv'), 'media')
 			const {qs} = makeService()
+			// Nothing starts: a starting item keeps its folder.
+			await qs.pauseAll()
 			qs.add([makeItem({id: 'fresh-pending', status: 'pending', outputDir: fromDir, progressPercent: 0, artifacts: [{id: 'artifact:media', kind: 'media', path: path.join(fromDir, 'video.mkv'), fileName: 'video.mkv', discoveredAt: '2026-06-18T10:00:00.000Z'}]})])
 
 			const result = await qs.changeOutputTarget(['fresh-pending'], toDir)
@@ -287,6 +289,38 @@ describe('QueueService — output target changes', () => {
 		} finally {
 			await fs.rm(root, {recursive: true, force: true})
 		}
+	})
+
+	it('gives a failed item a new folder and frees the space it took in the old one', async () => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-set-location-'))
+		const oldDir = path.join(root, 'old')
+		const newDir = path.join(root, 'new')
+		const tempDir = path.join(oldDir, '.creelbox-temp', 'job-old')
+		await fs.mkdir(tempDir, {recursive: true})
+		await fs.writeFile(path.join(tempDir, 'video.part'), 'partial')
+		const {qs} = makeService()
+		qs.add([makeItem({id: 'failed', status: 'error', outputDir: oldDir, error: {kind: 'network', raw: 'timed out'}, resumeContext: {...RESUME_CONTEXT, tempDir}})])
+
+		const result = await qs.changeOutputTarget(['failed'], newDir)
+
+		expect(result).toMatchObject({ok: true, data: {items: [{itemId: 'failed'}], skipped: []}})
+		expect(qs.snapshot()[0]).toMatchObject({status: 'error', outputDir: newDir})
+		await expect(fs.access(tempDir)).rejects.toThrow()
+		await fs.rm(root, {recursive: true, force: true})
+	})
+
+	it('refuses an item whose download is starting', async () => {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), 'creelbox-set-location-'))
+		const {qs, ds} = makeService()
+		ds.start.mockReturnValue(new Promise(() => {}))
+		qs.add([makeItem({id: 'starting', status: 'pending', outputDir: '/old', progressPercent: 0})])
+		await vi.waitFor(() => expect(ds.start).toHaveBeenCalled())
+
+		const result = await qs.changeOutputTarget(['starting'], root)
+
+		expect(result).toMatchObject({ok: true, data: {items: [], skipped: [{itemId: 'starting'}]}})
+		expect(qs.snapshot()[0]?.outputDir).toBe('/old')
+		await fs.rm(root, {recursive: true, force: true})
 	})
 
 	it('skips pending items that already started', async () => {
@@ -956,5 +990,18 @@ describe('QueueService — playlist M3U write gate (writeM3u opt-out)', () => {
 		await flush()
 
 		expect(writeM3u).not.toHaveBeenCalled()
+	})
+
+	// The rest of a playlist can be sent to another folder, for example when the
+	// first disk is full. A playlist file lists the files beside it.
+	it('writes the playlist file into the folder the item was saved in', async () => {
+		const {qs, ds, writeM3u} = makePlaylistService()
+		qs.add([makeItem({id: 'q-1', status: 'running', lastJobId: 'job-1', outputDir: '/tmp', playlistGroupId: 'g-1', writeM3u: true}), makeItem({id: 'q-2', url: 'https://youtu.be/moved', status: 'running', lastJobId: 'job-2', outputDir: '/other', playlistGroupId: 'g-1', writeM3u: true})])
+
+		ds.emit('status', doneStatus('job-1'))
+		ds.emit('status', doneStatus('job-2'))
+		await flush()
+
+		expect(writeM3u.mock.calls.map(([manifest]) => manifest.outputDir)).toEqual(['/tmp', '/other'])
 	})
 })

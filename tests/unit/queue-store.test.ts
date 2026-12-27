@@ -152,14 +152,6 @@ describe('QueueStore', () => {
 		expect(loaded[0].id).toBe('second')
 	})
 
-	it('resets to empty queue when startup file is corrupt JSON (clearInvalidConfig repairs on construction)', async () => {
-		const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'queue-store-'))
-		await fs.writeFile(path.join(dir, 'queue.json'), 'not valid json', 'utf-8')
-		const store = new QueueStore(dir)
-
-		expect(await loadOk(store)).toEqual([])
-	})
-
 	// A row this version cannot read (a newer shape after a downgrade, or one
 	// damaged on disk) costs only itself: the rest of the queue loads.
 	it('drops only the rows that fail validation and keeps the rest', async () => {

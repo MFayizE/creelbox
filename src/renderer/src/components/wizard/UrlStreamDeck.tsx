@@ -6,6 +6,7 @@ import {classifyPastedText} from '@shared/clipboardLinks.js'
 import {classifyUrlIntent, videoListKind} from '@shared/urlIntent.js'
 import type {DownloadProfile} from '@shared/types.js'
 import {cn} from '@renderer/lib/utils.js'
+import {cleanDeckPasteText, dropUrlFromBatchText} from '@renderer/lib/urlDeckHelpers.js'
 import {notify} from '@renderer/lib/notify.js'
 import {useProfileDisplayName} from '@renderer/lib/profileName.js'
 import type {DownloadHomeView, DownloadInputType} from '../../store/downloadHomeView.js'
@@ -19,7 +20,6 @@ import {resolveFilenameTemplate} from '@shared/downloadProfiles.js'
 import {buildBulkUrlPreview} from './bulkUrlPreview.js'
 import {pinnedProfileOptions} from './pinnedProfiles.js'
 import {profileSpecLabel} from './profileSpecLabel.js'
-import {cleanDeckPasteText, dropUrlFromBatchText} from './urlDeckHelpers.js'
 import {DeckAutoDownloadRow} from './DeckAutoDownloadRow.js'
 import {DeckDestinationMenu} from './DeckDestinationMenu.js'
 import {ClipboardRadar} from './ClipboardRadar.js'
@@ -31,6 +31,7 @@ import {ProfilePickerMenu} from './ProfilePicker.js'
 import {ProfileSummaryContent} from './ProfileSummaryContent.js'
 import {DOWNLOAD_LIST_KEY, LIST_KIND_ICONS} from './listKindCopy.js'
 import {PROFILE_ICONS} from './downloadProfileVisuals.js'
+import {pickFolder} from '@renderer/lib/hostActions.js'
 
 // What the line under the heading says. With nothing pasted it is the deck's
 // own subtitle; once there is a link it says what that link is and what the
@@ -70,6 +71,8 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 	const nameOf = useProfileDisplayName()
 	const model = buildDownloadProfileActionModel(profilesPrefs)
 	const inputRef = useRef<HTMLTextAreaElement>(null)
+	// Placing a batch takes a moment: a second press would submit it again.
+	const [placingBatch, setPlacingBatch] = useState(false)
 
 	const [menuOpen, setMenuOpen] = useState(false)
 	const profileName = nameOf(activeProfile)
@@ -78,13 +81,8 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 	// picked here is the profile's folder everywhere, not a one-off for today.
 	async function chooseDestination(): Promise<void> {
 		const current = activeProfile.output.kind === 'fixed' ? activeProfile.output.dir : undefined
-		const result = await window.appApi.dialog.chooseFolder(current)
-		if (!result.ok) {
-			notify.folderPickerFailed(result.error)
-			return
-		}
-		if (!result.data.path) return
-		await saveDownloadProfile({...activeProfile, output: {kind: 'fixed', dir: result.data.path}})
+		const dir = await pickFolder(current)
+		if (dir) await saveDownloadProfile({...activeProfile, output: {kind: 'fixed', dir}})
 	}
 
 	async function resetDestination(): Promise<void> {
@@ -103,7 +101,7 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 	const multiLinkDetected = lines.length > 1 || preview.accepted.length + preview.rejected.length > 1
 	const batch = batchAsked || multiLinkDetected
 	const listKind = batch ? null : videoListKind(wizardUrl.trim())
-	const ready = batch ? preview.canConfirm : urlReady
+	const ready = batch ? preview.canConfirm && !placingBatch : urlReady
 
 	// The field is as tall as what it holds, up to the cap its class sets: a
 	// link long enough to wrap must show every line, and a batch must scroll
@@ -191,7 +189,8 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 		if (!ready) return
 		if (urlPeek.status !== 'ready') clearUrlPeek()
 		if (batch) {
-			void bulkQuickDownload(buildBulkUrlPreview(wizardUrl).acceptedUrls)
+			setPlacingBatch(true)
+			void bulkQuickDownload(buildBulkUrlPreview(wizardUrl).acceptedUrls).finally(() => setPlacingBatch(false))
 			return
 		}
 		void quickDownload({url: wizardUrl, entry: 'url-tab'})

@@ -20,6 +20,7 @@ import {SettingSwitch} from '../shared/SettingSwitch.js'
 import {SettingRow} from '../shared/SettingRow.js'
 import {FilenameTemplateField} from '../shared/FilenameTemplateField.js'
 import {SectionLabel} from '../shared/SectionLabel.js'
+import {useFieldDraft} from '../shared/useFieldDraft.js'
 import {cn} from '@renderer/lib/utils.js'
 import {isAndroidHost} from '@renderer/lib/platform.js'
 
@@ -27,8 +28,7 @@ const NATIVE_AUDIO_LABEL_KEYS = {compatible: 'wizard.url.nativeAudioPreference.c
 
 const HDR_LABEL_KEYS = {auto: 'hdrPreference.auto', sdr: 'hdrPreference.sdr', hdr: 'hdrPreference.hdr'} as const satisfies Record<HdrSetting, string>
 
-// Shared shape for the two numeric transport settings. Keeps its own draft so
-// typing is not fought by the persisted value; on blur an out-of-range entry
+// Shared shape for the numeric transport settings. An out-of-range entry
 // reverts to what is stored rather than lingering as invalid text. An empty
 // field commits `emptyValue`, which is how each setting spells "off"/default.
 function NumericSettingRow({
@@ -59,26 +59,25 @@ function NumericSettingRow({
 	testId: string
 }): ReactNode {
 	const {t} = useTranslation()
-	const [draft, setDraft] = useState<string | undefined>(undefined)
-
-	function commit(): void {
-		if (draft === undefined) return
-		const parsed = draft.trim() === '' ? emptyValue : Number(draft)
-		setDraft(undefined)
-		if (!schema.safeParse(parsed).success) return
-		if (parsed === (value ?? emptyValue)) return
-		onCommit(parsed)
-	}
+	const field = useFieldDraft({
+		stored: value ? String(value) : '',
+		save: next => {
+			const parsed = next.trim() === '' ? emptyValue : Number(next)
+			if (!schema.safeParse(parsed).success) return
+			if (parsed === (value ?? emptyValue)) return
+			onCommit(parsed)
+		}
+	})
 
 	// Stepping by one covers nearly every change to a setting whose useful range
 	// is this narrow, which is why the prototype draws these as steppers. The
 	// field stays typable all the same: going from 1 to 12 is one edit, not
-	// eleven presses, and the clamp on blur is what makes typing safe.
+	// eleven presses, and the check on saving is what makes typing safe.
 	const current = value ?? emptyValue
 	function step(by: number): void {
 		const next = Math.min(max, Math.max(min, current + by))
 		if (next === current) return
-		setDraft(undefined)
+		field.discard()
 		onCommit(next)
 	}
 
@@ -94,9 +93,10 @@ function NumericSettingRow({
 						type="number"
 						min={min}
 						max={max}
-						value={draft ?? (value ? String(value) : '')}
-						onChange={event => setDraft(event.target.value)}
-						onBlur={() => commit()}
+						value={field.value}
+						onChange={event => field.change(event.target.value)}
+						onBlur={field.commit}
+						onKeyDown={field.onKeyDown}
 						placeholder={String(placeholder)}
 						aria-labelledby={id}
 						className="h-7 w-10 text-center font-mono text-xs font-bold"
@@ -122,8 +122,8 @@ export function LimitRateField(): ReactNode {
 	const isCustomOrOther = limitRate !== undefined && !(INLINE_RATE_PRESETS as readonly string[]).includes(limitRate)
 
 	return (
-		<Field orientation="horizontal" className="flex-wrap items-center justify-between gap-3">
-			<FieldContent className="min-w-44 gap-0.5">
+		<Field className="gap-2.5">
+			<FieldContent className="gap-0.5">
 				<FieldTitle id="profiles-settings-speed-limit">{t('wizard.url.limitRate.label')}</FieldTitle>
 				<FieldDescription>{t('wizard.url.limitRate.description')}</FieldDescription>
 			</FieldContent>
@@ -331,38 +331,11 @@ export function HdrPreferenceField(): ReactNode {
 export function FilenameTemplateSetting(): ReactNode {
 	const {t} = useTranslation()
 	const {settings, setFilenameTemplate} = useAppStore(useShallow(state => ({settings: state.settings, setFilenameTemplate: state.setFilenameTemplate})))
-	const stored = settings?.common?.filenameTemplate ?? DEFAULTS.filenameTemplate
-	const [draft, setDraft] = useState<string | undefined>(undefined)
-	const value = draft ?? stored
-	const filenameTemplateValidation = validateFilenameTemplate(value)
+	const field = useFieldDraft({stored: settings?.common?.filenameTemplate ?? DEFAULTS.filenameTemplate, save: next => void setFilenameTemplate(next)})
+	const filenameTemplateValidation = validateFilenameTemplate(field.value)
 	const filenameTemplateError = filenameTemplateValidation.ok ? null : filenameTemplateValidation
 
-	function commit(): void {
-		if (draft === undefined) return
-		const next = draft
-		setDraft(undefined)
-		if (next === stored) return
-		void setFilenameTemplate(next)
-	}
-
-	return (
-		<FilenameTemplateField
-			value={value}
-			onChange={next => setDraft(next)}
-			onBlur={() => commit()}
-			onKeyDown={event => {
-				if (event.key === 'Enter') {
-					event.preventDefault()
-					commit()
-				}
-			}}
-			error={filenameTemplateError}
-			label={t('filenameTemplate.label')}
-			description={t('filenameTemplate.description')}
-			placeholder={DEFAULTS.filenameTemplate}
-			testId="filename-template-input"
-		/>
-	)
+	return <FilenameTemplateField value={field.value} onChange={field.change} onBlur={field.commit} onKeyDown={field.onKeyDown} error={filenameTemplateError} label={t('filenameTemplate.label')} description={t('filenameTemplate.description')} placeholder={DEFAULTS.filenameTemplate} testId="filename-template-input" />
 }
 
 export function AppBehaviorFields(): ReactNode {

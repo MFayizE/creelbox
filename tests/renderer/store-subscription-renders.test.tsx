@@ -47,7 +47,7 @@ const SCREENS: readonly [string, () => ReactNode][] = [
 	['MixedUrlPromptDialog', () => <MixedUrlPromptDialog />],
 	['NetworkPacingSettings', () => <NetworkPacingSettings />],
 	['PlaylistProbeLimitSelector', () => <PlaylistProbeLimitSelector />],
-	['PlaylistScopeControl', () => <PlaylistScopeControl />],
+	['PlaylistScopeControl', () => <PlaylistScopeControl onApplyScope={() => undefined} />],
 	['ProfileEditLine', () => <ProfileEditLine />],
 	['StepConfirm', () => <StepConfirm />],
 	['StepError', () => <StepError />],

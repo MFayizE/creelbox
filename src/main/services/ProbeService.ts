@@ -31,6 +31,7 @@ import {summarizeProbeResult} from './probeResultSummary.js'
 import {mediaTagsField, resolveTimestamp, resolveUploadDate, resolveUploader, upgradeThumbnailScheme} from './probeInfoFields.js'
 import {mapPlaylistEntries} from './probePlaylistEntries.js'
 import {isPrivateHostname} from './privateHostname.js'
+import {safeUrlForLog} from './diagnosticRedaction.js'
 import {stripYouTubeVideosTab} from '@shared/intake/urlIntake.js'
 import type {ResolveShareLink} from './shareLink.js'
 import {parseProbeJsonOutput, parseProbeProgressLine} from './probeOutput.js'
@@ -196,7 +197,7 @@ function buildPlaylistProbeResult(info: PlaylistInfo | MultiVideoInfo, jobUrl: s
 		isMultiVideo: info._type === 'multi_video',
 		playlistId: info.playlist_id ?? info.id ?? '',
 		playlistTitle: info.playlist_title ?? info.title ?? '',
-		entries: mapPlaylistEntries(info.entries, jobUrl, site)
+		entries: mapPlaylistEntries(info.entries, jobUrl, site, 'requested_entries' in info ? info.requested_entries : undefined)
 	}
 }
 
@@ -213,7 +214,7 @@ function mapProbeAttempt(attempt: ProbeAttemptResult, url: string, logContext: R
 		if (result.entries.length > 0) return {kind: 'playlist', result}
 		// Not a JSON parse failure: the extractor produced a valid container with
 		// no entries (private, members-only, geo-blocked, exhausted page).
-		logger.warn('Playlist probe returned no entries', {url, ...logContext})
+		logger.warn('Playlist probe returned no entries', {url: safeUrlForLog(url), ...logContext})
 		return {kind: 'failure', error: {kind: 'other', code: 'playlist_empty', message: 'Playlist returned no entries'}}
 	}
 	// Hit the redirect-depth cap. Surface the URL error rather than guess.
@@ -240,15 +241,6 @@ function safeRedirect(value: string, from: string): string | null {
 		return isPrivateHostname(parsed.hostname) && !isPrivateHostname(new URL(from).hostname) ? null : parsed.toString()
 	} catch {
 		return null
-	}
-}
-
-function safeUrlForLog(value: string): string {
-	try {
-		const parsed = new URL(value)
-		return `${parsed.origin}${parsed.pathname}`
-	} catch {
-		return '<invalid-url>'
 	}
 }
 
@@ -322,7 +314,7 @@ export class ProbeService extends EventEmitter {
 	async probe(url: string, opts: ProbeOptions): Promise<Result<ProbeResult, ProbeError>> {
 		const {ownerKey} = opts
 		if (this.closedForExit) {
-			if (!this.refusalLogged) logger.info('Probe refused: the app is quitting', {url})
+			if (!this.refusalLogged) logger.info('Probe refused: the app is quitting', {url: safeUrlForLog(url)})
 			this.refusalLogged = true
 			return fail(PROBE_CANCELLED.error)
 		}
@@ -389,7 +381,7 @@ export class ProbeService extends EventEmitter {
 		let auth: JobAuth | undefined
 		try {
 			const logContext = {playlistMode, playlistScope: playlistScopeRequestForLog(playlistScope)}
-			logger.info('Probe started', {url, ...logContext})
+			logger.info('Probe started', {url: safeUrlForLog(url), ...logContext})
 
 			let cookiesRejected = false
 			let cookiesRejectedBy: string | null = null
@@ -414,12 +406,12 @@ export class ProbeService extends EventEmitter {
 			let itemsNeedAccount = false
 			// A lookup that must not spend the account never starts signed in either.
 			const start = escalate ? (this.startIdentity?.(url) ?? null) : null
-			if (start) logger.info('Probe start identity', {url, ...start})
+			if (start) logger.info('Probe start identity', {url: safeUrlForLog(url), ...start})
 			// The site whose default the run ended on: a redirect to another site asks that site again.
 			let startSite = start?.site
 			const restart = (next: string): RunIdentity => {
 				const decision = this.startIdentity?.(next) ?? null
-				logger.info('Probe start identity after a redirect', {url: next, ...decision})
+				logger.info('Probe start identity after a redirect', {url: safeUrlForLog(next), ...decision})
 				startSite = decision?.site
 				return decision?.auth === 'exploreSession' ? 'exploreSession' : 'configured'
 			}
@@ -478,7 +470,7 @@ export class ProbeService extends EventEmitter {
 						if (recovered && recovered !== result.title) {
 							result = {...result, title: recovered}
 							rawForCache = patchInfoJsonTitle(final.raw, recovered)
-							logger.info('Recovered VHX title from parent page', {url, parentUrl, title: recovered})
+							logger.info('Recovered VHX title from parent page', {url: safeUrlForLog(url), parentUrl: safeUrlForLog(parentUrl), title: recovered})
 						}
 					}
 				}
@@ -489,7 +481,7 @@ export class ProbeService extends EventEmitter {
 						: undefined
 				if (probeInfoJsonRef) {
 					const probeInfoJsonPath = await this.probeInfoJsonCache?.resolve(probeInfoJsonRef)
-					logger.info('Probe info-json cached', {url, videoId: probeInfoJsonRef.videoId ?? null, probeInfoJsonRef, probeInfoJsonPath: probeInfoJsonPath ?? null})
+					logger.info('Probe info-json cached', {url: safeUrlForLog(url), videoId: probeInfoJsonRef.videoId ?? null, probeInfoJsonRef, probeInfoJsonPath: probeInfoJsonPath ?? null})
 					result = {...result, probeInfoJsonRef}
 				}
 				mapped = result
@@ -502,7 +494,7 @@ export class ProbeService extends EventEmitter {
 			return ok(mapped)
 		} catch (error) {
 			const message = error instanceof Error ? error.message : 'Unknown probing error'
-			logger.error('Probe failure', {message, url, playlistMode, playlistScope: playlistScopeRequestForLog(playlistScope)})
+			logger.error('Probe failure', {message, url: safeUrlForLog(url), playlistMode, playlistScope: playlistScopeRequestForLog(playlistScope)})
 			return fail<ProbeResult, ProbeError>({kind: 'other', code: signal.aborted ? 'cancelled' : 'unknown', message})
 		}
 	}
@@ -515,7 +507,7 @@ export class ProbeService extends EventEmitter {
 		// held run stands, and one whose session was refused goes on without it.
 		if (first.kind === 'failure' && launch.heldBeforeLaunch) return {outcome: first, ranAnonymous: false}
 		if (first.kind === 'failure' && launch.signedInRefused) {
-			logger.info('Probe’s Explore session refused before launch; running anonymous', {url: source.item, site})
+			logger.info('Probe’s Explore session refused before launch; running anonymous', {url: safeUrlForLog(source.item), site})
 			return {outcome: await runAnonymous(), ranAnonymous: true}
 		}
 		const {item: url} = source
@@ -531,7 +523,7 @@ export class ProbeService extends EventEmitter {
 		if (failure === 'accountWall') record('accountWall')
 		if (failure === 'unknown') record('signedInUnknown')
 		if (failure !== 'accountRequired' && failure !== 'unknown') return {outcome: first, ranAnonymous: false}
-		logger.info('Probe failed signed in by its site’s default; running once anonymous', {url, site, failure})
+		logger.info('Probe failed signed in by its site’s default; running once anonymous', {url: safeUrlForLog(url), site, failure})
 		const anonymous = await runAnonymous()
 		if (anonymous.kind !== 'failure') record('anonymousWorked', anonymous)
 		return {outcome: anonymous, ranAnonymous: true}
@@ -557,7 +549,7 @@ export class ProbeService extends EventEmitter {
 		const scope = exploreCookieScopeFor(url)
 		const state: ExploreSignInState = this.exploreSession && scope ? await this.exploreSession.verifySignedIn(scope) : 'unknown'
 		if (signal.aborted) return PROBE_CANCELLED
-		logger.info('yt-dlp rejected the Explore cookies on a signed-in probe', {url, state})
+		logger.info('yt-dlp rejected the Explore cookies on a signed-in probe', {url: safeUrlForLog(url), state})
 		if (state === 'signedIn') return retry()
 		if (state === 'signedOut') {
 			this.emit(EXPLORE_VERIFIED_SIGNED_OUT)
@@ -650,21 +642,21 @@ export class ProbeService extends EventEmitter {
 		// The same request now would meet the same limit, and the next one waits
 		// out the site's cooldown anyway (SiteRequestState). Keep what came back.
 		if (isRateLimited(initial.data.degradationSignals)) {
-			logger.info('Probe rate-limited — keeping the result, no relaunch', {url, degradationSignals: initial.data.degradationSignals})
+			logger.info('Probe rate-limited — keeping the result, no relaunch', {url: safeUrlForLog(url), degradationSignals: initial.data.degradationSignals})
 			return initial
 		}
 		// Every warning is a permanent HTTP error (410 Gone, 403): a second probe
 		// would get the same answer after the same wait.
 		if (!degradationIsTransient(initial.data.stderr)) {
-			logger.info('Probe degraded-success — permanent HTTP errors, not retrying', {url, degradationSignals: initial.data.degradationSignals})
+			logger.info('Probe degraded-success — permanent HTTP errors, not retrying', {url: safeUrlForLog(url), degradationSignals: initial.data.degradationSignals})
 			return initial
 		}
 
-		logger.info('Probe degraded-success — retrying', {url, degradationSignals: initial.data.degradationSignals})
+		logger.info('Probe degraded-success — retrying', {url: safeUrlForLog(url), degradationSignals: initial.data.degradationSignals})
 
 		const retry = await this.runProbeAttempt(url, 'retry', playlistMode, playlistScope, signal, as)
 		if (retry.kind === 'failure') {
-			logger.info('Probe retry failed; using initial degraded result', {url, playlistMode, playlistScope: playlistScopeRequestForLog(playlistScope)})
+			logger.info('Probe retry failed; using initial degraded result', {url: safeUrlForLog(url), playlistMode, playlistScope: playlistScopeRequestForLog(playlistScope)})
 			return initial
 		}
 		if (retry.data.degradationSignals.length === 0) return retry
@@ -723,7 +715,7 @@ export class ProbeService extends EventEmitter {
 			// Classified from the surfaced message, which also covers a spawn
 			// error that has no errorKind of its own.
 			const probeKind = classifyYtDlpStderr(rawError ?? '').kind
-			logger.error('yt-dlp probe failed', {attempt, code, url, kind: probeKind, playlistMode, playlistScope: playlistScopeRequestForLog(playlistScope)})
+			logger.error('yt-dlp probe failed', {attempt, code, url: safeUrlForLog(url), kind: probeKind, playlistMode, playlistScope: playlistScopeRequestForLog(playlistScope)})
 			return {kind: 'failure', error: {kind: 'ytdlp', error: {kind: probeKind, raw: rawError ?? 'Probing failed'}} satisfies ProbeError}
 		}
 
@@ -732,14 +724,14 @@ export class ProbeService extends EventEmitter {
 			raw = parseProbeJsonOutput(result.stdout)
 		} catch (error) {
 			const message = error instanceof Error ? error.message : 'Unknown JSON parse error'
-			logger.error('Probe JSON parse failed', {attempt, message, url})
+			logger.error('Probe JSON parse failed', {attempt, message, url: safeUrlForLog(url)})
 			return {kind: 'failure', error: {kind: 'other', code: 'parse', message: 'Failed to parse probe output', details: message} satisfies ProbeError}
 		}
 
 		const parseResult = infoDictSchema.safeParse(raw)
 		if (!parseResult.success) {
 			const message = parseResult.error.issues[0]?.message ?? 'yt-dlp output failed schema validation'
-			logger.error('Probe schema validation failed', {attempt, message, url})
+			logger.error('Probe schema validation failed', {attempt, message, url: safeUrlForLog(url)})
 			return {kind: 'failure', error: {kind: 'other', code: 'schema', message: 'Unexpected response from the download engine', details: message} satisfies ProbeError}
 		}
 
@@ -747,7 +739,7 @@ export class ProbeService extends EventEmitter {
 		const degradationSignals = detectProbeDegradationSignals(result.stderr)
 		logger.info('Probe complete', {
 			attempt,
-			url,
+			url: safeUrlForLog(url),
 			playlistMode,
 			playlistScope: playlistScopeRequestForLog(playlistScope),
 			type: info._type ?? 'video',

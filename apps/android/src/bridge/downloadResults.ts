@@ -147,6 +147,9 @@ export function rowWithProgress(row: QueueItem, event: NativeDownloadProgressEve
 	}
 }
 
+/** The folder of a file in Downloads, as the app names it: Android says "Download/…". */
+const downloadsFolderOf = (savedPath: string): string => savedPath.replace(/^Download\//, 'Downloads/').replace(/\/[^/]*$/, '')
+
 function rowWithResult(row: QueueItem, result: FinishedDownload, folder: string): AndroidQueueRow {
 	const at = new Date(result.finishedAt).toISOString()
 	if (!result.ok) {
@@ -171,7 +174,8 @@ function rowWithResult(row: QueueItem, result: FinishedDownload, folder: string)
 		lastStatus: {key: STATUS_KEY.complete},
 		error: null,
 		finishedAt: at,
-		outputDir: folder,
+		// Not where it was asked to be, if that folder could not be written to.
+		outputDir: result.fellBack && result.savedPath ? downloadsFolderOf(result.savedPath) : folder,
 		artifacts: [{id: `${row.id}-media`, kind: 'media', path: result.savedUri ?? result.savedPath ?? folder, fileName: result.filename ?? `${row.title}.mp4`, sizeBytes: result.fileSize, discoveredAt: at}]
 	}
 }

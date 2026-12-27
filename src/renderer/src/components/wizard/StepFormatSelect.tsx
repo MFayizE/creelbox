@@ -56,7 +56,7 @@ function FormatsLoading({onCancel}: {onCancel: () => void}): ReactNode {
 // Single video, step 1: what to download. Every stream comes from the probe;
 // the download profile only decides what starts selected.
 export function StepFormatSelect(): ReactNode {
-	const {formatsLoading, wizardTitle, wizardThumbnail, wizardDuration, wizardWebpageUrl, wizardMediaKind, chapterCount, selectedVideoFormatId, audioSelection, setSelectedVideoFormatId, setVideoCodecFilter, setAudioSelection, back, advance, cancelWizardProbe, silent} = useAppStore(
+	const {formatsLoading, wizardTitle, wizardThumbnail, wizardDuration, wizardWebpageUrl, wizardMediaKind, chapterCount, selectedVideoFormatId, audioSelection, setSelectedVideoFormatId, setVideoCodecFilter, setAudioSelection, back, advance, exitWizard, silent} = useAppStore(
 		useShallow(state => ({
 			formatsLoading: state.formatsLoading,
 			wizardTitle: state.wizardTitle,
@@ -72,13 +72,13 @@ export function StepFormatSelect(): ReactNode {
 			setAudioSelection: state.setAudioSelection,
 			back: state.back,
 			advance: state.advance,
-			cancelWizardProbe: state.cancelWizardProbe,
+			exitWizard: state.exitWizard,
 			silent: formatMode(state) === 'video-only'
 		}))
 	)
 	const view = useFormatSelectionView()
 
-	if (formatsLoading) return <FormatsLoading onCancel={cancelWizardProbe} />
+	if (formatsLoading) return <FormatsLoading onCancel={exitWizard} />
 
 	return (
 		<div className="wizard-step wizard-step-column flex flex-col gap-3" data-testid="step-formats">

@@ -41,22 +41,22 @@ describe('cookies browser profile folder', () => {
 	})
 
 	it('says so when the folder dialog fails', async () => {
-		const folderSelectFailed = vi.spyOn(notify, 'folderSelectFailed').mockImplementation(() => undefined)
+		const folderPickerFailed = vi.spyOn(notify, 'folderPickerFailed').mockImplementation(() => undefined)
 		mount({cookiesBrowser: 'firefox'})
 		vi.mocked(api.dialog.chooseBrowserProfileFolder).mockResolvedValue({ok: false, error: {code: 'unknown', message: 'portal unavailable'}} as never)
 		fireEvent.click(screen.getByTestId('profiles-settings-cookies-browser-profile-choose'))
-		await waitFor(() => expect(folderSelectFailed).toHaveBeenCalled())
+		await waitFor(() => expect(folderPickerFailed).toHaveBeenCalled())
 		expect(api.settings.update).not.toHaveBeenCalled()
-		folderSelectFailed.mockRestore()
+		folderPickerFailed.mockRestore()
 	})
 
 	it('says so when the folder dialog throws', async () => {
-		const folderSelectFailed = vi.spyOn(notify, 'folderSelectFailed').mockImplementation(() => undefined)
+		const folderPickerFailed = vi.spyOn(notify, 'folderPickerFailed').mockImplementation(() => undefined)
 		mount({cookiesBrowser: 'firefox'})
 		vi.mocked(api.dialog.chooseBrowserProfileFolder).mockRejectedValue(new Error('ipc gone'))
 		fireEvent.click(screen.getByTestId('profiles-settings-cookies-browser-profile-choose'))
-		await waitFor(() => expect(folderSelectFailed).toHaveBeenCalled())
-		folderSelectFailed.mockRestore()
+		await waitFor(() => expect(folderPickerFailed).toHaveBeenCalled())
+		folderPickerFailed.mockRestore()
 	})
 
 	it('tells Linux users how to show hidden folders, which the dialog cannot do for them there', () => {

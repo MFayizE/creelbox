@@ -21,23 +21,35 @@ export function registerAndroidBackHandler(handler: BackStep): () => void {
 	}
 }
 
+const innerBackSteps: BackStep[] = []
+
+/** Registers a step inside the open screen, such as the pages of Settings. Returns an unregister callback. */
+export function registerInnerBackStep(step: BackStep): () => void {
+	innerBackSteps.push(step)
+	return () => {
+		innerBackSteps.splice(innerBackSteps.indexOf(step), 1)
+	}
+}
+
+/** Goes back inside the screen that was opened last. False when that has to close. */
+export function runInnerBackStep(): boolean {
+	return innerBackSteps.at(-1)?.() ?? false
+}
+
+/** Sends Escape. False when nothing took it. */
+function escape(): boolean {
+	return !document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))
+}
+
 /** Dispatches the Android Back button through dialogs first, then the mounted app handler. */
 export function invokeAndroidBackHandler(onHandled?: () => void): boolean {
 	const handled = runBackChain([
-		// 1. Open dialog / bottom sheet / alertdialog closes first via Escape.
-		() => {
-			const openDialog = document.querySelector('[role="dialog"], [role="alertdialog"]')
-			if (!openDialog) return false
-			document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))
-			return true
-		},
+		// 1. Open dialog / bottom sheet / alertdialog closes first via Escape. The welcome page takes none: Back leaves the app there.
+		() => document.querySelector('[role="dialog"], [role="alertdialog"]') !== null && escape(),
 		// 2. Settings overlay -> Explore history -> non-root tab -> minimize (returns false).
 		() => {
 			if (activeAppBackHandler) return activeAppBackHandler()
-			const openSettings = document.querySelector('.cb-settings-overlay')
-			if (!openSettings) return false
-			document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}))
-			return true
+			return document.querySelector('.cb-settings-overlay') !== null && escape()
 		}
 	])
 	if (handled) onHandled?.()

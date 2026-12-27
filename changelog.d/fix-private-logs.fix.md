@@ -1,0 +1,1 @@
+Logs and the diagnostics file no longer hold the keys inside links to private or unlisted videos. They keep only the part that names the video or playlist, so the file is safer to attach to a public report.

@@ -8,7 +8,7 @@
 // updates format pools, subtitle pools, output prefs, and dialog flags in
 // one transition so the UI never sees a half-updated wizard.
 
-import type {PlaylistProbeResult, PlaylistScope, ProbePlaylistMode, ProbeResult, WizardTransition} from '@shared/types.js'
+import type {BulkMetadataCancelReason, PlaylistProbeResult, PlaylistScope, ProbePlaylistMode, ProbeResult, WizardTransition} from '@shared/types.js'
 import {getIncompleteCookiesConfigIssue} from '@shared/cookiesConfig.js'
 import {cleanUrl} from '@shared/cleanUrl.js'
 import {classifyUrlIntent} from '@shared/urlIntent.js'
@@ -79,24 +79,49 @@ let wizardRunListLanded = false
 // The folder scan whose answer may still land: a newer scan, a new probe or
 // multi-profile mode supersedes it, so an answer that arrives later is dropped.
 let folderScanGeneration = 0
-// Original pasted links of an active collection batch, so Retry re-checks each
-// link independently instead of joining them into one URL (M-054).
+// The pasted links of the active batch: Retry re-checks each one instead of
+// joining them into one URL (M-054), and leaving puts them back into the field.
 let wizardBatchUrls: string[] | null = null
 
-// Ends the active wizard probe on every exit so a late answer never changes the screen (M-052, OD-016).
-export function endActiveWizardProbe(): void {
+// Ends everything the wizard still loads, so a late answer never changes the screen (M-052, OD-016).
+function endWizardRun(state: AppState, reason: BulkMetadataCancelReason): void {
 	wizardProbeRun += 1
 	folderScanGeneration += 1
-	void window.appApi?.downloads?.probeCancel?.()
+	if (isHydrationMode(state.wizardMode) && state.bulkMetadataStatus === 'resolving') cancelBulkMetadataProbes(reason, state)
+	else void window.appApi?.downloads?.probeCancel?.()
 }
 
-// Leaves a loading probe for the screen the run started from.
-function abandonProbe(set: SetState, get: GetState): void {
-	endActiveWizardProbe()
+// Every way out of the wizard to a home screen: the rail, Settings, the header
+// and Back. Ends the run and returns the state it leaves behind, for the caller
+// to set together with its own. What was loaded and picked stays.
+export function leaveWizard(get: GetState): Partial<AppState> {
 	const state = get()
-	landOnOrigin(state.wizardOrigin)
-	set({wizardStep: 'url', formatsLoading: false, playlistProbeLoading: false, playlistProbeProgress: null, wizardOrigin: 'download', reviewSourceRowId: null, reviewPinnedProfile: null, ...globalOutputDir(state)})
-	logStep('back', state.wizardStep, 'url', pickWizardSnapshot(get()))
+	endWizardRun(state, 'back-to-url')
+	return {
+		wizardStep: 'url',
+		wizardOrigin: 'download',
+		reviewSourceRowId: null,
+		reviewPinnedProfile: null,
+		wizardError: null,
+		wizardErrorOrigin: null,
+		formatsLoading: false,
+		playlistProbeLoading: false,
+		playlistProbeProgress: null,
+		playlistScopeReloading: false,
+		mixedUrlPromptOpen: false,
+		mixedUrlPending: null,
+		mixedUrlPromptSource: null,
+		cookiesConfigDialogIssue: null,
+		...(state.bulkMetadataStatus === 'resolving' ? {bulkMetadataStatus: 'done'} : {}),
+		...(state.wizardStep === 'url' ? {} : {...batchLinksField(state), ...globalOutputDir(state)})
+	}
+}
+
+// A batch empties the link field when its list opens. Without its links there
+// again, nothing would lead back to them.
+function batchLinksField(state: AppState): Partial<AppState> {
+	if (state.wizardMode !== 'bulk' || state.wizardUrl.trim()) return {}
+	return {wizardUrl: (wizardBatchUrls ?? state.playlistItems.map(entry => entry.url)).join('\n')}
 }
 
 function globalOutputDir(state: AppState): Partial<AppState> {
@@ -250,6 +275,7 @@ async function reloadPlaylistWithScope(scope: PlaylistScope, set: SetState, get:
 	const previousScope = state.playlistScope
 	const previousItemsCount = state.playlistItems.length
 	const previousLikelyCapped = state.playlistLikelyCapped
+	const run = wizardProbeRun
 
 	nextBulkMetadataRunId()
 	void window.appApi?.downloads?.probeCancel?.()
@@ -260,6 +286,7 @@ async function reloadPlaylistWithScope(scope: PlaylistScope, set: SetState, get:
 	try {
 		result = await window.appApi.downloads.probe({url, playlistMode: 'playlist', playlistScope: probeScopeFor(scope, state)})
 	} catch (error) {
+		if (run !== wizardProbeRun) return
 		const message = `Could not reload that playlist scope: ${unknownPlaylistScopeReloadErrorMessage(error)}. Your previous list is still shown.`
 		set({playlistScope: previousScope, playlistScopeReloading: false, playlistScopeError: message, playlistLikelyCapped: previousLikelyCapped, playlistProbeProgress: null})
 		logStep('playlistScopeReloadFailure', get().wizardStep, get().wizardStep, {...pickWizardSnapshot(get()), requestedScope: scope, restoredScope: previousScope, previousItemsCount, errorKind: 'exception', message})
@@ -269,6 +296,8 @@ async function reloadPlaylistWithScope(scope: PlaylistScope, set: SetState, get:
 		return
 	}
 
+	// The user left the list, or opened another link, while it loaded.
+	if (run !== wizardProbeRun) return
 	if (!result.ok) {
 		const message = playlistScopeReloadErrorMessage(result.error)
 		set({playlistScope: previousScope, playlistScopeReloading: false, playlistScopeError: message, playlistLikelyCapped: previousLikelyCapped, playlistProbeProgress: null})
@@ -367,6 +396,7 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			}
 			// Bulk URLs is a URL-tab flow, and a new run: no review source row.
 			set({wizardOrigin: 'download', reviewSourceRowId: null, reviewPinnedProfile: null})
+			wizardBatchUrls = [...urls]
 			const bulkRunId = nextBulkMetadataRunId()
 			const fromStep = get().wizardStep
 
@@ -375,7 +405,6 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			// (a list of individual videos) stays synchronous, which is also what
 			// the UI relies on to show the list immediately.
 			if (hasCollectionUrl(urls)) {
-				wizardBatchUrls = [...urls]
 				// Expansion needs a probe per collection, which is seconds of work.
 				// Land on the list screen in its loading state first, or the dialog
 				// closes onto an unchanged page and the app looks hung.
@@ -479,9 +508,6 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			if (source !== 'wizard') set({wizardUrl: url, wizardOrigin: source === 'explore' ? 'explore' : 'download', reviewSourceRowId: null, reviewPinnedProfile: null})
 			// The prompt opens before submitWizardUrl's own cookie guard runs.
 			if (maybeBlockIncompleteCookiesConfig(url, set, get)) return
-			// The picker loads the first N, N being the load limit. A range left
-			// from an earlier list (back never resets it) must not stand in for it.
-			set({playlistScope: {items: {kind: 'app-limit'}}})
 			await runProbe(url, 'playlist', set, get)
 		},
 
@@ -495,23 +521,27 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 				return {selectedPlaylistItemIds: checked ? (state.selectedPlaylistItemIds.includes(id) ? state.selectedPlaylistItemIds : [...state.selectedPlaylistItemIds, id]) : state.selectedPlaylistItemIds.filter(x => x !== id)}
 			}),
 
-		setPlaylistScope: scope => set({playlistScope: scope}),
-
 		reloadPlaylistWithScope: async scope => {
 			await reloadPlaylistWithScope(scope, set, get)
 		},
 
-		// Both filter against removedPlaylistItemIds so a removed row can never
-		// reappear in the count — with no visible row to uncheck, the user would
-		// have no way to correct an over-count. Both also skip playlist rows, for
-		// the reason in setPlaylistItemSelected.
-		selectAllPlaylistItems: () =>
+		// Select all and the range filter against removedPlaylistItemIds so a
+		// removed row can never reappear in the count — with no visible row to
+		// uncheck, the user would have no way to correct an over-count. Both also
+		// skip playlist rows, for the reason in setPlaylistItemSelected. While a
+		// search is active, all and none act on the rows it shows (`shownIds`).
+		selectAllPlaylistItems: shownIds =>
 			set(state => {
 				const removed = new Set(state.removedPlaylistItemIds)
-				return {selectedPlaylistItemIds: state.playlistItems.filter(e => !removed.has(e.id) && isSelectablePlaylistRow(e)).map(e => e.id)}
+				const wanted = shownIds ? new Set([...state.selectedPlaylistItemIds, ...shownIds]) : null
+				return {selectedPlaylistItemIds: state.playlistItems.flatMap(e => (!removed.has(e.id) && isSelectablePlaylistRow(e) && (wanted?.has(e.id) ?? true) ? [e.id] : []))}
 			}),
 
-		selectNonePlaylistItems: () => set({selectedPlaylistItemIds: []}),
+		selectNonePlaylistItems: shownIds =>
+			set(state => {
+				const shown = new Set(shownIds)
+				return {selectedPlaylistItemIds: shownIds ? state.selectedPlaylistItemIds.filter(id => !shown.has(id)) : []}
+			}),
 
 		selectPlaylistRange: (from, to) =>
 			set(state => {
@@ -546,6 +576,18 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			WizardCommands.enterMultiProfileMode(set)
 			set({syncedDownloadedIds: [], syncScanState: 'idle'})
 			logStep('advance', fromStep, get().wizardStep, pickWizardSnapshot(get()))
+		},
+
+		// Profiles picked on the list itself apply as soon as one video has its
+		// own, on every way on: Continue, the steps above and "Queue now". The
+		// review of a row is in this mode from the start.
+		applyInlineProfiles: shown => {
+			const {multiProfileMode, playlistProfileAssignments, reviewPinnedProfile} = get()
+			const apply = (multiProfileMode && reviewPinnedProfile !== null) || (shown && Object.keys(playlistProfileAssignments).length > 0)
+			if (apply === multiProfileMode) return
+			set({multiProfileMode: apply})
+			// One playlist folder applies, or no longer does.
+			void get().scanDownloadedInFolder()
 		},
 
 		commitInlineProfiles: () => {
@@ -641,22 +683,9 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			const state = get()
 			const target = nextWizardStep(buildWizardStepGraph(state), 'backward')
 			if (!target) return
-			if (target === 'url' && (state.formatsLoading || (state.wizardMode === 'playlist' && state.playlistProbeLoading))) {
-				abandonProbe(set, get)
-				return
-			}
-			if (isHydrationMode(state.wizardMode) && target === 'url' && state.bulkMetadataStatus === 'resolving') {
-				cancelBulkMetadataProbes('back-to-url', state)
-				// cancelBulkMetadataProbes only bumps the run id and aborts the
-				// in-flight probe — it owns no state. The expansion pass sets these
-				// before awaiting and returns without clearing them once superseded,
-				// so leaving them set strands the picker mid-load for the rest of
-				// the session.
-				set({playlistProbeLoading: false, playlistProbeProgress: null, bulkMetadataStatus: 'done'})
-			}
 			if (target === 'url') {
-				landOnOrigin(state.wizardOrigin)
-				set({wizardOrigin: 'download', reviewSourceRowId: null, reviewPinnedProfile: null, ...globalOutputDir(state)})
+				get().exitWizard()
+				return
 			}
 			set({wizardStep: target})
 			logStep('back', state.wizardStep, target, pickWizardSnapshot(get()))
@@ -671,8 +700,16 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 
 		setWizardReviewRow: row => set({wizardReviewRow: row}),
 
-		// Jumps to any reachable step in the current wizard graph (leaving the
-		// run back to the URL deck uses `back()` or the header back button).
+		// Leaves for the screen the run started from.
+		exitWizard: () => {
+			const {wizardOrigin, wizardStep} = get()
+			landOnOrigin(wizardOrigin)
+			set(leaveWizard(get))
+			logStep('back', wizardStep, 'url', pickWizardSnapshot(get()))
+		},
+
+		// Jumps to any reachable step in the current wizard graph. Leaving the
+		// run is `exitWizard`.
 		goToStep: step => {
 			if (step === 'url') return
 			const state = get()
@@ -699,13 +736,7 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			const state = get()
 			const fromStep = state.wizardStep
 			wizardBatchUrls = null
-			if (isHydrationMode(state.wizardMode) && state.bulkMetadataStatus === 'resolving') {
-				wizardProbeRun += 1
-				folderScanGeneration += 1
-				cancelBulkMetadataProbes('reset', state)
-			} else {
-				endActiveWizardProbe()
-			}
+			endWizardRun(state, 'reset')
 			landOnOrigin(state.wizardOrigin)
 			WizardCommands.resetAll(set)
 			set(globalOutputDir(state))
@@ -733,9 +764,9 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 		},
 
 		retryFormatProbe: async () => {
-			const {wizardUrl} = get()
+			const {wizardStep, wizardUrl} = get()
 			if (get().wizardMode === 'bulk') {
-				if (wizardBatchUrls !== null) get().startBulkUrls(wizardBatchUrls)
+				if (wizardStep === 'error' && wizardBatchUrls !== null) get().startBulkUrls(wizardBatchUrls)
 				return
 			}
 			if (!wizardUrl) return
@@ -751,28 +782,19 @@ export function createProbeOrchestratorSlice(set: SetState, get: GetState): Prob
 			await get().retryFormatProbe()
 		},
 
-		openCookiesSettings: () => {
-			endActiveWizardProbe()
-			replaceHash('settings')
-			set({wizardStep: 'url', wizardOrigin: 'download', reviewSourceRowId: null, reviewPinnedProfile: null, wizardError: null, wizardErrorOrigin: null, advancedAutoOpen: true, advancedAutoTarget: 'cookies', cookiesConfigDialogIssue: null})
-		},
+		openCookiesSettings: () => get().openAdvancedSettings('cookies'),
 
 		openPlaylistReview: async (url, playlistMode, sourceRowId, kept) => {
 			set({wizardOrigin: 'download'})
 			startProbe(url, playlistMode, set, get)
-			// The review loads the first N, N being the load limit: a scope left
-			// from an earlier list (back never resets it) must not stand in for it.
-			set({reviewSourceRowId: sourceRowId, reviewPinnedProfile: get().queue.find(item => item.id === sourceRowId)?.pinnedProfile ?? null, playlistScope: {items: {kind: 'app-limit'}}})
+			set({reviewSourceRowId: sourceRowId, reviewPinnedProfile: get().queue.find(item => item.id === sourceRowId)?.pinnedProfile ?? null})
 			if (kept) landPlaylistProbe(kept.probe, set, get, true, kept.limit)
 			else await finishProbe(url, playlistMode, set, get, true)
 		},
 
-		cancelWizardProbe: () => abandonProbe(set, get),
-
 		openExploreSignIn: site => {
-			endActiveWizardProbe()
 			replaceHash('explore')
-			set({wizardStep: 'url', wizardOrigin: 'download', reviewSourceRowId: null, reviewPinnedProfile: null, wizardError: null, wizardErrorOrigin: null, cookiesConfigDialogIssue: null, explorePendingAddress: site.kind === 'web' ? site.address : null})
+			set({...leaveWizard(get), explorePendingAddress: site.kind === 'web' ? site.address : null})
 		}
 	}
 }

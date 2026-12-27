@@ -1,9 +1,9 @@
 import {defaultAppSettings} from '@shared/constants.js'
 import {fail, ok, type Result} from '@shared/result.js'
 import {QUEUE_STATUS, STATUS_KEY} from '@shared/schemas.js'
-import {admitAgainstLive, canApplyQueueActionToItem} from '@shared/queueActions.js'
+import {admitAgainstLive, canApplyQueueActionToItem, isLiveQueueItem} from '@shared/queueActions.js'
 import {isCollectionUrl} from '@shared/urlIntent.js'
-import type {AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
+import type {AppError, AppSettings, ProbeError, ProbeResult, QueueActionSkippedItem, QueueItem, QueueSchedulerEventPayload, QueueSnapshotPayload, QueueTransferEventPayload, QueueTransferSample} from '@shared/types.js'
 import type {AppApi, SettingsPatch} from '@shared/api.js'
 import {createNativeWarmUpOutput, createUnavailableExploreApi, type AndroidAppApi} from './androidAppApi.js'
 import type {SharedIntentPayload} from './insetsPlugin.js'
@@ -26,6 +26,19 @@ declare const __CREELBOX_ANDROID_VERSION__: string
 
 const SETTINGS_STORAGE_KEY = 'creelbox:android:settings:v1'
 const incomingLinks = new IncomingLinks()
+
+/** Why nothing was picked although the user wanted to, by the reason the plugin gives. */
+const PICK_FAILURES: ReadonlyMap<string, string> = new Map([
+	['not_cookies', 'This is not a cookies.txt file. Nothing was changed.'],
+	['no_picker', 'No app on this phone can show files.']
+])
+const pickFailure = (reason: string): AppError => ({code: 'unknown', message: PICK_FAILURES.get(reason) ?? 'Could not read this file. Try again or choose another one.'})
+
+/** Why Android did not show a file, by the reason the plugin gives. */
+const OPEN_FAILURES: ReadonlyMap<string, string> = new Map([
+	['missing', 'This file is no longer there.'],
+	['no_app', 'No app on this phone can open this file.']
+])
 
 export const dispatchIncomingAndroidUrl = (payload: SharedIntentPayload): void => incomingLinks.receive(payload)
 
@@ -61,7 +74,8 @@ function createNativeAndroidApi(): AndroidAppApi {
 		jobLogsById.set(jobId, list)
 	}
 	let safFolder: PersistedSafFolder | null = readPersistedSafFolder()
-	let schedulerPause: 'user' | 'time-limit' | null = null
+	// The user pauses downloads, not the queue: a new pull starts even after "Pause all".
+	let schedulerPause: 'time-limit' | null = null
 	let activeItemId: string | null = null
 	// Downloads of an earlier page that still run. Nothing else starts until they end.
 	const adoptedRuns = new Map<string, string | undefined>()
@@ -84,13 +98,27 @@ function createNativeAndroidApi(): AndroidAppApi {
 		const payload: QueueTransferEventPayload = {items: {...activeTransfer}}
 		for (const listener of transferListeners) listener(payload)
 	}
+	// Writing takes the whole list, so a command for many rows writes once, at its end.
+	let writesLater = false
+	const storeQueue = (): void => {
+		if (!writesLater) savePersistedQueue(queueItems)
+	}
+	const changeMany = (change: () => void): void => {
+		writesLater = true
+		try {
+			change()
+		} finally {
+			writesLater = false
+			storeQueue()
+		}
+	}
 	const setQueueItem = (row: AndroidQueueRow, immediatePersist = true): void => {
 		const idx = queueItems.findIndex(i => i.id === row.id)
 		if (idx < 0) return
 		const nextItem = withValidHold(row)
 		queueItems[idx] = nextItem
 		queueItemById.set(nextItem.id, nextItem)
-		if (immediatePersist) savePersistedQueue(queueItems)
+		if (immediatePersist) storeQueue()
 		else schedulePersistedQueue(queueItems)
 		emitUpdated(nextItem)
 	}
@@ -99,7 +127,7 @@ function createNativeAndroidApi(): AndroidAppApi {
 		if (idx < 0) return
 		queueItems.splice(idx, 1)
 		queueItemById.delete(itemId)
-		savePersistedQueue(queueItems)
+		storeQueue()
 		for (const listener of removedListeners) listener({itemId})
 	}
 	// Puts `rows` where the row `itemId` was. `added` replaces a row of the same id, so its details stay open.
@@ -439,8 +467,11 @@ function createNativeAndroidApi(): AndroidAppApi {
 			return Promise.resolve(ok(undefined))
 		},
 		cancel: ({itemId}) => {
-			const targets = itemId === null ? [...queueItems] : [queueItemById.get(itemId)].filter((x): x is QueueItem => x !== undefined)
-			for (const target of targets) cancelRow(target)
+			// Of all rows only those that still wait or run: what is saved, or has failed, stays as it is.
+			const targets = itemId === null ? queueItems.filter(isLiveQueueItem) : [queueItemById.get(itemId)].filter((x): x is QueueItem => x !== undefined)
+			changeMany(() => {
+				for (const target of targets) cancelRow(target)
+			})
 			if (itemId === null && schedulerPause !== null) setSchedulerPause(null)
 			return Promise.resolve(ok(undefined))
 		},
@@ -454,9 +485,9 @@ function createNativeAndroidApi(): AndroidAppApi {
 			return Promise.resolve(ok(undefined))
 		},
 		clearCompleted: () => {
-			for (const item of [...queueItems]) {
-				if (item.status === QUEUE_STATUS.done) removeQueueItem(item.id)
-			}
+			changeMany(() => {
+				for (const item of [...queueItems]) if (item.status === QUEUE_STATUS.done) removeQueueItem(item.id)
+			})
 			return Promise.resolve(ok(undefined))
 		},
 		remove: ({itemId}) => {
@@ -489,44 +520,51 @@ function createNativeAndroidApi(): AndroidAppApi {
 		applySelectionAction: ({action, itemIds}) => {
 			const appliedIds: string[] = []
 			const skipped: QueueActionSkippedItem[] = []
-			for (const itemId of itemIds) {
-				const item = queueItemById.get(itemId)
-				if (!item) {
-					skipped.push({itemId, reason: 'not-found'})
-					continue
+			changeMany(() => {
+				for (const itemId of itemIds) {
+					const item = queueItemById.get(itemId)
+					if (!item) {
+						skipped.push({itemId, reason: 'not-found'})
+						continue
+					}
+					if (!canApplyQueueActionToItem(action, item)) {
+						skipped.push({itemId, status: item.status, reason: 'invalid-status'})
+						continue
+					}
+					if (action === 'pause') pauseRow(item)
+					else if (action === 'resume') {
+						liftTimeLimit()
+						setQueueItem(released(item))
+					} else if (action === 'retry') {
+						liftTimeLimit()
+						setQueueItem({...released(item), progressPercent: 0})
+					} else if (action === 'cancel') cancelRow(item)
+					else if (action === 'remove') {
+						stopRun(item)
+						removeQueueItem(itemId)
+					}
+					appliedIds.push(itemId)
 				}
-				if (!canApplyQueueActionToItem(action, item)) {
-					skipped.push({itemId, status: item.status, reason: 'invalid-status'})
-					continue
-				}
-				if (action === 'pause') pauseRow(item)
-				else if (action === 'resume' || action === 'retry') {
-					liftTimeLimit()
-					setQueueItem(released(item))
-				} else if (action === 'cancel') cancelRow(item)
-				else if (action === 'remove') {
-					stopRun(item)
-					removeQueueItem(itemId)
-				}
-				appliedIds.push(itemId)
-			}
+			})
 			maybeStartNext()
 			return Promise.resolve(ok({action, appliedIds, skipped}))
 		},
 		pauseAll: () => {
-			setSchedulerPause('user')
-			const done = queueItems.filter(pauseRow).map(row => row.id)
-			return Promise.resolve(ok({scheduler: 'paused' as const, done, failed: []}))
+			const done: string[] = []
+			changeMany(() => done.push(...queueItems.filter(pauseRow).map(row => row.id)))
+			return Promise.resolve(ok({scheduler: schedulerPause === null ? ('running' as const) : ('paused' as const), done, failed: []}))
 		},
 		resumeAll: () => {
 			setSchedulerPause(null)
 			const done: string[] = []
-			for (const item of queueItems) {
-				if (item.status === QUEUE_STATUS.pausedActive || item.status === QUEUE_STATUS.pausedHeld) {
-					setQueueItem(released(item))
-					done.push(item.id)
+			changeMany(() => {
+				for (const item of queueItems) {
+					if (item.status === QUEUE_STATUS.pausedActive || item.status === QUEUE_STATUS.pausedHeld) {
+						setQueueItem(released(item))
+						done.push(item.id)
+					}
 				}
-			}
+			})
 			maybeStartNext()
 			return Promise.resolve(ok({scheduler: 'running' as const, done, failed: []}))
 		},
@@ -604,6 +642,7 @@ function createNativeAndroidApi(): AndroidAppApi {
 		dialog: {
 			chooseFolder: async () => {
 				const picked = await CreelboxEngine.chooseFolder()
+				if (picked.reason) return fail(pickFailure(picked.reason))
 				if (picked.cancelled || !picked.treeUri) {
 					return ok({path: null})
 				}
@@ -617,10 +656,8 @@ function createNativeAndroidApi(): AndroidAppApi {
 			},
 			chooseFile: async () => {
 				const picked = await CreelboxEngine.chooseFile()
-				if (picked.cancelled || !picked.path) {
-					return ok({path: null})
-				}
-				return ok({path: picked.path})
+				if (picked.reason) return fail(pickFailure(picked.reason))
+				return ok({path: picked.path ?? null})
 			}
 		},
 		logs: {
@@ -640,10 +677,10 @@ function createNativeAndroidApi(): AndroidAppApi {
 			openFolder: async (targetPath?: string) => {
 				if (targetPath && /^(content|file):\/\//.test(targetPath)) {
 					const res = await CreelboxEngine.openSavedUri({uri: targetPath, mimeType: inferMimeTypeFromPath(targetPath)})
-					return ok({opened: res.opened})
+					return res.opened ? ok({opened: true}) : fail({code: 'unknown', message: OPEN_FAILURES.get(res.reason ?? '') ?? 'Creelbox could not open this file.'})
 				}
 				const res = await CreelboxEngine.openDownloadsFolder({treeUri: safFolder?.treeUri})
-				return ok({opened: res.opened})
+				return res.opened ? ok({opened: true}) : fail({code: 'unknown', message: 'Creelbox could not open the folder. Look for it in your file manager.'})
 			},
 			openExternal: (url: string) => {
 				const opened = window.open(url, '_blank', 'noopener,noreferrer') !== null

@@ -71,6 +71,29 @@ export function proxyRouteKey(raw: string | undefined): string {
 	return proxy.kind === 'proxy' ? proxy.chromiumRules : 'invalid'
 }
 
+const PROXY_ENV_NAMES = ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY'] as const
+const PROXY_ENV_ANY_CASE = new Set(['no_proxy', ...PROXY_ENV_NAMES.map(name => name.toLowerCase())])
+
+// The proxy goes to yt-dlp and what it starts through the environment, where the
+// process list cannot show its password. ffmpeg reads only the lower-case names,
+// and yt-dlp prefers them, so both spellings are set and whatever the desktop
+// session had goes: its exceptions would send requests around the user's proxy.
+export function withProxyEnv(env: NodeJS.ProcessEnv, proxyUrl: string | undefined): NodeJS.ProcessEnv {
+	if (!proxyUrl) return env
+	const next: NodeJS.ProcessEnv = {}
+	for (const [name, value] of Object.entries(env)) if (!PROXY_ENV_ANY_CASE.has(name.toLowerCase())) next[name] = value
+	for (const name of PROXY_ENV_NAMES) {
+		next[name] = proxyUrl
+		next[name.toLowerCase()] = proxyUrl
+	}
+	return next
+}
+
+// ffmpeg goes straight to the site with any other kind of proxy, without an error.
+export function ffmpegUsesProxy(proxyUrl: string): boolean {
+	return proxyUrl.toLowerCase().startsWith('http://')
+}
+
 // URL serialization appends "/" to an empty path; a proxy address has none.
 function withoutTrailingSlash(href: string): string {
 	return href.endsWith('/') ? href.slice(0, -1) : href

@@ -11,6 +11,7 @@ import {OptionCard} from '../shared/OptionCard.js'
 import {cn, formatHomeRelativePath} from '@renderer/lib/utils.js'
 import {isValidSubfolder} from '@renderer/lib/path.js'
 import {SettingSwitch} from '../shared/SettingSwitch.js'
+import {pickFolder} from '@renderer/lib/hostActions.js'
 
 interface Location {
 	id: string
@@ -67,10 +68,10 @@ export function FolderFields({persist}: {persist: boolean}): ReactNode {
 			setSelectedId(loc.id)
 			await setWizardOutputDir(loc.path, persist)
 		} else {
-			const result = await window.appApi.dialog.chooseFolder()
-			if (!result.ok || !result.data.path) return
+			const dir = await pickFolder(wizardOutputDir)
+			if (!dir) return
 			setSelectedId('custom')
-			await setWizardOutputDir(result.data.path, persist)
+			await setWizardOutputDir(dir, persist)
 		}
 	}
 

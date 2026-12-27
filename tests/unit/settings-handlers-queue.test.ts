@@ -80,6 +80,19 @@ describe('settings update reaches the native theme', () => {
 	})
 })
 
+describe('settings update reaches the interface size', () => {
+	it('applies a changed size and nothing else', async () => {
+		handlers.clear()
+		const onInterfaceSizeChanged = vi.fn()
+		const settingsStore = {get: vi.fn().mockResolvedValue({common: {}, playlist: {}, profiles: {}}), update: vi.fn().mockResolvedValue({common: {clipboardWatchEnabled: false, hotkeyEnabled: false, uiZoom: 1.25}, playlist: {}, profiles: {}})}
+		registerSettingsHandlers({settingsStore: settingsStore as never, clipboardWatcher: {setEnabled: vi.fn()} as never, queueService: {} as never, hotkeyService: {apply: vi.fn()} as never, exploreView: {destroy: vi.fn()} as never, onInterfaceSizeChanged})
+		await update({common: {clipboardWatchEnabled: false}})
+		expect(onInterfaceSizeChanged).not.toHaveBeenCalled()
+		await update({common: {uiZoom: 1.25}})
+		expect(onInterfaceSizeChanged).toHaveBeenCalledWith(1.25)
+	})
+})
+
 // Cooldowns are kept per network route, so a new proxy setting changes which
 // ones apply: the queue's hold and the rate-limit alert must hear of it.
 describe('settings update reaches the rate-limit cooldowns', () => {

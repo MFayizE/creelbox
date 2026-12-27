@@ -12,6 +12,7 @@ import {splitDir} from '@shared/subfolder.js'
 import {notify} from '@renderer/lib/notify.js'
 import type {GetState, OutputConfigSlice, SetState} from '../types.js'
 import {enqueueSettingsUpdate} from '../systemSlice.js'
+import {pickFolder} from '@renderer/lib/hostActions.js'
 
 export function createOutputConfigSlice(set: SetState, get: GetState): OutputConfigSlice {
 	return {
@@ -34,10 +35,8 @@ export function createOutputConfigSlice(set: SetState, get: GetState): OutputCon
 
 		chooseWizardFolder: async () => {
 			// Seed the dialog with the current output dir so it opens there.
-			const result = await window.appApi.dialog.chooseFolder(get().wizardOutputDir || undefined)
-			if (!result.ok || !result.data.path) return
-			set({wizardOutputDir: result.data.path, syncedDownloadedIds: []})
-			await enqueueSettingsUpdate(set, 'defaultOutputDir', {common: {defaultOutputDir: result.data.path}})
+			const dir = await pickFolder(get().wizardOutputDir)
+			if (dir) await get().setWizardOutputDir(dir)
 		},
 
 		// Point the playlist at an exact folder (sync "Change folder"). We keep ONE

@@ -15,6 +15,7 @@
 	--inset-left: env(safe-area-inset-left, 0px);
 	--inset-right: env(safe-area-inset-right, 0px);
 	--inset-ime: 0px;
+	--text-cap: 1;
 }
 
 html[data-theme='dark'],
@@ -48,6 +49,7 @@ html.dark {
 	--info: #38bdf8;
 	--info-bg: rgba(56, 189, 248, 0.14);
 	--scrim: rgba(2, 10, 8, 0.78);
+	--knob-on: #071b18;
 }
 
 html[data-theme='light'] {
@@ -80,6 +82,7 @@ html[data-theme='light'] {
 	--info: #0369a1;
 	--info-bg: #e0f2fe;
 	--scrim: rgba(7, 27, 24, 0.52);
+	--knob-on: #ffffff;
 }
 
 * {
@@ -166,7 +169,7 @@ body,
 }
 
 .cb-tb-title {
-	font-size: 20px;
+	font-size: calc(20px * var(--text-cap));
 	font-weight: 800;
 	letter-spacing: -0.025em;
 	white-space: nowrap;
@@ -254,6 +257,10 @@ body,
 html[data-ime-open='true'] .cb-nav {
 	display: none !important;
 }
+/* The keyboard covers the system's bar, so that space counts once. */
+html[data-ime-open='true'] body {
+	--inset-bottom: 0px;
+}
 
 .cb-nav-item {
 	font-family: inherit;
@@ -267,7 +274,8 @@ html[data-ime-open='true'] .cb-nav {
 	gap: 3px;
 	cursor: pointer;
 	min-height: 52px;
-	min-width: 52px;
+	min-width: 0;
+	padding: 0;
 	border-radius: 12px;
 	transition:
 		transform 0.12s ease,
@@ -295,7 +303,11 @@ html[data-ime-open='true'] .cb-nav {
 	color: var(--ink);
 }
 .cb-nav-lbl {
-	font-size: 12px;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: calc(12px * var(--text-cap));
 	font-weight: 700;
 	line-height: 1.1;
 }
@@ -310,7 +322,7 @@ html[data-ime-open='true'] .cb-nav {
 	background: var(--accent);
 	color: var(--ink);
 	border: 2px solid var(--nav-bg);
-	font-size: 12px;
+	font-size: calc(12px * var(--text-cap));
 	font-weight: 800;
 	display: grid;
 	place-items: center;
@@ -392,6 +404,11 @@ html[data-ime-open='true'] .cb-nav {
 	/* The gaps around it, on top of its own height, would leave a hole. */
 	margin: -12px 0 -10px;
 }
+.cb-q-bulk {
+	display: flex;
+	align-items: center;
+	margin-right: -8px;
+}
 .cb-sec-link {
 	font-family: inherit;
 	font-size: 13px;
@@ -438,6 +455,21 @@ html[data-ime-open='true'] .cb-nav {
 		transform 0.12s ease,
 		opacity 0.14s ease;
 }
+/* Side by side, or one above the other when the names do not fit. */
+.cb-pull-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.cb-pull-actions > button {
+	flex: 1 1 auto;
+	padding: 0 8px;
+	white-space: nowrap;
+}
+.cb-pull-actions > .cb-btn-cta {
+	flex-grow: 1.3;
+}
+
 .cb-btn-cta:active {
 	transform: scale(0.97);
 }
@@ -464,6 +496,10 @@ html[data-ime-open='true'] .cb-nav {
 	transition:
 		background-color 0.14s ease,
 		transform 0.12s ease;
+}
+/* Next to a long text a button gives way, and its icon went first. */
+.cb-btn-tonal > svg {
+	flex-shrink: 0;
 }
 .cb-btn-tonal:active {
 	transform: scale(0.97);
@@ -747,6 +783,7 @@ html[data-theme='light'] .cb-prog > span {
 }
 .cb-exp-notice {
 	flex-shrink: 0;
+	flex-wrap: wrap;
 	padding: 4px 8px 4px 14px;
 	background: var(--warn-bg);
 	border-bottom: 1px solid var(--warn-bd);
@@ -988,7 +1025,7 @@ html[data-theme='light'] .cb-prog > span {
 }
 .cb-sw.on .cb-sw-thumb {
 	transform: translateX(20px);
-	background: var(--ink);
+	background: var(--knob-on);
 }
 
 /* Empty state */
@@ -1028,7 +1065,8 @@ html[data-theme='light'] .cb-prog > span {
 	width: 100%;
 	max-width: 560px;
 	max-height: 86vh;
-	max-height: 86dvh;
+	/* The page keeps its size when the keyboard opens. */
+	max-height: min(86dvh, calc(100dvh - var(--inset-ime) - var(--inset-top) - 8px));
 	background: var(--surf-1);
 	border-top: 1px solid var(--border-med);
 	border-radius: 26px 26px 0 0;
@@ -1104,7 +1142,11 @@ html[data-theme='light'] .cb-prog > span {
 	gap: 10px;
 	box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
 }
-.cb-toast.in-explore {
+html[data-ime-open='true'] .cb-toast {
+	bottom: calc(16px + var(--inset-ime));
+}
+.cb-toast.in-explore,
+html[data-ime-open='true'] .cb-toast.in-explore {
 	position: relative;
 	bottom: auto;
 	left: auto;
@@ -1119,7 +1161,7 @@ html[data-theme='light'] .cb-prog > span {
 	background: rgba(166, 255, 0, 0.12);
 	border: none;
 	border-radius: 10px;
-	min-height: 44px;
+	min-height: 48px;
 	min-width: 64px;
 	padding: 0 14px;
 	cursor: pointer;
@@ -1244,15 +1286,6 @@ html[data-theme='light'] .cb-prog > span {
 .cb-onboard-scroll::-webkit-scrollbar {
 	display: none;
 }
-.cb-step-btn {
-	width: 48px;
-	height: 48px;
-	min-width: 48px;
-	min-height: 48px;
-	padding: 0;
-	font-size: 18px;
-	font-weight: 700;
-}
 
 @keyframes cbSheetUp {
 	from {
@@ -1308,12 +1341,24 @@ html[data-theme='light'] .cb-prog > span {
 		width: 52px;
 	}
 	.cb-exp-dock {
-		padding: 4px;
+		padding: 4px 2px;
 		gap: 2px;
 	}
-	.cb-exp-dock .cb-ic-btn {
-		min-width: 44px;
-		width: 44px;
+}
+
+/* Fixed above the list, it could be higher than the space over the keyboard, with its field out of reach. */
+html[data-ime-open='true'] .cb-pl-head {
+	position: static;
+}
+/* A phone on its side has room for little more than the field over the keyboard. */
+@media (max-height: 480px) {
+	html[data-ime-open='true'] .cb-sheet-foot,
+	html[data-ime-open='true'] .cb-sheet-handle {
+		display: none;
+	}
+	html[data-ime-open='true'] .cb-sheet-head {
+		padding-top: 0;
+		padding-bottom: 0;
 	}
 }
 

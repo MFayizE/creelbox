@@ -94,6 +94,7 @@ describe('Explore link menu picks', () => {
 		const activeAtQueue: unknown[] = []
 		const quickDownload = vi.fn(async () => {
 			activeAtQueue.push(useAppStore.getState().settings?.profiles.active)
+			return 'placed' as const
 		})
 		useAppStore.setState({quickDownload})
 		renderExplore()

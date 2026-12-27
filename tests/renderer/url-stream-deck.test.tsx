@@ -49,6 +49,22 @@ describe('URL stream deck', () => {
 		await waitFor(() => expect(window.appApi.downloads.probe).not.toHaveBeenCalled())
 	})
 
+	it('submits a batch once, however often Pull is pressed', async () => {
+		let finish: (placed: boolean) => void = () => undefined
+		const bulkQuickDownload = vi.spyOn(useAppStore.getState(), 'bulkQuickDownload').mockImplementation(() => new Promise(resolve => (finish = resolve)))
+		render(<StepUrlInput />)
+		typeUrl('https://example.com/one\nhttps://example.com/two')
+		const pull = screen.getByTestId('profiles-quick-download')
+
+		fireEvent.click(pull)
+		fireEvent.click(pull)
+		expect(bulkQuickDownload).toHaveBeenCalledOnce()
+
+		finish(true)
+		await waitFor(() => expect(pull).toHaveAttribute('aria-disabled', 'false'))
+		bulkQuickDownload.mockRestore()
+	})
+
 	it('drops a link from the batch by taking it out of the field', () => {
 		render(<StepUrlInput />)
 		typeUrl('https://example.com/one\nhttps://example.com/two\nhttps://example.com/three')

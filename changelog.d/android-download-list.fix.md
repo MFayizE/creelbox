@@ -1,0 +1,1 @@
+On Android, you can pause, resume or cancel all downloads at once, try the failed ones again and clear them. A long list no longer makes the app slow, a file that cannot be opened says why, and a stream that is still running says so instead of asking for FFmpeg.

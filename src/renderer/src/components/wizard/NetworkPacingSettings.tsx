@@ -1,4 +1,4 @@
-import {useState, type ReactNode} from 'react'
+import type {ReactNode} from 'react'
 import {useShallow} from 'zustand/react/shallow'
 import {useTranslation} from 'react-i18next'
 import {NETWORK_PACING_PRESET_VALUES} from '@shared/constants.js'
@@ -12,6 +12,7 @@ import {ToggleGroup} from '../ui/toggle-group.js'
 import {OptionCard} from '../shared/OptionCard.js'
 import {SectionLabel} from '../shared/SectionLabel.js'
 import {HelpTip} from '../shared/HelpTip.js'
+import {useFieldDraft} from '../shared/useFieldDraft.js'
 
 const CUSTOM_FIELDS = [
 	{key: 'pacingSleepRequests', labelKey: 'sleepRequests', unitKey: 'seconds', testId: 'pacing-sleep-requests'},
@@ -23,8 +24,11 @@ const CUSTOM_FIELDS = [
 // yt-dlp-bridge's own subtitle pause, which it adds when a preset names none (Off).
 const DEFAULT_SUBTITLE_SLEEP_SECONDS = 3
 
-function toDraft(value: number | undefined): string {
-	return value === undefined ? '' : String(value)
+type PacingField = (typeof CUSTOM_FIELDS)[number]
+
+// An empty field means no wait.
+function parseSeconds(entry: string): number {
+	return entry === '' ? 0 : Number(entry)
 }
 
 function formatSeconds(value: number | undefined): string {
@@ -41,6 +45,44 @@ function pacingSummaryValues(common: CommonSettings | undefined): {requests: str
 	return {requests: formatSeconds(sleepRequests), downloads: formatRange(sleepInterval, maxSleepInterval), subtitles: formatSeconds(sleepSubtitles)}
 }
 
+function PacingSecondsField({field, stored, save}: {field: PacingField; stored: number | undefined; save: (seconds: number) => void}): ReactNode {
+	const {t} = useTranslation()
+	const draft = useFieldDraft({stored: stored === undefined ? '' : String(stored), accepts: next => pacingSleepSecondsSchema.safeParse(parseSeconds(next)).success, save: next => save(parseSeconds(next))})
+	const errorId = `${field.testId}-error`
+	return (
+		<Field className="gap-1">
+			<FieldLabel htmlFor={field.testId} size="sm">
+				{t(`wizard.url.networkPacing.fields.${field.labelKey}`)}
+			</FieldLabel>
+			<InputGroup>
+				<InputGroupInput
+					id={field.testId}
+					type="number"
+					min={0}
+					max={120}
+					value={draft.value}
+					aria-invalid={draft.rejected ? true : undefined}
+					aria-describedby={draft.rejected ? errorId : undefined}
+					onChange={event => draft.change(event.target.value)}
+					onBlur={draft.commit}
+					onKeyDown={draft.onKeyDown}
+					placeholder={String(NETWORK_PACING_PRESET_VALUES.balanced[field.labelKey] ?? '')}
+					className="font-mono text-xs"
+					data-testid={field.testId}
+				/>
+				<InputGroupAddon align="inline-end">
+					<InputGroupText className="text-caption">{t(`wizard.url.networkPacing.units.${field.unitKey}`)}</InputGroupText>
+				</InputGroupAddon>
+			</InputGroup>
+			{draft.rejected ? (
+				<FieldError id={errorId} data-testid={errorId}>
+					{t('wizard.url.networkPacing.rangeError', {min: 0, max: 120})}
+				</FieldError>
+			) : null}
+		</Field>
+	)
+}
+
 export function NetworkPacingSettings(): ReactNode {
 	const {t} = useTranslation()
 	const {settings, setNetworkPacingPreset, setPacingSleepRequests, setPacingSleepInterval, setPacingMaxSleepInterval, setPacingSleepSubtitles} = useAppStore(
@@ -55,32 +97,7 @@ export function NetworkPacingSettings(): ReactNode {
 	)
 	const common = settings?.common
 	const pacingPreset: NetworkPacingPreset = common?.networkPacingPreset ?? 'balanced'
-	const [fieldDrafts, setFieldDrafts] = useState<Partial<Record<(typeof CUSTOM_FIELDS)[number]['key'], string>>>({})
-	const [fieldErrors, setFieldErrors] = useState<Partial<Record<(typeof CUSTOM_FIELDS)[number]['key'], boolean>>>({})
-
 	const FIELD_SETTERS = {pacingSleepRequests: setPacingSleepRequests, pacingSleepInterval: setPacingSleepInterval, pacingMaxSleepInterval: setPacingMaxSleepInterval, pacingSleepSubtitles: setPacingSleepSubtitles} as const
-
-	function onFieldChange(key: (typeof CUSTOM_FIELDS)[number]['key'], value: string): void {
-		setFieldDrafts(prev => ({...prev, [key]: value}))
-		setFieldErrors(prev => ({...prev, [key]: false}))
-	}
-
-	function onFieldBlur(key: (typeof CUSTOM_FIELDS)[number]['key']): void {
-		const draft = fieldDrafts[key]
-		if (draft === undefined) return
-		const parsed = draft === '' ? 0 : Number(draft)
-		if (!pacingSleepSecondsSchema.safeParse(parsed).success) {
-			setFieldErrors(prev => ({...prev, [key]: true}))
-			return
-		}
-		setFieldErrors(prev => ({...prev, [key]: false}))
-		setFieldDrafts(prev => {
-			const next = {...prev}
-			delete next[key]
-			return next
-		})
-		void FIELD_SETTERS[key](parsed)
-	}
 
 	return (
 		<Field className="gap-3" data-testid="network-pacing-section">
@@ -107,7 +124,7 @@ export function NetworkPacingSettings(): ReactNode {
 					aria-labelledby="network-pacing-preset-label"
 				>
 					{(['off', 'balanced', 'careful', 'custom'] as const).map(preset => (
-						<OptionCard key={preset} value={preset} title={t(`wizard.url.networkPacing.presets.${preset}`)} meta={t(`wizard.url.networkPacing.tooltips.${preset}`)} />
+						<OptionCard key={preset} value={preset} title={t(`wizard.url.networkPacing.presets.${preset}`)} description={t(`wizard.url.networkPacing.tooltips.${preset}`)} />
 					))}
 				</ToggleGroup>
 			</div>
@@ -115,35 +132,7 @@ export function NetworkPacingSettings(): ReactNode {
 			{pacingPreset === 'custom' && (
 				<FieldGroup className="grid grid-cols-1 gap-2.5 rounded-xl border border-border bg-secondary/50 p-3 sm:grid-cols-2" data-testid="network-pacing-custom">
 					{CUSTOM_FIELDS.map(field => (
-						<Field key={field.key} className="gap-1">
-							<FieldLabel htmlFor={field.testId} size="sm">
-								{t(`wizard.url.networkPacing.fields.${field.labelKey}`)}
-							</FieldLabel>
-							<InputGroup>
-								<InputGroupInput
-									id={field.testId}
-									type="number"
-									min={0}
-									max={120}
-									value={fieldDrafts[field.key] ?? toDraft(common?.[field.key])}
-									aria-invalid={fieldErrors[field.key] ? true : undefined}
-									aria-describedby={fieldErrors[field.key] ? `${field.testId}-error` : undefined}
-									onChange={e => onFieldChange(field.key, e.target.value)}
-									onBlur={() => onFieldBlur(field.key)}
-									placeholder={String(NETWORK_PACING_PRESET_VALUES.balanced[field.labelKey] ?? '')}
-									className="font-mono text-xs"
-									data-testid={field.testId}
-								/>
-								<InputGroupAddon align="inline-end">
-									<InputGroupText className="text-caption">{t(`wizard.url.networkPacing.units.${field.unitKey}`)}</InputGroupText>
-								</InputGroupAddon>
-							</InputGroup>
-							{fieldErrors[field.key] ? (
-								<FieldError id={`${field.testId}-error`} data-testid={`${field.testId}-error`}>
-									{t('wizard.url.networkPacing.rangeError', {min: 0, max: 120})}
-								</FieldError>
-							) : null}
-						</Field>
+						<PacingSecondsField key={field.key} field={field} stored={common?.[field.key]} save={seconds => void FIELD_SETTERS[field.key](seconds)} />
 					))}
 				</FieldGroup>
 			)}

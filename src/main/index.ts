@@ -41,6 +41,7 @@ import {createExploreSignIns} from '@main/services/exploreSignIns.js'
 import {QueueService} from '@main/services/QueueService.js'
 import {reportStartupFailure} from './startupFailure.js'
 import {schedulePortableUnpackCleanup} from '@main/services/portableUnpackCleanup.js'
+import {keepInterfaceSize} from './interfaceSize.js'
 import {resolveWindowMinHeight} from './windowBounds.js'
 import {attachMainWindowCloseHandler} from './mainWindowClose.js'
 import {hasLinuxStatusNotifierWatcher} from '@main/services/linuxTraySupport.js'
@@ -54,6 +55,7 @@ import {ProbeInfoJsonCache} from '@main/services/ProbeInfoJsonCache.js'
 import {TokenService} from '@main/services/TokenService.js'
 import {YtDlp} from '@main/services/YtDlp.js'
 import {sweepCookiesFileCopies} from '@main/services/cookiesFileCopy.js'
+import {redactLinks} from '@main/services/diagnosticRedaction.js'
 import {SiteRequestState} from '@main/services/SiteRequestState.js'
 import {ProbeSlots} from '@main/services/ProbeSlots.js'
 import {proxyRouteKey} from '@main/utils/proxyUrl.js'
@@ -77,6 +79,7 @@ import {safeStorageCipher} from '@main/control/clients/secretCipher.js'
 import {autoAllowsClients, localClientCipher, startAgentControl, stopAgentControlOnQuit} from '@main/control/startAgentControl.js'
 import {HiddenWindowTokenProvider} from '@main/token/providers/HiddenWindowTokenProvider.js'
 import {configureLogFile, mainLogPath} from '@main/utils/logFile.js'
+import {hardenProgramSearch} from '@main/utils/systemToolPath.js'
 import {applyUserDataOverride} from '@main/userDataOverride.js'
 import {resolveAppIconPath} from '@main/appIcon.js'
 import {currentRuntimeFacts, describeSessionContext} from '@main/utils/sessionContext.js'
@@ -101,6 +104,8 @@ import contextMenu from 'electron-context-menu'
 import windowStateKeeper from 'electron-window-state'
 
 log.initialize()
+// Before anything starts a program.
+hardenProgramSearch(process.env)
 
 // Settle the profile and point electron-log at its main.log before the first
 // log line. Otherwise early lines go to electron-log's own default file: the
@@ -130,7 +135,7 @@ process.on('unhandledRejection', reason => {
 
 // Log platform identity at top-level (NOT inside whenReady) so a pre-ready
 // hang still produces a log line we can read in bug reports.
-log.info('boot', {platform: process.platform, arch: process.arch, release: os.release(), electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node, argv: process.argv.slice(1)})
+log.info('boot', {platform: process.platform, arch: process.arch, release: os.release(), electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node, argv: process.argv.slice(1).map(redactLinks)})
 
 const devSwitches = readDevSwitches(process.env, app.isPackaged)
 const isMockBackend = devSwitches.isMockBackend
@@ -235,7 +240,7 @@ const linkInbox = hasSingleInstanceLock
 
 const HEARTBEAT_CHECK_INTERVAL_MS = 60 * 60 * 1000
 
-function createMainWindow(presentation: MainWindowPresentationOptions, systemLanguage: SupportedLang): BrowserWindow {
+function createMainWindow(presentation: MainWindowPresentationOptions, systemLanguage: SupportedLang, zoomFactor: number): BrowserWindow {
 	const winState = windowStateKeeper({defaultWidth: WINDOW_DEFAULT_WIDTH, defaultHeight: WINDOW_DEFAULT_HEIGHT})
 	const preloadPath = resolveMainWindowPreloadPath(import.meta.dirname)
 
@@ -267,7 +272,7 @@ function createMainWindow(presentation: MainWindowPresentationOptions, systemLan
 		autoHideMenuBar: true,
 		...presentation,
 		show: !headless,
-		webPreferences: mainWindowWebPreferences({preloadPath, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage)]})
+		webPreferences: mainWindowWebPreferences({preloadPath, zoomFactor, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage)]})
 	})
 
 	registerPreloadDiagnostics(mainWindow, preloadPath)
@@ -308,6 +313,7 @@ if (hasSingleInstanceLock) {
 			const baseSettings = defaultAppSettings(app.getPath('downloads'))
 			const settingsStore = new SettingsStore(userDataPath, e2eMode.applyAppSettingsDefaults(baseSettings))
 			let initialSettings = await settingsStore.get()
+			void settingsStore.keepGoodCopy()
 			const e2eShouldDisableClipboardWatch = e2eMode.enabled && !e2eMode.allowClipboardWatch && initialSettings.common.clipboardWatchEnabled
 			if (e2eMode.enabled && (e2eShouldDisableClipboardWatch || initialSettings.common.analyticsEnabled !== false)) {
 				initialSettings = await settingsStore.update({common: {clipboardWatchEnabled: e2eMode.allowClipboardWatch ? initialSettings.common.clipboardWatchEnabled : false, analyticsEnabled: false}})
@@ -401,6 +407,9 @@ if (hasSingleInstanceLock) {
 			queueService.setAutoRemoveCompleted(initialSettings.common.autoRemoveCompleted ?? false)
 			// The fixtures and the mock need no connection.
 			if (!isMockBackend && !e2eMode.enabled) queueService.setOnlineCheck(() => net.isOnline())
+			// Before init(), whose spawn pass may start children: each is recorded from
+			// here on, and the sweep deletes the record of the last session when done.
+			await sweepOrphanedChildGroups(configureChildGroupRegistry(userDataPath)).catch((err: unknown) => log.warn('Orphaned child-group sweep failed', err))
 			await queueService.init()
 			playlistManifestStore.keepOnlyFor(queueService.snapshot())
 
@@ -411,8 +420,6 @@ if (hasSingleInstanceLock) {
 			// complete before the sweep starts, and init()'s own boot-time spawn pass
 			// can only create directories that are seconds old — far inside the age
 			// gate that already protects a second running instance.
-			const childGroupRegistryPath = configureChildGroupRegistry(userDataPath)
-			void sweepOrphanedChildGroups(childGroupRegistryPath).catch((err: unknown) => log.warn('Orphaned child-group sweep failed', err))
 			void sweepStaleTempDirs({outputDirs: [...queueService.snapshot().map(item => item.outputDir), initialSettings.common.defaultOutputDir], keep: collectLiveTempDirs(queueService.snapshot())})
 
 			// Headless smoke mode — exercises PoT scrape + retry ladder against real
@@ -471,7 +478,9 @@ if (hasSingleInstanceLock) {
 			// Before the window exists, so the first paint and the Explore view agree with the saved theme.
 			applyNativeThemeSource(nativeTheme, initialSettings.common.uiTheme)
 			restrictMainWindowPermissions(session.defaultSession)
-			const mainWindow = createMainWindow(buildMainWindowOptions(initialSettings.common.uiTheme, nativeTheme.shouldUseDarkColors), systemLanguage)
+			const interfaceSize = (): number => settingsStore.getSync().common.uiZoom ?? DEFAULTS.uiZoom
+			const mainWindow = createMainWindow(buildMainWindowOptions(initialSettings.common.uiTheme, nativeTheme.shouldUseDarkColors), systemLanguage, interfaceSize())
+			keepInterfaceSize(mainWindow, interfaceSize)
 
 			// Linux resolves the desktop colour scheme through xdg-desktop-portal over
 			// D-Bus, which is activated on demand, so a cold start can create the window

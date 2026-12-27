@@ -14,6 +14,7 @@ import {LanguagePicker} from './LanguagePicker.js'
 import {ThemeToggle} from './ThemeToggle.js'
 import {ToolsSettingsFields} from './ToolsSettingsFields.js'
 import {UpdateCheckControl} from './UpdateCheckControl.js'
+import {openLink} from '@renderer/lib/hostActions.js'
 
 const GITHUB_ISSUES_URL = 'https://github.com/MFayizE/creelbox/issues'
 
@@ -65,11 +66,12 @@ export function AboutActionsFields(): ReactNode {
 
 	return (
 		<>
-			<div className="settings-about-hero flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6" data-testid="about-hero-card">
+			{/* Always on dark ink, so everything in it takes the dark theme. */}
+			<div className="settings-about-hero dark flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6" data-testid="about-hero-card">
 				<div className="flex flex-col gap-2">
-					<BrandMark kind="wordmark" className="h-8 w-auto" label="Creelbox" />
-					<p className="settings-about-hero-sub text-label font-semibold tracking-widest uppercase">{t('about.headlineSubtitle')}</p>
-					<p className="settings-about-hero-meta text-deck-meta">{t('about.meta', {version})}</p>
+					<BrandMark kind="wordmark" className="h-8 w-auto self-start" label="Creelbox" />
+					<p className="text-label text-muted-foreground font-semibold tracking-widest uppercase">{t('about.headlineSubtitle')}</p>
+					<p className="text-deck-meta text-subtle-foreground">{t('about.meta', {version})}</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
 					<Button type="button" variant="glow" size="sm" onClick={() => setAboutDialogOpen(true)} data-testid="btn-about">
@@ -77,12 +79,12 @@ export function AboutActionsFields(): ReactNode {
 						{t('about.button')}
 					</Button>
 					<UpdateCheckControl />
-					<Button type="button" variant="outline" size="sm" onClick={() => openShareDialog()} className="settings-about-share-btn" data-testid="btn-share">
+					<Button type="button" variant="outline" size="sm" onClick={() => openShareDialog()} data-testid="btn-share">
 						<Share2 data-icon="inline-start" aria-hidden />
 						{t('share.footerLabel')}
 					</Button>
 					{isFeedbackConfigured(language) ? (
-						<Button type="button" variant="outline" size="sm" onClick={() => setFeedbackDialogOpen(true)} className="settings-about-share-btn" data-testid="btn-feedback">
+						<Button type="button" variant="outline" size="sm" onClick={() => setFeedbackDialogOpen(true)} data-testid="btn-feedback">
 							<MessageCircle data-icon="inline-start" aria-hidden />
 							{t('app.feedback')}
 						</Button>
@@ -98,7 +100,7 @@ export function AboutActionsFields(): ReactNode {
 						<FieldTitle>{t('settings.appearance.aboutDesc')}</FieldTitle>
 						<FieldDescription>{t('about.licenseLine')}</FieldDescription>
 					</FieldContent>
-					<Button type="button" variant="outline" size="sm" onClick={() => void window.appApi.shell.openExternal(GITHUB_ISSUES_URL)} className={cn('shrink-0')} data-testid="btn-report-issue">
+					<Button type="button" variant="outline" size="sm" onClick={() => void openLink(GITHUB_ISSUES_URL)} className={cn('shrink-0')} data-testid="btn-report-issue">
 						{t('about.reportIssue')}
 						<ArrowUpRight data-icon="inline-end" aria-hidden />
 					</Button>

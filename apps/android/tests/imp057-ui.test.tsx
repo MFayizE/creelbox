@@ -34,7 +34,7 @@ function makeItem(status: QueueItem['status']): QueueItem {
 describe('IMP-057 Android UI & accessibility', () => {
 	it('renders an SVG icon inside every download status badge (M-302 / OD-031)', () => {
 		const items = [makeItem(QUEUE_STATUS.running), makeItem(QUEUE_STATUS.done), makeItem(QUEUE_STATUS.error), makeItem(QUEUE_STATUS.cancelled), makeItem(QUEUE_STATUS.pausedActive), makeItem(QUEUE_STATUS.pending), makeItem(QUEUE_STATUS.needsChoice)]
-		const {container} = render(<DownloadsScreen items={items} searchOpen={false} isOffline={false} onSelectItem={vi.fn()} onPause={vi.fn()} onResume={vi.fn()} onRetry={vi.fn()} onClearFinished={vi.fn()} onGoToPull={vi.fn()} />)
+		const {container} = render(<DownloadsScreen items={items} searchOpen={false} isOffline={false} onSelectItem={vi.fn()} onPause={vi.fn()} onResume={vi.fn()} onRetry={vi.fn()} onBulk={vi.fn()} onOpenBulk={vi.fn()} onGoToPull={vi.fn()} />)
 		const badges = container.querySelectorAll('.cb-badge')
 		expect(badges.length).toBe(items.length)
 		for (const badge of badges) {
@@ -54,8 +54,9 @@ describe('IMP-057 Android UI & accessibility', () => {
 				cookiesFilePath={null}
 				onChooseCookieFile={vi.fn(async () => {})}
 				onClearCookieFile={vi.fn(async () => {})}
-				onRequestSignOutExplore={vi.fn()}
 				ytDlpVersion="2026.12.06"
+				onOpenFolder={vi.fn()}
+				askFirst={vi.fn()}
 				onToast={vi.fn()}
 				onClose={vi.fn()}
 			/>
@@ -74,6 +75,8 @@ describe('IMP-057 Android UI & accessibility', () => {
 				saveFolderLabel="Downloads/Creelbox"
 				activeJob={null}
 				isOffline={false}
+				readingPlaylist={false}
+				onStopReading={vi.fn()}
 				onSelectProfile={vi.fn()}
 				onOpenProfilePicker={vi.fn()}
 				onManageProfiles={vi.fn()}

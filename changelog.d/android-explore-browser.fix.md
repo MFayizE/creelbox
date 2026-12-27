@@ -1,0 +1,1 @@
+On Android, typing a site name such as `vimeo.com` in Explore opens the site, a tap on the address marks all of it, "N found" counts only the videos of the page you see, and links with unusual signs open. A link that sends a file now offers to pull it or says that it cannot, and Explore remembers your choice for the ad blocker.

@@ -10,6 +10,7 @@ import {appSettingsSchema, customDownloadProfileSchema, downloadProfileRefSchema
 import {isShippedBuiltinProfileName} from './shippedBuiltinProfileNames.js'
 import {decryptStoredProxyUrl, encryptProxyUrlForStorage, resolveIncomingProxyUrl} from './proxySecretStorage.js'
 import {backupCorruptSettingsFile, parseSectionByField} from './settingsSectionRecovery.js'
+import {keepGoodCopy, readGuardedJson} from './guardedJsonFile.js'
 
 export type {SettingsPatch}
 
@@ -341,18 +342,17 @@ interface PriorSettings {
 	data: Record<string, unknown>
 }
 
+function settingsPath(userDataPath: string): string {
+	return path.join(userDataPath, 'settings.json')
+}
+
 // The settings file as an earlier version left it, or null on a first launch
-// (or a file that cannot be read). Read before the store opens, because the
-// store writes its defaults into the file at construction and would hide which
-// keys were really saved.
+// (or a damaged file with no good copy). Read before the store opens, because
+// the store writes its defaults into the file at construction: that would hide
+// which keys were really saved, and replace a damaged file for good.
 function readPriorSettings(userDataPath: string): PriorSettings | null {
-	try {
-		const text = fs.readFileSync(path.join(userDataPath, 'settings.json'), 'utf-8')
-		const data = asRecord(JSON.parse(text))
-		return data ? {text, data} : null
-	} catch {
-		return null
-	}
+	const file = readGuardedJson(settingsPath(userDataPath), isRecord)
+	return file.kind === 'read' ? {text: file.text, data: file.value} : null
 }
 
 // SDR is the default for new installs, but an install that already had settings
@@ -382,7 +382,10 @@ export class SettingsStore {
 	private readonly defaults: AppSettings
 	private settings: AppSettings
 
-	constructor(userDataPath: string, defaults: AppSettings) {
+	constructor(
+		private readonly userDataPath: string,
+		defaults: AppSettings
+	) {
 		const priorSettings = readPriorSettings(userDataPath)
 		this.store = new Store<Record<string, unknown>>({name: 'settings', cwd: userDataPath, defaults: rawSettings(defaults), clearInvalidConfig: true})
 		this.defaults = defaults
@@ -415,6 +418,12 @@ export class SettingsStore {
 				logger.warn('Could not back up settings before converting profiles', {file, error: error instanceof Error ? error.message : String(error)})
 			}
 		}
+	}
+
+	// The file to fall back on when a power cut damages the settings. Once per
+	// start, after loading proved the file good.
+	async keepGoodCopy(): Promise<void> {
+		await keepGoodCopy(settingsPath(this.userDataPath), isRecord)
 	}
 
 	private persist(): void {

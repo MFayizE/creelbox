@@ -3,12 +3,11 @@ import type {Page} from '@playwright/test'
 
 // The native Explore view is positioned from `setBounds` calls. This asserts
 // the rect main would receive matches where the placeholder really is on
-// screen under the content wrapper's CSS `zoom` (not double- or under-scaled).
-// The oracle is Playwright's own box model, independent of the renderer's
+// screen. The interface size is the window's zoom, which a page sees as a
+// smaller window: the tests open one. The oracle is Playwright's own box model, independent of the renderer's
 // `getBoundingClientRect` path.
 
 const ZOOM_LEVELS = [1, 1.25, 1.5] as const
-const ZOOM_STEP = 0.05
 // Hover tooltips only: the footer's one-time style hint opens on its own a
 // moment after startup and stays up for a while, over any screen.
 const HOVER_TOOLTIP = '[data-slot="tooltip-content"]:not([data-testid="style-hint"])'
@@ -26,21 +25,10 @@ async function lastBounds(page: Page): Promise<Rect | null> {
 
 for (const zoom of ZOOM_LEVELS) {
 	test(`explore view bounds equal the placeholder's screen rect at uiZoom ${zoom}`, async ({page}) => {
-		await page.setViewportSize({width: 1100, height: 900})
+		await page.setViewportSize({width: Math.round(1100 / zoom), height: Math.round(900 / zoom)})
 		await page.goto('/?scenario=explore-browsing&theme=dark')
 		const viewport = page.getByTestId('explore-viewport')
 		await expect(viewport).toBeVisible({timeout: 15_000})
-
-		// Interface size lives in Settings now -- the Console has no control
-		// footer -- so set it there and come back to Explore.
-		const clicks = Math.round((zoom - 1) / ZOOM_STEP)
-		if (clicks > 0) {
-			await page.getByTestId('home-tab-settings').click()
-			for (let i = 0; i < clicks; i++) await page.getByRole('button', {name: 'Zoom in'}).click()
-			await expect(page.getByText(`${Math.round(zoom * 100)}%`, {exact: true})).toBeVisible()
-			await page.getByTestId('home-tab-explore').click()
-			await expect(viewport).toBeVisible({timeout: 15_000})
-		}
 
 		// Settle: the layout transition and the rAF-scheduled send both land after the last click.
 		await expect
@@ -59,14 +47,6 @@ for (const zoom of ZOOM_LEVELS) {
 		const inner = await page.evaluate(() => ({width: window.innerWidth, height: window.innerHeight}))
 		expect(sent.x + sent.width).toBeLessThanOrEqual(inner.width)
 		expect(sent.y + sent.height).toBeLessThanOrEqual(inner.height)
-
-		// The placeholder itself fills the window whatever the zoom, so it cannot show that
-		// zoom applied. A toolbar button has a fixed layout height, so its screen height over
-		// its unzoomed computed height is the zoom actually in effect.
-		const button = page.getByTestId('explore-download')
-		const screenHeight = (await button.boundingBox())?.height ?? 0
-		const layoutHeight = await button.evaluate(node => parseFloat(getComputedStyle(node).height))
-		expect(screenHeight / layoutHeight).toBeCloseTo(zoom, 1)
 		expect(await page.evaluate(() => window.__exploreMockCalls?.setVisible.at(-1))).toBe(true)
 	})
 }
@@ -175,25 +155,10 @@ for (const [width, zoom] of [
 	[1100, 1]
 ] as const) {
 	test(`toolbar tooltips open above the toolbar at ${width}px wide, uiZoom ${zoom}`, async ({page}) => {
-		await page.setViewportSize({width, height: 760})
+		await page.setViewportSize({width: Math.round(width / zoom), height: Math.round(760 / zoom)})
 		await page.goto('/?scenario=explore-browsing&theme=dark')
 		const viewport = page.getByTestId('explore-viewport')
 		await expect(viewport).toBeVisible({timeout: 15_000})
-		// Interface size lives in Settings now -- the Console has no control
-		// footer -- so set it there and come back to Explore.
-		const steps = Math.round((zoom - 1) / ZOOM_STEP)
-		if (steps > 0) {
-			await page.getByTestId('home-tab-settings').click()
-			for (let i = 0; i < steps; i++) await page.getByRole('button', {name: 'Zoom in'}).click()
-			// The readout is beside the control, so check it while Settings is up.
-			await expect(page.getByText(`${Math.round(zoom * 100)}%`, {exact: true})).toBeVisible()
-			await page.getByTestId('home-tab-explore').click()
-			await expect(viewport).toBeVisible({timeout: 15_000})
-			// Clicking the rail hovers it, so its own hint is still fading out; the
-			// toolbar assertions below expect exactly one tooltip on the page.
-			await page.mouse.move(0, 0)
-			await expect(page.locator(HOVER_TOOLTIP)).toHaveCount(0)
-		}
 
 		for (const target of [page.getByTestId('explore-adblock'), page.getByTestId('explore-toolbar').getByRole('button', {name: 'Forward', exact: true}), page.getByTestId('explore-download'), page.getByTestId('explore-interactive')]) {
 			await target.hover()

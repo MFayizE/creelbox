@@ -29,6 +29,15 @@ export function sortPlaylistEntries(entries: readonly PlaylistEntry[], mode: Pla
 }
 
 /**
+ * The order the list shows and the queue takes. Pasted links keep the order they
+ * were pasted in unless sorted by length, the one sort a batch offers: an upload
+ * sort left over from an earlier playlist does not apply to them.
+ */
+export function orderPlaylistEntries(entries: readonly PlaylistEntry[], mode: PlaylistSortMode, isBulk: boolean): PlaylistEntry[] {
+	return sortPlaylistEntries(entries, isBulk && mode !== 'duration-asc' ? 'api' : mode)
+}
+
+/**
  * Filters playlist or bulk items case-insensitively across title, uploader, and URL.
  */
 export function filterPlaylistEntries(entries: readonly PlaylistEntry[], rawQuery: string): PlaylistEntry[] {

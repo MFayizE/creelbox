@@ -419,7 +419,7 @@ describe('QueueManagerTab', () => {
 		try {
 			act(() => useAppStore.setState({queue: [{...item, progressPercent: 58}]}))
 			expect(screen.getByTestId('queue-manager-row-running')).toHaveTextContent('58%')
-			expect(translate.mock.calls.map(([key]) => key)).not.toContain('queue.item.pendingOnly')
+			expect(translate.mock.calls.map(([key]) => key)).not.toContain('queue.item.notAvailable')
 
 			fireEvent.contextMenu(screen.getByTestId('queue-manager-row-running'))
 			fireEvent.click(await screen.findByRole('menuitem', {name: /pause/i}))
@@ -741,7 +741,7 @@ describe('QueueManagerTab', () => {
 		const setLocation = within(toolbar).getByTestId('queue-batch-change-output-target')
 		expect(setLocation).toHaveAttribute('aria-disabled', 'true')
 		expect(setLocation).not.toHaveAttribute('title')
-		await expectHint(setLocation, 'Select pending items to set location.')
+		await expectHint(setLocation, 'Only waiting, held, failed or cancelled items can move to another folder.')
 	})
 
 	it('promotes selected pending rows with Pull now', () => {
@@ -984,7 +984,19 @@ describe('QueueManagerTab', () => {
 		expect(window.appApi.dialog.chooseFolder).toHaveBeenCalledWith('/downloads')
 	})
 
-	it('disables Set location and shows the pending-only hint for ineligible selection', async () => {
+	// A full disk is the reason to move a download, and it fails the row first.
+	it('sets location for failed and held rows too', () => {
+		useAppStore.setState({queue: [makeItem({id: 'failed', title: 'Failed video', status: 'error', outputDir: '/downloads', error: {kind: 'outOfDiskSpace', raw: 'No space left on device'}}), makeItem({id: 'held', title: 'Held video', status: 'paused-held', url: 'https://youtu.be/held', outputDir: '/downloads'})]})
+
+		render(<QueueManagerTab />)
+		fireEvent.click(screen.getByTestId('queue-manager-row-failed'))
+		fireEvent.click(screen.getByTestId('queue-manager-row-held'), {ctrlKey: true})
+
+		expect(screen.getByTestId('queue-batch-count')).toHaveTextContent('2 selected')
+		expect(screen.getByTestId('queue-batch-change-output-target')).not.toHaveAttribute('aria-disabled', 'true')
+	})
+
+	it('disables Set location and says which items can move for an ineligible selection', async () => {
 		useAppStore.setState({queue: [makeItem({id: 'done', title: 'Finished video', status: 'done', outputDir: '/downloads'})]})
 
 		render(<QueueManagerTab />)
@@ -992,8 +1004,8 @@ describe('QueueManagerTab', () => {
 
 		const setLocation = screen.getByRole('button', {name: /set location/i})
 		expect(setLocation).toHaveAttribute('aria-disabled', 'true')
-		expect(screen.getByTestId('queue-batch-actions')).not.toHaveTextContent('Select pending items to set location.')
-		await expectHint(setLocation, 'Select pending items to set location.')
+		expect(screen.getByTestId('queue-batch-actions')).not.toHaveTextContent('Only waiting, held, failed or cancelled items can move to another folder.')
+		await expectHint(setLocation, 'Only waiting, held, failed or cancelled items can move to another folder.')
 	})
 
 	it('explains disabled Set location in the context menu', async () => {
@@ -1004,8 +1016,8 @@ describe('QueueManagerTab', () => {
 
 		const setLocation = await screen.findByRole('menuitem', {name: /set location/i})
 		expect(setLocation).toHaveAttribute('aria-disabled', 'true')
-		expect(setLocation).toHaveAttribute('aria-description', 'Select pending items to set location.')
-		expect(setLocation).toHaveTextContent('Pending only')
+		expect(setLocation).toHaveAttribute('aria-description', 'Only waiting, held, failed or cancelled items can move to another folder.')
+		expect(setLocation).toHaveTextContent('Not available')
 	})
 
 	it('lets disabled state override destructive context menu color', async () => {

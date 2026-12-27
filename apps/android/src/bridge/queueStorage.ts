@@ -105,10 +105,13 @@ export function savePersistedQueue(items: readonly QueueItem[]): boolean {
 	return flushPersistedQueue()
 }
 
+/** Writing takes the whole list each time, which is work for a slow phone. A percentage may be some seconds old. */
+const PROGRESS_WAIT_MS = 5000
+
 /** For changes that come many times a second and may be lost, such as progress. */
 export function schedulePersistedQueue(items: readonly QueueItem[]): void {
 	pendingPersistItems = items
-	persistQueueTimer ??= window.setTimeout(flushPersistedQueue, 600)
+	persistQueueTimer ??= window.setTimeout(flushPersistedQueue, PROGRESS_WAIT_MS)
 }
 
 if (typeof window !== 'undefined') {

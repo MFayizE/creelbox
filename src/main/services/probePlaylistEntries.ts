@@ -1,9 +1,11 @@
 import log from 'electron-log/main.js'
+import {z} from 'zod'
 import {placeholderTitleFlag} from '@shared/queueTitle.js'
 import {withSourceItems} from '@shared/sourceItem.js'
 import type {PlaylistEntry} from '@shared/types.js'
 import type {InfoDict, VideoInfo} from 'yt-dlp-bridge/info'
 import {siteForExtractor, type Site} from '@shared/sites/index.js'
+import {safeUrlForLog} from './diagnosticRedaction.js'
 import {mediaTagsField, resolveTimestamp, resolveUploadDate, resolveUploader, upgradeThumbnailScheme} from './probeInfoFields.js'
 
 const logger = log.scope('probe')
@@ -45,12 +47,17 @@ function buildEntryUrl(entry: InfoDict): string | null {
 	return null
 }
 
-export function mapPlaylistEntries(entries: readonly InfoDict[], jobUrl: string, siteOrExtractor: Site | string): PlaylistEntry[] {
+// yt-dlp's `requested_entries`: the playlist position of each entry, in the order
+// of `entries`. The entries of a flat listing carry no position themselves, and
+// the list is there only when a part of the playlist was asked for.
+const requestedEntriesSchema = z.array(z.number().int().positive()).catch([])
+
+export function mapPlaylistEntries(entries: readonly InfoDict[], jobUrl: string, siteOrExtractor: Site | string, requestedEntries?: unknown): PlaylistEntry[] {
 	const site = typeof siteOrExtractor === 'string' ? siteForExtractor(siteOrExtractor) : siteOrExtractor
-	return withSourceItems(mapPlaylistEntriesInner(entries, jobUrl, site))
+	return withSourceItems(mapPlaylistEntriesInner(entries, jobUrl, site, requestedEntriesSchema.parse(requestedEntries)))
 }
 
-function mapPlaylistEntriesInner(entries: readonly InfoDict[], jobUrl: string, site: Site): PlaylistEntry[] {
+function mapPlaylistEntriesInner(entries: readonly InfoDict[], jobUrl: string, site: Site, positions: readonly number[]): PlaylistEntry[] {
 	// First pass: detect whether the result set contains any real video entry
 	// (id without a known container prefix). If yes, the heterogeneous-result
 	// case applies and we'll filter containers out below. If no (all nested),
@@ -70,12 +77,12 @@ function mapPlaylistEntriesInner(entries: readonly InfoDict[], jobUrl: string, s
 	for (const entry of entries) {
 		const url = buildEntryUrl(entry)
 		if (!url) {
-			logger.warn('Playlist entry skipped — no resolvable URL', {jobUrl, entryId: typeof (entry as VideoInfo).id === 'string' ? (entry as VideoInfo).id : '(none)'})
+			logger.warn('Playlist entry skipped — no resolvable URL', {jobUrl: safeUrlForLog(jobUrl), entryId: typeof (entry as VideoInfo).id === 'string' ? (entry as VideoInfo).id : '(none)'})
 			fallbackIndex++
 			continue
 		}
 		const v = entry as VideoInfo & {playlist_index?: number}
-		const playlistIndex = typeof v.playlist_index === 'number' ? v.playlist_index : fallbackIndex
+		const playlistIndex = typeof v.playlist_index === 'number' ? v.playlist_index : (positions[fallbackIndex - 1] ?? fallbackIndex)
 		const idStr = typeof v.id === 'string' ? v.id : ''
 		// Heterogeneous-result filter: when the set contains any actual video,
 		// drop nested containers (channel/playlist/album/mix). Selecting them
@@ -129,7 +136,7 @@ function mapPlaylistEntriesInner(entries: readonly InfoDict[], jobUrl: string, s
 		fallbackIndex++
 	}
 	if (droppedContainerCount > 0) {
-		logger.info('Playlist entries filtered: dropped nested containers', {jobUrl, droppedContainerCount, keptCount: out.length})
+		logger.info('Playlist entries filtered: dropped nested containers', {jobUrl: safeUrlForLog(jobUrl), droppedContainerCount, keptCount: out.length})
 	}
 	return out
 }
