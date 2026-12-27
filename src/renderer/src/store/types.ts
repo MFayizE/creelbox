@@ -198,7 +198,6 @@ export interface ProbeOrchestratorSlice {
 	// The same answers for a link given directly (Explore's link menu offers them without the dialog).
 	answerVideoListLink: (url: string, source: MixedUrlPromptSource, answer: MixedPromptAnswer) => Promise<void>
 	setPlaylistItemSelected: (id: string, checked: boolean) => void
-	setPlaylistScope: (scope: PlaylistScope) => void
 	reloadPlaylistWithScope: (scope: PlaylistScope) => Promise<void>
 	selectAllPlaylistItems: () => void
 	selectNonePlaylistItems: () => void
@@ -231,8 +230,8 @@ export interface ProbeOrchestratorSlice {
 	// The "Sign in in Explore" guidance action: leaves the wizard for the Explore
 	// tab, which opens another site's link for its sign-in (ADR 0011).
 	openExploreSignIn: (site: ExploreSignInSite) => void
-	// Stops the loading probe and returns to where the run started.
-	cancelWizardProbe: () => void
+	// Leaves the wizard, loading or not, for the screen the run started from.
+	exitWizard: () => void
 	// A needs-choice row's Review: the wizard's playlist step for the link,
 	// from the row's kept probe when there is one, else from a fresh probe.
 	openPlaylistReview: (url: string, playlistMode: ProbePlaylistMode, sourceRowId: string, kept?: KeptProbe) => Promise<void>
