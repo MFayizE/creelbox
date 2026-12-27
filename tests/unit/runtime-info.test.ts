@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vite-plus/test'
-import {installChannelArg, parseInstallChannelArg, parseSystemLanguageArg, systemLanguageArg} from '@shared/runtimeInfo.js'
+import {installChannelArg, osSandboxArgs, parseInstallChannelArg, parseOsSandboxMissing, parseSystemLanguageArg, systemLanguageArg} from '@shared/runtimeInfo.js'
 import {SUPPORTED_LANGS} from '@shared/schemas.js'
 import {INSTALL_CHANNELS} from '@shared/types.js'
 
@@ -32,5 +32,12 @@ describe('system language launch argument', () => {
 
 	it('is null when the argument is empty', () => {
 		expect(parseSystemLanguageArg(['--creelbox-system-language='])).toBeNull()
+	})
+})
+
+describe('missing OS sandbox launch argument', () => {
+	it('tells the renderer only when the sandbox is missing', () => {
+		expect(parseOsSandboxMissing(['/path/to/electron', '--type=renderer', ...osSandboxArgs({missing: true})])).toBe(true)
+		expect(parseOsSandboxMissing(['/path/to/electron', '--type=renderer', ...osSandboxArgs({missing: false})])).toBe(false)
 	})
 })
