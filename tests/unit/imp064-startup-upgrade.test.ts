@@ -22,7 +22,7 @@ describe('IMP-064 startup and upgrade test hardening', () => {
 	})
 
 	it('M-145: journeysForTier disables fork waivers once releases and signed index exist', () => {
-		const journeys = journeysForTier('release', {hasPublishedRelease: true, hasSignedIndex: true})
+		const journeys = journeysForTier('release')
 		const fresh = journeys.find(j => j.id === 'fresh-cold')
 		expect(fresh).toBeDefined()
 		const log = '[2026-12-10 15:33:21.456] [error] (updater) No published versions on GitHub\n[2026-12-10 15:33:21.456] [warn] Remote runtime binary index unavailable'

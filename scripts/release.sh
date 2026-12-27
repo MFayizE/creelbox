@@ -9,6 +9,7 @@
 #   - duplicate tag (local or remote)
 #   - stable release whose changelog fragments were not assembled into CHANGELOG.md
 #   - a locale left untranslated (the release starts with the i18n sync PR)
+#   - a shipped package with a known high or critical weakness
 #   - lightweight tag (always uses -a, annotated)
 #   - stale local tags riding along (pushes only the branch and this tag)
 #
@@ -145,6 +146,14 @@ fi
 if ! (cd "$GATE_DIR" && bun run --silent check:i18n:complete); then
   echo "ERR: the translation completeness gate failed (output above). If it lists open entries, run the i18n sync first" >&2
   echo "     (dev-docs/release-runbook.md, step 0; bun run i18n:status shows what is open), land its PR, then release." >&2
+  exit 1
+fi
+
+# 6c. no known serious weakness in a shipped package. The release workflow
+#     checks this too, but there an advisory published today stops a release
+#     whose tag already exists.
+if ! (cd "$GATE_DIR" && bun run --silent deps:vuln); then
+  echo "ERR: a shipped package has a known high or critical weakness (output above). Update it, land that, then release." >&2
   exit 1
 fi
 
