@@ -1,0 +1,1 @@
+In **Downloads**, the column headings no longer run into each other, whatever the language. In the summary of a download, a long value such as a list of subtitle languages no longer touches its label.
