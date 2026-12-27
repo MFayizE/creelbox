@@ -1025,8 +1025,8 @@ html[data-theme='light'] .cb-prog > span {
 		background-color 0.16s var(--ease);
 }
 .cb-sw.on .cb-sw-track {
-	background: var(--border-acc);
-	border-color: var(--border-acc);
+	background: var(--acc-fg);
+	border-color: var(--acc-fg);
 }
 .cb-sw.on .cb-sw-thumb {
 	transform: translateX(20px);
