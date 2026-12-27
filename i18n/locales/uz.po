@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · muallif: Mohamed Fayis Elayodath"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "GPLv3 litsenziyasi"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "Versiya {{version}} • Bepul va ochiq manbali • Windows, macOS va Linux"
@@ -38,6 +42,10 @@ msgstr "Creelbox haqida"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "Muammo haqida xabar berish"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "Manba kodi (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "Qaytadan boshlash"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "Bekor qilish"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "Noma’lum xato"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "Creelbox ishlashda davom etadi va faol yuklamalarni yakunlaydi. Buni keyinroq Kengaytirilgan sozlamalarda o'zgartiring."
@@ -188,6 +204,10 @@ msgstr "Yangilash"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Bu videoda {{languages}} tillarida subtitr yo'q."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Bu element endi postda avvalgi joyida emas. Postda hozir bor narsalardan tanlash uchun havolani qayta joylashtiring."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -975,6 +995,28 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "Bu jildni ushbu pleylist uchun ishlatib bo'lmaydi."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "Profil o‘chirildi"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "Ushbu navbat amalini bajarib bo‘lmadi."
+
+#. Plural form "one" for uz: used for counts like 1.
+msgctxt "notifications.queue.removedUndo_one"
+msgid "Removed {{count}} download"
+msgstr "{{count}} ta yuklama olib tashlandi"
+
+#. Plural form "other" for uz: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "{{count}} ta yuklama olib tashlandi"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "Creelbox yuklash navbatingizni saqlay olmadi. Qayta ishga tushirgandan so‘ng oxirgi o‘zgarishlar yo‘qolishi mumkin."
+
 #. Plural form "one" for uz: used for counts like 1.
 msgctxt "notifications.queue.skippedAlreadyQueued_one"
 msgid "{{count}} video is already in the queue — skipped"
@@ -984,6 +1026,14 @@ msgstr "{{count}} ta video allaqachon navbatda — o‘tkazib yuborildi"
 msgctxt "notifications.queue.skippedAlreadyQueued_other"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "{{count}} ta video allaqachon navbatda — o‘tkazib yuborildi"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "Yuklamalar hozir ulana olmayapti. Aloqa tiklanganda kutayotgan yuklamalar yana boshlanadi. Hozir sinash uchun navbatni pauza qiling va davom ettiring."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "Yuklamalar boshlanmayapti. Creelbox qolganlarini kutish holatida saqlaydi va tez orada qayta urinadi. Hozir sinash uchun navbatni pauza qiling va davom ettiring."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1291,6 +1341,24 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "Avto-tozalash"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "Yuklamalarni bekor qilish"
+
+#. Plural form "one" for uz: used for counts like 1.
+msgctxt "queue.cancelAllConfirmDescription_one"
+msgid "This stops {{count}} active or waiting download and removes its partial files."
+msgstr "Bu faol yoki kutayotgan {{count}} ta yuklamani to‘xtatadi va uning chala fayllarini o‘chiradi."
+
+#. Plural form "other" for uz: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Bu faol yoki kutayotgan {{count}} ta yuklamani to‘xtatadi va ularning chala fayllarini o‘chiradi."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "Barcha yuklamalar bekor qilinsinmi?"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "Barcha faol va kutayotgan yuklamalarni bekor qilish"
@@ -1383,6 +1451,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "Bu havola «Keyinroq ko'rish» ro'yxatingizdagi video. Faqat videoni yuklab olasizmi yoki butun ro'yxatnimi?"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "Xato va bekor qilinganlarni tozalash"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "Tugallangan yuklamalarni tozalash"
@@ -1458,6 +1530,14 @@ msgstr "Barcha elementlar"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "Qo'shilgan"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Allaqachon yuklangan"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "Papkada bu nomdagi fayl allaqachon bor edi, shuning uchun Creelbox unga tegmadi."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1547,6 +1627,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "Hozir qayta urinish"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "Boshqa nom bilan saqlash"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "Saqlash joyi"
@@ -1574,6 +1658,10 @@ msgstr "Noma'lum"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "Tafsilotlar panelini ko'rsatish yoki yashirish"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Allaqachon yuklangan"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -1698,6 +1786,10 @@ msgstr "{{site}} bu ulanishdagi so'rovlarni cheklayapti. Cheklov o'tib ketishi u
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} bu ulanishni cheklayapti. Cheklov o'tib ketishi uchun Creelbox {{site}} dan {{time}} gacha yuklab olishni boshlamaydi."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "Hisobingizni himoya qilish uchun {{site}} saytidagi tizimga kirilgan so‘rovlar maromi {{time}} gacha kutilmoqda."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2401,6 +2493,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Profil nega buni tanladi"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Trafik hisoblanadigan mobil internetda yuklashlarni toʻxtatib turadi va Wi-Fi tarmogʻida avtomatik davom ettiradi."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Faqat Wi-Fi orqali yuklab olish"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "Versiya va litsenziya, ulashish va muammolar haqida bizga xabar berish."
@@ -2711,6 +2811,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "Ko'paytirish: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "Vositalar"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "Standartga qaytarish"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "Maxsus yo‘l"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "Muhit o‘zgaruvchisi orqali"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "Creelbox tomonidan boshqariladi"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "Tizim"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "Hali tekshirilmagan"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "Nusxalandi!"
@@ -2816,6 +2944,14 @@ msgstr "Yuklab olishlar tayyorlanmoqda…"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "Sozlash muvaffaqiyatsiz yakunlandi. Tafsilotlar uchun sozlash jurnalini oching."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "Sozlamalar"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "Qayta urinib ko‘rish"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -4693,6 +4829,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "Profilni saqlash"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "Saqlashdan oldin ajratilgan maydonlarni to‘g‘rilang"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "Profil almashtirishini belgilash"
@@ -4732,6 +4872,10 @@ msgstr "128K gacha"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "192K gacha"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "256K gacha"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -4804,6 +4948,22 @@ msgstr "Yuklab olish profili"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "Profilni tahrirlash — {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "Ushbu profilda saqlanmagan o‘zgarishlaringiz bor. Tahrirlashni davom ettirasizmi yoki ulardan voz kechasizmi?"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "O‘zgarishlardan voz kechish"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "Tahrirlashni davom ettirish"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "Saqlanmagan o‘zgarishlardan voz kechilsinmi?"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -5671,6 +5831,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "Profil papkasi (ixtiyoriy)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "Snap yoki Flatpak brauzerlari uchun ularning izolyatsiyalangan profil papkasini tanlang (masalan, ~/snap/chromium/common/chromium yoki ~/.var/app/com.google.Chrome/config/google-chrome). Creelbox’ning Flatpak versiyasi ichida papkani tanlash unga kirish ruxsatini ham beradi."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "Brauzerning standart profili"
@@ -5682,6 +5846,10 @@ msgstr "Tavsiya etiladi"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "Xavf: cookies.txt o'sha brauzerning barcha kirgan sessiyalarini o'z ichiga oladi — uni shaxsiy saqlang."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "macOS’da Safari cookie-fayllarini o‘qish uchun Tizim sozlamalari → Maxfiylik va xavfsizlik → Diskka to‘liq kirish bo‘limida Creelbox’ga diskka to‘liq kirish ruxsatini berish kerak."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -5885,6 +6053,16 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "YouTube va 2 000+ sayt tayyor"
 
+#. Plural form "one" for uz: used for counts like 1.
+msgctxt "wizard.url.deck.skipped_one"
+msgid "{{count}} skipped"
+msgstr "{{count}} ta o‘tkazib yuborildi"
+
+#. Plural form "other" for uz: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "{{count}} ta o‘tkazib yuborildi"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "Maydonda bir nechta havola turganda ommaviy rejim yoniq qoladi."
@@ -6033,6 +6211,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "Istalgan ilovada video havolasini nusxalang va tez tugmani bosing: Creelbox uni faol profilingiz bilan navbatga qo'shadi, oynalarni almashtirish shart emas. Pleylistdagi videoga havola videoni yuklab oladi."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "Wayland’da birinchi bosish kutilmoqda. Tez tugma ishlamasa, uni ish stolingizning Klaviatura tez tugmalari sozlamalarida yoqing yoki tayinlang."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "Interaktiv yuklab olish"
@@ -6140,6 +6322,10 @@ msgstr "Maxsus"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "O'chiriq"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "{{min}} va {{max}} soniya oralig‘ida son kiriting."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -6581,13 +6767,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "URL ekranida ko'rib chiqish"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "Olib tashlash"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "{{profileName}} profilini olib tashlash"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "Qayta tiklash"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "{{profileName}} profilini tiklash"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

@@ -1,15 +1,13 @@
 #!/usr/bin/env bun
 // Generates a deterministic CycloneDX 1.5 JSON SBOM (parts list) from
-// package.json with zero external dependencies (M-324).
+// package.json with zero external dependencies (M-324): publish-release runs it
+// without `bun install`, so import only node: built-ins.
 //
 // Usage:
 //   bun scripts/generate-sbom.ts [--package-json package.json] [--output creelbox.cdx.json]
 
 import {readFileSync, writeFileSync} from 'node:fs'
 import {parseArgs} from 'node:util'
-import {z} from 'zod'
-
-const packageJsonSchema = z.object({name: z.string(), version: z.string(), dependencies: z.record(z.string(), z.string()).optional()})
 
 export interface CycloneDxComponent {
 	type: 'library'
@@ -30,6 +28,23 @@ export interface SbomInput {
 	name: string
 	version: string
 	dependencies?: Record<string, string>
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+	return isRecord(value) && Object.values(value).every(entry => typeof entry === 'string')
+}
+
+export function parsePackageJson(value: unknown): SbomInput {
+	if (!isRecord(value)) throw new Error('package.json is not an object')
+	const {name, version, dependencies} = value
+	if (typeof name !== 'string' || typeof version !== 'string') throw new Error('package.json has no name or version')
+	if (dependencies === undefined) return {name, version}
+	if (!isStringRecord(dependencies)) throw new Error('package.json dependencies are not a map of version strings')
+	return {name, version, dependencies}
 }
 
 function normalizeSpec(spec: string): string {
@@ -55,7 +70,7 @@ export function buildCycloneDxSbom(input: SbomInput): CycloneDxBom {
 
 function main(argv: string[]): number {
 	const {values} = parseArgs({args: argv, options: {'package-json': {type: 'string', default: 'package.json'}, output: {type: 'string', default: 'creelbox.cdx.json'}}})
-	const pkg = packageJsonSchema.parse(JSON.parse(readFileSync(values['package-json'], 'utf8')))
+	const pkg = parsePackageJson(JSON.parse(readFileSync(values['package-json'], 'utf8')))
 	const bom = buildCycloneDxSbom(pkg)
 	writeFileSync(values.output, `${JSON.stringify(bom, null, 2)}\n`)
 	console.error(`Wrote ${values.output} (${bom.components.length} runtime dependencies)`)

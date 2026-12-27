@@ -1,1 +1,0 @@
-On Android, the unknown yes_playlist option is no longer sent to yt-dlp (clearing the known engine faults list), English subtitle selection now matches regional and ISO-3 codes such as en-GB, en-US, and eng, playlist entry mapping now reports truncation and total counts past 200 items, and the Interactive codec option is renamed from "Best (AV1/VP9)" to "Best quality".

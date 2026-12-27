@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "د ډاونلوډر سره یوځای شوی براوزر",
 		"licenseLine": "GPLv3 · د Mohamed Fayis Elayodath لخوا",
+		"licenseLink": "د GPLv3 جواز",
 		"meta": "نسخه {{version}} • وړیا او خلاص سرچینه • Windows، macOS او Linux",
 		"openTitle": "د Creelbox اړوند",
 		"reportIssue": "یوه ستونزه راپور کړئ",
+		"sourceCodeLink": "سرچینه کوډ (v{{version}})",
 		"tagline": "یو لینک کاپي کړئ، یا ورته لاړ شئ. YouTube او 2000+ نور سایټونه.",
 		"thirdPartyNotices": "د دریم ډلې خبرتیاوې وګورئ",
 		"websiteLink": "ویب پاڼه"
@@ -35,7 +37,9 @@
 		"continue": "دوام ورکړه",
 		"loading": "بارول…",
 		"retry": "بیا هڅه وکړه",
-		"startOver": "له سره پیل کړه"
+		"startOver": "له سره پیل کړه",
+		"undo": "بېرته راګرځول",
+		"unknownError": "ناپېژندل شوې تېروتنه"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "دا ویډیو په {{languages}} ژبو کې ژباړلیکونه نه لري.",
+		"sourceItemMissing": "دا توکی نور په پوسټ کې په خپل پخواني ځای کې نشته. لینک بیا ونښلوئ څو له هغه څه غوره کړئ چې پوسټ یې اوس لري.",
 		"ytdlp": {
 			"ageRestricted": "دا ویډیو د عمر محدودیت لري او پرته د ننوتلي حساب نه شي ډاونلوډ کیدی.",
 			"botBlock": "د سایټ د bot ساتنې دا ډاونلوډ ودراوه. یو څه انتظار وکړئ او بیا هڅه وکړئ، یا په یو وخت کې لږ ویډیوګانې ډاونلوډ کړئ. که بیا هم ناکام شو، ښایي د سایټ له لوري موقتي بدلون وي — Creelbox د پیل پر مهال خپل د ډاونلوډ انجن تازه کوي، نو اصلاح چې خپره شي په اتوماتیک ډول رارسیږي.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "دا لینک اضافه نشو کیدی — په Creelbox کې بیا هڅه وکړئ"
 		},
 		"playlistFolderRejected": "هغه پوښۍ د دې غږیز لړ لپاره نه شي کارېدی.",
+		"profileDeleted": "پروفایل حذف شو",
 		"queue": {
+			"commandFailed": "د قطار هغه کړنه بشپړه نه شوه.",
+			"removedUndo_one": "{{count}} ډاونلوډ لرې شو",
+			"removedUndo_other": "{{count}} ډاونلوډونه لرې شول",
+			"saveFailed": "Creelbox ستاسو د ډاونلوډ قطار خوندي نه شو کړای. وروستي بدلونونه ممکن له بیا پیل وروسته ورک شي.",
 			"skippedAlreadyQueued_one": "{{count}} ویډیو لا دمخې په قطار کې دی — پرېښودل شو",
-			"skippedAlreadyQueued_other": "{{count}} ویډیوګانې لا دمخې په قطار کې دي — پرېښودل شوې"
+			"skippedAlreadyQueued_other": "{{count}} ویډیوګانې لا دمخې په قطار کې دي — پرېښودل شوې",
+			"waitingForConnection": "ډاونلوډونه همدا اوس نښلول نه شي کولی. منتظر ډاونلوډونه به کله چې اړیکه بېرته راشي بیا پیل شي. د اوس هڅې لپاره قطار ودروئ او بیا یې پیل کړئ.",
+			"waitingForTool": "ډاونلوډونه نه پیلېږي. Creelbox پاتې برخې په تمه ساتي او ډېر ژر بیا هڅه کوي. د اوس هڅې لپاره قطار ودروئ او بیا یې پیل کړئ."
 		},
 		"quickDownload": {
 			"added": "اضافه شو: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "هر ډاونلوډ د بشپړېدو څو ثانیې وروسته له لېست څخه لرې کوي. فایلونه ستاسو په فولډر کې پاتې کېږي.",
 			"label": "اتوماتیک پاکول"
 		},
+		"cancelAllConfirmAction": "ډاونلوډونه لغوه کړئ",
+		"cancelAllConfirmDescription_one": "دا {{count}} فعال یا منتظر ډاونلوډ ودروي او د هغه نیمګړي فایلونه لرې کوي.",
+		"cancelAllConfirmDescription_other": "دا {{count}} فعال یا منتظر ډاونلوډونه ودروي او د هغو نیمګړي فایلونه لرې کوي.",
+		"cancelAllConfirmTitle": "ټول ډاونلوډونه لغوه کړئ؟",
 		"cancelAllTitle": "ټول فعال او انتظار کې ډاونلوډونه لغوه کړئ",
 		"choice": {
 			"all": "ټولې ویډیوګانې",
@@ -442,6 +458,7 @@
 				"watchLater": "دا لینک ستاسو د “وروسته کتل” لیست یوه ویډیو ده. یوازې ویډیو ډاونلوډ کړئ، که ټول لیست؟"
 			}
 		},
+		"clearFailedAndCancelledTitle": "ناکام او لغوه شوي پاک کړئ",
 		"clearTitle": "بشپړ شوي ډاونلوډونه پاکول",
 		"empty": "په کتار کې ډاونلوډونه به دلته ښکاره شي",
 		"emptyDescription": "هغه ډاونلوډونه چې تاسو د URL بکس څخه، له سپړنې څخه، یا د ګلوبل هټکي سره پیل کوئ دلته راځي.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "ټول توکي",
 		"inspector": {
 			"added": "اضافه شوی",
+			"alreadyDownloaded": "له مخکې ډاونلوډ شوی",
+			"alreadyDownloadedDescription": "د دې نوم لرونکی فایل له مخکې په فولډر کې و، نو Creelbox ورته لاس نه دی وړی.",
 			"copied": "کاپي شوی",
 			"copyLink": "لینک کاپي کړئ",
 			"copyLogs": "تشخیصی لاګ کاپي کړئ",
@@ -488,6 +507,7 @@
 			"progress": "پرمختګ",
 			"remove": "لرې کړئ",
 			"retryNow": "اوس بیا هڅه وکړئ",
+			"saveUnderAnotherName": "په بل نوم خوندي کړئ",
 			"savingTo": "خوندي کیږي په",
 			"source": "سرچینه",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "د تفصیلاتو پینل وښایاست یا پټ کړئ",
 		"item": {
+			"alreadyDownloaded": "له مخکې ډاونلوډ شوی",
 			"audioKept": "غږ نه دی لرې شوی",
 			"audioKeptSubtitlesFailed": "غږ نه دی لرې شوی · ځینې ژباړلیکونه ناکام شول",
 			"cancel": "لغوه کول",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "په {{languages}} ژبو کې ژباړلیکونه نشته",
 			"waitingForSite": "د {{site}} انتظار تر {{time}} پورې",
 			"waitingHint": "{{site}} د دې اتصال سرعت محدودوي. Creelbox د دې لینک جزییات د {{time}} وروسته راوړي ترڅو محدودیت لرې شي.",
-			"waitingHintDownload": "{{site}} دا اتصال محدودوي. Creelbox له {{site}} څخه تر {{time}} پورې هیڅ ډاونلوډ نه پیلوي، ترڅو حد پاک شي."
+			"waitingHintDownload": "{{site}} دا اتصال محدودوي. Creelbox له {{site}} څخه تر {{time}} پورې هیڅ ډاونلوډ نه پیلوي، ترڅو حد پاک شي.",
+			"waitingHintSignedIn": "ستاسو د حساب د ساتنې لپاره په {{site}} کې تر {{time}} پورې د ننوتلو غوښتنو سرعت ته په تمه دی."
 		},
 		"listOffer": {
 			"dismiss": "بندول",
@@ -817,6 +839,10 @@
 		"whyTitle": "پروفایل ولې دا غوره کړ"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "په محدود ګرځنده ډاټا کې ډاونلوډونه ځنډوي او په Wi-Fi کې یې په اوتومات ډول بیا پیلوي.",
+			"label": "یوازې په Wi-Fi کې ډاونلوډ"
+		},
 		"appearance": {
 			"aboutDesc": "نسخه او جواز، شریکول، او موږ ته ویل چې څه غلط دي.",
 			"language": "ژبه",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "لږ: {{label}}",
 			"increase": "ډیر: {{label}}"
+		},
+		"tools": {
+			"heading": "وسیلې",
+			"resetDefault": "ډیفالټ ته بېرته راګرځول",
+			"source": {
+				"custom": "دودیزه لاره",
+				"env": "د چاپیریال بدیل",
+				"managed": "د Creelbox لخوا اداره کېږي",
+				"system": "سیسټم",
+				"unknown": "لا تر اوسه نه دی کتل شوی"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "د دې نسخې لومړنۍ کتنه — دا یوه ورو ده. معمولاً شاوخوا یوه دقیقه نیسي.",
 		"verifying": "{{binary}} چیک کیږي…",
 		"warmup": "ډاونلوډونه چمتو کېږي…",
-		"warmupFailedNoDiag": "نصب ناکام شو. د توضیحاتو لپاره د نصب لاګ خلاص کړئ."
+		"warmupFailedNoDiag": "نصب ناکام شو. د توضیحاتو لپاره د نصب لاګ خلاص کړئ.",
+		"warmupOpenSettings": "امستنې",
+		"warmupTryAgain": "بیا هڅه وکړئ"
 	},
 	"status": {
 		"audioKept": "ویډیو له غږ سره خوندي شوه — غږ لرې نه شو",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "دا پروفایل دمخه دننه جوړې ترتیبات کاروي",
 				"resetHint": "د پروفایل دننه جوړې ترتیبات بیرته راوګرځوئ",
 				"save": "پروفایل خوندي کول",
+				"saveDisabledHint": "د خوندي کولو دمخه روښانه شوې برخې سمې کړئ",
 				"setOverride": "د پروفایل بدیل وټاکئ",
 				"setOverrideShort": "بدیل وټاکئ",
 				"useGlobalDefault": "ټولیزه اصلي ارزښت وکاروئ",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "تر ۱۲۸K پورې",
 				"192": "تر ۱۹۲K پورې",
+				"256": "تر 256K پورې",
 				"320": "تر ۳۲۰K پورې",
 				"best": "غوره کیفیت"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "د چټک ښکته کولو، ډله ییزو پتو او لړونو لپاره یو بیا کارېدونکی تنظیم.",
 			"dialogTitle": "د ښکته کولو پروفایل",
 			"dialogTitleNamed": "پروفایل ایډیټ کړئ — {{profileName}}",
+			"discard": {
+				"description": "تاسو په دې پروفایل کې ناخوندي شوي بدلونونه لرئ. ایا غواړئ ایډیټ کولو ته دوام ورکړئ که یې پرېږدئ؟",
+				"discard": "بدلونونه پرېږدئ",
+				"keepEditing": "ایډیټ ته دوام ورکړئ",
+				"title": "ناخوندي شوي بدلونونه پرېږدئ؟"
+			},
 			"error": {
 				"changeGlobalDestination": "ټولیزه موخه بدله نه شوه.",
 				"folderPicker": "د پوښۍ ټاکونکی نه شو پرانیستل کېدی. لاره په لاس ولیکئ.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "د براوزر لپاره چې لیست شوی نه دی، لکه Floorp، Helium یا Falkon، هغه یو وټاکئ چې دا پرې جوړ شوی (Firefox یا Chromium) او د هغې پروفایل فولډر غوره کړئ. که تاسو فولډر نه وینئ، د فولډر ډیالوګ کې یې لاره ټایپ کړئ.",
 				"profileHiddenLinux": "د پروفایل فولډرونه پټ دي: د ښودلو لپاره د فولډر ډیالوګ کې Ctrl+H فشار ورکړئ.",
 				"profileLabel": "د پروفایل فولډر (اختیاري)",
+				"profileLinuxSnapFlatpakHint": "د Snap یا Flatpak براوزرونو لپاره، د هغوی خوندي شوی پروفایل فولډر وټاکئ (د مثال په توګه ~/snap/chromium/common/chromium یا ~/.var/app/com.google.Chrome/config/google-chrome). د Creelbox په Flatpak کې، د فولډر ټاکل ورته لاسرسی هم ورکوي.",
 				"profilePlaceholder": "د براوزر ډیفالټ پروفایل",
 				"recommended": "وړاندیز شوی",
 				"risk": "خطر: cookies.txt د هغه براوزر هر ننوتلی سیشن لري — دا خصوصي وساتئ.",
+				"safariFullDiskAccess": "په macOS کې، د Safari کوکیز لوستلو لپاره اړینه ده چې Creelbox ته د سیسټم امستنې → محرمیت او امنیت → ډیسک ته بشپړ لاسرسی کې ډیسک ته بشپړ لاسرسی ورکړئ.",
 				"signInStoppedWorking": "{{site}} ستاسو د ننوتلو سره کار بند کړ",
 				"signInStoppedWorkingDetail": "له {{site}} څخه ډاونلوډونه اوس له ننوتلو پرته چلیږي. په <explore>سپړنه</explore> کې بیا {{site}} ته ننوځئ، او Creelbox به یې وکاروي.",
 				"sourceBrowser": "براوزر",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "فعال او وروستي ډاونلوډونه",
 				"quickProfiles": "چټک پروفایلونه — 1-کلیک سویچ",
 				"ready": "YouTube او 2,000+ سایټونه چمتو دي",
+				"skipped_one": "{{count}} پرېښودل شو",
+				"skipped_other": "{{count}} پرېښودل شول",
 				"smartDisabledHint": "بیچ موډ فعال پاتې کیږي پداسې حال کې چې په بکس کې ډیری لینکونه وي.",
 				"subtitle": "یوه ویډیو، پلی لیست، یا ډیری URLs پیسټ کړئ — Creelbox په اتوماتيک ډول تطبیق کیږي.",
 				"switchProfile": "پروفایل بدل کړئ",
@@ -2005,7 +2056,8 @@
 				"reset": "ډیفالټ ته بیرته شئ",
 				"test": "ازمویل",
 				"toggle": "نړیوال هاټ کي فعاله کړئ",
-				"toggleDescriptionDetail": "په هر اپ کې د ویډیو لینک کاپي کړئ او شارټ کټ ټک کړئ: Creelbox یې ستاسو له فعال پروفایل سره، پرته له دې چې کړکۍ بدلې شي، قطار ته اچوي. په پلې‌لېست کې د ویډیو لینک یوازې همدا ویډیو ډاونلوډوي."
+				"toggleDescriptionDetail": "په هر اپ کې د ویډیو لینک کاپي کړئ او شارټ کټ ټک کړئ: Creelbox یې ستاسو له فعال پروفایل سره، پرته له دې چې کړکۍ بدلې شي، قطار ته اچوي. په پلې‌لېست کې د ویډیو لینک یوازې همدا ویډیو ډاونلوډوي.",
+				"waylandWaiting": "په Wayland کې لومړي فشار ته په تمه دی. که شارټ کټ کار ونه کړي، هغه د خپل ډیسټاپ د کیبورډ شارټ کټونو په امستنو کې فعال یا وتړئ."
 			},
 			"interactiveDownload": "تعاملي ډاونلوډ",
 			"interactiveDownloadAsks": "تعاملي ډاونلوډ…",
@@ -2043,6 +2095,7 @@
 					"custom": "دودیز",
 					"off": "بند"
 				},
+				"rangeError": "د {{min}} او {{max}} ثانیو ترمنځ یو شمېر ولیکئ.",
 				"summary": "انتظارونه: {{requests}} د چکونو تر مینځ، {{downloads}} د میډیا د پیلیدو دمخه، {{subtitles}} د ژباړلیک فایلونو دمخه.",
 				"tooltip": "دا انتظارونه د هر ډاونلوډ دننه پیښیږي. دا چې څو ډاونلوډونه په یو وخت کې روان وي، په «یو ځای ډاونلوډونه» کې جلا ټاکل کیږي.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "{{profileName}} د URL سکرین ته پین کړئ",
 				"pinnedFull": "د URL سکرین په یو وخت کې {{count}} ښیې. نور پین کړئ او دوی به د خالي سلاټ انتظار وکړي.",
 				"previewOnUrl": "د URL سکرین کې مخکتنه",
-				"remove": "لرې کول",
+				"removeNamed": "{{profileName}} لرې کړئ",
 				"reset": "بیا تنظیمول",
+				"resetNamed": "{{profileName}} بیا تنظیم کړئ",
 				"resetOrder": "ترتیب بیا تنظیم کړئ",
 				"savesTo": "خوندي کیږي په",
 				"searchLabel": "پروفایلونه لټون کړئ",

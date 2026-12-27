@@ -21,6 +21,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import threading
@@ -485,6 +486,53 @@ class Offline(ContractTest):
         self.assertIn("This test is offline", result["message"])
         self.assertEqual(_refused, ["socket.getaddrinfo 198.51.100.1"])
         _refused.clear()
+
+
+# --- The start of the app -----------------------------------------------------------------------------------------
+
+_AT_ONCE = """
+import json, sys, threading
+sys.path.insert(0, sys.argv[1])
+# Threads take turns often, as they do on a slow phone.
+sys.setswitchinterval(0.0005)
+import creelbox_engine as engine
+
+# Nothing answers there, and nothing leaves this computer.
+LINK = "http://127.0.0.1:9/video"
+answers = {}
+
+def ask(name, question):
+    try:
+        answers[name] = json.loads(question()).get("message", "ok")
+    except BaseException as error:
+        answers[name] = f"{type(error).__name__}: {error}"
+
+threads = [
+    threading.Thread(target=ask, args=(name, question))
+    for name, question in {
+        "engine_info": lambda: engine.engine_info(None),
+        "resolve_link": lambda: engine.resolve_link(LINK),
+        "probe": lambda: engine.probe(LINK),
+        "second probe": lambda: engine.probe(LINK),
+    }.items()
+]
+[thread.start() for thread in threads]
+[thread.join() for thread in threads]
+print(json.dumps(answers))
+"""
+
+
+class FirstUse(unittest.TestCase):
+    """A link that opens the app is checked while the app still asks for the version of yt-dlp."""
+
+    def test_several_threads_may_need_yt_dlp_at_the_same_time(self) -> None:
+        # A process of its own: here yt-dlp is loaded already.
+        done = subprocess.run([sys.executable, "-c", _AT_ONCE, os.path.abspath(os.path.join(APP_DIR, "src", "main", "python"))], capture_output=True, text=True, timeout=120)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        answers = json.loads(done.stdout.splitlines()[-1])
+        self.assertEqual(answers["engine_info"], "ok", answers)
+        for name in ("resolve_link", "probe", "second probe"):
+            self.assertNotRegex(answers[name], r"deadlock|partially initialized|no attribute|KeyError|ImportError", answers)
 
 
 if __name__ == "__main__":

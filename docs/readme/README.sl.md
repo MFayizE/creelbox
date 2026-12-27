@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Univerzalni namizni program za prenos videoposnetkov** z YouTuba in več kot 2000 drugih spletnih mest — z vgrajenim pravim brskalnikom.<br />Brezplačen, odprtokoden in vaš za uporabo v sistemih **Windows, macOS in Linux**.
+**Univerzalni program za prenos videoposnetkov** z YouTuba in več kot 2000 drugih spletnih mest — z vgrajenim pravim brskalnikom.<br />Brezplačen, odprtokoden in vaš za uporabo v sistemih **Windows, macOS, Linux in Android**.
 
 **Brez oglasov. Brez računov. Brez vsiljene prodaje. Z vašega računalnika ne odide nič razen samega prenosa.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox za Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Izvorna mobilna izkušnja za **Android 8.0+ (64-bitni: `arm64-v8a`, `x86_64`)** — zgrajena s Capacitorjem, vgrajenima `yt-dlp` + QuickJS-ng, brezizgubnim združevanjem HD na napravi z `MediaMuxer`, podporo za meni Skupna raba (`Share → Creelbox`), vgrajenim brskalnikom Razišči brez oglasov z zaznavanjem povezav na strani v živo, izbirnikom mape za shranjevanje SAF in prenosi v ozadju prek storitve v ospredju. 32-bitne naprave Android niso podprte.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Prenos in hitri profili" /><br/>
+      <sub><strong>Prenos in hitri profili</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Razišči in sprotno zaznavanje" /><br/>
+      <sub><strong>Razišči in sprotno zaznavanje</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Prenosi in sprotni napredek" /><br/>
+      <sub><strong>Prenosi in sprotni napredek</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Profili po meri" /><br/>
+      <sub><strong>Profili po meri</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox prenaša z **YouTuba** in **2000+ drugih spletnih mest za videoposnetke
 
 ## <a id="install"></a>📥 Namestitev
 
-**Zahteve:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak ali tar.gz) — brez potrebe po Pythonu, FFmpeg ali orodjih CLI.
+**Zahteve:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon in Intel) · Linux x86_64 (AppImage, Flatpak ali tar.gz) · Android 8.0+ (64-bitni APK) — brez potrebe po Pythonu, FFmpeg ali orodjih CLI.
 
 | Platforma | Prenos | Opombe |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standardni namestitveni program NSIS (`Setup.exe`) ali prenosna različica brez namestitve (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standardni namestitveni program NSIS (`Setup.exe`), prenosna različica (`.exe`, uporablja `%APPDATA%\creelbox`) ali Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Povlecite v `Applications` (Apple Silicon & Intel) ali namestite prek Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), paket Flatpak ali prenosni arhiv `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), paket Flatpak ali prenosni arhiv `.tar.gz`. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | 64-bitni paketi APK za Android 8.0+ (`arm64-v8a`, `x86_64` ali 64-bitni `universal`) z vgrajenim posodobilnikom; 32-bitni Android ni podprt. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Pridobite najnovejšo izdajo**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Namestitveni skript izbere pravo gradnjo za vaš računalnik in jo postavi na vašo pot (PATH).
+Namestitveni skript za Linux namesti različico `x86_64` v `~/.local/bin` in vas opozori, če `~/.local/bin` še ni v vaši poti PATH.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox še ni digitalno podpisan, zato vas bo Windows SmartScreen prvič opozo
 
 <br/>
 
-Homebrew cask to uredi namesto vas. Če ste datoteko `.dmg` prenesli neposredno, bo macOS sporočil, da aplikacije ni mogoče preveriti; odprite jo iz Finderja s **Control-klik → Odpri** ali počistite zastavico karantene:
+Homebrew cask za to poskrbi namesto vas. Če ste `.dmg` prenesli neposredno, bo macOS blokiral prvi zagon; odprite **Nastavitve sistema → Zasebnost in varnost** in izberite **Vseeno odpri** ali počistite zastavico karantene:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage potrebuje izvršljivi bit (`chmod +x`). Gradnje Flatpak in tar.gz se zaženejo takoj. Na Waylandu Creelbox uporablja portal za pogovorna okna datotek.
+AppImage potrebuje dovoljenje za izvajanje (`chmod +x`). Različici Flatpak in tar.gz delujeta takoj. V okolju Wayland Creelbox uporablja portal za pogovorna okna datotek in globalne bližnjice (po potrebi potrdite ali povežite bližnjico v nastavitvah tipkovnih bližnjic svojega namizja); dešifriranje piškotkov brskalnika uporablja namizno storitev Secret Service (`org.freedesktop.secrets`). Če se okno zaradi težave z gonilnikom GPU odpre prazno, v mapi uporabniških podatkov ustvarite `argv.json` z vsebino `{"disable-hardware-acceleration": true}` in znova zaženite.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Zasnovano z mislijo na lokalno zasebnost.** Creelbox nima uporabniških računov, oglasov in sledenja. Vaši prenosi, profili in seje brskalnika Razišči ostanejo strogo na vašem računalniku.
 
-- **Nič ne odide brez vprašanja.** Edini promet, ki ga Creelbox privzeto ustvari, je do spletnih mest, na katera ga usmerite, in do GitHub-a za lastne posodobitve ter orodja `yt-dlp` / `FFmpeg`.
+- **Nič ne odide brez vprašanja.** Edini promet, ki ga Creelbox privzeto ustvari, je do spletnih mest, ki jih navedete, do GitHuba za lastne posodobitve in izvajalna orodja `yt-dlp` / `FFmpeg`, ter ena zahteva na YouTube ob zagonu za pripravo žetonov seje.
 - **Izbirni anonimni srčni utrip (privzeto izklopljen):** Če je omogočen v *Nastavitve → Vedenje*, pošlje dnevni ping samo z različico aplikacije, kanalom namestitve, operacijskim sistemom, jezikom, državo in zdravjem nastavitve mehanizma — **nikoli ID-jev, URL-jev, naslovov videoposnetkov ali imen datotek**.
-- **Prijave ostanejo ločene.** Seje v Razišči živijo v izoliranem profilu brskalnika na disku; Creelbox jih nikoli ne bere, kopira ali nalaga.
-- **Vaša knjižnica so navadne datoteke.** Stanje vrste in profili so v mapi z vašimi uporabniškimi podatki; izbrišite jih in Creelbox pozabi. *Shrani diagnostiko* pred združevanjem dnevnikov odstrani vaše uporabniško ime/pot v operacijskem sistemu.
+- **Prijave ostanejo ločene.** Seje v zavihku Razišči živijo v izoliranem profilu brskalnika na disku; ko prenašate s spletnega mesta, v katerega ste prijavljeni, se piškotki preberejo in kopirajo na tem računalniku, pošljejo samo na spletno mesto, s katerega prenašate, in nikoli v Creelbox.
+- **Vaša knjižnica so navadne datoteke.** Nastavitve, stanje vrste, prijave v Razišči in prenesena orodja so v vaši mapi uporabniških podatkov (`%APPDATA%\creelbox` v sistemu Windows vključno s Portable/Scoop, `~/Library/Application Support/creelbox` v macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` v Linuxu in `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` v Flatpak); odstranitev pusti to mapo pri miru, razen če se odločite, da jo izbrišete. *Shrani datoteko z diagnostiko* pred pakiranjem dnevnikov odstrani vaše uporabniško ime in pot operacijskega sistema.
 
 > [!WARNING]
 > **Obvestilo o računu pri uporabi piškotkov / prijave v Razišči:** Spletna mesta, kot je YouTube, lahko označijo — in včasih omejijo — račune, katerih piškotke uporabljajo orodja za prenos. Če se v Razišči prijavite za zasebne ali starostno omejene videoposnetke, po možnosti uporabite sekundarni račun.
@@ -407,7 +407,7 @@ Poročila o napakah, prevodi (50 jezikov), izboljšave vmesnika in zahteve za zd
 
 Creelbox je namizno orodje za splošno uporabo za osebno rabo. Kaj z njim prenašate in ali imate do tega pravico, je vaša odgovornost — vključno s pogoji spletnega mesta in zakoni o avtorskih pravicah, kjer živite. Ne uporabljajte ga za kopiranje ali razširjanje del, do katerih nimate pravice; avtorji ne prevzemajo nobene odgovornosti za zlorabo.
 
-Izdano pod licenco [**GNU General Public License v3.0 ali novejšo (GPLv3)**](../../LICENSE) — brezplačno, odprtokodno in vaše za uporabo. Creelbox se je začel kot fork projekta GPLv3 avtorja Antonia Orionusa, katerega obvestila o avtorskih pravicah ostajajo v `LICENSE` in `THIRD_PARTY_NOTICES.txt`, kot zahteva ta licenca; Creelbox ni ta projekt, ne nosi nobene njegove blagovne znamke in ga avtor ne podpira niti ne odobrava. Napake tukaj spadajo v [ta repozitorij](https://github.com/MFayizE/creelbox/issues).
+Izdano pod licenco [**GNU General Public License v3.0 ali novejšo (GPLv3)**](../../LICENSE) — brezplačno, odprtokodno in vaše za uporabo. Creelbox se je začel kot fork projekta [Arroxy](https://github.com/Arroxy/Arroxy) avtorja [Antonia Orionusa](https://github.com/antonio-orionus), katerega obvestila o avtorskih pravicah ostajajo v `LICENSE` in `THIRD_PARTY_NOTICES.txt`, kot zahteva ta licenca; Creelbox ni ta projekt, ne nosi nobene njegove blagovne znamke in ga avtor ne podpira niti ne odobrava. Napake tukaj spadajo v [ta repozitorij](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Izdano pod licenco [**GNU General Public License v3.0 ali novejšo (GPLv3)**](..
 
 GPLv3 · Ustvaril <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Nazaj na vrh</a>
 
-<sub>Zadnja posodobitev: 2026-12-25.</sub>
+<sub>Zadnja posodobitev: 2026-12-26.</sub>
 
 </div>

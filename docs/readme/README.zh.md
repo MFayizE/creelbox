@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**通用的桌面视频下载器**，适用于 YouTube 和 2000 多个其他网站，并内置了真正的浏览器。<br />免费、开源，可在 **Windows、macOS 和 Linux** 上永久使用。
+**通用的视频下载器**，适用于 YouTube 和 2000 多个其他网站，并内置了真正的浏览器。<br />免费、开源，可在 **Windows、macOS、Linux 和 Android** 上永久使用。
 
 **无广告。无账号。无推销。除了下载内容本身，没有任何数据会离开你的机器。**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android 版 Creelbox
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+专为 **Android 8.0+（64 位：`arm64-v8a`、`x86_64`）**打造的原生移动体验——基于 Capacitor 构建，内置 `yt-dlp` + QuickJS-ng，支持通过 `MediaMuxer` 在设备端无损合并高清视频、通过系统分享面板导入（`分享 → Creelbox`）、内置无广告的探索浏览器并实时检测页面链接、SAF 保存文件夹选择器，以及前台服务后台下载。不支持 32 位 Android 设备。
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="下载与快速配置" /><br/>
+      <sub><strong>下载与快速配置</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="探索与实时检测" /><br/>
+      <sub><strong>探索与实时检测</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="下载与实时进度" /><br/>
+      <sub><strong>下载与实时进度</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="自定义配置" /><br/>
+      <sub><strong>自定义配置</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox 可从 **YouTube** 和 **2000 多个其他视频、音频及广播网�
 
 ## <a id="install"></a>📥 安装
 
-**系统要求：** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak 或 tar.gz) — 无需 Python、FFmpeg 或 CLI 工具。
+**系统要求：** Windows 10/11 (x64) · macOS 13+（Apple Silicon 和 Intel）· Linux x86_64（AppImage、Flatpak 或 tar.gz）· Android 8.0+（64 位 APK）——无需 Python、FFmpeg 或命令行工具。
 
 | 平台 | 下载 | 说明 |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | 标准 NSIS 安装程序 (`Setup.exe`) 或无需安装的便携版 (`.exe`)。 |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | 标准 NSIS 安装程序（`Setup.exe`）、便携版（`.exe`，共享 `%APPDATA%\creelbox`），或 Scoop（`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`）。 |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | 拖动到 `应用程序` (Apple Silicon & Intel)，或通过 Homebrew cask 安装。 |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`)、Flatpak 包或便携版 `.tar.gz` 归档。 |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage（`chmod +x`）、Flatpak 包或便携式 `.tar.gz` 压缩包。 |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | 内置更新器的 Android 8.0+ 64 位 APK（`arm64-v8a`、`x86_64` 或 64 位 `universal`）；不支持 32 位 Android。 |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**获取最新版本**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-安装脚本会自动为你的机器选择正确的构建版本并将其添加到 PATH。
+Linux 安装脚本会将 `x86_64` 构建安装到 `~/.local/bin`，如果 `~/.local/bin` 尚未加入 PATH 会发出提示。
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox 尚未进行代码签名，因此 Windows SmartScreen 首次运行时�
 
 <br/>
 
-Homebrew cask 会为你处理。如果你直接下载了 `.dmg`，macOS 会提示无法验证该应用；请在 Finder 中通过**按住 Control 键点击 → 打开**，或清除隔离标志：
+Homebrew cask 会自动帮你处理。如果你直接下载了 `.dmg`，macOS 会拦截首次启动；请打开 **系统设置 → 隐私与安全性** 并选择 **仍要打开**，或清除隔离标记：
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage 需要可执行权限 (`chmod +x`)。Flatpak 和 tar.gz 构建版本可直接运行。在 Wayland 上，Creelbox 使用 portal 进行文件对话框操作。
+AppImage 需要赋予可执行权限（`chmod +x`）。Flatpak 和 tar.gz 版本可直接运行。在 Wayland 下，Creelbox 会通过 portal 调用文件对话框和全局快捷键（如有需要，请在桌面的键盘快捷键设置中确认或绑定快捷键）；浏览器 Cookie 解密使用桌面 Secret Service（`org.freedesktop.secrets`）。如果因 GPU 驱动问题导致窗口打开后为空白，请在用户数据文件夹中创建包含 `{"disable-hardware-acceleration": true}` 的 `argv.json` 文件并重启。
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **设计上优先考虑本地化。** Creelbox 没有用户账号、广告或追踪。你的下载、配置和探索浏览器会话严格保留在你的机器上。
 
-- **未经询问，绝不外传。** Creelbox 默认产生的唯一流量是针对你指向的网站，以及针对 GitHub 以获取自身更新和运行时 `yt-dlp` / `FFmpeg` 工具。
+- **未经允许不会发送任何内容。** 默认情况下，Creelbox 仅会向你指定的站点发起连接，访问 GitHub 以检查自身更新及获取运行时 `yt-dlp` / `FFmpeg` 工具，并在启动时向 YouTube 发送一次请求以预热会话令牌。
 - **可选的匿名心跳（默认关闭）：** 如果在 *设置 → 行为* 中启用，则发送每日 ping，仅包含应用版本、安装渠道、操作系统、语言、国家和引擎设置健康状况 — **绝不包含 ID、URL、视频标题或文件名**。
-- **登录信息保持隔离。** 探索中的会话存在于磁盘上隔离的浏览器配置中；Creelbox 从不读取、复制或上传它们。
-- **你的库就是普通文件。** 队列状态和配置位于你的用户数据文件夹中；删除它们，Creelbox 就会遗忘。*保存诊断信息*会在打包日志前剥离你的操作系统用户名/路径。
+- **登录状态保持隔离。** 探索中的会话存储在磁盘上独立的浏览器配置中；当你从已登录的站点下载时，Cookie 会在本机读取和复制，仅发送给正在下载的目标站点，绝不会发送给 Creelbox。
+- **你的资料库都是普通文件。** 设置、队列状态、探索登录信息和已下载工具均存放在你的用户数据文件夹中（Windows 上包括 Portable/Scoop 在内为 `%APPDATA%\creelbox`，macOS 上为 `~/Library/Application Support/creelbox`，Linux 上为 `${XDG_CONFIG_HOME:-~/.config}/creelbox`，Flatpak 上为 `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox`）；卸载时不会删除此文件夹，除非你主动选择删除。*保存诊断文件* 在打包日志前会自动去除你的操作系统用户名和路径。
 
 > [!WARNING]
 > **使用 Cookie / 探索登录时的账号注意事项：** YouTube 等网站可能会标记（有时会限制）下载工具所使用 Cookie 的账号。如果你为了私密或年龄限制视频而在探索中登录，请尽可能使用辅助账号。
@@ -407,7 +407,7 @@ bun run dist:win     # 在受支持的主机上打包 Windows 目标
 
 Creelbox 是用于个人用途的通用桌面工具。你用它下载什么，以及你是否有权下载，由你自己负责 — 包括网站条款和你所在地区的版权法。请勿使用它复制或分发你无权处理的作品；作者对滥用行为不承担任何责任。
 
-基于 [**GNU 通用公共许可协议 v3.0 或更高版本 (GPLv3)**](../../LICENSE) 发布 — 免费、开源，归你所有。Creelbox 最初是 Antonio Orionus 的 GPLv3 项目的分支，其版权声明按照许可要求保留在 `LICENSE` 和 `THIRD_PARTY_NOTICES.txt` 中；Creelbox 不是该项目，不带有其任何品牌，也不受其作者认可或支持。此处的错误请提交至 [此仓库](https://github.com/MFayizE/creelbox/issues)。
+基于 [**GNU 通用公共许可协议 v3.0 或更高版本 (GPLv3)**](../../LICENSE) 发布 — 免费、开源，归你所有。Creelbox 最初是 [Antonio Orionus](https://github.com/antonio-orionus) 的 [Arroxy](https://github.com/Arroxy/Arroxy) 的分支，其版权声明按照许可要求保留在 `LICENSE` 和 `THIRD_PARTY_NOTICES.txt` 中；Creelbox 不是该项目，不带有其任何品牌，也不受其作者认可或支持。此处的错误请提交至 [此仓库](https://github.com/MFayizE/creelbox/issues)。
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox 是用于个人用途的通用桌面工具。你用它下载什么，�
 
 GPLv3 · 由 <a href="https://github.com/MFayizE">@MFayizE</a> 构建 · <a href="#top">↑ 回到顶部</a>
 
-<sub>最后更新：2026-12-25。</sub>
+<sub>最后更新：2026-12-26。</sub>
 
 </div>

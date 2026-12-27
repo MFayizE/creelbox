@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Ichki brauzerga ega yuklab oluvchi",
 		"licenseLine": "GPLv3 · muallif: Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3 litsenziyasi",
 		"meta": "Versiya {{version}} • Bepul va ochiq manbali • Windows, macOS va Linux",
 		"openTitle": "Creelbox haqida",
 		"reportIssue": "Muammo haqida xabar berish",
+		"sourceCodeLink": "Manba kodi (v{{version}})",
 		"tagline": "Havolani joylang yoki saytni ko'zdan kechiring. YouTube va 2000+ boshqa saytlar.",
 		"thirdPartyNotices": "Uchinchi tomon bildirishnomalarini ko'rish",
 		"websiteLink": "Veb-sayt"
@@ -35,7 +37,9 @@
 		"continue": "Davom etish",
 		"loading": "Yuklanmoqda…",
 		"retry": "Qayta urinish",
-		"startOver": "Qaytadan boshlash"
+		"startOver": "Qaytadan boshlash",
+		"undo": "Bekor qilish",
+		"unknownError": "Noma’lum xato"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Bu videoda {{languages}} tillarida subtitr yo'q.",
+		"sourceItemMissing": "Bu element endi postda avvalgi joyida emas. Postda hozir bor narsalardan tanlash uchun havolani qayta joylashtiring.",
 		"ytdlp": {
 			"ageRestricted": "Bu video yosh cheklovli va tizimga kirgan hisob bo'lmasdan yuklab bo'lmaydi.",
 			"botBlock": "Saytning bot himoyasi bu yuklamani to'xtatdi. Biroz kutib, qayta urinib ko'ring yoki bir vaqtda kamroq video yuklang. Muammo davom etsa, bu sayt tomonidagi vaqtinchalik o'zgarish bo'lishi mumkin — Creelbox ishga tushganda yuklash mexanizmini yangilaydi, shuning uchun tuzatish chiqishi bilan avtomatik qo'llaniladi.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Bu havolani qo'shib bo'lmadi — Creelboxda qayta urinib ko'ring"
 		},
 		"playlistFolderRejected": "Bu jildni ushbu pleylist uchun ishlatib bo'lmaydi.",
+		"profileDeleted": "Profil o‘chirildi",
 		"queue": {
+			"commandFailed": "Ushbu navbat amalini bajarib bo‘lmadi.",
+			"removedUndo_one": "{{count}} ta yuklama olib tashlandi",
+			"removedUndo_other": "{{count}} ta yuklama olib tashlandi",
+			"saveFailed": "Creelbox yuklash navbatingizni saqlay olmadi. Qayta ishga tushirgandan so‘ng oxirgi o‘zgarishlar yo‘qolishi mumkin.",
 			"skippedAlreadyQueued_one": "{{count}} ta video allaqachon navbatda — o‘tkazib yuborildi",
-			"skippedAlreadyQueued_other": "{{count}} ta video allaqachon navbatda — o‘tkazib yuborildi"
+			"skippedAlreadyQueued_other": "{{count}} ta video allaqachon navbatda — o‘tkazib yuborildi",
+			"waitingForConnection": "Yuklamalar hozir ulana olmayapti. Aloqa tiklanganda kutayotgan yuklamalar yana boshlanadi. Hozir sinash uchun navbatni pauza qiling va davom ettiring.",
+			"waitingForTool": "Yuklamalar boshlanmayapti. Creelbox qolganlarini kutish holatida saqlaydi va tez orada qayta urinadi. Hozir sinash uchun navbatni pauza qiling va davom ettiring."
 		},
 		"quickDownload": {
 			"added": "Qo'shildi: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Har bir yuklamani tugagach, bir necha soniyadan so‘ng ro‘yxatdan olib tashlaydi. Fayllar jildingizda qoladi.",
 			"label": "Avto-tozalash"
 		},
+		"cancelAllConfirmAction": "Yuklamalarni bekor qilish",
+		"cancelAllConfirmDescription_one": "Bu faol yoki kutayotgan {{count}} ta yuklamani to‘xtatadi va uning chala fayllarini o‘chiradi.",
+		"cancelAllConfirmDescription_other": "Bu faol yoki kutayotgan {{count}} ta yuklamani to‘xtatadi va ularning chala fayllarini o‘chiradi.",
+		"cancelAllConfirmTitle": "Barcha yuklamalar bekor qilinsinmi?",
 		"cancelAllTitle": "Barcha faol va kutayotgan yuklamalarni bekor qilish",
 		"choice": {
 			"all": "Barcha videolar",
@@ -442,6 +458,7 @@
 				"watchLater": "Bu havola «Keyinroq ko'rish» ro'yxatingizdagi video. Faqat videoni yuklab olasizmi yoki butun ro'yxatnimi?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Xato va bekor qilinganlarni tozalash",
 		"clearTitle": "Tugallangan yuklamalarni tozalash",
 		"empty": "Navbatga qo‘shilgan yuklab olishlar shu yerda ko‘rinadi",
 		"emptyDescription": "URL maydonidan, Kashfiyotdan yoki global tez tugma orqali boshlagan yuklamalaringiz shu yerga tushadi.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Barcha elementlar",
 		"inspector": {
 			"added": "Qo'shilgan",
+			"alreadyDownloaded": "Allaqachon yuklangan",
+			"alreadyDownloadedDescription": "Papkada bu nomdagi fayl allaqachon bor edi, shuning uchun Creelbox unga tegmadi.",
 			"copied": "Nusxalandi",
 			"copyLink": "Havolani nusxalash",
 			"copyLogs": "Diagnostika jurnalini nusxalash",
@@ -488,6 +507,7 @@
 			"progress": "Jarayon",
 			"remove": "Olib tashlash",
 			"retryNow": "Hozir qayta urinish",
+			"saveUnderAnotherName": "Boshqa nom bilan saqlash",
 			"savingTo": "Saqlash joyi",
 			"source": "Manba",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Tafsilotlar panelini ko'rsatish yoki yashirish",
 		"item": {
+			"alreadyDownloaded": "Allaqachon yuklangan",
 			"audioKept": "Tovush olib tashlanmadi",
 			"audioKeptSubtitlesFailed": "Tovush olib tashlanmadi · ba'zi subtitrlar yuklanmadi",
 			"cancel": "Bekor qilish",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "{{languages}} tillarida subtitr yo'q",
 			"waitingForSite": "{{site}} uchun {{time}} gacha kutmoqda",
 			"waitingHint": "{{site}} bu ulanishdagi so'rovlarni cheklayapti. Cheklov o'tib ketishi uchun Creelbox bu havolaning tafsilotlarini {{time}} dan keyin oladi.",
-			"waitingHintDownload": "{{site}} bu ulanishni cheklayapti. Cheklov o'tib ketishi uchun Creelbox {{site}} dan {{time}} gacha yuklab olishni boshlamaydi."
+			"waitingHintDownload": "{{site}} bu ulanishni cheklayapti. Cheklov o'tib ketishi uchun Creelbox {{site}} dan {{time}} gacha yuklab olishni boshlamaydi.",
+			"waitingHintSignedIn": "Hisobingizni himoya qilish uchun {{site}} saytidagi tizimga kirilgan so‘rovlar maromi {{time}} gacha kutilmoqda."
 		},
 		"listOffer": {
 			"dismiss": "Yopish",
@@ -817,6 +839,10 @@
 		"whyTitle": "Profil nega buni tanladi"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Trafik hisoblanadigan mobil internetda yuklashlarni toʻxtatib turadi va Wi-Fi tarmogʻida avtomatik davom ettiradi.",
+			"label": "Faqat Wi-Fi orqali yuklab olish"
+		},
 		"appearance": {
 			"aboutDesc": "Versiya va litsenziya, ulashish va muammolar haqida bizga xabar berish.",
 			"language": "Til",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Kamaytirish: {{label}}",
 			"increase": "Ko'paytirish: {{label}}"
+		},
+		"tools": {
+			"heading": "Vositalar",
+			"resetDefault": "Standartga qaytarish",
+			"source": {
+				"custom": "Maxsus yo‘l",
+				"env": "Muhit o‘zgaruvchisi orqali",
+				"managed": "Creelbox tomonidan boshqariladi",
+				"system": "Tizim",
+				"unknown": "Hali tekshirilmagan"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Ushbu versiyaning birinchi tekshiruvi — bu sekin kechadi. Odatda bir daqiqacha.",
 		"verifying": "{{binary}} tekshirilmoqda…",
 		"warmup": "Yuklab olishlar tayyorlanmoqda…",
-		"warmupFailedNoDiag": "Sozlash muvaffaqiyatsiz yakunlandi. Tafsilotlar uchun sozlash jurnalini oching."
+		"warmupFailedNoDiag": "Sozlash muvaffaqiyatsiz yakunlandi. Tafsilotlar uchun sozlash jurnalini oching.",
+		"warmupOpenSettings": "Sozlamalar",
+		"warmupTryAgain": "Qayta urinib ko‘rish"
 	},
 	"status": {
 		"audioKept": "Video tovushi bilan saqlandi — tovushni olib tashlab bo'lmadi",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Bu profil allaqachon ichki sozlamalardan foydalanmoqda",
 				"resetHint": "Ichki profil sozlamalarini tiklash",
 				"save": "Profilni saqlash",
+				"saveDisabledHint": "Saqlashdan oldin ajratilgan maydonlarni to‘g‘rilang",
 				"setOverride": "Profil almashtirishini belgilash",
 				"setOverrideShort": "Almashtirishni belgilash",
 				"useGlobalDefault": "Umumiy standartdan foydalanish",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "128K gacha",
 				"192": "192K gacha",
+				"256": "256K gacha",
 				"320": "320K gacha",
 				"best": "Eng yaxshi sifat"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Tez yuklab olish, Ommaviy URL va pleylistlar uchun qayta ishlatiladigan bitta sozlama.",
 			"dialogTitle": "Yuklab olish profili",
 			"dialogTitleNamed": "Profilni tahrirlash — {{profileName}}",
+			"discard": {
+				"description": "Ushbu profilda saqlanmagan o‘zgarishlaringiz bor. Tahrirlashni davom ettirasizmi yoki ulardan voz kechasizmi?",
+				"discard": "O‘zgarishlardan voz kechish",
+				"keepEditing": "Tahrirlashni davom ettirish",
+				"title": "Saqlanmagan o‘zgarishlardan voz kechilsinmi?"
+			},
 			"error": {
 				"changeGlobalDestination": "Umumiy manzilni o'zgartirib bo'lmadi.",
 				"folderPicker": "Jild tanlagichni ochib bo'lmadi. Yo'lni qo'lda kiriting.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Ro'yxatda bo'lmagan brauzerlar uchun (masalan, Floorp, Helium yoki Falkon) u asoslangan brauzerni (Firefox yoki Chromium) tanlang va uning profil papkasini ko'rsating. Papka ko'rinmasa, uning yo'lini papka oynasiga yozing.",
 				"profileHiddenLinux": "Profil papkalari yashirilgan: ularni ko'rsatish uchun papka oynasida Ctrl+H tugmalarini bosing.",
 				"profileLabel": "Profil papkasi (ixtiyoriy)",
+				"profileLinuxSnapFlatpakHint": "Snap yoki Flatpak brauzerlari uchun ularning izolyatsiyalangan profil papkasini tanlang (masalan, ~/snap/chromium/common/chromium yoki ~/.var/app/com.google.Chrome/config/google-chrome). Creelbox’ning Flatpak versiyasi ichida papkani tanlash unga kirish ruxsatini ham beradi.",
 				"profilePlaceholder": "Brauzerning standart profili",
 				"recommended": "Tavsiya etiladi",
 				"risk": "Xavf: cookies.txt o'sha brauzerning barcha kirgan sessiyalarini o'z ichiga oladi — uni shaxsiy saqlang.",
+				"safariFullDiskAccess": "macOS’da Safari cookie-fayllarini o‘qish uchun Tizim sozlamalari → Maxfiylik va xavfsizlik → Diskka to‘liq kirish bo‘limida Creelbox’ga diskka to‘liq kirish ruxsatini berish kerak.",
 				"signInStoppedWorking": "{{site}} kirishingiz bilan ishlashdan to'xtadi",
 				"signInStoppedWorkingDetail": "Endi {{site}} dan yuklamalar tizimga kirmasdan bajariladi. <explore>Kashfiyot</explore> da {{site}} ga qayta kiring va Creelbox undan foydalanadi.",
 				"sourceBrowser": "Brauzer",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Faol va yaqinda yuklanganlar",
 				"quickProfiles": "Tezkor profillar — 1 bosishda almashtirish",
 				"ready": "YouTube va 2 000+ sayt tayyor",
+				"skipped_one": "{{count}} ta o‘tkazib yuborildi",
+				"skipped_other": "{{count}} ta o‘tkazib yuborildi",
 				"smartDisabledHint": "Maydonda bir nechta havola turganda ommaviy rejim yoniq qoladi.",
 				"subtitle": "Bitta video, pleylist yoki bir nechta URL manzilini joylang — Creelbox avtomatik moslashadi.",
 				"switchProfile": "Profilni almashtirish",
@@ -2005,7 +2056,8 @@
 				"reset": "Standartga qaytarish",
 				"test": "Sinash",
 				"toggle": "Global tez tugmani yoqish",
-				"toggleDescriptionDetail": "Istalgan ilovada video havolasini nusxalang va tez tugmani bosing: Creelbox uni faol profilingiz bilan navbatga qo'shadi, oynalarni almashtirish shart emas. Pleylistdagi videoga havola videoni yuklab oladi."
+				"toggleDescriptionDetail": "Istalgan ilovada video havolasini nusxalang va tez tugmani bosing: Creelbox uni faol profilingiz bilan navbatga qo'shadi, oynalarni almashtirish shart emas. Pleylistdagi videoga havola videoni yuklab oladi.",
+				"waylandWaiting": "Wayland’da birinchi bosish kutilmoqda. Tez tugma ishlamasa, uni ish stolingizning Klaviatura tez tugmalari sozlamalarida yoqing yoki tayinlang."
 			},
 			"interactiveDownload": "Interaktiv yuklab olish",
 			"interactiveDownloadAsks": "Interaktiv yuklab olish…",
@@ -2043,6 +2095,7 @@
 					"custom": "Maxsus",
 					"off": "O'chiriq"
 				},
+				"rangeError": "{{min}} va {{max}} soniya oralig‘ida son kiriting.",
 				"summary": "Kutish: {{requests}} tekshiruvlar orasida, {{downloads}} media boshlanishidan oldin, {{subtitles}} subtitrl fayllaridan oldin.",
 				"tooltip": "Bu kutishlar har bir yuklama ichida sodir bo'ladi. Bir vaqtda qancha yuklama ishlashi «Bir vaqtda yuklamalar» bo'limida alohida belgilanadi.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "{{profileName}} ni URL ekraniga qadash",
 				"pinnedFull": "URL ekrani bir vaqtda {{count}} tasini ko'rsatadi. Ko'proq qadasangiz, ular bo'sh o'rin kutadi.",
 				"previewOnUrl": "URL ekranida ko'rib chiqish",
-				"remove": "Olib tashlash",
+				"removeNamed": "{{profileName}} profilini olib tashlash",
 				"reset": "Qayta tiklash",
+				"resetNamed": "{{profileName}} profilini tiklash",
 				"resetOrder": "Tartibni tiklash",
 				"savesTo": "Saqlanadigan joy",
 				"searchLabel": "Profillarni qidirish",

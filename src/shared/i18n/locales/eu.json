@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Nabigatzaile integratua duen deskargatzailea",
 		"licenseLine": "GPLv3 · Mohamed Fayis Elayodath-ek egina",
+		"licenseLink": "GPLv3 lizentzia",
 		"meta": "{{version}} bertsioa • Librea eta kode irekikoa • Windows, macOS eta Linux",
 		"openTitle": "Creelbox-ri buruz",
 		"reportIssue": "Jakinarazi arazo bat",
+		"sourceCodeLink": "Iturburu-kodea (v{{version}})",
 		"tagline": "Itsatsi esteka bat, edo nabigatu bertara. YouTube eta beste 2000+ gune.",
 		"thirdPartyNotices": "Ikusi hirugarrenen oharrak",
 		"websiteLink": "Webgunea"
@@ -35,7 +37,9 @@
 		"continue": "Jarraitu",
 		"loading": "Kargatzen",
 		"retry": "Saiatu berriro",
-		"startOver": "Hasi berriro"
+		"startOver": "Hasi berriro",
+		"undo": "Desegin",
+		"unknownError": "Errore ezezaguna"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Bideo honek ez du azpititulurik hizkuntza hauetan: {{languages}}.",
+		"sourceItemMissing": "Elementu hau jada ez dago argitalpenean zegoen lekuan. Itsatsi esteka berriro argitalpenak orain duenaren artean aukeratzeko.",
 		"ytdlp": {
 			"ageRestricted": "Bideo honek adin-murrizketa du eta ezin da deskargatu saioa hasita duen konturik gabe.",
 			"botBlock": "Gunearen bot-babesak deskarga hau geldiarazi du. Itxaron pixka bat eta saiatu berriro, edo deskargatu bideo gutxiago aldi berean. Huts egiten jarraitzen badu, gunearen aldetik aldi baterako aldaketa bat izan daiteke — Creelbox-k abioan eguneratzen du bere deskarga-motorra, beraz konponketa automatikoki iristen da argitaratu bezain laster.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Ezin izan da esteka hori gehitu — saiatu berriro Creelbox-n"
 		},
 		"playlistFolderRejected": "Karpeta hori ezin da erreprodukzio-zerrenda honetarako erabili.",
+		"profileDeleted": "Profila ezabatu da",
 		"queue": {
+			"commandFailed": "Ezin izan da ilarako ekintza hori burutu.",
+			"removedUndo_one": "Deskarga {{count}} kendu da",
+			"removedUndo_other": "{{count}} deskarga kendu dira",
+			"saveFailed": "Creelboxek ezin izan du zure deskarga-ilara gorde. Azken aldaketak falta daitezke berrabiarazi ondoren.",
 			"skippedAlreadyQueued_one": "{{count}} bideo jada ilaran dago — saltatu da",
-			"skippedAlreadyQueued_other": "{{count}} bideo jada ilaran daude — saltatu dira"
+			"skippedAlreadyQueued_other": "{{count}} bideo jada ilaran daude — saltatu dira",
+			"waitingForConnection": "Deskargak ezin dira orain konektatu. Zain dauden deskargak konexioa itzultzean hasiko dira berriro. Orain probatzeko, pausatu eta berrabiarazi ilara.",
+			"waitingForTool": "Deskargak ez dira hasten ari. Creelboxek gainerakoak zain mantenduko ditu eta laster probatuko du berriro. Orain probatzeko, pausatu eta berrabiarazi ilara."
 		},
 		"quickDownload": {
 			"added": "Gehitu da: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Kendu deskarga bakoitza zerrendatik amaitu eta segundo batzuetara. Fitxategiak zure karpetan geratzen dira.",
 			"label": "Garbitu automatikoki"
 		},
+		"cancelAllConfirmAction": "Utzi deskargak",
+		"cancelAllConfirmDescription_one": "Honek aktibo edo zain dagoen deskarga {{count}} gelditzen du eta bere fitxategi partzialak ezabatzen ditu.",
+		"cancelAllConfirmDescription_other": "Honek aktibo edo zain dauden {{count}} deskarga gelditzen ditu eta haien fitxategi partzialak ezabatzen ditu.",
+		"cancelAllConfirmTitle": "Utzi deskarga guztiak?",
 		"cancelAllTitle": "Utzi deskarga aktibo eta zain guztiak",
 		"choice": {
 			"all": "Bideo guztiak",
@@ -442,6 +458,7 @@
 				"watchLater": "Esteka hau zure Ikusi geroago zerrendako bideo bat da. Bideoa bakarrik deskargatu nahi duzu, ala zerrenda osoa?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Garbitu huts egin dutenak eta utzitakoak",
 		"clearTitle": "Garbitu amaitutako deskargak",
 		"empty": "Ilaran jarritako deskargak hemen agertuko dira",
 		"emptyDescription": "URL koadrotik, Esploratu fitxatik edo lasterbide globalarekin hasten dituzun deskargak hemen agertzen dira.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Elementu guztiak",
 		"inspector": {
 			"added": "Gehituta",
+			"alreadyDownloaded": "Dagoeneko deskargatuta",
+			"alreadyDownloadedDescription": "Izen horrekin fitxategi bat bazegoen karpetan, beraz Creelboxek ukitu gabe utzi du.",
 			"copied": "Kopiatuta",
 			"copyLink": "Kopiatu esteka",
 			"copyLogs": "Kopiatu diagnostiko-erregistroa",
@@ -488,6 +507,7 @@
 			"progress": "Aurrerapena",
 			"remove": "Kendu",
 			"retryNow": "Saiatu berriro orain",
+			"saveUnderAnotherName": "Gorde beste izen batekin",
 			"savingTo": "Hemen gordetzen",
 			"source": "Iturria",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Erakutsi edo ezkutatu xehetasunen panela",
 		"item": {
+			"alreadyDownloaded": "Dagoeneko deskargatuta",
 			"audioKept": "Soinua ez da kendu",
 			"audioKeptSubtitlesFailed": "Soinua ez da kendu · azpititulu batzuek huts egin dute",
 			"cancel": "Utzi",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Azpititulurik ez hizkuntza hauetan: {{languages}}",
 			"waitingForSite": "{{site}} gunearen zain, {{time}} arte",
 			"waitingHint": "{{site}} gunea konexio honen eskaerak mugatzen ari da. Creelbox-k esteka honen xehetasunak {{time}} ondoren eskuratzen ditu, muga garbitu dadin.",
-			"waitingHintDownload": "{{site}} gunea konexio honen eskaerak mugatzen ari da. Creelbox-k ez du {{site}} guneko deskargarik hasiko {{time}} aurretik, muga garbitu dadin."
+			"waitingHintDownload": "{{site}} gunea konexio honen eskaerak mugatzen ari da. Creelbox-k ez du {{site}} guneko deskargarik hasiko {{time}} aurretik, muga garbitu dadin.",
+			"waitingHintSignedIn": "{{site}} gunean saioa hasitako eskaeren erritmoaren zain {{time}} arte, zure kontua babesteko."
 		},
 		"listOffer": {
 			"dismiss": "Baztertu",
@@ -817,6 +839,10 @@
 		"whyTitle": "Zergatik aukeratu duen hau profilak"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Deskargak pausatzen ditu neurtutako datu mugikorrekin, eta automatikoki jarraitzen ditu Wi-Fi bidez.",
+			"label": "Deskargatu Wi-Fi bidez soilik"
+		},
 		"appearance": {
 			"aboutDesc": "Bertsioa eta lizentzia, partekatzea, eta zerbait gaizki dagoenean guri jakinaraztea.",
 			"language": "Hizkuntza",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Gutxiago: {{label}}",
 			"increase": "Gehiago: {{label}}"
+		},
+		"tools": {
+			"heading": "Tresnak",
+			"resetDefault": "Berrezarri lehenespena",
+			"source": {
+				"custom": "Bide pertsonalizatua",
+				"env": "Ingurune-aldagaiaren gainidazketa",
+				"managed": "Creelboxek kudeatua",
+				"system": "Sistema",
+				"unknown": "Oraindik egiaztatu gabe"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Bertsio honen lehen egiaztapena — hau mantsoa da. Normalean minutu bat inguru.",
 		"verifying": "Egiaztatzen: {{binary}}…",
 		"warmup": "Deskargak prestatzen…",
-		"warmupFailedNoDiag": "Konfigurazioak huts egin du. Ireki konfigurazio-erregistroa xehetasunetarako."
+		"warmupFailedNoDiag": "Konfigurazioak huts egin du. Ireki konfigurazio-erregistroa xehetasunetarako.",
+		"warmupOpenSettings": "Ezarpenak",
+		"warmupTryAgain": "Saiatu berriro"
 	},
 	"status": {
 		"audioKept": "Bideoa soinuarekin gorde da — audioa ezin izan da kendu",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Profil honek jada integratutako ezarpenak erabiltzen ditu",
 				"resetHint": "Leheneratu integratutako profil-ezarpenak",
 				"save": "Gorde profila",
+				"saveDisabledHint": "Konpondu nabarmendutako eremuak gorde aurretik",
 				"setOverride": "Ezarri profilaren gainidazketa",
 				"setOverrideShort": "Ezarri gainidazketa",
 				"useGlobalDefault": "Erabili lehenetsi orokorra",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "128K arte",
 				"192": "192K arte",
+				"256": "256K arte",
 				"320": "320K arte",
 				"best": "Kalitate onena"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Konfigurazio berrerabilgarri bat Deskarga bizkorrerako, URL masiboetarako eta erreprodukzio-zerrendetarako.",
 			"dialogTitle": "Deskarga-profila",
 			"dialogTitleNamed": "Editatu profila — {{profileName}}",
+			"discard": {
+				"description": "Gorde gabeko aldaketak dituzu profil honetan. Editatzen jarraitu edo baztertu nahi dituzu?",
+				"discard": "Baztertu aldaketak",
+				"keepEditing": "Jarraitu editatzen",
+				"title": "Baztertu gorde gabeko aldaketak?"
+			},
 			"error": {
 				"changeGlobalDestination": "Ezin izan da helburu orokorra aldatu.",
 				"folderPicker": "Ezin izan da karpeta-hautatzailea ireki. Idatzi bide-izena eskuz.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Zerrendan ez dagoen nabigatzaile batentzat (adib. Floorp, Helium edo Falkon), aukeratu zertan oinarritzen den (Firefox edo Chromium) eta hautatu bere profil-karpeta. Karpeta ikusten ez baduzu, idatzi bere bide-izena karpeta-elkarrizketan.",
 				"profileHiddenLinux": "Profil-karpetak ezkututa daude: sakatu Ctrl+H karpeta-elkarrizketan erakusteko.",
 				"profileLabel": "Profil-karpeta (aukerakoa)",
+				"profileLinuxSnapFlatpakHint": "Snap edo Flatpak nabigatzaileetarako, hautatu haien isolatutako profil-karpeta (adibidez, ~/snap/chromium/common/chromium edo ~/.var/app/com.google.Chrome/config/google-chrome). Creelboxen Flatpak bertsioaren barruan, karpeta bat aukeratzeak sarbidea ere ematen dio.",
 				"profilePlaceholder": "Nabigatzailearen profil lehenetsia",
 				"recommended": "Gomendatua",
 				"risk": "Arriskua: cookies.txt batek nabigatzaile horretako saio hasi guztiak dauzka — mantendu pribatu.",
+				"safariFullDiskAccess": "macOSen, Safari-ko cookie-ak irakurtzeko Creelboxi Diskorako sarbide osoa eman behar zaio Sistema-ezarpenak → Pribatutasuna eta segurtasuna → Diskorako sarbide osoa atalean.",
 				"signInStoppedWorking": "{{site}} guneak utzi dio zure saio-hasierarekin funtzionatzeari",
 				"signInStoppedWorkingDetail": "{{site}} guneko deskargak saioa hasi gabe exekutatzen dira orain. Hasi saioa berriro {{site}} gunean <explore>Esploratu</explore> fitxan, eta Creelbox-k erabiliko du.",
 				"sourceBrowser": "Nabigatzailea",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Aktiboak eta azken deskargak",
 				"quickProfiles": "Profil bizkorrak — klik bakarreko aldaketa",
 				"ready": "YouTube eta 2.000+ gune prest",
+				"skipped_one": "{{count}} saltatuta",
+				"skipped_other": "{{count}} saltatuta",
 				"smartDisabledHint": "Multzo modua aktibo mantentzen da kutxan hainbat esteka dauden bitartean.",
 				"subtitle": "Itsatsi bideo bakar bat, erreprodukzio-zerrenda bat edo hainbat URL — Creelbox automatikoki egokitzen da.",
 				"switchProfile": "Aldatu profila",
@@ -2005,7 +2056,8 @@
 				"reset": "Berrezarri lehenetsia",
 				"test": "Probatu",
 				"toggle": "Gaitu tekla-lasterbide globala",
-				"toggleDescriptionDetail": "Kopiatu bideo-esteka bat edozein aplikaziotan eta sakatu lasterbidea: Creelbox-k ilaran jartzen du zure profil aktiboarekin, leihoz aldatu gabe. Erreprodukzio-zerrenda bateko bideo baten esteka batek bideoa deskargatzen du."
+				"toggleDescriptionDetail": "Kopiatu bideo-esteka bat edozein aplikaziotan eta sakatu lasterbidea: Creelbox-k ilaran jartzen du zure profil aktiboarekin, leihoz aldatu gabe. Erreprodukzio-zerrenda bateko bideo baten esteka batek bideoa deskargatzen du.",
+				"waylandWaiting": "Waylanden lehen sakatzearen zain. Lasterbidea ez bada abiarazten, gaitu edo esleitu zure mahaigaineko Teklatu-lasterbideen ezarpenetan."
 			},
 			"interactiveDownload": "Deskarga interaktiboa",
 			"interactiveDownloadAsks": "Deskarga interaktiboa…",
@@ -2043,6 +2095,7 @@
 					"custom": "Pertsonalizatua",
 					"off": "Desaktibatuta"
 				},
+				"rangeError": "Idatzi {{min}} eta {{max}} segundo arteko zenbaki bat.",
 				"summary": "Itxaronaldiak: {{requests}} egiaztapenen artean, {{downloads}} multimedia hasi aurretik, {{subtitles}} azpititulu-fitxategien aurretik.",
 				"tooltip": "Itxaronaldi hauek deskarga bakoitzaren barruan gertatzen dira. Aldi berean zenbat deskarga exekutatzen diren bereizita ezartzen da, Aldi berako deskargak atalean.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "Ainguratu {{profileName}} URL pantailan",
 				"pinnedFull": "URL pantailak {{count}} erakusten ditu aldi berean. Gehiago ainguratzen badituzu, leku libre bat noiz egongo zain geratuko dira.",
 				"previewOnUrl": "Aurreikusi URL pantailan",
-				"remove": "Kendu",
+				"removeNamed": "Kendu {{profileName}}",
 				"reset": "Berrezarri",
+				"resetNamed": "Berrezarri {{profileName}}",
 				"resetOrder": "Berrezarri ordena",
 				"savesTo": "Hemen gordetzen da",
 				"searchLabel": "Bilatu profilak",

@@ -21,6 +21,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Log
+import android.webkit.CookieManager
 import androidx.activity.result.ActivityResult
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -525,9 +526,9 @@ class CreelboxEnginePlugin : Plugin() {
     /** The engine's answer when there is no result. */
     private class NotDownloaded(val result: JSObject) : Exception()
 
-    /** The finished file, after joining its two tracks if it came as such. */
+    /** The finished file, after joining its two tracks if it came as such. [answer] gets the name it now has. */
     private fun stagedFile(answer: JSONObject, stagingDir: File, displayTitle: String, isCancelled: () -> Boolean): File {
-        if (!answer.optBoolean("needsMux", false)) return File(answer.getString("filePath"))
+        if (!answer.optBoolean("needsMux", false)) return repackedFile(answer, stagingDir, displayTitle, isCancelled)
         val isWebm = answer.optBoolean("isWebm", false)
         val merged = File(stagingDir, if (isWebm) "merged.webm" else "merged.mp4")
         val videoFile = File(answer.getString("videoPath"))
@@ -536,8 +537,30 @@ class CreelboxEnginePlugin : Plugin() {
         CreelboxDownloadService.startOrUpdate(context, displayTitle, "Merging HD video & audio…", 99, indeterminate = true)
         AndroidMediaMuxer.mux(videoFile, audioFile, merged, isWebm, isCancelled)
         Log.i(TAG, "Muxed ${answer.optInt("height")}p (${answer.optString("filename")}) in ${System.currentTimeMillis() - t0}ms")
-        FreeSpace.deleteMuxInputsAfterSuccess(stagingDir, videoFile, audioFile, merged)
+        FreeSpace.deleteMuxInputsAfterSuccess(stagingDir, listOf(videoFile, audioFile), merged)
         return merged
+    }
+
+    /** What came is better than nothing: if it cannot be turned into a real MP4 or M4A file, it stays as it is. */
+    private fun repackedFile(answer: JSONObject, stagingDir: File, displayTitle: String, isCancelled: () -> Boolean): File {
+        val source = File(answer.getString("filePath"))
+        val plan = answer.optJSONObject("repack") ?: return source
+        val filename = plan.getString("filename")
+        val repacked = File(stagingDir, "merged.${filename.substringAfterLast('.')}")
+        val t0 = System.currentTimeMillis()
+        CreelboxDownloadService.startOrUpdate(context, displayTitle, "Preparing the file…", 99, indeterminate = true)
+        try {
+            AndroidMediaMuxer.repack(source, repacked, plan.getBoolean("video"), plan.getBoolean("audio"), plan.getDouble("duration"), isCancelled)
+        } catch (e: MergeStopped) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Saved ${answer.optString("filename")} as it came", e)
+            return source
+        }
+        Log.i(TAG, "Repacked $filename in ${System.currentTimeMillis() - t0}ms")
+        FreeSpace.deleteMuxInputsAfterSuccess(stagingDir, listOf(source), repacked)
+        answer.put("filename", filename).put("mimeType", plan.getString("mimeType"))
+        return repacked
     }
 
     private fun failure(code: String, message: String) = JSObject().apply {
@@ -1110,8 +1133,19 @@ class CreelboxEnginePlugin : Plugin() {
         val imported = cookieFile?.let { CookieFiles.imported(it, importedCookies()) }?.readText()
         // yt-dlp says what is wrong with a file that is no cookie file.
         val text = if (imported != null && !SiteCookies.isReadable(imported)) imported
-        else SiteCookies.forUrl(url, imported) { ExploreProfile.cookieManager().getCookie(it) }
+        else {
+            val explore by lazy { exploreCookies() }
+            SiteCookies.forUrl(url, imported) { explore?.getCookie(it) }
+        }
         return cookieFiles(context).use(text, block)
+    }
+
+    /** Null when Explore does not answer. Most videos need no sign-in, so that must not stop them. */
+    private fun exploreCookies(): CookieManager? = try {
+        ExploreProfile.cookieManager()
+    } catch (e: Exception) {
+        Log.w(TAG, "Going on without the cookies of Explore", e)
+        null
     }
 
     private fun copyToSafFolder(

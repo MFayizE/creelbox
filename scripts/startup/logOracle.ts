@@ -27,7 +27,7 @@ const BRANCHES_BLOCK = /branches:\s*\{([^}]*)\}/
 const BRANCH_KEY = /(\w+):\s*\d+/g
 const SETTLED_BRANCH = /Warmup branch settled \{ branch: '(\w+)'/g
 
-function settledBranches(logText: string): Set<string> {
+export function settledBranches(logText: string): Set<string> {
 	const found = new Set<string>()
 	for (const match of logText.matchAll(SETTLED_BRANCH)) {
 		if (match[1]) found.add(match[1])

@@ -1,1 +1,0 @@
-On Android, waiting, paused and failed downloads no longer disappear after a restart when the list is long: only the oldest finished ones make room. "Clear finished" in Downloads tidies the list and can be undone, and Creelbox tells you if the list can't be saved.

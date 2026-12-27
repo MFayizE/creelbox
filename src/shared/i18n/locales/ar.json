@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "برنامج تنزيل مع متصفح مدمج",
 		"licenseLine": "GPLv3 · بواسطة Mohamed Fayis Elayodath",
+		"licenseLink": "رخصة GPLv3",
 		"meta": "الإصدار {{version}} • مجاني ومفتوح المصدر • Windows و macOS و Linux",
 		"openTitle": "حول Creelbox",
 		"reportIssue": "الإبلاغ عن مشكلة",
+		"sourceCodeLink": "الشيفرة المصدرية (v{{version}})",
 		"tagline": "ألصق رابطاً، أو تصفح للوصول إليه. YouTube وأكثر من 2000 موقع آخر.",
 		"thirdPartyNotices": "عرض إشعارات الطرف الثالث",
 		"websiteLink": "موقع الويب"
@@ -35,7 +37,9 @@
 		"continue": "متابعة",
 		"loading": "جارٍ التحميل…",
 		"retry": "إعادة المحاولة",
-		"startOver": "البدء من جديد"
+		"startOver": "البدء من جديد",
+		"undo": "تراجع",
+		"unknownError": "خطأ غير معروف"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -65,6 +69,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "لا يحتوي هذا الفيديو على ترجمات باللغات: {{languages}}.",
+		"sourceItemMissing": "لم يعد هذا العنصر في مكانه السابق داخل المنشور. الصق الرابط مرة أخرى للاختيار مما يحتويه المنشور الآن.",
 		"ytdlp": {
 			"ageRestricted": "هذا الفيديو مقيّد بالعمر ولا يمكن تنزيله بدون حساب مسجّل الدخول.",
 			"botBlock": "أوقفت حماية الموقع من الروبوتات هذا التنزيل. انتظر قليلًا ثم أعد المحاولة، أو نزّل عددًا أقل من الفيديوهات دفعة واحدة. إذا استمر الفشل، فقد يكون ذلك تغييرًا مؤقتًا من جهة الموقع — يحدّث Creelbox محرّك التنزيل عند التشغيل، فيصل الإصلاح تلقائيًا فور صدوره.",
@@ -335,13 +340,24 @@
 			"submissionFailed": "تعذّر إضافة هذا الرابط — حاول مجددًا في Creelbox"
 		},
 		"playlistFolderRejected": "لا يمكن استخدام هذا المجلد لقائمة التشغيل هذه.",
+		"profileDeleted": "حُذف ملف التعريف",
 		"queue": {
+			"commandFailed": "تعذّر إتمام إجراء قائمة الانتظار هذا.",
+			"removedUndo_few": "تمت إزالة {{count}} تنزيلات",
+			"removedUndo_many": "تمت إزالة {{count}} تنزيلاً",
+			"removedUndo_one": "تمت إزالة تنزيل واحد ({{count}})",
+			"removedUndo_other": "تمت إزالة {{count}} تنزيل",
+			"removedUndo_two": "تمت إزالة تنزيلين ({{count}})",
+			"removedUndo_zero": "تمت إزالة {{count}} من التنزيلات",
+			"saveFailed": "تعذّر على Creelbox حفظ قائمة انتظار التنزيلات. قد تُفقد التغييرات الأخيرة بعد إعادة التشغيل.",
 			"skippedAlreadyQueued_few": "تم تخطي {{count}} من الفيديوهات الموجودة بالفعل في قائمة الانتظار",
 			"skippedAlreadyQueued_many": "تم تخطي {{count}} من الفيديوهات الموجودة بالفعل في قائمة الانتظار",
 			"skippedAlreadyQueued_one": "تم تخطي فيديو واحد موجود بالفعل في قائمة الانتظار",
 			"skippedAlreadyQueued_other": "تم تخطي {{count}} من الفيديوهات الموجودة بالفعل في قائمة الانتظار",
 			"skippedAlreadyQueued_two": "تم تخطي فيديوهين موجودين بالفعل في قائمة الانتظار",
-			"skippedAlreadyQueued_zero": "تم تخطي {{count}} من الفيديوهات الموجودة بالفعل في قائمة الانتظار"
+			"skippedAlreadyQueued_zero": "تم تخطي {{count}} من الفيديوهات الموجودة بالفعل في قائمة الانتظار",
+			"waitingForConnection": "لا يمكن للتنزيلات الاتصال الآن. ستبدأ التنزيلات المنتظرة مجدداً عند عودة الاتصال. للمحاولة الآن، أوقف قائمة الانتظار مؤقتاً واستأنفها.",
+			"waitingForTool": "لا تبدأ التنزيلات. يُبقي Creelbox البقية في الانتظار ويحاول مجدداً قريباً. للمحاولة الآن، أوقف قائمة الانتظار مؤقتاً واستأنفها."
 		},
 		"quickDownload": {
 			"added": "تمت الإضافة: {{title}}",
@@ -470,6 +486,14 @@
 			"hint": "يزيل كل تنزيل من القائمة بعد ثوانٍ قليلة من اكتماله. تبقى الملفات في مجلدك.",
 			"label": "مسح تلقائي"
 		},
+		"cancelAllConfirmAction": "إلغاء التنزيلات",
+		"cancelAllConfirmDescription_few": "سيؤدي هذا إلى إيقاف {{count}} تنزيلات نشطة أو منتظرة وإزالة ملفاتها الجزئية.",
+		"cancelAllConfirmDescription_many": "سيؤدي هذا إلى إيقاف {{count}} تنزيلاً نشطاً أو منتظراً وإزالة ملفاتها الجزئية.",
+		"cancelAllConfirmDescription_one": "سيؤدي هذا إلى إيقاف تنزيل نشط أو منتظر ({{count}}) وإزالة ملفاته الجزئية.",
+		"cancelAllConfirmDescription_other": "سيؤدي هذا إلى إيقاف {{count}} تنزيل نشط أو منتظر وإزالة ملفاتها الجزئية.",
+		"cancelAllConfirmDescription_two": "سيؤدي هذا إلى إيقاف تنزيلين نشطين أو منتظرين ({{count}}) وإزالة ملفاتهما الجزئية.",
+		"cancelAllConfirmDescription_zero": "سيؤدي هذا إلى إيقاف {{count}} من التنزيلات النشطة أو المنتظرة وإزالة ملفاتها الجزئية.",
+		"cancelAllConfirmTitle": "إلغاء كل التنزيلات؟",
 		"cancelAllTitle": "إلغاء جميع التنزيلات النشطة والمعلقة",
 		"choice": {
 			"all": "كل الفيديوهات",
@@ -506,6 +530,7 @@
 				"watchLater": "هذا الرابط فيديو ضمن قائمة «المشاهدة لاحقًا». هل تنزّل الفيديو فقط أم القائمة كاملة؟"
 			}
 		},
+		"clearFailedAndCancelledTitle": "مسح الفاشلة والملغاة",
 		"clearTitle": "مسح التنزيلات المكتملة",
 		"empty": "ستظهر التنزيلات الموضوعة في قائمة الانتظار هنا",
 		"emptyDescription": "التنزيلات التي تبدأها من مربع الرابط، أو من استكشاف، أو باستخدام الاختصار العالمي تظهر هنا.",
@@ -530,6 +555,8 @@
 		"globalActionsLabel": "كل العناصر",
 		"inspector": {
 			"added": "تمت الإضافة",
+			"alreadyDownloaded": "تم تنزيله بالفعل",
+			"alreadyDownloadedDescription": "كان هناك ملف بهذا الاسم بالفعل في المجلد، لذا تركه Creelbox دون مساس.",
 			"copied": "تم النسخ",
 			"copyLink": "نسخ الرابط",
 			"copyLogs": "نسخ سجل التشخيص",
@@ -552,6 +579,7 @@
 			"progress": "التقدم",
 			"remove": "إزالة",
 			"retryNow": "إعادة المحاولة الآن",
+			"saveUnderAnotherName": "حفظ باسم آخر",
 			"savingTo": "الحفظ في",
 			"source": "المصدر",
 			"sponsorBlock": "SponsorBlock",
@@ -561,6 +589,7 @@
 		},
 		"inspectorToggle": "إظهار أو إخفاء لوحة التفاصيل",
 		"item": {
+			"alreadyDownloaded": "تم تنزيله بالفعل",
 			"audioKept": "لم تتم إزالة الصوت",
 			"audioKeptSubtitlesFailed": "لم تتم إزالة الصوت · تعذّر تنزيل بعض الترجمات",
 			"cancel": "إلغاء",
@@ -591,7 +620,8 @@
 			"subtitleLanguagesMissing": "لا توجد ترجمات باللغات: {{languages}}",
 			"waitingForSite": "بانتظار {{site}} حتى {{time}}",
 			"waitingHint": "يحدّ {{site}} من معدّل الطلبات على هذا الاتصال. يجلب Creelbox تفاصيل هذا الرابط بعد {{time}} ليزول الحدّ.",
-			"waitingHintDownload": "{{site}} يحد من سرعة هذا الاتصال. لن يبدأ Creelbox أي تنزيل من {{site}} قبل {{time}}، حتى يتم رفع الحد."
+			"waitingHintDownload": "{{site}} يحد من سرعة هذا الاتصال. لن يبدأ Creelbox أي تنزيل من {{site}} قبل {{time}}، حتى يتم رفع الحد.",
+			"waitingHintSignedIn": "في انتظار وتيرة الطلبات المسجّل دخولها على {{site}} حتى {{time}} لحماية الحساب."
 		},
 		"listOffer": {
 			"dismiss": "إغلاق",
@@ -893,6 +923,10 @@
 		"whyTitle": "لماذا اختار ملف التعريف هذا"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "إيقاف التنزيلات مؤقتًا عند استخدام بيانات الهاتف المحدودة واستئنافها تلقائيًا عبر Wi-Fi.",
+			"label": "التنزيل عبر Wi-Fi فقط"
+		},
 		"appearance": {
 			"aboutDesc": "الإصدار والترخيص، والمشاركة، وإخبارنا بما هو خطأ.",
 			"language": "اللغة",
@@ -1015,6 +1049,17 @@
 		"stepper": {
 			"decrease": "أقل: {{label}}",
 			"increase": "أكثر: {{label}}"
+		},
+		"tools": {
+			"heading": "الأدوات",
+			"resetDefault": "إعادة الضبط إلى الافتراضي",
+			"source": {
+				"custom": "مسار مخصّص",
+				"env": "تجاوز البيئة",
+				"managed": "مُدار بواسطة Creelbox",
+				"system": "النظام",
+				"unknown": "لم يُفحص بعد"
+			}
 		}
 	},
 	"share": {
@@ -1056,7 +1101,9 @@
 		"verifyFirstCheck": "أول فحص لهذا الإصدار — هذا الفحص بطيء. يستغرق عادةً حوالي دقيقة.",
 		"verifying": "جارٍ فحص {{binary}}…",
 		"warmup": "جارٍ تحضير التنزيلات…",
-		"warmupFailedNoDiag": "فشل الإعداد. افتح سجل الإعداد للاطلاع على التفاصيل."
+		"warmupFailedNoDiag": "فشل الإعداد. افتح سجل الإعداد للاطلاع على التفاصيل.",
+		"warmupOpenSettings": "الإعدادات",
+		"warmupTryAgain": "حاول مرة أخرى"
 	},
 	"status": {
 		"audioKept": "تم حفظ الفيديو مع صوته — تعذّرت إزالة الصوت",
@@ -1712,6 +1759,7 @@
 				"resetDisabledHint": "يستخدم هذا الملف الإعدادات المدمجة بالفعل",
 				"resetHint": "استعادة إعدادات الملف المدمجة",
 				"save": "حفظ الملف",
+				"saveDisabledHint": "صحّح الحقول المميّزة قبل الحفظ",
 				"setOverride": "تعيين تجاوز الملف",
 				"setOverrideShort": "تعيين تجاوز",
 				"useGlobalDefault": "استخدام الإعداد العام",
@@ -1726,6 +1774,7 @@
 			"audioQuality": {
 				"128": "حتى 128K",
 				"192": "حتى 192K",
+				"256": "حتى 256K",
 				"320": "حتى 320K",
 				"best": "أفضل جودة"
 			},
@@ -1747,6 +1796,12 @@
 			"dialogDescription": "إعداد واحد قابل لإعادة الاستخدام للتنزيل السريع وروابط الدُفعات وقوائم التشغيل.",
 			"dialogTitle": "ملف التنزيل",
 			"dialogTitleNamed": "تحرير ملف التنزيل — {{profileName}}",
+			"discard": {
+				"description": "توجد تغييرات غير محفوظة على ملف التعريف هذا. أتريد متابعة التعديل أم تجاهلها؟",
+				"discard": "تجاهل التغييرات",
+				"keepEditing": "متابعة التعديل",
+				"title": "تجاهل التغييرات غير المحفوظة؟"
+			},
 			"error": {
 				"changeGlobalDestination": "تعذّر تغيير الوجهة العامة.",
 				"folderPicker": "تعذّر فتح مُحدِّد المجلدات. أدخل المسار يدويًا.",
@@ -2070,9 +2125,11 @@
 				"profileHelp": "للمتصفح غير المدرج، مثل Floorp أو Helium أو Falkon، اختر المتصفح الذي بني عليه (Firefox أو Chromium) واختر مجلد ملف التنزيل الخاص به. إذا لم ترَ المجلد، اكتب مساره في مربع حوار المجلد.",
 				"profileHiddenLinux": "مجلدات ملفات التنزيل مخفية: اضغط Ctrl+H في مربع حوار المجلد لإظهارها.",
 				"profileLabel": "مجلد ملف التنزيل (اختياري)",
+				"profileLinuxSnapFlatpakHint": "لمتصفحات Snap أو Flatpak، اختر مجلد ملف التعريف المعزول الخاص بها (على سبيل المثال ~/snap/chromium/common/chromium أو ~/.var/app/com.google.Chrome/config/google-chrome). داخل Flatpak الخاص بـ Creelbox، يمنح اختيار المجلد أيضاً حق الوصول إليه.",
 				"profilePlaceholder": "ملف التنزيل الافتراضي للمتصفح",
 				"recommended": "موصى به",
 				"risk": "تحذير: يحتوي cookies.txt على جميع جلسات تسجيل الدخول لذلك المتصفح — احتفظ به سرياً.",
+				"safariFullDiskAccess": "على macOS، تتطلب قراءة ملفات تعريف ارتباط Safari منح Creelbox وصولاً كاملاً إلى القرص من إعدادات النظام ← الخصوصية والأمان ← الوصول الكامل إلى القرص.",
 				"signInStoppedWorking": "{{site}} توقف عن العمل مع تسجيل دخولك",
 				"signInStoppedWorkingDetail": "تنزيلات {{site}} تعمل الآن بدون تسجيل دخول. سجل الدخول إلى {{site}} مرة أخرى في <explore>استكشاف</explore>، وسيقوم Creelbox باستخدامه.",
 				"sourceBrowser": "متصفح",
@@ -2143,6 +2200,12 @@
 				"pullsTitle": "السحوبات النشطة والأخيرة",
 				"quickProfiles": "ملفات التنزيل السريعة — تبديل بنقرة واحدة",
 				"ready": "YouTube وأكثر من 2000 موقع جاهز",
+				"skipped_few": "تم تخطي {{count}}",
+				"skipped_many": "تم تخطي {{count}}",
+				"skipped_one": "تم تخطي {{count}}",
+				"skipped_other": "تم تخطي {{count}}",
+				"skipped_two": "تم تخطي {{count}}",
+				"skipped_zero": "تم تخطي {{count}}",
 				"smartDisabledHint": "يظل وضع الدفعة قيد التشغيل أثناء وجود روابط متعددة في المربع.",
 				"subtitle": "ألصق فيديو واحداً، أو قائمة تشغيل، أو روابط متعددة — يتكيف Creelbox تلقائياً.",
 				"switchProfile": "تبديل ملف التنزيل",
@@ -2193,7 +2256,8 @@
 				"reset": "إعادة إلى الافتراضي",
 				"test": "اختبار",
 				"toggle": "تفعيل الاختصار العام",
-				"toggleDescriptionDetail": "انسخ رابط فيديو في أي تطبيق واضغط الاختصار: يضيفه Creelbox إلى قائمة الانتظار بملف التعريف النشط دون تبديل النوافذ. رابط فيديو ضمن قائمة تشغيل يُنزِّل الفيديو وحده."
+				"toggleDescriptionDetail": "انسخ رابط فيديو في أي تطبيق واضغط الاختصار: يضيفه Creelbox إلى قائمة الانتظار بملف التعريف النشط دون تبديل النوافذ. رابط فيديو ضمن قائمة تشغيل يُنزِّل الفيديو وحده.",
+				"waylandWaiting": "في انتظار الضغطة الأولى على Wayland. إذا لم يعمل الاختصار، ففعّله أو عيّنه في إعدادات اختصارات لوحة المفاتيح لسطح المكتب."
 			},
 			"interactiveDownload": "تنزيل تفاعلي",
 			"interactiveDownloadAsks": "تنزيل تفاعلي…",
@@ -2231,6 +2295,7 @@
 					"custom": "مخصص",
 					"off": "إيقاف"
 				},
+				"rangeError": "أدخل رقماً بين {{min}} و{{max}} ثانية.",
 				"summary": "انتظار: {{requests}} بين الفحوصات، {{downloads}} قبل بدء الوسائط، {{subtitles}} قبل ملفات الترجمة.",
 				"tooltip": "تحدث هذه الانتظارات داخل كل تنزيل. عدد التنزيلات التي تعمل في الوقت نفسه يُضبط بشكل منفصل ضمن «التنزيلات في وقت واحد».",
 				"tooltips": {
@@ -2361,8 +2426,9 @@
 				"pinAria": "تثبيت {{profileName}} في شاشة الرابط",
 				"pinnedFull": "تعرض شاشة الرابط {{count}} في المرة الواحدة. ثبت المزيد وسينتظرون فتحة فارغة.",
 				"previewOnUrl": "معاينة على شاشة الرابط",
-				"remove": "إزالة",
+				"removeNamed": "إزالة {{profileName}}",
 				"reset": "إعادة ضبط",
+				"resetNamed": "إعادة ضبط {{profileName}}",
 				"resetOrder": "إعادة تعيين الترتيب",
 				"savesTo": "يُحفظ في",
 				"searchLabel": "البحث في ملفات التنزيل",

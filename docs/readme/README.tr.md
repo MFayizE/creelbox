@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Evrensel masaüstü video indiricisi**; YouTube ve 2.000'den fazla site için — gerçek bir tarayıcı dahili olarak gelir.<br />Ücretsiz, açık kaynaklı ve **Windows, macOS ve Linux** üzerinde tamamen sizin.
+**Evrensel video indiricisi**; YouTube ve 2.000'den fazla site için — gerçek bir tarayıcı dahili olarak gelir.<br />Ücretsiz, açık kaynaklı ve **Windows, macOS, Linux ve Android** üzerinde tamamen sizin.
 
 **Reklam yok. Hesap yok. Satış zorlaması yok. İndirme işleminin kendisi dışında makinenizden hiçbir şey çıkmaz.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android için Creelbox
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+**Android 8.0+ (64 bit: `arm64-v8a`, `x86_64`)** için yerel mobil deneyim — Capacitor, yerleşik `yt-dlp` + QuickJS-ng, cihaz üzerinde kayıpsız `MediaMuxer` HD birleştirme, Paylaşım Sayfası üzerinden ekleme (`Paylaş → Creelbox`), canlı sayfa bağlantı algılamalı reklamsız yerleşik Keşfet tarayıcısı, SAF kayıt klasörü seçici ve ön plan hizmetiyle arka planda indirme. 32 bit Android cihazlar desteklenmez.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="İndirme ve Hızlı Profiller" /><br/>
+      <sub><strong>İndirme ve Hızlı Profiller</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Keşfet ve Canlı Algılama" /><br/>
+      <sub><strong>Keşfet ve Canlı Algılama</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="İndirmeler ve Canlı İlerleme" /><br/>
+      <sub><strong>İndirmeler ve Canlı İlerleme</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Özel Profiller" /><br/>
+      <sub><strong>Özel Profiller</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox, **YouTube** ve Vimeo, Twitch, SoundCloud, Bandcamp, Reddit, Dailymotio
 
 ## <a id="install"></a>📥 Kurulum
 
-**Gereksinimler:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ve Intel) · Linux (AppImage, Flatpak veya tar.gz) — Python, FFmpeg veya CLI araçları gerekmez.
+**Gereksinimler:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ve Intel) · Linux x86_64 (AppImage, Flatpak veya tar.gz) · Android 8.0+ (64 bit APK) — Python, FFmpeg veya CLI aracı gerekmez.
 
 | Platform | İndir | Notlar |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standart NSIS yükleyici (`Setup.exe`) veya kurulum gerektirmeyen Portable (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Standart NSIS yükleyicisi (`Setup.exe`), Taşınabilir (`.exe`, `%APPDATA%\creelbox` klasörünü paylaşır) veya Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | `Applications` klasörüne sürükleyin (Apple Silicon ve Intel) veya Homebrew cask ile kurun. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak paketi veya taşınabilir `.tar.gz` arşivi. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), Flatpak paketi veya taşınabilir `.tar.gz` arşivi. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Uygulama içi güncelleyicili Android 8.0+ 64 bit APK'lar (`arm64-v8a`, `x86_64` veya 64 bit `universal`); 32 bit Android desteklenmez. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**En son sürümü alın**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Yükleyici betiği makineniz için doğru derlemeyi seçer ve PATH'inize ekler.
+Linux kurulum betiği `x86_64` sürümünü `~/.local/bin` dizinine kurar ve `~/.local/bin` henüz PATH içinde değilse uyarır.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox henüz kod imzalı değildir, bu nedenle Windows SmartScreen ilk seferi
 
 <br/>
 
-Homebrew cask bunu sizin yerinize halleder. Eğer `.dmg` dosyasını doğrudan indirdiyseniz, macOS uygulamanın doğrulanamadığını söyleyecektir; Finder'dan **Control-tıklama → Aç** ile açın veya karantina bayrağını temizleyin:
+Homebrew cask bunu senin yerine halleder. `.dmg` dosyasını doğrudan indirdiysen macOS ilk açılışı engeller; **Sistem Ayarları → Gizlilik ve Güvenlik** bölümünü açıp **Yine de Aç** seçeneğini seç veya karantina bayrağını temizle:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage'in çalıştırılabilir bitine (`chmod +x`) ihtiyacı vardır. Flatpak ve tar.gz derlemeleri olduğu gibi çalışır. Wayland üzerinde Creelbox, dosya iletişim kutuları için portalı kullanır.
+AppImage çalıştırma izni gerektirir (`chmod +x`). Flatpak ve tar.gz sürümleri olduğu gibi çalışır. Wayland üzerinde Creelbox dosya iletişim kutuları ve genel kısayollar için portal kullanır (gerekirse masaüstünün Klavye Kısayolları ayarlarından kısayolu onayla veya ata); tarayıcı çerezi şifre çözme işlemi masaüstü Secret Service (`org.freedesktop.secrets`) kullanır. Bir GPU sürücü sorunu nedeniyle pencere boş açılırsa kullanıcı veri klasöründe `{"disable-hardware-acceleration": true}` içeren `argv.json` dosyasını oluşturup yeniden başlat.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Tasarım gereği yerel öncelikli.** Creelbox'ta kullanıcı hesabı, reklam veya takip yoktur. İndirmeleriniz, profilleriniz ve Keşfet tarayıcı oturumlarınız kesinlikle kendi makinenizde kalır.
 
-- **Sormadan hiçbir şey dışarı çıkmaz.** Creelbox'ın varsayılan olarak yaptığı tek trafik, yönlendirdiğiniz sitelere ve kendi güncellemeleri ile çalışma zamanı `yt-dlp` / `FFmpeg` araçları için GitHub'adır.
+- **İzinsiz hiçbir şey dışarı çıkmaz.** Creelbox'ın varsayılan olarak yaptığı tek ağ trafiği yönlendirdiğin sitelere, kendi güncellemeleri ve çalışma zamanı `yt-dlp` / `FFmpeg` araçları için GitHub'a ve oturum belirteçlerini ısıtmak amacıyla başlangıçta YouTube'a gönderdiği istektir.
 - **İsteğe bağlı anonim kalp atışı (varsayılan olarak kapalı):** *Ayarlar → Davranış* altında etkinleştirilirse, yalnızca uygulama sürümü, kurulum kanalı, işletim sistemi, dil, ülke ve indirme motoru kurulum sağlığı ile günlük bir ping gönderir — **asla kimlikler, URL'ler, video başlıkları veya dosya adları gönderilmez.**
-- **Oturum açma bilgileri bölümlenmiş kalır.** Keşfet'teki oturumlar diskte yalıtılmış bir tarayıcı profilinde yaşar; Creelbox bunları asla okumaz, kopyalamaz veya yüklemez.
-- **Kitaplığınız düz dosyalardır.** Kuyruk durumu ve profiller kullanıcı verileri klasörünüzde bulunur; onları silerseniz Creelbox unutur. *Tanılamaları kaydet* özelliği, günlükleri paketlemeden önce işletim sistemi kullanıcı adınızı/yolunuzu temizler.
+- **Oturumlar ayrı tutulur.** Keşfet içindeki oturumlar diskte yalıtılmış bir tarayıcı profilinde saklanır; oturum açtığın bir siteden indirme yaptığında çerezler bu bilgisayarda okunup kopyalanır, yalnızca indirilen siteye gönderilir ve asla Creelbox'a iletilmez.
+- **Kitaplığın düz dosyalardan oluşur.** Ayarlar, kuyruk durumu, Keşfet oturumları ve indirilen araçlar kullanıcı veri klasöründe saklanır (Taşınabilir/Scoop dahil Windows'ta `%APPDATA%\creelbox`, macOS'ta `~/Library/Application Support/creelbox`, Linux'ta `${XDG_CONFIG_HOME:-~/.config}/creelbox` ve Flatpak'ta `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox`); uygulamayı kaldırmak, silmeyi seçmediğin sürece bu klasöre dokunmaz. *Tanılama dosyasını kaydet*, günlükleri paketlemeden önce işletim sistemi kullanıcı adını/yolunu temizler.
 
 > [!WARNING]
 > **Çerezler / Keşfet girişi kullanılırken hesap uyarısı:** YouTube gibi siteler, çerezleri indirme araçları tarafından kullanılan hesapları işaretleyebilir ve bazen kısıtlayabilir. Özel veya yaş kısıtlamalı videolar için Keşfet içinde oturum açarsanız, mümkün olduğunda ikincil bir hesap kullanın.
@@ -407,7 +407,7 @@ Hata raporları, çeviriler (50 dil), arayüz iyileştirmeleri ve çekme istekle
 
 Creelbox, kişisel kullanım için genel amaçlı bir masaüstü aracıdır. Bununla ne indirdiğiniz ve indirme hakkınızın olup olmadığı, site şartları ve yaşadığınız yerdeki telif hakkı yasaları dahil olmak üzere sizin sorumluluğunuzdadır. Hakkınız olmayan bir çalışmayı kopyalamak veya yeniden dağıtmak için kullanmayın; yazarlar kötüye kullanım için hiçbir sorumluluk kabul etmez.
 
- [**GNU General Public License v3.0 veya sonrası (GPLv3)**](../../LICENSE) altında yayınlanmıştır — ücretsiz, açık kaynaklı ve tamamen sizin. Creelbox, telif hakkı bildirimleri bu lisansın gerektirdiği şekilde `LICENSE` ve `THIRD_PARTY_NOTICES.txt` dosyalarında kalan Antonio Orionus'un bir GPLv3 projesinin çatallanması (fork) olarak başlamıştır; Creelbox o proje değildir, markasını taşımaz ve yazarı tarafından desteklenmez veya onaylanmaz. Buradaki hatalar [bu depoya](https://github.com/MFayizE/creelbox/issues) bildirilmelidir.
+ [**GNU General Public License v3.0 veya sonrası (GPLv3)**](../../LICENSE) altında yayınlanmıştır — ücretsiz, açık kaynaklı ve tamamen sizin. Creelbox, telif hakkı bildirimleri bu lisansın gerektirdiği şekilde `LICENSE` ve `THIRD_PARTY_NOTICES.txt` dosyalarında kalan [Antonio Orionus](https://github.com/antonio-orionus)'un [Arroxy](https://github.com/Arroxy/Arroxy) projesinin çatallanması (fork) olarak başlamıştır; Creelbox o proje değildir, markasını taşımaz ve yazarı tarafından desteklenmez veya onaylanmaz. Buradaki hatalar [bu depoya](https://github.com/MFayizE/creelbox/issues) bildirilmelidir.
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox, kişisel kullanım için genel amaçlı bir masaüstü aracıdır. Bun
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> tarafından geliştirilmiştir · <a href="#top">↑ Başa dön</a>
 
-<sub>Son güncelleme: 2026-12-25.</sub>
+<sub>Son güncelleme: 2026-12-26.</sub>
 
 </div>

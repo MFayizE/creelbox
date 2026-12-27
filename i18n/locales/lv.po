@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · autors Mohamed Fayis Elayodath"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "GPLv3 licence"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "Versija {{version}} • Bezmaksas un atvērtā koda • Windows, macOS un Linux"
@@ -38,6 +42,10 @@ msgstr "Par Creelbox"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "Ziņot par problēmu"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "Pirmkods (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "Sākt no jauna"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "Atsaukt"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "Nezināma kļūda"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "Creelbox turpina darboties un pabeidz aktīvās lejupielādes. Šo var mainīt vēlāk papildu iestatījumos."
@@ -193,6 +209,10 @@ msgstr "Pārlādēt"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Šim video nav subtitru valodās: {{languages}}."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Šis vienums ierakstā vairs nav tur, kur tas bija. Vēlreiz ielīmējiet saiti, lai izvēlētos no tā, kas ierakstā ir tagad."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -1005,6 +1025,33 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "Šo mapi nevar izmantot šim atskaņošanas sarakstam."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "Profils izdzēsts"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "Šo rindas darbību neizdevās pabeigt."
+
+#. Plural form "one" for lv: used for counts like 1, 21, 31, 41, 51, 61.
+msgctxt "notifications.queue.removedUndo_one"
+msgid "Removed {{count}} download"
+msgstr "Noņemta {{count}} lejupielāde"
+
+#. Plural form "other" for lv: used for counts like 2, 3, 4, 5, 6, 7.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "Noņemtas {{count}} lejupielādes"
+
+#. Plural form "zero" for lv: used for counts like 0, 10, 11, 12, 13, 14.
+msgctxt "notifications.queue.removedUndo_zero"
+msgid "Removed {{count}} downloads"
+msgstr "Noņemtas {{count}} lejupielādes"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "Creelbox neizdevās saglabāt Jūsu lejupielāžu rindu. Pēc restartēšanas pēdējās izmaiņas var nebūt saglabātas."
+
 #. Plural form "one" for lv: used for counts like 1, 21, 31, 41, 51, 61.
 msgctxt "notifications.queue.skippedAlreadyQueued_one"
 msgid "{{count}} video is already in the queue — skipped"
@@ -1019,6 +1066,14 @@ msgstr "{{count}} video jau ir rindā — izlaisti"
 msgctxt "notifications.queue.skippedAlreadyQueued_zero"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "{{count}} video jau ir rindā — izlaisti"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "Lejupielādes pašlaik nevar izveidot savienojumu. Gaidošās lejupielādes sāksies no jauna, kad savienojums atgriezīsies. Lai mēģinātu tagad, apturiet un atsāciet rindu."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "Lejupielādes nesākas. Creelbox patur pārējās gaidīšanā un drīz mēģinās vēlreiz. Lai mēģinātu tagad, apturiet un atsāciet rindu."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1361,6 +1416,29 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "Automātiski notīrīt"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "Atcelt lejupielādes"
+
+#. Plural form "one" for lv: used for counts like 1, 21, 31, 41, 51, 61.
+msgctxt "queue.cancelAllConfirmDescription_one"
+msgid "This stops {{count}} active or waiting download and removes its partial files."
+msgstr "Tas aptur {{count}} aktīvu vai gaidošu lejupielādi un noņem tās daļējos failus."
+
+#. Plural form "other" for lv: used for counts like 2, 3, 4, 5, 6, 7.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Tas aptur {{count}} aktīvas vai gaidošas lejupielādes un noņem to daļējos failus."
+
+#. Plural form "zero" for lv: used for counts like 0, 10, 11, 12, 13, 14.
+msgctxt "queue.cancelAllConfirmDescription_zero"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Tas aptur {{count}} aktīvas vai gaidošas lejupielādes un noņem to daļējos failus."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "Atcelt visas lejupielādes?"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "Atcelt visas aktīvās un gaidošās lejupielādes"
@@ -1463,6 +1541,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "Šī saite ir video no saraksta “Skatīties vēlāk”. Lejupielādēt tikai video vai visu sarakstu?"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "Notīrīt neveiksmīgās un atceltās"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "Notīrīt pabeigtās lejupielādes"
@@ -1538,6 +1620,14 @@ msgstr "Visi vienumi"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "Pievienots"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Jau lejupielādēts"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "Fails ar šādu nosaukumu mapē jau atradās, tāpēc Creelbox to neaiztika."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1627,6 +1717,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "Mēģināt tagad"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "Saglabāt ar citu nosaukumu"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "Saglabā mapē"
@@ -1654,6 +1748,10 @@ msgstr "Nezināms"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "Rādīt vai paslēpt informācijas paneli"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Jau lejupielādēts"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -1778,6 +1876,10 @@ msgstr "{{site}} ierobežo pieprasījumu skaitu no šī savienojuma. Creelbox ie
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} ierobežo pieprasījumu skaitu no šī savienojuma. Creelbox nesāks nevienu lejupielādi no {{site}} pirms {{time}}, lai ierobežojums varētu beigties."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "Gaida pierakstīto pieprasījumu intervālu vietnē {{site}} līdz {{time}}, lai aizsargātu Jūsu kontu."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2496,6 +2598,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Kāpēc profils izvēlējās šo"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Aptur lejupielādes, izmantojot ierobežotus mobilos datus, un automātiski atsāk Wi-Fi tīklā."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Lejupielādēt tikai Wi-Fi tīklā"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "Versija un licence, kopīgošana un ziņošana par problēmām."
@@ -2811,6 +2921,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "Vairāk: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "Rīki"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "Atiestatīt uz noklusējumu"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "Pielāgots ceļš"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "Vides mainīgais"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "Pārvalda Creelbox"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "Sistēma"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "Vēl nav pārbaudīts"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "Nokopēts!"
@@ -2921,6 +3059,14 @@ msgstr "Sagatavo lejupielādes…"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "Iestatīšana neizdevās. Atveriet iestatīšanas žurnālu, lai uzzinātu sīkāk."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "Iestatījumi"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "Mēģināt vēlreiz"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -4898,6 +5044,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "Saglabāt profilu"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "Pirms saglabāšanas izlabojiet izceltos laukus"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "Iestatīt profila nepārklājumu"
@@ -4937,6 +5087,10 @@ msgstr "Līdz 128K"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "Līdz 192K"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "Līdz 256K"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -5009,6 +5163,22 @@ msgstr "Lejupielādes profils"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "Rediģēt profilu — {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "Šim profilam ir nesaglabātas izmaiņas. Vai vēlaties turpināt rediģēšanu vai tās atmest?"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "Atmest izmaiņas"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "Turpināt rediģēšanu"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "Atmest nesaglabātās izmaiņas?"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -5881,6 +6051,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "Profila mape (neobligāta)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "Snap vai Flatpak pārlūkprogrammām izvēlieties to izolēto profila mapi (piemēram, ~/snap/chromium/common/chromium vai ~/.var/app/com.google.Chrome/config/google-chrome). Creelbox Flatpak versijā mapes izvēle arī piešķir piekļuvi tai."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "Pārlūka noklusējuma profils"
@@ -5892,6 +6066,10 @@ msgstr "Ieteicams"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "Risks: cookies.txt satur visas šī pārlūka pierakstītās sesijas — glabājiet to privāti."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "Operētājsistēmā macOS Safari sīkfailu lasīšanai nepieciešams piešķirt Creelbox pilnu piekļuvi diskam sadaļā Sistēmas iestatījumi → Privātums un drošība → Pilna piekļuve diskam."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -6120,6 +6298,21 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "YouTube un 2000+ vietņu gatavas"
 
+#. Plural form "one" for lv: used for counts like 1, 21, 31, 41, 51, 61.
+msgctxt "wizard.url.deck.skipped_one"
+msgid "{{count}} skipped"
+msgstr "{{count}} izlaista"
+
+#. Plural form "other" for lv: used for counts like 2, 3, 4, 5, 6, 7.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "{{count}} izlaistas"
+
+#. Plural form "zero" for lv: used for counts like 0, 10, 11, 12, 13, 14.
+msgctxt "wizard.url.deck.skipped_zero"
+msgid "{{count}} skipped"
+msgstr "{{count}} izlaistas"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "Vairāku URL režīms paliek ieslēgts, kamēr laukā ir vairākas saites."
@@ -6268,6 +6461,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "Nokopējiet video saiti jebkurā lietotnē un nospiediet īsinājumtaustiņu: Creelbox pievienos to rindai ar jūsu aktīvo profilu, nepārslēdzot logus. Saite uz video atskaņošanas sarakstā lejupielādē tikai šo video."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "Gaida pirmo nospiešanu Wayland vidē. Ja saīsne nedarbojas, iespējojiet vai piešķiriet to darbvirsmas tastatūras saīšņu iestatījumos."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "Interaktīvā lejupielāde"
@@ -6375,6 +6572,10 @@ msgstr "Pielāgots"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "Izslēgts"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "Ievadiet skaitli no {{min}} līdz {{max}} sekundēm."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -6816,13 +7017,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "Priekšskatīt URL ekrānā"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "Noņemt"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "Noņemt {{profileName}}"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "Atiestatīt"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "Atiestatīt {{profileName}}"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

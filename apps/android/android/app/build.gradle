@@ -63,6 +63,18 @@ android {
             useLegacyPackaging = true
         }
     }
+    // For src/androidTest, which needs a real WebView: ./gradlew pixelDebugAndroidTest starts this emulator by itself.
+    testOptions {
+        managedDevices {
+            localDevices {
+                pixel {
+                    device = "Pixel 6"
+                    apiLevel = 36
+                    systemImageSource = "google"
+                }
+            }
+        }
+    }
 }
 
 chaquopy {

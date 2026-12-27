@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Універсальний завантажувач відео для робочого столу** для YouTube та понад 2000 інших сайтів — із вбудованим справжнім браузером.<br />Безкоштовний, з відкритим кодом, для **Windows, macOS та Linux**.
+**Універсальний завантажувач відео** для YouTube та понад 2000 інших сайтів — із вбудованим справжнім браузером.<br />Безкоштовний, з відкритим кодом, для **Windows, macOS, Linux та Android**.
 
 **Жодної реклами. Жодних облікових записів. Жодних нав'язувань. Ніщо не залишає ваш комп'ютер, окрім самого завантаження.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox для Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Нативний мобільний застосунок для **Android 8.0+ (64-біт: `arm64-v8a`, `x86_64`)** — створений на базі Capacitor, вбудованого `yt-dlp` + QuickJS-ng, об'єднання HD без втрат на пристрої через `MediaMuxer`, отримання посилань через меню поширення (`Поділитися → Creelbox`), вбудованого браузера Огляд без реклами з живим розпізнаванням посилань на сторінці, вибору папки збереження через SAF та фонового завантаження через службу переднього плану. 32-бітні пристрої Android не підтримуються.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Завантаження та швидкі профілі" /><br/>
+      <sub><strong>Завантаження та швидкі профілі</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Огляд і виявлення наживо" /><br/>
+      <sub><strong>Огляд і виявлення наживо</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Завантаження та перебіг наживо" /><br/>
+      <sub><strong>Завантаження та перебіг наживо</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Власні профілі" /><br/>
+      <sub><strong>Власні профілі</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox завантажує з **YouTube** та **2000+ інших сайті�
 
 ## <a id="install"></a>📥 Встановлення
 
-**Вимоги:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon та Intel) · Linux (AppImage, Flatpak або tar.gz) — Python, FFmpeg або CLI-інструменти не потрібні.
+**Вимоги:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon та Intel) · Linux x86_64 (AppImage, Flatpak або tar.gz) · Android 8.0+ (64-біт APK) — Python, FFmpeg чи інструменти CLI не потрібні.
 
 | Платформа | Завантажити | Примітки |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Стандартний інсталятор NSIS (`Setup.exe`) або портативна версія без встановлення (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Стандартний інсталятор NSIS (`Setup.exe`), портативна версія (`.exe`, використовує спільний `%APPDATA%\creelbox`) або Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Перетягніть у `Applications` (Apple Silicon та Intel) або встановіть через Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), пакет Flatpak або портативний архів `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage для `x86_64` (`chmod +x`), пакет Flatpak або портативний архів `.tar.gz`. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | 64-бітні APK для Android 8.0+ (`arm64-v8a`, `x86_64` або 64-бітний `universal`) із вбудованим оновленням; 32-бітний Android не підтримується. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Отримати останній реліз**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Інсталяційний скрипт вибирає правильну збірку для вашої машини та додає її до вашого PATH.
+Скрипт встановлення для Linux встановлює збірку `x86_64` у `~/.local/bin` і попереджає, якщо `~/.local/bin` ще немає у твоєму PATH.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox ще не має цифрового підпису, тому Windows Sm
 
 <br/>
 
-Homebrew cask зробить це за вас. Якщо ви завантажили `.dmg` безпосередньо, macOS скаже, що програму неможливо перевірити; відкрийте її через Finder за допомогою **Control-клік → Відкрити** або зніміть прапорець карантину:
+Homebrew cask робить це автоматично. Якщо ти завантажив `.dmg` напряму, macOS заблокує перший запуск; відкрий **Системні параметри → Конфіденційність і безпека** й вибери **Все одно відкрити** або зніми позначку карантину:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage потребує біта виконання (`chmod +x`). Збірки Flatpak та tar.gz працюють одразу. У Wayland Creelbox використовує портал для діалогів файлів.
+Для AppImage потрібне право на виконання (`chmod +x`). Збірки Flatpak і tar.gz працюють одразу. На Wayland Creelbox використовує портал для діалогів файлів і глобальних сполучень клавіш (за потреби підтвердь або признач сполучення в налаштуваннях клавіатурних скорочень твоєї стільниці); розшифрування файлів cookie браузера використовує системний Secret Service (`org.freedesktop.secrets`). Якщо вікно відкривається порожнім через проблему драйвера GPU, створи файл `argv.json` у своїй папці даних користувача з вмістом `{"disable-hardware-acceleration": true}` і перезапусти програму.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Локальність за дизайном.** Creelbox не має облікових записів користувачів, реклами та відстеження. Ваші завантаження, профілі та сесії браузера Огляд залишаються виключно на вашому комп'ютері.
 
-- **Ніщо не залишає програму без запиту.** Єдиний трафік, який Creelbox створює за замовчуванням, — це запити до сайтів, на які ви вказуєте, та до GitHub для власних оновлень та інструментів `yt-dlp` / `FFmpeg`.
+- **Нічого не надсилається без дозволу.** Єдиний трафік, який Creelbox створює за замовчуванням, іде до сайтів, які ти вказуєш, до GitHub для власних оновлень та інструментів часу виконання `yt-dlp` / `FFmpeg`, а також один запит до YouTube під час запуску для підготовки токенів сеансу.
 - **Додатковий анонімний heartbeat (вимкнено за замовчуванням):** Якщо ввімкнено в *Налаштування → Поведінка*, надсилає щоденний пінг лише з версією програми, каналом встановлення, ОС, мовою, країною та станом рушія — **ніколи не надсилає ID, URL, назви відео чи файлів**.
-- **Входи в акаунти залишаються розділеними.** Сесії в Огляді живуть в ізольованому профілі браузера на диску; Creelbox ніколи не читає, не копіює та не завантажує їх.
-- **Ваша бібліотека — це звичайні файли.** Стан черги та профілі знаходяться у вашій папці даних користувача; видаліть їх, і Creelbox забуде все. *Збереження діагностики* видаляє ім'я користувача ОС/шлях перед пакуванням логів.
+- **Входи залишаються ізольованими.** Сеанси в Огляді зберігаються в ізольованому профілі браузера на диску; коли ти завантажуєш із сайту, на якому увійшов, файли cookie зчитуються й копіюються на цьому комп'ютері, надсилаються лише на сайт, з якого відбувається завантаження, і ніколи не передаються в Creelbox.
+- **Твоя бібліотека — це звичайні файли.** Налаштування, стан черги, входи в Огляді та завантажені інструменти зберігаються у твоїй папці даних користувача (`%APPDATA%\creelbox` у Windows, включно з Portable/Scoop, `~/Library/Application Support/creelbox` у macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` у Linux і `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` у Flatpak); видалення програми не чіпає цю папку, якщо ти сам не обереш її видалити. *Зберегти файл діагностики* прибирає твоє ім'я користувача ОС і шлях перед пакуванням журналів.
 
 > [!WARNING]
 > **Примітка щодо облікових записів при використанні Cookies / входу в Огляд:** Сайти, такі як YouTube, можуть позначати — і іноді обмежувати — облікові записи, чиї cookies використовуються інструментами завантаження. Якщо ви входите в Огляд для приватних відео або відео з віковими обмеженнями, за можливості використовуйте додатковий обліковий запис.
@@ -407,7 +407,7 @@ bun run dist:win     # пакування Windows-цілей на підтрим
 
 Creelbox — це універсальний настільний інструмент для особистого використання. Що ви завантажуєте з його допомогою і чи маєте ви на це право — вирішувати вам, включаючи умови сайтів та закон про авторське право у вашій країні. Не використовуйте його для копіювання або розповсюдження робіт, на які ви не маєте прав; автори не несуть відповідальності за зловживання.
 
-Випущено під [**GNU General Public License v3.0 або пізнішої (GPLv3)**](../../LICENSE) — безкоштовно, з відкритим кодом. Creelbox почався як форк проєкту GPLv3 від Antonio Orionus, чиї повідомлення про авторські права залишаються в `LICENSE` та `THIRD_PARTY_NOTICES.txt`, як того вимагає ліцензія; Creelbox не є тим проєктом, не несе жодного його брендингу і не підтримується його автором. Помилки тут слід повідомляти в [цей репозиторій](https://github.com/MFayizE/creelbox/issues).
+Випущено під [**GNU General Public License v3.0 або пізнішої (GPLv3)**](../../LICENSE) — безкоштовно, з відкритим кодом. Creelbox почався як форк [Arroxy](https://github.com/Arroxy/Arroxy) від [Antonio Orionus](https://github.com/antonio-orionus), чиї повідомлення про авторські права залишаються в `LICENSE` та `THIRD_PARTY_NOTICES.txt`, як того вимагає ліцензія; Creelbox не є тим проєктом, не несе жодного його брендингу і не підтримується його автором. Помилки тут слід повідомляти в [цей репозиторій](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox — це універсальний настільний інструм
 
 GPLv3 · Створено <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ На початок</a>
 
-<sub>Останнє оновлення: 2026-12-25.</sub>
+<sub>Останнє оновлення: 2026-12-26.</sub>
 
 </div>

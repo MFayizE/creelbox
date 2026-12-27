@@ -1,1 +1,0 @@
-On Android, a post with several videos, such as an Instagram carousel, now downloads every video you choose, each as its own row and file, and Quick Pull queues them all. If the post changes before an item downloads, its row says so.

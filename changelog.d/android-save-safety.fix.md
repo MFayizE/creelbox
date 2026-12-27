@@ -1,1 +1,0 @@
-On Android, "Best available" now picks the sharpest video your phone can save, so 4K downloads no longer fail at the end, and motion keeps its proper order. The MP4 · H.264 profiles now really choose H.264 when a site offers it, and long titles in any language no longer stop a file from being saved.

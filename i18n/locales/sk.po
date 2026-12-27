@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · od Mohameda Fayisa Elayodatha"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "Licencia GPLv3"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "Verzia {{version}} • Slobodný a otvorený softvér • Windows, macOS a Linux"
@@ -38,6 +42,10 @@ msgstr "O aplikácii Creelbox"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "Nahlásiť problém"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "Zdrojový kód (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "Začať odznova"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "Späť"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "Neznáma chyba"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "Creelbox zostane spustený a dokončí aktívne sťahovania. Zmeniť to môžete neskôr v rozšírených nastaveniach."
@@ -198,6 +214,10 @@ msgstr "Načítať znova"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Toto video nemá titulky v jazykoch: {{languages}}."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Táto položka už v príspevku nie je tam, kde bola. Vložte odkaz znova a vyberte z toho, čo príspevok obsahuje teraz."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -1035,6 +1055,38 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "Tento priečinok sa pre tento zoznam skladieb nedá použiť."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "Profil bol odstránený"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "Túto akciu s radom sa nepodarilo dokončiť."
+
+#. Plural form "few" for sk: used for counts like 2, 3, 4.
+msgctxt "notifications.queue.removedUndo_few"
+msgid "Removed {{count}} downloads"
+msgstr "Odstránené {{count}} sťahovania"
+
+#. Plural form "many" for sk: used for fractional counts and other values not covered by the other forms.
+msgctxt "notifications.queue.removedUndo_many"
+msgid "Removed {{count}} downloads"
+msgstr "Odstráneného {{count}} sťahovania"
+
+#. Plural form "one" for sk: used for counts like 1.
+msgctxt "notifications.queue.removedUndo_one"
+msgid "Removed {{count}} download"
+msgstr "Odstránené {{count}} sťahovanie"
+
+#. Plural form "other" for sk: used for counts like 0, 5, 6, 7, 8, 9.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "Odstránených {{count}} sťahovaní"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "Creelbox nedokázal uložiť váš rad sťahovania. Posledné zmeny môžu po reštarte chýbať."
+
 #. Plural form "few" for sk: used for counts like 2, 3, 4.
 msgctxt "notifications.queue.skippedAlreadyQueued_few"
 msgid "{{count}} videos are already in the queue — skipped"
@@ -1054,6 +1106,14 @@ msgstr "{{count}} video už je v rade – preskočené"
 msgctxt "notifications.queue.skippedAlreadyQueued_other"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "{{count}} videí už je v rade – preskočené"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "Sťahovania sa teraz nemôžu pripojiť. Čakajúce sťahovania sa znova spustia po obnovení pripojenia. Ak to chcete skúsiť teraz, pozastavte a obnovte rad."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "Sťahovania sa nespúšťajú. Creelbox ponechá ostatné v rade a čoskoro to skúsi znova. Ak to chcete skúsiť teraz, pozastavte a obnovte rad."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1431,6 +1491,34 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "Automaticky vymazať dokončené"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "Zrušiť sťahovania"
+
+#. Plural form "few" for sk: used for counts like 2, 3, 4.
+msgctxt "queue.cancelAllConfirmDescription_few"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Týmto zastavíte {{count}} aktívne alebo čakajúce sťahovania a odstránite ich čiastočné súbory."
+
+#. Plural form "many" for sk: used for fractional counts and other values not covered by the other forms.
+msgctxt "queue.cancelAllConfirmDescription_many"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Týmto zastavíte {{count}} aktívneho alebo čakajúceho sťahovania a odstránite ich čiastočné súbory."
+
+#. Plural form "one" for sk: used for counts like 1.
+msgctxt "queue.cancelAllConfirmDescription_one"
+msgid "This stops {{count}} active or waiting download and removes its partial files."
+msgstr "Týmto zastavíte {{count}} aktívne alebo čakajúce sťahovanie a odstránite jeho čiastočné súbory."
+
+#. Plural form "other" for sk: used for counts like 0, 5, 6, 7, 8, 9.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Týmto zastavíte {{count}} aktívnych alebo čakajúcich sťahovaní a odstránite ich čiastočné súbory."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "Zrušiť všetky sťahovania?"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "Zrušiť všetky aktívne a čakajúce sťahovania"
@@ -1543,6 +1631,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "Tento odkaz ukazuje na video vo vašom zozname „Pozrieť neskôr“. Stiahnuť iba video, alebo celý zoznam?"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "Vymazať neúspešné a zrušené"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "Vymazať dokončené sťahovania"
@@ -1618,6 +1710,14 @@ msgstr "Všetky položky"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "Pridané"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Už stiahnuté"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "Súbor s týmto názvom sa už v priečinku nachádzal, takže ho Creelbox nechal nedotknutý."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1707,6 +1807,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "Skúsiť znova"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "Uložiť pod iným názvom"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "Ukladá sa do"
@@ -1734,6 +1838,10 @@ msgstr "Neznáme"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "Zobraziť alebo skryť panel podrobností"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Už stiahnuté"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -1858,6 +1966,10 @@ msgstr "{{site}} obmedzuje počet požiadaviek z tohto pripojenia. Creelbox nač
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} obmedzuje toto pripojenie. Creelbox nespustí žiadne sťahovanie z {{site}} pred {{time}}, aby sa limit mohol vymazať."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "Čaká sa na tempo požiadaviek po prihlásení na {{site}} do {{time}}, aby bol váš účet chránený."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2591,6 +2703,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Prečo to profil vybral"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Pozastaví sťahovanie cez merané mobilné dáta a na Wi-Fi ho automaticky obnoví."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Sťahovať iba cez Wi-Fi"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "Verzia a licencia, zdieľanie a nahlásenie problémov."
@@ -2911,6 +3031,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "Viac: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "Nástroje"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "Obnoviť predvolené"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "Vlastná cesta"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "Prepísanie prostredím"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "Spravované aplikáciou Creelbox"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "Systém"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "Zatiaľ nekontrolované"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "Skopírované!"
@@ -3026,6 +3174,14 @@ msgstr "Pripravujú sa sťahovania…"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "Nastavenie zlyhalo. Podrobnosti nájdete v protokole nastavenia."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "Nastavenia"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "Skúsiť znova"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -5103,6 +5259,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "Uložiť profil"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "Pred uložením opravte zvýraznené polia"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "Nastaviť prepísanie profilu"
@@ -5142,6 +5302,10 @@ msgstr "Až do 128K"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "Až do 192K"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "Až do 256K"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -5214,6 +5378,22 @@ msgstr "Profil sťahovania"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "Upraviť profil — {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "V tomto profile máte neuložené zmeny. Chcete pokračovať v úpravách alebo ich zahodiť?"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "Zahodiť zmeny"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "Pokračovať v úpravách"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "Zahodiť neuložené zmeny?"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -6091,6 +6271,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "Profilový priečinok (voliteľné)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "Pre prehliadače Snap alebo Flatpak vyberte ich izolovaný priečinok profilu (napríklad ~/snap/chromium/common/chromium alebo ~/.var/app/com.google.Chrome/config/google-chrome). Vo verzii Flatpak aplikácie Creelbox výber priečinka zároveň udelí prístup k nemu."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "Predvolený profil prehliadača"
@@ -6102,6 +6286,10 @@ msgstr "Odporúčané"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "Riziko: súbor cookies.txt obsahuje všetky prihlásené relácie daného prehliadača – uchovajte ho v súkromí."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "V systéme macOS vyžaduje čítanie súborov cookie prehliadača Safari udelenie úplného prístupu k disku pre Creelbox v Nastavenia systému → Súkromie a bezpečnosť → Úplný prístup k disku."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -6355,6 +6543,26 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "YouTube a 2 000+ webov pripravených"
 
+#. Plural form "few" for sk: used for counts like 2, 3, 4.
+msgctxt "wizard.url.deck.skipped_few"
+msgid "{{count}} skipped"
+msgstr "{{count}} preskočené"
+
+#. Plural form "many" for sk: used for fractional counts and other values not covered by the other forms.
+msgctxt "wizard.url.deck.skipped_many"
+msgid "{{count}} skipped"
+msgstr "{{count}} preskočeného"
+
+#. Plural form "one" for sk: used for counts like 1.
+msgctxt "wizard.url.deck.skipped_one"
+msgid "{{count}} skipped"
+msgstr "{{count}} preskočené"
+
+#. Plural form "other" for sk: used for counts like 0, 5, 6, 7, 8, 9.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "{{count}} preskočených"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "Dávkový režim zostáva zapnutý, kým sú v poli viaceré odkazy."
@@ -6503,6 +6711,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "Skopírujte odkaz na video v ľubovoľnej aplikácii a stlačte skratku: Creelbox ho zaradí do radu s vaším aktívnym profilom, bez prepínania okien. Odkaz na video v zozname skladieb stiahne iba toto video."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "Čaká sa na prvé stlačenie na Wayland. Ak sa skratka nespúšťa, povoľte alebo ju priraďte v nastaveniach klávesových skratiek pracovného prostredia."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "Interaktívne sťahovanie"
@@ -6610,6 +6822,10 @@ msgstr "Vlastné"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "Vypnuté"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "Zadajte číslo medzi {{min}} a {{max}} sekundami."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -7051,13 +7267,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "Ukážka na obrazovke URL"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "Odstrániť"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "Odstrániť {{profileName}}"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "Obnoviť"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "Obnoviť {{profileName}}"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

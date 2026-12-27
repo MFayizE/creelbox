@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Téléchargeur avec navigateur intégré",
 		"licenseLine": "GPLv3 · par Mohamed Fayis Elayodath",
+		"licenseLink": "Licence GPLv3",
 		"meta": "Version {{version}} • Gratuit et open source • Windows, macOS et Linux",
 		"openTitle": "À propos d'Creelbox",
 		"reportIssue": "Signaler un problème",
+		"sourceCodeLink": "Code source (v{{version}})",
 		"tagline": "Collez un lien ou naviguez jusqu’à lui. YouTube et plus de 2000 autres sites.",
 		"thirdPartyNotices": "Voir les mentions tierces",
 		"websiteLink": "Site web"
@@ -35,7 +37,9 @@
 		"continue": "Continuer",
 		"loading": "Chargement…",
 		"retry": "Réessayer",
-		"startOver": "Recommencer"
+		"startOver": "Recommencer",
+		"undo": "Annuler",
+		"unknownError": "Erreur inconnue"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -62,6 +66,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Cette vidéo n'a pas de sous-titres en {{languages}}.",
+		"sourceItemMissing": "Cet élément n’est plus là où il était dans la publication. Collez à nouveau le lien pour choisir parmi ce que contient maintenant la publication.",
 		"ytdlp": {
 			"ageRestricted": "Cette vidéo est limitée par âge et ne peut pas être téléchargée sans compte connecté.",
 			"botBlock": "La protection anti-bot du site a bloqué ce téléchargement. Patientez un moment puis réessayez, ou téléchargez moins de vidéos à la fois. Si l'échec persiste, il peut s'agir d'un changement temporaire côté site — Creelbox met à jour son moteur de téléchargement au démarrage, donc le correctif sera appliqué automatiquement dès sa publication.",
@@ -317,10 +322,18 @@
 			"submissionFailed": "Impossible d'ajouter ce lien — réessayez dans Creelbox"
 		},
 		"playlistFolderRejected": "Ce dossier ne peut pas être utilisé pour cette playlist.",
+		"profileDeleted": "Profil supprimé",
 		"queue": {
+			"commandFailed": "Cette action sur la file d'attente n'a pas pu être effectuée.",
+			"removedUndo_many": "{{count}} téléchargements supprimés",
+			"removedUndo_one": "{{count}} téléchargement supprimé",
+			"removedUndo_other": "{{count}} téléchargements supprimés",
+			"saveFailed": "Creelbox n'a pas pu enregistrer votre file d'attente. Les modifications récentes risquent de manquer après un redémarrage.",
 			"skippedAlreadyQueued_many": "{{count}} de vidéos sont déjà dans la file — ignorées",
 			"skippedAlreadyQueued_one": "{{count}} vidéo est déjà dans la file — ignorée",
-			"skippedAlreadyQueued_other": "{{count}} vidéos sont déjà dans la file — ignorées"
+			"skippedAlreadyQueued_other": "{{count}} vidéos sont déjà dans la file — ignorées",
+			"waitingForConnection": "Les téléchargements ne peuvent pas se connecter pour le moment. Les téléchargements en attente reprendront dès le retour de la connexion. Pour réessayer maintenant, mettez la file d'attente en pause puis reprenez-la.",
+			"waitingForTool": "Les téléchargements ne démarrent pas. Creelbox garde les autres en attente et réessaiera bientôt. Pour réessayer maintenant, mettez la file d'attente en pause puis reprenez-la."
 		},
 		"quickDownload": {
 			"added": "Ajouté : {{title}}",
@@ -428,6 +441,11 @@
 			"hint": "Retire chaque téléchargement de la liste quelques secondes après sa fin. Les fichiers restent dans votre dossier.",
 			"label": "Effacement auto"
 		},
+		"cancelAllConfirmAction": "Annuler les téléchargements",
+		"cancelAllConfirmDescription_many": "Cela arrête {{count}} téléchargements actifs ou en attente et supprime leurs fichiers partiels.",
+		"cancelAllConfirmDescription_one": "Cela arrête {{count}} téléchargement actif ou en attente et supprime ses fichiers partiels.",
+		"cancelAllConfirmDescription_other": "Cela arrête {{count}} téléchargements actifs ou en attente et supprime leurs fichiers partiels.",
+		"cancelAllConfirmTitle": "Annuler tous les téléchargements ?",
 		"cancelAllTitle": "Annuler tous les téléchargements actifs et en attente",
 		"choice": {
 			"all": "Toutes les vidéos",
@@ -458,6 +476,7 @@
 				"watchLater": "Ce lien est une vidéo de votre liste À regarder plus tard. Télécharger seulement la vidéo, ou toute la liste ?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Effacer les échecs et annulations",
 		"clearTitle": "Effacer les téléchargements terminés",
 		"empty": "Les téléchargements en file d’attente apparaîtront ici",
 		"emptyDescription": "Les téléchargements lancés depuis le champ URL, depuis Explorer ou avec le raccourci global apparaissent ici.",
@@ -482,6 +501,8 @@
 		"globalActionsLabel": "Tous les éléments",
 		"inspector": {
 			"added": "Ajouté",
+			"alreadyDownloaded": "Déjà téléchargé",
+			"alreadyDownloadedDescription": "Un fichier portant ce nom se trouvait déjà dans le dossier, Creelbox l'a donc laissé intact.",
 			"copied": "Copié",
 			"copyLink": "Copier le lien",
 			"copyLogs": "Copier le journal de diagnostic",
@@ -504,6 +525,7 @@
 			"progress": "Progression",
 			"remove": "Supprimer",
 			"retryNow": "Réessayer maintenant",
+			"saveUnderAnotherName": "Enregistrer sous un autre nom",
 			"savingTo": "Enregistrement dans",
 			"source": "Source",
 			"sponsorBlock": "SponsorBlock",
@@ -513,6 +535,7 @@
 		},
 		"inspectorToggle": "Afficher ou masquer le panneau des détails",
 		"item": {
+			"alreadyDownloaded": "Déjà téléchargé",
 			"audioKept": "Son non supprimé",
 			"audioKeptSubtitlesFailed": "Son non supprimé · certains sous-titres ont échoué",
 			"cancel": "Annuler",
@@ -543,7 +566,8 @@
 			"subtitleLanguagesMissing": "Aucun sous-titre en {{languages}}",
 			"waitingForSite": "Attend {{site}} jusqu’à {{time}}",
 			"waitingHint": "{{site}} limite le débit de cette connexion. Creelbox récupère les détails de ce lien après {{time}}, le temps que la limite se lève.",
-			"waitingHintDownload": "{{site}} limite le débit de cette connexion. Creelbox ne lance aucun téléchargement depuis {{site}} avant {{time}}, le temps que la limite se lève."
+			"waitingHintDownload": "{{site}} limite le débit de cette connexion. Creelbox ne lance aucun téléchargement depuis {{site}} avant {{time}}, le temps que la limite se lève.",
+			"waitingHintSignedIn": "En attente de la cadence de requêtes connecté sur {{site}} jusqu'à {{time}} pour protéger votre compte."
 		},
 		"listOffer": {
 			"dismiss": "Ignorer",
@@ -836,6 +860,10 @@
 		"whyTitle": "Pourquoi le profil a choisi ceci"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Met les téléchargements en pause sur les données mobiles limitées et les reprend automatiquement en Wi-Fi.",
+			"label": "Télécharger uniquement en Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Version et licence, partage et signalement de problèmes.",
 			"language": "Langue",
@@ -955,6 +983,17 @@
 		"stepper": {
 			"decrease": "Diminuer : {{label}}",
 			"increase": "Augmenter : {{label}}"
+		},
+		"tools": {
+			"heading": "Outils",
+			"resetDefault": "Réinitialiser par défaut",
+			"source": {
+				"custom": "Chemin personnalisé",
+				"env": "Surcharge d'environnement",
+				"managed": "Géré par Creelbox",
+				"system": "Système",
+				"unknown": "Pas encore vérifié"
+			}
 		}
 	},
 	"share": {
@@ -993,7 +1032,9 @@
 		"verifyFirstCheck": "Première vérification de cette version — celle-ci est lente. En général une minute environ.",
 		"verifying": "Vérification de {{binary}}…",
 		"warmup": "Préparation des téléchargements…",
-		"warmupFailedNoDiag": "Échec de la configuration. Ouvre le journal de configuration pour plus de détails."
+		"warmupFailedNoDiag": "Échec de la configuration. Ouvre le journal de configuration pour plus de détails.",
+		"warmupOpenSettings": "Réglages",
+		"warmupTryAgain": "Réessayer"
 	},
 	"status": {
 		"audioKept": "Vidéo enregistrée avec le son — impossible de supprimer l'audio",
@@ -1589,6 +1630,7 @@
 				"resetDisabledHint": "Ce profil utilise déjà les paramètres intégrés",
 				"resetHint": "Restaurer les paramètres intégrés du profil",
 				"save": "Enregistrer le profil",
+				"saveDisabledHint": "Corrigez les champs en surbrillance avant d'enregistrer",
 				"setOverride": "Définir une dérogation de profil",
 				"setOverrideShort": "Définir une dérogation",
 				"useGlobalDefault": "Utiliser la valeur globale",
@@ -1603,6 +1645,7 @@
 			"audioQuality": {
 				"128": "Jusqu'à 128K",
 				"192": "Jusqu'à 192K",
+				"256": "Jusqu'à 256K",
 				"320": "Jusqu'à 320K",
 				"best": "Meilleure qualité"
 			},
@@ -1624,6 +1667,12 @@
 			"dialogDescription": "Une configuration réutilisable pour le téléchargement rapide, les URL en lot et les playlists.",
 			"dialogTitle": "Profil de téléchargement",
 			"dialogTitleNamed": "Modifier le profil — {{profileName}}",
+			"discard": {
+				"description": "Vous avez des modifications non enregistrées dans ce profil. Voulez-vous continuer la modification ou les abandonner ?",
+				"discard": "Abandonner les modifications",
+				"keepEditing": "Continuer la modification",
+				"title": "Abandonner les modifications non enregistrées ?"
+			},
 			"error": {
 				"changeGlobalDestination": "Impossible de modifier la destination globale.",
 				"folderPicker": "Impossible d'ouvrir le sélecteur de dossier. Saisissez le chemin manuellement.",
@@ -1944,9 +1993,11 @@
 				"profileHelp": "Pour un navigateur absent de la liste, comme Floorp, Helium ou Falkon, choisissez celui sur lequel il est basé (Firefox ou Chromium) et sélectionnez son dossier de profil. Si vous ne voyez pas le dossier, saisissez son chemin dans la boîte de dialogue.",
 				"profileHiddenLinux": "Les dossiers de profil sont masqués : appuyez sur Ctrl+H dans la boîte de dialogue pour les afficher.",
 				"profileLabel": "Dossier de profil (facultatif)",
+				"profileLinuxSnapFlatpakHint": "Pour les navigateurs Snap ou Flatpak, choisissez leur dossier de profil isolé (par exemple ~/snap/chromium/common/chromium ou ~/.var/app/com.google.Chrome/config/google-chrome). Dans le Flatpak de Creelbox, choisir un dossier lui accorde aussi l'accès.",
 				"profilePlaceholder": "Profil par défaut du navigateur",
 				"recommended": "Recommandé",
 				"risk": "Risque : un cookies.txt contient toutes les sessions connectées de ce navigateur — gardez-le privé.",
+				"safariFullDiskAccess": "Sur macOS, la lecture des cookies Safari nécessite d'accorder à Creelbox l'Accès complet au disque dans Réglages Système → Confidentialité et sécurité → Accès complet au disque.",
 				"signInStoppedWorking": "{{site}} ne fonctionne plus avec votre connexion",
 				"signInStoppedWorkingDetail": "Les téléchargements depuis {{site}} s’effectuent désormais sans connexion. Reconnectez-vous à {{site}} dans <explore>Explorer</explore> et Creelbox utilisera votre session.",
 				"sourceBrowser": "Navigateur",
@@ -2002,6 +2053,9 @@
 				"pullsTitle": "Téléchargements actifs et récents",
 				"quickProfiles": "Profils rapides — changement en 1 clic",
 				"ready": "Prêt pour YouTube et plus de 2 000 sites",
+				"skipped_many": "{{count}} ignorés",
+				"skipped_one": "{{count}} ignoré",
+				"skipped_other": "{{count}} ignorés",
 				"smartDisabledHint": "Le mode lot reste actif tant que plusieurs liens sont dans le champ.",
 				"subtitle": "Collez une vidéo, une playlist ou plusieurs URLs — Creelbox s’adapte automatiquement.",
 				"switchProfile": "Changer de profil",
@@ -2052,7 +2106,8 @@
 				"reset": "Réinitialiser par défaut",
 				"test": "Tester",
 				"toggle": "Activer le raccourci global",
-				"toggleDescriptionDetail": "Copiez un lien vidéo dans n’importe quelle application et appuyez sur le raccourci : Creelbox le met en file d’attente avec votre profil actif, sans changer de fenêtre. Un lien vers une vidéo d’une playlist télécharge la vidéo."
+				"toggleDescriptionDetail": "Copiez un lien vidéo dans n’importe quelle application et appuyez sur le raccourci : Creelbox le met en file d’attente avec votre profil actif, sans changer de fenêtre. Un lien vers une vidéo d’une playlist télécharge la vidéo.",
+				"waylandWaiting": "En attente du premier appui sur Wayland. Si le raccourci ne se déclenche pas, activez-le ou associez-le dans les paramètres Raccourcis clavier de votre bureau."
 			},
 			"interactiveDownload": "Téléchargement interactif",
 			"interactiveDownloadAsks": "Téléchargement interactif…",
@@ -2090,6 +2145,7 @@
 					"custom": "Personnalisé",
 					"off": "Désactivé"
 				},
+				"rangeError": "Saisissez un nombre compris entre {{min}} et {{max}} secondes.",
 				"summary": "Pauses : {{requests}} entre vérifications, {{downloads}} avant le début du média, {{subtitles}} avant les fichiers de sous-titres.",
 				"tooltip": "Ces pauses se produisent à l'intérieur de chaque téléchargement. Le nombre de téléchargements simultanés se règle séparément, sous « Téléchargements simultanés ».",
 				"tooltips": {
@@ -2220,8 +2276,9 @@
 				"pinAria": "Épingler {{profileName}} à l’écran URL",
 				"pinnedFull": "L’écran URL en affiche {{count}} à la fois. Épinglez-en davantage et ils attendront un emplacement libre.",
 				"previewOnUrl": "Aperçu sur l’écran URL",
-				"remove": "Supprimer",
+				"removeNamed": "Supprimer {{profileName}}",
 				"reset": "Réinitialiser",
+				"resetNamed": "Réinitialiser {{profileName}}",
 				"resetOrder": "Réinitialiser l’ordre",
 				"savesTo": "Enregistre dans",
 				"searchLabel": "Rechercher des profils",

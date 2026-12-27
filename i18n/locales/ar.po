@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · بواسطة Mohamed Fayis Elayodath"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "رخصة GPLv3"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "الإصدار {{version}} • مجاني ومفتوح المصدر • Windows و macOS و Linux"
@@ -38,6 +42,10 @@ msgstr "حول Creelbox"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "الإبلاغ عن مشكلة"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "الشيفرة المصدرية (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "البدء من جديد"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "تراجع"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "خطأ غير معروف"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "يستمر Creelbox في العمل وينهي التنزيلات النشطة. يمكنك تغيير ذلك لاحقاً في الإعدادات المتقدمة."
@@ -208,6 +224,10 @@ msgstr "إعادة التحميل"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "لا يحتوي هذا الفيديو على ترجمات باللغات: {{languages}}."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "لم يعد هذا العنصر في مكانه السابق داخل المنشور. الصق الرابط مرة أخرى للاختيار مما يحتويه المنشور الآن."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -1095,6 +1115,48 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "لا يمكن استخدام هذا المجلد لقائمة التشغيل هذه."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "حُذف ملف التعريف"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "تعذّر إتمام إجراء قائمة الانتظار هذا."
+
+#. Plural form "few" for ar: used for counts like 3, 4, 5, 6, 7, 8.
+msgctxt "notifications.queue.removedUndo_few"
+msgid "Removed {{count}} downloads"
+msgstr "تمت إزالة {{count}} تنزيلات"
+
+#. Plural form "many" for ar: used for counts like 11, 12, 13, 14, 15, 16.
+msgctxt "notifications.queue.removedUndo_many"
+msgid "Removed {{count}} downloads"
+msgstr "تمت إزالة {{count}} تنزيلاً"
+
+#. Plural form "one" for ar: used for counts like 1.
+msgctxt "notifications.queue.removedUndo_one"
+msgid "Removed {{count}} download"
+msgstr "تمت إزالة تنزيل واحد ({{count}})"
+
+#. Plural form "other" for ar: used for counts like 100, 101, 102, 200.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "تمت إزالة {{count}} تنزيل"
+
+#. Plural form "two" for ar: used for counts like 2.
+msgctxt "notifications.queue.removedUndo_two"
+msgid "Removed {{count}} downloads"
+msgstr "تمت إزالة تنزيلين ({{count}})"
+
+#. Plural form "zero" for ar: used for counts like 0.
+msgctxt "notifications.queue.removedUndo_zero"
+msgid "Removed {{count}} downloads"
+msgstr "تمت إزالة {{count}} من التنزيلات"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "تعذّر على Creelbox حفظ قائمة انتظار التنزيلات. قد تُفقد التغييرات الأخيرة بعد إعادة التشغيل."
+
 #. Plural form "few" for ar: used for counts like 3, 4, 5, 6, 7, 8.
 msgctxt "notifications.queue.skippedAlreadyQueued_few"
 msgid "{{count}} videos are already in the queue — skipped"
@@ -1124,6 +1186,14 @@ msgstr "تم تخطي فيديوهين موجودين بالفعل في قائم
 msgctxt "notifications.queue.skippedAlreadyQueued_zero"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "تم تخطي {{count}} من الفيديوهات الموجودة بالفعل في قائمة الانتظار"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "لا يمكن للتنزيلات الاتصال الآن. ستبدأ التنزيلات المنتظرة مجدداً عند عودة الاتصال. للمحاولة الآن، أوقف قائمة الانتظار مؤقتاً واستأنفها."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "لا تبدأ التنزيلات. يُبقي Creelbox البقية في الانتظار ويحاول مجدداً قريباً. للمحاولة الآن، أوقف قائمة الانتظار مؤقتاً واستأنفها."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1571,6 +1641,44 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "مسح تلقائي"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "إلغاء التنزيلات"
+
+#. Plural form "few" for ar: used for counts like 3, 4, 5, 6, 7, 8.
+msgctxt "queue.cancelAllConfirmDescription_few"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "سيؤدي هذا إلى إيقاف {{count}} تنزيلات نشطة أو منتظرة وإزالة ملفاتها الجزئية."
+
+#. Plural form "many" for ar: used for counts like 11, 12, 13, 14, 15, 16.
+msgctxt "queue.cancelAllConfirmDescription_many"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "سيؤدي هذا إلى إيقاف {{count}} تنزيلاً نشطاً أو منتظراً وإزالة ملفاتها الجزئية."
+
+#. Plural form "one" for ar: used for counts like 1.
+msgctxt "queue.cancelAllConfirmDescription_one"
+msgid "This stops {{count}} active or waiting download and removes its partial files."
+msgstr "سيؤدي هذا إلى إيقاف تنزيل نشط أو منتظر ({{count}}) وإزالة ملفاته الجزئية."
+
+#. Plural form "other" for ar: used for counts like 100, 101, 102, 200.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "سيؤدي هذا إلى إيقاف {{count}} تنزيل نشط أو منتظر وإزالة ملفاتها الجزئية."
+
+#. Plural form "two" for ar: used for counts like 2.
+msgctxt "queue.cancelAllConfirmDescription_two"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "سيؤدي هذا إلى إيقاف تنزيلين نشطين أو منتظرين ({{count}}) وإزالة ملفاتهما الجزئية."
+
+#. Plural form "zero" for ar: used for counts like 0.
+msgctxt "queue.cancelAllConfirmDescription_zero"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "سيؤدي هذا إلى إيقاف {{count}} من التنزيلات النشطة أو المنتظرة وإزالة ملفاتها الجزئية."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "إلغاء كل التنزيلات؟"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "إلغاء جميع التنزيلات النشطة والمعلقة"
@@ -1703,6 +1811,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "هذا الرابط فيديو ضمن قائمة «المشاهدة لاحقًا». هل تنزّل الفيديو فقط أم القائمة كاملة؟"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "مسح الفاشلة والملغاة"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "مسح التنزيلات المكتملة"
@@ -1778,6 +1890,14 @@ msgstr "كل العناصر"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "تمت الإضافة"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "تم تنزيله بالفعل"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "كان هناك ملف بهذا الاسم بالفعل في المجلد، لذا تركه Creelbox دون مساس."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1867,6 +1987,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "إعادة المحاولة الآن"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "حفظ باسم آخر"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "الحفظ في"
@@ -1894,6 +2018,10 @@ msgstr "غير معروف"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "إظهار أو إخفاء لوحة التفاصيل"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "تم تنزيله بالفعل"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -2018,6 +2146,10 @@ msgstr "يحدّ {{site}} من معدّل الطلبات على هذا الات�
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} يحد من سرعة هذا الاتصال. لن يبدأ Creelbox أي تنزيل من {{site}} قبل {{time}}، حتى يتم رفع الحد."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "في انتظار وتيرة الطلبات المسجّل دخولها على {{site}} حتى {{time}} لحماية الحساب."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2781,6 +2913,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "لماذا اختار ملف التعريف هذا"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "إيقاف التنزيلات مؤقتًا عند استخدام بيانات الهاتف المحدودة واستئنافها تلقائيًا عبر Wi-Fi."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "التنزيل عبر Wi-Fi فقط"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "الإصدار والترخيص، والمشاركة، وإخبارنا بما هو خطأ."
@@ -3111,6 +3251,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "أكثر: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "الأدوات"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "إعادة الضبط إلى الافتراضي"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "مسار مخصّص"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "تجاوز البيئة"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "مُدار بواسطة Creelbox"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "النظام"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "لم يُفحص بعد"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "تم النسخ!"
@@ -3236,6 +3404,14 @@ msgstr "جارٍ تحضير التنزيلات…"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "فشل الإعداد. افتح سجل الإعداد للاطلاع على التفاصيل."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "حاول مرة أخرى"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -5513,6 +5689,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "حفظ الملف"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "صحّح الحقول المميّزة قبل الحفظ"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "تعيين تجاوز الملف"
@@ -5552,6 +5732,10 @@ msgstr "حتى 128K"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "حتى 192K"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "حتى 256K"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -5624,6 +5808,22 @@ msgstr "ملف التنزيل"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "تحرير ملف التنزيل — {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "توجد تغييرات غير محفوظة على ملف التعريف هذا. أتريد متابعة التعديل أم تجاهلها؟"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "تجاهل التغييرات"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "متابعة التعديل"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "تجاهل التغييرات غير المحفوظة؟"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -6511,6 +6711,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "مجلد ملف التنزيل (اختياري)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "لمتصفحات Snap أو Flatpak، اختر مجلد ملف التعريف المعزول الخاص بها (على سبيل المثال ~/snap/chromium/common/chromium أو ~/.var/app/com.google.Chrome/config/google-chrome). داخل Flatpak الخاص بـ Creelbox، يمنح اختيار المجلد أيضاً حق الوصول إليه."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "ملف التنزيل الافتراضي للمتصفح"
@@ -6522,6 +6726,10 @@ msgstr "موصى به"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "تحذير: يحتوي cookies.txt على جميع جلسات تسجيل الدخول لذلك المتصفح — احتفظ به سرياً."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "على macOS، تتطلب قراءة ملفات تعريف ارتباط Safari منح Creelbox وصولاً كاملاً إلى القرص من إعدادات النظام ← الخصوصية والأمان ← الوصول الكامل إلى القرص."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -6825,6 +7033,36 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "YouTube وأكثر من 2000 موقع جاهز"
 
+#. Plural form "few" for ar: used for counts like 3, 4, 5, 6, 7, 8.
+msgctxt "wizard.url.deck.skipped_few"
+msgid "{{count}} skipped"
+msgstr "تم تخطي {{count}}"
+
+#. Plural form "many" for ar: used for counts like 11, 12, 13, 14, 15, 16.
+msgctxt "wizard.url.deck.skipped_many"
+msgid "{{count}} skipped"
+msgstr "تم تخطي {{count}}"
+
+#. Plural form "one" for ar: used for counts like 1.
+msgctxt "wizard.url.deck.skipped_one"
+msgid "{{count}} skipped"
+msgstr "تم تخطي {{count}}"
+
+#. Plural form "other" for ar: used for counts like 100, 101, 102, 200.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "تم تخطي {{count}}"
+
+#. Plural form "two" for ar: used for counts like 2.
+msgctxt "wizard.url.deck.skipped_two"
+msgid "{{count}} skipped"
+msgstr "تم تخطي {{count}}"
+
+#. Plural form "zero" for ar: used for counts like 0.
+msgctxt "wizard.url.deck.skipped_zero"
+msgid "{{count}} skipped"
+msgstr "تم تخطي {{count}}"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "يظل وضع الدفعة قيد التشغيل أثناء وجود روابط متعددة في المربع."
@@ -6973,6 +7211,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "انسخ رابط فيديو في أي تطبيق واضغط الاختصار: يضيفه Creelbox إلى قائمة الانتظار بملف التعريف النشط دون تبديل النوافذ. رابط فيديو ضمن قائمة تشغيل يُنزِّل الفيديو وحده."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "في انتظار الضغطة الأولى على Wayland. إذا لم يعمل الاختصار، ففعّله أو عيّنه في إعدادات اختصارات لوحة المفاتيح لسطح المكتب."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "تنزيل تفاعلي"
@@ -7080,6 +7322,10 @@ msgstr "مخصص"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "إيقاف"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "أدخل رقماً بين {{min}} و{{max}} ثانية."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -7521,13 +7767,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "معاينة على شاشة الرابط"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "إزالة"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "إزالة {{profileName}}"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "إعادة ضبط"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "إعادة ضبط {{profileName}}"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

@@ -85,6 +85,11 @@ describe('IMP-061 unified release graph and repeatable channels', () => {
 		expect(publish).not.toContain('Wait for Windows artifacts')
 	})
 
+	it('M-002 (step b): publish-windows runs for the tag push that release.yml passes on', () => {
+		const condition = /^    if:\s*(.+)$/m.exec(jobSection(INSTALLER_YML, 'publish-windows'))?.[1]
+		expect(condition).toBe("github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+	})
+
 	it('M-155 (step b): verifies published release is marked immutable after un-drafting', () => {
 		const publish = jobSection(RELEASE_YML, 'publish-release')
 		const undraftIdx = publish.indexOf('--draft=false')

@@ -1,6 +1,7 @@
 package com.creelbox.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -149,5 +150,22 @@ class MuxSchedulerTest {
         val reason = IllegalStateException("full")
         assertSame(reason, assertThrows(IllegalStateException::class.java) { MuxScheduler.withOneFallback("a", { throw reason }) { null } })
         assertTrue(reason.suppressed.isEmpty())
+    }
+
+    @Test
+    fun `a file is whole when every track reaches about its length`() {
+        val s = 1_000_000L
+        val whole = { duration: Double, ends: LongArray -> MuxScheduler.isWhole(duration, ends, 0, 100) }
+        assertTrue(whole(600.0, longArrayOf(599 * s, 590 * s)))
+        assertTrue(whole(600.0, longArrayOf(540 * s)))
+        assertFalse(whole(600.0, longArrayOf(599 * s, 3 * s)))
+        assertTrue("Short ones may miss five seconds", whole(8.0, longArrayOf(4 * s)))
+        assertFalse(whole(8.0, longArrayOf(2 * s)))
+    }
+
+    @Test
+    fun `without a known length half of the file has to be samples`() {
+        assertTrue(MuxScheduler.isWhole(0.0, longArrayOf(1), 50, 100))
+        assertFalse(MuxScheduler.isWhole(0.0, longArrayOf(1), 49, 100))
     }
 }

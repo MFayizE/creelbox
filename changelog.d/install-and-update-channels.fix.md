@@ -1,1 +1,0 @@
-Detect Scoop installs accurately via `PORTABLE_EXECUTABLE_FILE`, harden macOS/AppImage in-app updaters against cross-volume, wrong-architecture, and read-only-folder failures, isolate Windows portable unpack directories, close Creelbox gracefully before NSIS updates, and update Linux uninstall and README platform instructions.

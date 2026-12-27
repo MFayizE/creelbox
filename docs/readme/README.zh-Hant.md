@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**通用桌面影片下載器**，適用於 YouTube 和 2,000 多個網站 — 內建真實瀏覽器。<br />免費、開源，且可永久保留在 **Windows、macOS 和 Linux** 上。
+**通用影片下載器**，適用於 YouTube 和 2,000 多個網站 — 內建真實瀏覽器。<br />免費、開源，且可永久保留在 **Windows、macOS、Linux 和 Android** 上。
 
 **無廣告。無帳號。無推銷。除了下載內容本身，不會有任何資料離開您的電腦。**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android 版 Creelbox
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+專為 **Android 8.0+（64 位元：`arm64-v8a`、`x86_64`）**打造的原生行動體驗——使用 Capacitor 建置，內建 `yt-dlp` + QuickJS-ng，支援透過 `MediaMuxer` 在裝置端無損合併高畫質影片、透過系統分享表單匯入（`分享 → Creelbox`）、內建無廣告的探索瀏覽器並即時偵測頁面連結、SAF 儲存資料夾選擇器，以及透過前景服務進行背景下載。不支援 32 位元 Android 裝置。
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="下載與快速設定檔" /><br/>
+      <sub><strong>下載與快速設定檔</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="探索與即時偵測" /><br/>
+      <sub><strong>探索與即時偵測</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="下載與即時進度" /><br/>
+      <sub><strong>下載與即時進度</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="自訂設定檔" /><br/>
+      <sub><strong>自訂設定檔</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox 可從 **YouTube** 及 **2,000 多個其他影片、音訊與廣播網�
 
 ## <a id="install"></a>📥 安裝
 
-**系統需求：** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak 或 tar.gz) — 無需 Python、FFmpeg 或 CLI 工具。
+**系統需求：** Windows 10/11 (x64) · macOS 13+（Apple Silicon 與 Intel）· Linux x86_64（AppImage、Flatpak 或 tar.gz）· Android 8.0+（64 位元 APK）——無需 Python、FFmpeg 或命令列工具。
 
 | 平台 | 下載 | 備註 |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | 標準 NSIS 安裝程式 (`Setup.exe`) 或免安裝可攜版 (`.exe`)。 |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | 標準 NSIS 安裝程式（`Setup.exe`）、可攜版（`.exe`，共用 `%APPDATA%\creelbox`），或 Scoop（`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`）。 |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | 拖曳至 `Applications` (Apple Silicon & Intel)，或透過 Homebrew cask 安裝。 |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`)、Flatpak 套件或可攜式 `.tar.gz` 封存檔。 |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage（`chmod +x`）、Flatpak 套件或可攜式 `.tar.gz` 壓縮檔。 |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | 內建更新程式的 Android 8.0+ 64 位元 APK（`arm64-v8a`、`x86_64` 或 64 位元 `universal`）；不支援 32 位元 Android。 |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**取得最新版本**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-安裝指令碼會為您的機器選擇正確的版本並將其加入 PATH。
+Linux 安裝指令碼會將 `x86_64` 版本安裝至 `~/.local/bin`，且若 `~/.local/bin` 尚未加入你的 PATH，會發出提醒。
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox 尚未進行程式碼簽章，因此 Windows SmartScreen 首次執行�
 
 <br/>
 
-Homebrew cask 會為您處理此問題。如果您直接下載了 `.dmg`，macOS 會顯示無法驗證該應用程式；請在 Finder 中透過 **Control 鍵 + 按一下 → 開啟**來開啟，或清除隔離標記：
+Homebrew cask 會自動為你處理。若你是直接下載 `.dmg`，macOS 會封鎖首次啟動；請開啟 **系統設定 → 隱私權與安全性** 並選擇 **強制打開**，或清除隔離標記：
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage 需要執行權限 (`chmod +x`)。Flatpak 和 tar.gz 版本可直接執行。在 Wayland 上，Creelbox 使用 portal 進行檔案對話框。
+AppImage 需要可執行權限（`chmod +x`）。Flatpak 與 tar.gz 版本可直接執行。在 Wayland 上，Creelbox 會透過 portal 使用檔案對話框與全域快捷鍵（如有需要，請在桌面的鍵盤快捷鍵設定中確認或綁定快捷鍵）；瀏覽器 Cookie 解密會使用桌面 Secret Service（`org.freedesktop.secrets`）。若因 GPU 驅動程式問題導致視窗開啟後為空白，請在使用者資料資料夾中建立包含 `{"disable-hardware-acceleration": true}` 的 `argv.json` 檔案並重新啟動。
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **預設以本機為優先。** Creelbox 沒有使用者帳號、廣告或追蹤。您的下載內容、設定檔與探索瀏覽器工作階段嚴格保留在您的電腦上。
 
-- **未經詢問，資料絕不外流。** Creelbox 預設唯一的流量是傳送至您指定的網站，以及傳送至 GitHub 以進行自身更新與執行時 `yt-dlp` / `FFmpeg` 工具的更新。
+- **未經詢問不會送出任何內容。** 預設情況下，Creelbox 只會連線到你指定的網站、連線至 GitHub 以取得自身更新與執行階段 `yt-dlp` / `FFmpeg` 工具，以及在啟動時向 YouTube 發送一次請求以預熱工作階段權杖。
 - **可選的匿名心跳（預設關閉）：** 若在 *設定 → 行為* 中啟用，將傳送每日 Ping，僅包含應用程式版本、安裝管道、作業系統、語言、國家與引擎設定健康狀態 — **絕不包含 ID、網址、影片標題或檔案名稱**。
-- **登入資訊保持隔離。** 探索中的工作階段存在於磁碟上隔離的瀏覽器設定檔中；Creelbox 從不讀取、複製或上傳這些資訊。
-- **您的媒體庫即為純檔案。** 佇列狀態與設定檔位於您的使用者資料夾中；刪除它們，Creelbox 就會遺忘。*儲存診斷資訊*會在打包日誌前移除您的作業系統使用者名稱/路徑。
+- **登入狀態維持隔離。** 探索中的工作階段儲存在磁碟上獨立的瀏覽器設定檔中；當你從已登入的網站下載時，Cookie 會在此電腦上讀取並複製，僅傳送給正在下載的目標網站，絕不會傳送給 Creelbox。
+- **你的媒體庫都是一般檔案。** 設定、佇列狀態、探索登入資訊與已下載的工具皆位於你的使用者資料資料夾中（Windows 上含 Portable/Scoop 為 `%APPDATA%\creelbox`，macOS 上為 `~/Library/Application Support/creelbox`，Linux 上為 `${XDG_CONFIG_HOME:-~/.config}/creelbox`，Flatpak 上為 `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox`）；解除安裝不會刪除此資料夾，除非你選擇刪除它。*儲存診斷檔案* 在封裝記錄前會自動移除你的作業系統使用者名稱與路徑。
 
 > [!WARNING]
 > **使用 Cookie / 探索登入時的帳號注意事項：** YouTube 等網站可能會標記（有時會限制）下載工具所使用 Cookie 的帳號。如果您為了下載私人或年齡限制影片而在探索中登入，請盡可能使用次要帳號。
@@ -407,7 +407,7 @@ bun run dist:win     # 在受支援的主機上打包 Windows 目標
 
 Creelbox 是一款供個人使用的通用桌面工具。您使用它下載的內容，以及您是否擁有相關權利，皆由您自行負責 — 包括網站條款與您所在地區的版權法。請勿使用它來複製或分發您無權擁有的作品；作者對任何濫用行為不承擔任何責任。
 
-依據 [**GNU General Public License v3.0 或更新版本 (GPLv3)**](../../LICENSE) 發布 — 免費、開源，且可永久保留。Creelbox 最初是 Antonio Orionus 的 GPLv3 專案的分支，其版權聲明依該授權要求保留在 `LICENSE` 與 `THIRD_PARTY_NOTICES.txt` 中；Creelbox 並非該專案，不帶有其任何品牌，且未獲得其作者的背書或支援。此處的問題請回報至 [此儲存庫](https://github.com/MFayizE/creelbox/issues)。
+依據 [**GNU General Public License v3.0 或更新版本 (GPLv3)**](../../LICENSE) 發布 — 免費、開源，且可永久保留。Creelbox 最初是 [Antonio Orionus](https://github.com/antonio-orionus) 的 [Arroxy](https://github.com/Arroxy/Arroxy) 的分支，其版權聲明依該授權要求保留在 `LICENSE` 與 `THIRD_PARTY_NOTICES.txt` 中；Creelbox 並非該專案，不帶有其任何品牌，且未獲得其作者的背書或支援。此處的問題請回報至 [此儲存庫](https://github.com/MFayizE/creelbox/issues)。
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox 是一款供個人使用的通用桌面工具。您使用它下載的�
 
 GPLv3 · 由 <a href="https://github.com/MFayizE">@MFayizE</a> 打造 · <a href="#top">↑ 回到頂部</a>
 
-<sub>最後更新：2026-12-25。</sub>
+<sub>最後更新：2026-12-26。</sub>
 
 </div>

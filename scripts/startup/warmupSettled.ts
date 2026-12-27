@@ -1,4 +1,5 @@
 import type {ExpectedOutcome} from './journeys.js'
+import {settledBranches} from './logOracle.js'
 
 /** The slice of Playwright's `Page` the warmup milestone reads, so unit tests can drive it with a fake. */
 export interface SplashPage {
@@ -28,4 +29,21 @@ export async function awaitWarmupSettled(page: SplashPage, timeoutMs: number): P
 	// the runtime cache. The blocked variant never detaches (it stays mounted as
 	// the repair container), so it resolves the race itself.
 	return Promise.race([splash.waitFor({state: 'detached', timeout: timeoutMs}).then((): ExpectedOutcome => 'main-screen'), repair.waitFor({state: 'attached', timeout: timeoutMs}).then((): ExpectedOutcome => 'repair-panel')])
+}
+
+/**
+ * Resolves true once main.log shows the `token` branch settled, or false when it
+ * has not within `timeoutMs`.
+ *
+ * WarmupService never awaits that branch, so the splash leaves while the hidden
+ * token window may still be loading. Quitting then disposes the window mid-request
+ * and logs a token failure that the harness caused, not the app.
+ */
+export async function awaitTokenBranchSettled(readLog: () => string, timeoutMs: number, pollMs = 100): Promise<boolean> {
+	const deadline = Date.now() + timeoutMs
+	while (!settledBranches(readLog()).has('token')) {
+		if (Date.now() >= deadline) return false
+		await new Promise(resolve => setTimeout(resolve, pollMs))
+	}
+	return true
 }

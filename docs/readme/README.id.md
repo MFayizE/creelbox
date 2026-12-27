@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Pengunduh video desktop universal** untuk YouTube dan 2.000+ situs lainnya — dengan peramban nyata bawaan.<br />Gratis, bersumber terbuka, dan sepenuhnya milik Anda di **Windows, macOS, dan Linux**.
+**Pengunduh video universal** untuk YouTube dan 2.000+ situs lainnya — dengan peramban nyata bawaan.<br />Gratis, bersumber terbuka, dan sepenuhnya milik Anda di **Windows, macOS, Linux, dan Android**.
 
 **Tanpa iklan. Tanpa akun. Tanpa penawaran berbayar. Tidak ada yang keluar dari komputer Anda selain unduhan itu sendiri.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox untuk Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Pengalaman seluler asli untuk **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — dibangun dengan Capacitor, `yt-dlp` + QuickJS-ng tersemat, penggabungan HD `MediaMuxer` di perangkat tanpa kehilangan kualitas, penerimaan dari menu berbagi (`Share → Creelbox`), peramban bawaan Jelajahi bebas iklan dengan deteksi tautan halaman langsung, pemilih folder simpan SAF, dan unduhan layanan latar depan di latar belakang. Perangkat Android 32-bit tidak didukung.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Unduh & Profil Cepat" /><br/>
+      <sub><strong>Unduh & Profil Cepat</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Jelajahi & Deteksi Langsung" /><br/>
+      <sub><strong>Jelajahi & Deteksi Langsung</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Unduhan & Progres Langsung" /><br/>
+      <sub><strong>Unduhan & Progres Langsung</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Profil Kustom" /><br/>
+      <sub><strong>Profil Kustom</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox mengunduh dari **YouTube** dan **2.000+ situs video, audio, dan siaran 
 
 ## <a id="install"></a>📥 Instal
 
-**Persyaratan:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage, Flatpak, atau tar.gz) — tanpa perlu Python, FFmpeg, atau alat CLI.
+**Persyaratan:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux x86_64 (AppImage, Flatpak, atau tar.gz) · Android 8.0+ (APK 64-bit) — tanpa perlu Python, FFmpeg, atau alat CLI.
 
 | Platform | Unduh | Catatan |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Penginstal NSIS standar (`Setup.exe`) atau Portabel tanpa instalasi (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Pemasang NSIS standar (`Setup.exe`), Portabel (`.exe`, berbagi `%APPDATA%\creelbox`), atau Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Seret ke `Applications` (Apple Silicon & Intel), atau instal lewat Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), bundel Flatpak, atau arsip portabel `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage `x86_64` (`chmod +x`), bundel Flatpak, atau arsip portabel `.tar.gz`. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK 64-bit Android 8.0+ (`arm64-v8a`, `x86_64`, atau `universal` 64-bit) dengan pembaru bawaan aplikasi; Android 32-bit tidak didukung. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Dapatkan rilis terbaru**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Skrip penginstal memilihkan build yang sesuai untuk komputer Anda dan menambahkannya ke PATH Anda.
+Skrip pemasang Linux memasang versi `x86_64` ke `~/.local/bin` dan memperingatkan jika `~/.local/bin` belum ada di PATH Anda.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox belum ditandatangani kode, sehingga Windows SmartScreen akan menampilka
 
 <br/>
 
-Homebrew cask menanganinya untuk Anda. Jika Anda mengunduh `.dmg` secara langsung, macOS akan mengatakan aplikasi tidak dapat diperiksa; buka dari Finder dengan **Control-klik → Buka**, atau hapus flag karantina:
+Cask Homebrew menangani hal ini untuk Anda. Jika Anda mengunduh `.dmg` secara langsung, macOS akan memblokir peluncuran pertama; buka **Pengaturan Sistem → Privasi & Keamanan** dan pilih **Tetap Buka**, atau hapus atribut karantina:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage memerlukan izin eksekusi (`chmod +x`). Build Flatpak dan tar.gz berjalan apa adanya. Di Wayland, Creelbox menggunakan portal untuk dialog file.
+AppImage memerlukan izin eksekusi (`chmod +x`). Versi Flatpak dan tar.gz langsung berjalan apa adanya. Di Wayland, Creelbox menggunakan portal untuk dialog file dan pintasan global (konfirmasi atau tetapkan pintasan di pengaturan Pintasan Papan Ketik desktop Anda jika diperlukan); dekripsi cookie peramban menggunakan Secret Service desktop (`org.freedesktop.secrets`). Jika jendela terbuka kosong karena masalah driver GPU, buat `argv.json` di folder data pengguna Anda dengan isi `{"disable-hardware-acceleration": true}` lalu mulai ulang.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Utamakan lokal sejak awal.** Creelbox tidak memiliki akun pengguna, tanpa iklan, dan tanpa pelacakan. Unduhan, profil, dan sesi peramban Jelajahi Anda tetap berada sepenuhnya di perangkat Anda sendiri.
 
-- **Tidak ada yang keluar tanpa izin.** Satu-satunya lalu lintas yang dibuat Creelbox secara bawaan adalah ke situs yang Anda tuju, dan ke GitHub untuk pembaruannya sendiri serta alat runtime `yt-dlp` / `FFmpeg`.
+- **Tidak ada yang dikirim tanpa izin.** Satu-satunya lalu lintas yang dibuat Creelbox secara bawaan adalah ke situs yang Anda tuju, ke GitHub untuk pembaruan aplikasi dan alat runtime `yt-dlp` / `FFmpeg`, serta satu permintaan ke YouTube saat mulai untuk menyiapkan token sesi.
 - **Sinyal anonim opsional (nonaktif secara bawaan):** Jika diaktifkan di *Pengaturan → Perilaku*, mengirimkan ping harian yang hanya berisi versi aplikasi, saluran instalasi, OS, bahasa, negara, dan kesehatan penyiapan mesin pengunduh — **tidak pernah ID, URL, judul video, atau nama file**.
-- **Sesi masuk tetap terpisah.** Sesi di Jelajahi tersimpan dalam profil peramban terisolasi di disk; Creelbox tidak pernah membaca, menyalin, atau mengunggahnya.
-- **Pustaka Anda berupa file biasa.** Status antrean dan profil tersimpan di folder data pengguna Anda; hapus saja dan Creelbox akan melupakannya. *Simpan file diagnostik* menghapus nama pengguna/jalur OS Anda sebelum menggabungkan log.
+- **Sesi masuk tetap terpisah.** Sesi di Jelajahi disimpan dalam profil peramban terisolasi di disk; saat Anda mengunduh dari situs tempat Anda masuk, cookie dibaca dan disalin di komputer ini, dikirim hanya ke situs yang diunduh, dan tidak pernah dikirim ke Creelbox.
+- **Pustaka Anda berupa file biasa.** Pengaturan, status antrean, sesi masuk Jelajahi, dan alat yang diunduh disimpan di folder data pengguna Anda (`%APPDATA%\creelbox` di Windows termasuk Portabel/Scoop, `~/Library/Application Support/creelbox` di macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` di Linux, dan `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` di Flatpak); mencopot pemasangan tidak menghapus folder ini kecuali Anda memilih untuk menghapusnya. *Simpan file diagnostik* menghapus nama pengguna/jalur OS Anda sebelum mengemas log.
 
 > [!WARNING]
 > **Pemberitahuan akun saat menggunakan Cookie / sesi masuk Jelajahi:** Situs seperti YouTube dapat menandai — dan terkadang membatasi — akun yang cookie-nya dipakai oleh alat pengunduh. Jika Anda masuk di dalam Jelajahi untuk video pribadi atau yang dibatasi usia, gunakan akun sekunder bila memungkinkan.
@@ -407,7 +407,7 @@ Laporan bug, terjemahan (50 bahasa), penyempurnaan UI, dan pull request sangat k
 
 Creelbox adalah alat desktop serbaguna untuk penggunaan pribadi. Apa yang Anda unduh dengannya, dan apakah Anda berhak melakukannya, merupakan tanggung jawab Anda — termasuk ketentuan situs dan hukum hak cipta di tempat tinggal Anda. Jangan gunakan untuk menyalin atau mendistribusikan ulang karya yang tidak menjadi hak Anda; penulis tidak bertanggung jawab atas penyalahgunaan apa pun.
 
-Dirilis di bawah [**GNU General Public License v3.0 atau yang lebih baru (GPLv3)**](../../LICENSE) — gratis, bersumber terbuka, dan sepenuhnya milik Anda. Creelbox berawal sebagai fork dari proyek GPLv3 oleh Antonio Orionus, yang pemberitahuan hak ciptanya tetap berada di `LICENSE` dan `THIRD_PARTY_NOTICES.txt` sebagaimana diwajibkan lisensi tersebut; Creelbox bukanlah proyek itu, tidak membawa mereknya, dan tidak didukung maupun disponsori oleh pembuatnya. Bug di sini dilaporkan ke [repositori ini](https://github.com/MFayizE/creelbox/issues).
+Dirilis di bawah [**GNU General Public License v3.0 atau yang lebih baru (GPLv3)**](../../LICENSE) — gratis, bersumber terbuka, dan sepenuhnya milik Anda. Creelbox berawal sebagai fork dari [Arroxy](https://github.com/Arroxy/Arroxy) oleh [Antonio Orionus](https://github.com/antonio-orionus), yang pemberitahuan hak ciptanya tetap berada di `LICENSE` dan `THIRD_PARTY_NOTICES.txt` sebagaimana diwajibkan lisensi tersebut; Creelbox bukanlah proyek itu, tidak membawa mereknya, dan tidak didukung maupun disponsori oleh pembuatnya. Bug di sini dilaporkan ke [repositori ini](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Dirilis di bawah [**GNU General Public License v3.0 atau yang lebih baru (GPLv3)
 
 GPLv3 · Dibangun oleh <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Kembali ke atas</a>
 
-<sub>Terakhir diperbarui: 2026-12-25.</sub>
+<sub>Terakhir diperbarui: 2026-12-26.</sub>
 
 </div>

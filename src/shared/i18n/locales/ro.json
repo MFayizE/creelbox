@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Program de descărcare cu browser încorporat",
 		"licenseLine": "GPLv3 · de Mohamed Fayis Elayodath",
+		"licenseLink": "Licența GPLv3",
 		"meta": "Versiunea {{version}} • Gratuit și open-source • Windows, macOS și Linux",
 		"openTitle": "Despre Creelbox",
 		"reportIssue": "Raportează o problemă",
+		"sourceCodeLink": "Cod sursă (v{{version}})",
 		"tagline": "Lipiți un link sau navigați la el. YouTube și peste 2000 de alte site-uri.",
 		"thirdPartyNotices": "Vedeți notificările terților",
 		"websiteLink": "Site web"
@@ -35,7 +37,9 @@
 		"continue": "Continuare",
 		"loading": "Se încarcă",
 		"retry": "Reîncercați",
-		"startOver": "Reluați de la început"
+		"startOver": "Reluați de la început",
+		"undo": "Anulați",
+		"unknownError": "Eroare necunoscută"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -62,6 +66,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Acest videoclip nu are subtitrări în {{languages}}.",
+		"sourceItemMissing": "Acest element nu mai este unde era în postare. Lipiți din nou linkul pentru a alege din ce conține postarea acum.",
 		"ytdlp": {
 			"ageRestricted": "Acest videoclip are restricție de vârstă și nu poate fi descărcat fără un cont conectat.",
 			"botBlock": "Protecția anti-bot a site-ului a oprit această descărcare. Așteptați puțin și încercați din nou sau descărcați mai puține videoclipuri odată. Dacă tot eșuează, poate fi o schimbare temporară din partea site-ului — Creelbox își actualizează motorul de descărcare la pornire, deci remedierea ajunge automat imediat ce apare.",
@@ -317,10 +322,18 @@
 			"submissionFailed": "Nu s-a putut adăuga linkul — încercați din nou în Creelbox"
 		},
 		"playlistFolderRejected": "Acest folder nu poate fi folosit pentru această listă de redare.",
+		"profileDeleted": "Profil șters",
 		"queue": {
+			"commandFailed": "Acea acțiune asupra cozii nu a putut fi finalizată.",
+			"removedUndo_few": "Au fost eliminate {{count}} descărcări",
+			"removedUndo_one": "A fost eliminată {{count}} descărcare",
+			"removedUndo_other": "Au fost eliminate {{count}} de descărcări",
+			"saveFailed": "Creelbox nu a putut salva coada de descărcare. Modificările recente ar putea lipsi după repornire.",
 			"skippedAlreadyQueued_few": "{{count}} videoclipuri sunt deja în coadă — omise",
 			"skippedAlreadyQueued_one": "{{count}} videoclip este deja în coadă — omis",
-			"skippedAlreadyQueued_other": "{{count}} de videoclipuri sunt deja în coadă — omise"
+			"skippedAlreadyQueued_other": "{{count}} de videoclipuri sunt deja în coadă — omise",
+			"waitingForConnection": "Descărcările nu se pot conecta acum. Descărcările în așteptare repornesc când revine conexiunea. Pentru a încerca acum, puneți coada pe pauză și reluați-o.",
+			"waitingForTool": "Descărcările nu pornesc. Creelbox păstrează restul în așteptare și încearcă din nou în curând. Pentru a încerca acum, puneți coada pe pauză și reluați-o."
 		},
 		"quickDownload": {
 			"added": "Adăugat: {{title}}",
@@ -428,6 +441,11 @@
 			"hint": "Elimină fiecare descărcare din listă la câteva secunde după ce se termină. Fișierele rămân în folder.",
 			"label": "Curăță automat"
 		},
+		"cancelAllConfirmAction": "Anulați descărcările",
+		"cancelAllConfirmDescription_few": "Aceasta oprește {{count}} descărcări active sau în așteptare și le elimină fișierele parțiale.",
+		"cancelAllConfirmDescription_one": "Aceasta oprește {{count}} descărcare activă sau în așteptare și îi elimină fișierele parțiale.",
+		"cancelAllConfirmDescription_other": "Aceasta oprește {{count}} de descărcări active sau în așteptare și le elimină fișierele parțiale.",
+		"cancelAllConfirmTitle": "Anulați toate descărcările?",
 		"cancelAllTitle": "Anulează toate descărcările active și în așteptare",
 		"choice": {
 			"all": "Toate videoclipurile",
@@ -458,6 +476,7 @@
 				"watchLater": "Acest link este un videoclip din lista dvs. „Redă mai târziu”. Descărcați doar videoclipul sau întreaga listă?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Ștergeți eșuatele și anulatele",
 		"clearTitle": "Șterge descărcările finalizate",
 		"empty": "Descărcările din coadă vor apărea aici",
 		"emptyDescription": "Descărcările pornite din caseta URL, din Explorare sau cu comanda rapidă globală ajung aici.",
@@ -482,6 +501,8 @@
 		"globalActionsLabel": "Toate elementele",
 		"inspector": {
 			"added": "Adăugat",
+			"alreadyDownloaded": "Deja descărcat",
+			"alreadyDownloadedDescription": "Un fișier cu acest nume exista deja în folder, așa că Creelbox nu l-a atins.",
 			"copied": "Copiat",
 			"copyLink": "Copiază linkul",
 			"copyLogs": "Copiază jurnalul de diagnosticare",
@@ -504,6 +525,7 @@
 			"progress": "Progres",
 			"remove": "Elimină",
 			"retryNow": "Reîncearcă acum",
+			"saveUnderAnotherName": "Salvați sub alt nume",
 			"savingTo": "Salvare în",
 			"source": "Sursă",
 			"sponsorBlock": "SponsorBlock",
@@ -513,6 +535,7 @@
 		},
 		"inspectorToggle": "Afișează sau ascunde panoul de detalii",
 		"item": {
+			"alreadyDownloaded": "Deja descărcat",
 			"audioKept": "Sunetul nu a fost eliminat",
 			"audioKeptSubtitlesFailed": "Sunetul nu a fost eliminat · unele subtitrări au eșuat",
 			"cancel": "Anulare",
@@ -543,7 +566,8 @@
 			"subtitleLanguagesMissing": "Fără subtitrări în {{languages}}",
 			"waitingForSite": "Se așteaptă {{site}} până la {{time}}",
 			"waitingHint": "{{site}} limitează cererile din această conexiune. Creelbox preia detaliile acestui link după {{time}}, astfel încât limita să poată dispărea.",
-			"waitingHintDownload": "{{site}} limitează cererile din această conexiune. Creelbox nu pornește nicio descărcare de pe {{site}} înainte de {{time}}, astfel încât limita să poată dispărea."
+			"waitingHintDownload": "{{site}} limitează cererile din această conexiune. Creelbox nu pornește nicio descărcare de pe {{site}} înainte de {{time}}, astfel încât limita să poată dispărea.",
+			"waitingHintSignedIn": "Se așteaptă ritmul solicitărilor autentificate pe {{site}} până la {{time}} pentru a vă proteja contul."
 		},
 		"listOffer": {
 			"dismiss": "Respinge",
@@ -836,6 +860,10 @@
 		"whyTitle": "De ce a ales profilul acest flux"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Întrerupe descărcările pe date mobile contorizate și le reia automat pe Wi-Fi.",
+			"label": "Descarcă doar pe Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Versiune și licență, distribuire și raportarea problemelor.",
 			"language": "Limbă",
@@ -955,6 +983,17 @@
 		"stepper": {
 			"decrease": "Mai puține: {{label}}",
 			"increase": "Mai multe: {{label}}"
+		},
+		"tools": {
+			"heading": "Instrumente",
+			"resetDefault": "Resetați la valoarea implicită",
+			"source": {
+				"custom": "Cale personalizată",
+				"env": "Suprascriere de mediu",
+				"managed": "Gestionat de Creelbox",
+				"system": "Sistem",
+				"unknown": "Neverificat încă"
+			}
 		}
 	},
 	"share": {
@@ -993,7 +1032,9 @@
 		"verifyFirstCheck": "Prima verificare a acestei versiuni — aceasta durează mai mult. De obicei, cam un minut.",
 		"verifying": "Se verifică {{binary}}…",
 		"warmup": "Se pregătesc descărcările…",
-		"warmupFailedNoDiag": "Configurarea a eșuat. Deschideți jurnalul de configurare pentru detalii."
+		"warmupFailedNoDiag": "Configurarea a eșuat. Deschideți jurnalul de configurare pentru detalii.",
+		"warmupOpenSettings": "Setări",
+		"warmupTryAgain": "Încercați din nou"
 	},
 	"status": {
 		"audioKept": "Videoclip salvat cu sunet — sunetul nu a putut fi eliminat",
@@ -1589,6 +1630,7 @@
 				"resetDisabledHint": "Acest profil folosește deja setările încorporate",
 				"resetHint": "Restaurează setările încorporate ale profilului",
 				"save": "Salvează profilul",
+				"saveDisabledHint": "Corectați câmpurile evidențiate înainte de a salva",
 				"setOverride": "Setează o suprascriere de profil",
 				"setOverrideShort": "Setează suprascriere",
 				"useGlobalDefault": "Folosește valoarea globală implicită",
@@ -1603,6 +1645,7 @@
 			"audioQuality": {
 				"128": "Până la 128K",
 				"192": "Până la 192K",
+				"256": "Până la 256K",
 				"320": "Până la 320K",
 				"best": "Cea mai bună calitate"
 			},
@@ -1624,6 +1667,12 @@
 			"dialogDescription": "O configurație reutilizabilă pentru Descărcare rapidă, URL-uri în bloc și liste de redare.",
 			"dialogTitle": "Profil de descărcare",
 			"dialogTitleNamed": "Editați profilul — {{profileName}}",
+			"discard": {
+				"description": "Aveți modificări nesalvate la acest profil. Doriți să continuați editarea sau să renunțați la ele?",
+				"discard": "Renunțați la modificări",
+				"keepEditing": "Continuați editarea",
+				"title": "Renunțați la modificările nesalvate?"
+			},
 			"error": {
 				"changeGlobalDestination": "Nu s-a putut schimba destinația globală.",
 				"folderPicker": "Nu s-a putut deschide selectorul de foldere. Introduceți manual o cale.",
@@ -1944,9 +1993,11 @@
 				"profileHelp": "Pentru un browser care nu este în listă, precum Floorp, Helium sau Falkon, alegeți browserul pe care se bazează (Firefox sau Chromium) și selectați folderul său de profil. Dacă nu vedeți folderul, tastați calea acestuia în dialogul de selecție a folderului.",
 				"profileHiddenLinux": "Folderele de profil sunt ascunse: apăsați Ctrl+H în dialogul de selecție pentru a le afișa.",
 				"profileLabel": "Folder de profil (opțional)",
+				"profileLinuxSnapFlatpakHint": "Pentru browserele Snap sau Flatpak, alegeți folderul lor de profil izolat (de exemplu ~/snap/chromium/common/chromium sau ~/.var/app/com.google.Chrome/config/google-chrome). În versiunea Flatpak a Creelbox, alegerea unui folder oferă și acces la acesta.",
 				"profilePlaceholder": "Profilul implicit al browserului",
 				"recommended": "Recomandat",
 				"risk": "Risc: un fișier cookies.txt conține toate sesiunile conectate din acel browser — păstrați-l privat.",
+				"safariFullDiskAccess": "Pe macOS, citirea cookie-urilor Safari necesită acordarea accesului complet la disc pentru Creelbox în Configurări sistem → Intimitate și securitate → Acces complet la disc.",
 				"signInStoppedWorking": "{{site}} nu mai funcționează cu conectarea dvs.",
 				"signInStoppedWorkingDetail": "Descărcările de pe {{site}} rulează acum fără autentificare. Conectați-vă din nou la {{site}} în <explore>Explorare</explore>, iar Creelbox va folosi acea sesiune.",
 				"sourceBrowser": "Browser",
@@ -2002,6 +2053,9 @@
 				"pullsTitle": "Descărcări active și recente",
 				"quickProfiles": "Profiluri rapide — comutare cu 1 clic",
 				"ready": "Pregătit pentru YouTube și peste 2.000 de site-uri",
+				"skipped_few": "{{count}} omise",
+				"skipped_one": "{{count}} omis",
+				"skipped_other": "{{count}} de omise",
 				"smartDisabledHint": "Modul în bloc rămâne activ cât timp sunt mai multe linkuri în casetă.",
 				"subtitle": "Lipiți un singur videoclip, o listă de redare sau mai multe URL-uri — Creelbox se adaptează automat.",
 				"switchProfile": "Schimbă profilul",
@@ -2052,7 +2106,8 @@
 				"reset": "Resetează la valoarea implicită",
 				"test": "Testează",
 				"toggle": "Activează comanda rapidă globală",
-				"toggleDescriptionDetail": "Copiați un link de videoclip în orice aplicație și apăsați comanda rapidă: Creelbox îl pune în coadă cu profilul activ, fără a schimba ferestrele. Un link către un videoclip dintr-o listă de redare descarcă videoclipul."
+				"toggleDescriptionDetail": "Copiați un link de videoclip în orice aplicație și apăsați comanda rapidă: Creelbox îl pune în coadă cu profilul activ, fără a schimba ferestrele. Un link către un videoclip dintr-o listă de redare descarcă videoclipul.",
+				"waylandWaiting": "Se așteaptă prima apăsare pe Wayland. Dacă comanda rapidă nu se declanșează, activați-o sau asociați-o în setările de Comenzi rapide de tastatură ale mediului dumneavoastră desktop."
 			},
 			"interactiveDownload": "Descărcare interactivă",
 			"interactiveDownloadAsks": "Descărcare interactivă…",
@@ -2090,6 +2145,7 @@
 					"custom": "Personalizat",
 					"off": "Dezactivat"
 				},
+				"rangeError": "Introduceți un număr între {{min}} și {{max}} secunde.",
 				"summary": "Așteptări: {{requests}} între verificări, {{downloads}} înainte de pornirea media, {{subtitles}} înainte de fișierele de subtitrare.",
 				"tooltip": "Aceste așteptări au loc în interiorul fiecărei descărcări. Câte descărcări rulează simultan se setează separat, la Descărcări simultane.",
 				"tooltips": {
@@ -2220,8 +2276,9 @@
 				"pinAria": "Fixează {{profileName}} pe ecranul URL",
 				"pinnedFull": "Ecranul URL afișează {{count}} odată. Dacă fixați mai multe, vor aștepta o poziție liberă.",
 				"previewOnUrl": "Previzualizare pe ecranul URL",
-				"remove": "Elimină",
+				"removeNamed": "Eliminați {{profileName}}",
 				"reset": "Resetează",
+				"resetNamed": "Resetați {{profileName}}",
 				"resetOrder": "Resetează ordinea",
 				"savesTo": "Se salvează în",
 				"searchLabel": "Caută profiluri",

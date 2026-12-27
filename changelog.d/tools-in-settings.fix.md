@@ -1,1 +1,0 @@
-Settings now shows the active yt-dlp and FFmpeg source and version under About → Tools, with a "Reset to default" button when a custom executable path is configured. Tool paths can only be updated through the executable picker dialog, and IPC handlers now verify the main window's identity directly.

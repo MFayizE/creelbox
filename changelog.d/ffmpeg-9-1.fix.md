@@ -1,1 +1,0 @@
-Updated the bundled desktop FFmpeg packages on Windows, macOS, and Linux to FFmpeg 9.1, served from Creelbox's own runtime-binaries repository alongside GPLv3 licence text and corresponding source archives.

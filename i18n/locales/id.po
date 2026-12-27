@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · oleh Mohamed Fayis Elayodath"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "Lisensi GPLv3"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "Versi {{version}} • Gratis & Sumber Terbuka • Windows, macOS & Linux"
@@ -38,6 +42,10 @@ msgstr "Tentang Creelbox"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "Laporkan masalah"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "Kode sumber (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "Mulai dari awal"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "Urungkan"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "Kesalahan tidak diketahui"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "Creelbox terus berjalan dan menyelesaikan pengunduhan aktif. Ubah ini nanti di Pengaturan lanjutan."
@@ -183,6 +199,10 @@ msgstr "Muat ulang"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Video ini tidak memiliki subtitle dalam bahasa: {{languages}}."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Item ini sudah tidak ada di posisi semula dalam postingan. Tempel tautannya lagi untuk memilih dari isi postingan saat ini."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -945,10 +965,35 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "Folder itu tidak dapat digunakan untuk playlist ini."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "Profil dihapus"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "Tindakan antrean tersebut tidak dapat diselesaikan."
+
+#. Plural form "other" for id: used for counts like 0, 1, 2, 3, 4, 5.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "{{count}} unduhan dihapus"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "Creelbox tidak dapat menyimpan antrean unduhan Anda. Perubahan terbaru mungkin hilang setelah mulai ulang."
+
 #. Plural form "other" for id: used for counts like 0, 1, 2, 3, 4, 5.
 msgctxt "notifications.queue.skippedAlreadyQueued_other"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "{{count}} video sudah ada di antrean — dilewati"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "Unduhan tidak dapat terhubung saat ini. Unduhan yang menunggu akan dimulai kembali saat koneksi pulih. Untuk mencoba sekarang, jeda lalu lanjutkan antrean."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "Unduhan belum dimulai. Creelbox menahan sisanya dalam antrean dan akan segera mencoba lagi. Untuk mencoba sekarang, jeda lalu lanjutkan antrean."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1221,6 +1266,19 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "Bersihkan otomatis"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "Batalkan unduhan"
+
+#. Plural form "other" for id: used for counts like 0, 1, 2, 3, 4, 5.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Tindakan ini menghentikan {{count}} unduhan yang aktif atau menunggu dan menghapus file parsialnya."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "Batalkan semua unduhan?"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "Batalkan semua unduhan yang aktif dan tertunda"
@@ -1303,6 +1361,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "Tautan ini adalah video dalam daftar Tonton nanti Anda. Unduh videonya saja, atau seluruh daftarnya?"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "Hapus yang gagal dan dibatalkan"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "Hapus unduhan yang sudah selesai"
@@ -1378,6 +1440,14 @@ msgstr "Semua item"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "Ditambahkan"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Sudah diunduh"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "File dengan nama ini sudah ada di folder tersebut, jadi Creelbox tidak mengubahnya."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1467,6 +1537,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "Coba lagi sekarang"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "Simpan dengan nama lain"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "Menyimpan ke"
@@ -1494,6 +1568,10 @@ msgstr "Tidak diketahui"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "Tampilkan atau sembunyikan panel detail"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Sudah diunduh"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -1618,6 +1696,10 @@ msgstr "{{site}} membatasi permintaan dari koneksi ini. Creelbox mengambil detai
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} membatasi kecepatan koneksi ini. Creelbox tidak memulai unduhan dari {{site}} sebelum {{time}}, agar batasnya dapat pulih."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "Menunggu jeda permintaan akun yang masuk di {{site}} hingga {{time}} untuk melindungi akun Anda."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2306,6 +2388,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Mengapa profil memilih ini"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Menjeda unduhan saat memakai data seluler berkuota dan melanjutkannya otomatis saat terhubung ke Wi-Fi."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Unduh hanya lewat Wi-Fi"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "Versi dan lisensi, berbagi, dan melaporkan masalah."
@@ -2611,6 +2701,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "Tambah: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "Alat"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "Kembalikan ke bawaan"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "Jalur kustom"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "Penggantian lingkungan"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "Dikelola oleh Creelbox"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "Sistem"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "Belum diperiksa"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "Disalin!"
@@ -2711,6 +2829,14 @@ msgstr "Mempersiapkan unduhan…"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "Penyiapan gagal. Buka log pengaturan untuk mengetahui detailnya."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "Pengaturan"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "Coba lagi"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -4488,6 +4614,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "Simpan profil"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "Perbaiki kolom yang disorot sebelum menyimpan"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "Atur penggantian profil"
@@ -4527,6 +4657,10 @@ msgstr "Hingga 128K"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "Hingga 192K"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "Hingga 256K"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -4599,6 +4733,22 @@ msgstr "Profil unduhan"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "Edit profil — {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "Anda memiliki perubahan yang belum disimpan pada profil ini. Apakah Anda ingin terus mengedit atau membuangnya?"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "Buang perubahan"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "Terus mengedit"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "Buang perubahan yang belum disimpan?"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -5461,6 +5611,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "Folder profil (opsional)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "Untuk peramban Snap atau Flatpak, pilih folder profil terisolasinya (misalnya ~/snap/chromium/common/chromium atau ~/.var/app/com.google.Chrome/config/google-chrome). Di dalam Flatpak Creelbox, memilih folder juga memberikan akses ke folder tersebut."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "Profil bawaan peramban"
@@ -5472,6 +5626,10 @@ msgstr "Disarankan"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "Risiko: cookies.txt berisi setiap sesi login untuk browser tersebut — jaga kerahasiaannya."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "Di macOS, membaca cookie Safari mengharuskan Anda memberikan Akses Disk Penuh kepada Creelbox di Pengaturan Sistem → Privasi & Keamanan → Akses Disk Penuh."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -5650,6 +5808,11 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "YouTube & 2.000+ situs siap"
 
+#. Plural form "other" for id: used for counts like 0, 1, 2, 3, 4, 5.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "{{count}} dilewati"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "Mode massal tetap aktif selama ada beberapa tautan di dalam kotak."
@@ -5798,6 +5961,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "Salin tautan video di aplikasi mana pun lalu tekan pintasan: Creelbox memasukkannya ke antrean dengan profil aktif Anda, tanpa berpindah jendela. Tautan ke video dalam daftar putar mengunduh videonya."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "Menunggu penekanan pertama di Wayland. Jika pintasan tidak aktif, aktifkan atau tetapkan di pengaturan Pintasan Papan Ketik desktop Anda."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "Unduhan Interaktif"
@@ -5905,6 +6072,10 @@ msgstr "Kebiasaan"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "Mati"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "Masukkan angka antara {{min}} dan {{max}} detik."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -6346,13 +6517,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "Pratinjau di layar URL"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "Menghapus"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "Hapus {{profileName}}"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "Mengatur ulang"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "Atur ulang {{profileName}}"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

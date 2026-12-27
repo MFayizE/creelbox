@@ -37,12 +37,22 @@ internal object ExploreProfile {
         WebViewCompat.setProfile(webView, profileName)
     }
 
-    fun cookieManager(): CookieManager = resolveCookieManager(
-        multiProfileSupported = isMultiProfileSupported(),
-        profileCookieManager = { ProfileStore.getInstance().getOrCreateProfile(NAME).cookieManager },
-        defaultCookieManager = { CookieManager.getInstance() }
-    )
+    @Volatile
+    private var exploreCookies: CookieManager? = null
 
+    /**
+     * Explore's cookies, for any thread. Downloads and link checks ask from their own threads, but WebView hands out
+     * a profile on the main thread only. What it hands out works everywhere.
+     */
+    fun cookieManager(): CookieManager = exploreCookies ?: MainThread.ofApp.call {
+        resolveCookieManager(
+            multiProfileSupported = isMultiProfileSupported(),
+            profileCookieManager = { ProfileStore.getInstance().getOrCreateProfile(NAME).cookieManager },
+            defaultCookieManager = { CookieManager.getInstance() }
+        )
+    }.also { exploreCookies = it }
+
+    /** Only for the main thread. */
     fun webStorage(): WebStorage = resolveWebStorage(
         multiProfileSupported = isMultiProfileSupported(),
         profileWebStorage = { ProfileStore.getInstance().getOrCreateProfile(NAME).webStorage },

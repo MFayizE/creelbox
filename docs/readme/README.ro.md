@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Programul universal de descărcare video pentru desktop** pentru YouTube și peste 2.000 de alte site-uri — cu un browser real încorporat.<br />Gratuit, open-source și al dvs. pe **Windows, macOS și Linux**.
+**Programul universal de descărcare video** pentru YouTube și peste 2.000 de alte site-uri — cu un browser real încorporat.<br />Gratuit, open-source și al dvs. pe **Windows, macOS, Linux și Android**.
 
 **Fără reclame. Fără conturi. Fără vânzări suplimentare. Nimic nu părăsește calculatorul dvs. în afară de descărcarea propriu-zisă.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox pentru Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Experiență mobilă nativă pentru **Android 8.0+ (64 de biți: `arm64-v8a`, `x86_64`)** — construită cu Capacitor, `yt-dlp` + QuickJS-ng încorporate, îmbinare HD fără pierderi pe dispozitiv prin `MediaMuxer`, preluare din meniul Partajare (`Share → Creelbox`), browser Explorare integrat fără reclame cu detectare live a linkurilor, selector de folder de salvare SAF și descărcări în fundal cu serviciu în prim-plan. Dispozitivele Android pe 32 de biți nu sunt acceptate.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Descărcare și profiluri rapide" /><br/>
+      <sub><strong>Descărcare și profiluri rapide</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Explorare și detectare în timp real" /><br/>
+      <sub><strong>Explorare și detectare în timp real</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Descărcări și progres în timp real" /><br/>
+      <sub><strong>Descărcări și progres în timp real</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Profiluri personalizate" /><br/>
+      <sub><strong>Profiluri personalizate</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox descarcă de pe **YouTube** și **peste 2.000 de alte site-uri video, a
 
 ## <a id="install"></a>📥 Instalare
 
-**Cerințe:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon și Intel) · Linux (AppImage, Flatpak sau tar.gz) — nu sunt necesare Python, FFmpeg sau instrumente CLI.
+**Cerințe:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon și Intel) · Linux x86_64 (AppImage, Flatpak sau tar.gz) · Android 8.0+ (APK pe 64 de biți) — nu sunt necesare Python, FFmpeg sau instrumente CLI.
 
 | Platformă | Descărcare | Note |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Program de instalare NSIS standard (`Setup.exe`) sau versiune portabilă fără instalare (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Program de instalare NSIS standard (`Setup.exe`), Portabil (`.exe`, partajează `%APPDATA%\creelbox`) sau Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Trageți în `Applications` (Apple Silicon și Intel) sau instalați prin Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), pachet Flatpak sau arhivă portabilă `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), pachet Flatpak sau arhivă portabilă `.tar.gz`. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Fișiere APK pe 64 de biți pentru Android 8.0+ (`arm64-v8a`, `x86_64` sau `universal` pe 64 de biți) cu actualizator integrat; Android pe 32 de biți nu este acceptat. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Descărcați cea mai recentă versiune**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Scriptul de instalare alege versiunea potrivită pentru calculatorul dvs. și o adaugă în PATH.
+Scriptul de instalare pentru Linux instalează versiunea `x86_64` în `~/.local/bin` și vă avertizează dacă `~/.local/bin` nu se află încă în PATH.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox nu este încă semnat digital, așa că Windows SmartScreen vă va aver
 
 <br/>
 
-Pachetul Homebrew cask se ocupă de acest lucru pentru dvs. Dacă ați descărcat direct `.dmg`, macOS va spune că aplicația nu poate fi verificată; deschideți-o din Finder cu **Control-clic → Deschide** sau eliminați atributul de carantină:
+Cask-ul Homebrew se ocupă de acest lucru pentru dumneavoastră. Dacă ați descărcat direct `.dmg`, macOS va bloca prima lansare; deschideți **Configurări sistem → Intimitate și securitate** și alegeți **Deschideți oricum** sau eliminați indicatorul de carantină:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage necesită permisiunea de execuție (`chmod +x`). Versiunile Flatpak și tar.gz rulează direct. Pe Wayland, Creelbox folosește portalul pentru dialogurile de fișiere.
+AppImage are nevoie de bitul executabil (`chmod +x`). Versiunile Flatpak și tar.gz rulează ca atare. Pe Wayland, Creelbox folosește portalul pentru ferestrele de dialog pentru fișiere și comenzile rapide globale (confirmați sau asociați comanda rapidă în setările de Comenzi rapide de tastatură ale desktopului, dacă este necesar); decriptarea cookie-urilor browserului folosește serviciul desktop Secret Service (`org.freedesktop.secrets`). Dacă fereastra se deschide goală din cauza unei probleme cu driverul GPU, creați `argv.json` în folderul de date ale utilizatorului cu `{"disable-hardware-acceleration": true}` și reporniți.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Local în primul rând, prin design.** Creelbox nu are conturi de utilizator, reclame sau urmărire. Descărcările, profilurile și sesiunile dvs. din browserul Explorare rămân strict pe calculatorul dvs.
 
-- **Nimic nu pleacă fără să cereți.** Singurul trafic generat implicit de Creelbox este către site-urile pe care i le indicați și către GitHub pentru propriile actualizări și instrumentele `yt-dlp` / `FFmpeg` de la rulare.
+- **Nimic nu pleacă fără să vă întrebe.** Singurul trafic pe care Creelbox îl face implicit este către site-urile pe care le indicați, către GitHub pentru propriile actualizări și instrumentele de execuție `yt-dlp` / `FFmpeg`, precum și o solicitare către YouTube la pornire pentru pregătirea tokenurilor de sesiune.
 - **Semnal anonim opțional (dezactivat implicit):** Dacă este activat în *Setări → Comportament*, trimite un ping zilnic doar cu versiunea aplicației, canalul de instalare, sistemul de operare, limba, țara și starea configurării motorului de descărcare — **niciodată ID-uri, URL-uri, titluri de videoclipuri sau nume de fișiere**.
-- **Conectările rămân separate.** Sesiunile din Explorare sunt păstrate într-un profil de browser izolat pe disc; Creelbox nu le citește, nu le copiază și nu le încarcă nicăieri.
-- **Biblioteca dvs. constă din fișiere simple.** Starea cozii și profilurile se află în folderul dvs. de date de utilizator; ștergeți-le și Creelbox uită tot. *Salvează fișierul de diagnosticare* elimină numele de utilizator/calea sistemului de operare înainte de a împacheta jurnalele.
+- **Autentificările rămân separate.** Sesiunile din Explorare sunt stocate într-un profil de browser izolat pe disc; când descărcați de pe un site la care sunteți autentificat, cookie-urile sunt citite și copiate pe acest computer, trimise doar către site-ul descărcat și niciodată către Creelbox.
+- **Biblioteca dumneavoastră constă în fișiere simple.** Setările, starea cozii, autentificările din Explorare și instrumentele descărcate se află în folderul dumneavoastră de date (`%APPDATA%\creelbox` pe Windows inclusiv Portabil/Scoop, `~/Library/Application Support/creelbox` pe macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` pe Linux și `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` pe Flatpak); dezinstalarea lasă acest folder neatins, cu excepția cazului în care optați să îl ștergeți. *Salvează fișierul de diagnosticare* elimină numele de utilizator și calea sistemului de operare înainte de a împacheta jurnalele.
 
 > [!WARNING]
 > **Notificare privind contul la utilizarea cookie-urilor / conectării în Explorare:** Site-uri precum YouTube pot semnala — și uneori pot restricționa — conturile ale căror cookie-uri sunt folosite de instrumente de descărcare. Dacă vă conectați în Explorare pentru videoclipuri private sau cu restricție de vârstă, folosiți un cont secundar când este posibil.
@@ -407,7 +407,7 @@ Rapoartele de erori, traducerile (50 limbi), finisările de interfață și cere
 
 Creelbox este un instrument desktop cu scop general, pentru uz personal. Ceea ce descărcați cu el și dacă aveți dreptul să o faceți sunt aspecte de care răspundeți dvs. — inclusiv termenii site-urilor și legislația privind drepturile de autor din țara în care locuiți. Nu îl folosiți pentru a copia sau redistribui lucrări asupra cărora nu aveți drepturi; autorii nu își asumă nicio răspundere pentru utilizarea abuzivă.
 
-Lansat sub [**Licența Publică Generală GNU v3.0 sau ulterioară (GPLv3)**](../../LICENSE) — gratuit, open-source și al dvs. Creelbox a început ca o ramură a unui proiect GPLv3 al lui Antonio Orionus, ale cărui mențiuni de copyright rămân în `LICENSE` și `THIRD_PARTY_NOTICES.txt` așa cum cere acea licență; Creelbox nu este acel proiect, nu poartă niciun element de brand al acestuia și nu este nici aprobat, nici susținut de autorul său. Erorile de aici aparțin [acestui depozit](https://github.com/MFayizE/creelbox/issues).
+Lansat sub [**Licența Publică Generală GNU v3.0 sau ulterioară (GPLv3)**](../../LICENSE) — gratuit, open-source și al dvs. Creelbox a început ca o ramură a proiectului [Arroxy](https://github.com/Arroxy/Arroxy) al lui [Antonio Orionus](https://github.com/antonio-orionus), ale cărui mențiuni de copyright rămân în `LICENSE` și `THIRD_PARTY_NOTICES.txt` așa cum cere acea licență; Creelbox nu este acel proiect, nu poartă niciun element de brand al acestuia și nu este nici aprobat, nici susținut de autorul său. Erorile de aici aparțin [acestui depozit](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Lansat sub [**Licența Publică Generală GNU v3.0 sau ulterioară (GPLv3)**](..
 
 GPLv3 · Creat de <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Înapoi sus</a>
 
-<sub>Ultima actualizare: 2026-12-25.</sub>
+<sub>Ultima actualizare: 2026-12-26.</sub>
 
 </div>

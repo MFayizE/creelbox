@@ -1,1 +1,0 @@
-Downloads now keep their partial files across early retry failures (network, site cooldown, disk space, or tool setup), resume from their saved folder after a crash or forced kill, and clean up paused temporary folders when cancelled or removed after a restart. Disk-space checks before a retry also account for bytes already downloaded.

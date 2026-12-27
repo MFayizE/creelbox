@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · аутор: Mohamed Fayis Elayodath"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "Лиценца GPLv3"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "Верзија {{version}} • Бесплатно и отвореног кода • Windows, macOS и Linux"
@@ -38,6 +42,10 @@ msgstr "О апликацији Creelbox"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "Пријави проблем"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "Изворни кôд (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "Почни испочетка"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "Опозови"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "Непозната грешка"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "Creelbox наставља да ради и завршава активна преузимања. Промени ово касније у Напредним подешавањима."
@@ -193,6 +209,10 @@ msgstr "Поново учитај"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Овај видео нема титлове на језицима: {{languages}}."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Ова ставка више није тамо где је била у објави. Налепи везу поново да изабереш од онога што објава сада садржи."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -1005,6 +1025,33 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "Та фасцикла не може да се користи за ову плејлисту."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "Профил је обрисан"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "Ту радњу са редом није било могуће завршити."
+
+#. Plural form "few" for sr: used for counts like 2, 3, 4, 22, 23, 24.
+msgctxt "notifications.queue.removedUndo_few"
+msgid "Removed {{count}} downloads"
+msgstr "Уклоњена су {{count}} преузимања"
+
+#. Plural form "one" for sr: used for counts like 1, 21, 31, 41, 51, 61.
+msgctxt "notifications.queue.removedUndo_one"
+msgid "Removed {{count}} download"
+msgstr "Уклоњено је {{count}} преузимање"
+
+#. Plural form "other" for sr: used for counts like 0, 5, 6, 7, 8, 9.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "Уклоњено је {{count}} преузимања"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "Creelbox није успео да сачува твој ред преузимања. Недавне измене могу недостајати након поновног покретања."
+
 #. Plural form "few" for sr: used for counts like 2, 3, 4, 22, 23, 24.
 msgctxt "notifications.queue.skippedAlreadyQueued_few"
 msgid "{{count}} videos are already in the queue — skipped"
@@ -1019,6 +1066,14 @@ msgstr "{{count}} видео је већ у реду — прескочен"
 msgctxt "notifications.queue.skippedAlreadyQueued_other"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "Прескочено видео снимака који су већ у реду: {{count}}"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "Преузимања тренутно не могу да се повежу. Преузимања на чекању поново крећу када се веза врати. Да покушаш одмах, паузирај и настави ред."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "Преузимања не крећу. Creelbox држи остала на чекању и ускоро поново покушава. Да покушаш одмах, паузирај и настави ред."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1361,6 +1416,29 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "Аутоматско чишћење"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "Откажи преузимања"
+
+#. Plural form "few" for sr: used for counts like 2, 3, 4, 22, 23, 24.
+msgctxt "queue.cancelAllConfirmDescription_few"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Ово зауставља {{count}} активна преузимања или преузимања на чекању и уклања њихове делимичне датотеке."
+
+#. Plural form "one" for sr: used for counts like 1, 21, 31, 41, 51, 61.
+msgctxt "queue.cancelAllConfirmDescription_one"
+msgid "This stops {{count}} active or waiting download and removes its partial files."
+msgstr "Ово зауставља {{count}} активно преузимање или преузимање на чекању и уклања његове делимичне датотеке."
+
+#. Plural form "other" for sr: used for counts like 0, 5, 6, 7, 8, 9.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Ово зауставља {{count}} активних преузимања или преузимања на чекању и уклања њихове делимичне датотеке."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "Отказати сва преузимања?"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "Откажи сва активна и чекајућа преузимања"
@@ -1463,6 +1541,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "Овај линк је видео са твоје листе „Гледај касније“. Преузети само видео или целу листу?"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "Очисти неуспела и отказана"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "Обриши завршена преузимања"
@@ -1538,6 +1620,14 @@ msgstr "Све ставке"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "Додато"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Већ преузето"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "Датотека са овим именом је већ била у фасцикли, па је Creelbox није дирао."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1627,6 +1717,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "Покушај поново"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "Сачувај под другим именом"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "Чува се у"
@@ -1654,6 +1748,10 @@ msgstr "Непознато"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "Прикажи или сакриј панел са детаљима"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Већ преузето"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -1778,6 +1876,10 @@ msgstr "{{site}} ограничава захтеве са ове везе. Creel
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} ограничава брзину ове везе. Creelbox неће покренути преузимање са {{site}} пре {{time}}, како би се ограничење уклонило."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "Чека се темпо пријављених захтева на {{site}} до {{time}} да би се заштитио твој налог."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2496,6 +2598,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Зашто је профил ово изабрао"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Паузира преузимања на мобилним подацима са ограниченим протоком и аутоматски их наставља на Wi-Fi мрежи."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Преузимај само преко Wi-Fi мреже"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "Верзија и лиценца, дељење и пријављивање проблема."
@@ -2811,6 +2921,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "Више: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "Алати"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "Врати на подразумевано"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "Прилагођена путања"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "Замена окружења"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "Управља Creelbox"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "Систем"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "Још није проверено"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "Копирано!"
@@ -2921,6 +3059,14 @@ msgstr "Припрема преузимања…"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "Подешавање није успело. Отвори дневник подешавања за детаље."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "Подешавања"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "Покушај поново"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -4898,6 +5044,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "Сачувај профил"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "Исправи истакнута поља пре чувања"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "Постави замену профила"
@@ -4937,6 +5087,10 @@ msgstr "До 128K"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "До 192K"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "До 256K"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -5009,6 +5163,22 @@ msgstr "Профил преузимања"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "Уреди профил — {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "Имаш несачуване измене у овом профилу. Желиш ли да наставиш уређивање или да их одбациш?"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "Одбаци измене"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "Настави уређивање"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "Одбацити несачуване измене?"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -5881,6 +6051,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "Фасцикла профила (опционо)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "За Snap или Flatpak прегледаче изабери њихову изоловану фасциклу профила (на пример ~/snap/chromium/common/chromium или ~/.var/app/com.google.Chrome/config/google-chrome). У оквиру Flatpak верзије Creelbox, избор фасцикле такође даје приступ њој."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "Подразумевани профил прегледача"
@@ -5892,6 +6066,10 @@ msgstr "Препоручено"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "Ризик: cookies.txt садржи сваку пријављену сесију за тај прегледач — чувај је приватном."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "На macOS систему, читање Safari колачића захтева да се Creelbox апликацији одобри пун приступ диску у Подешавања система → Приватност и безбедност → Пун приступ диску."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -6120,6 +6298,21 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "YouTube и 2.000+ сајтова спремно"
 
+#. Plural form "few" for sr: used for counts like 2, 3, 4, 22, 23, 24.
+msgctxt "wizard.url.deck.skipped_few"
+msgid "{{count}} skipped"
+msgstr "{{count}} прескочена"
+
+#. Plural form "one" for sr: used for counts like 1, 21, 31, 41, 51, 61.
+msgctxt "wizard.url.deck.skipped_one"
+msgid "{{count}} skipped"
+msgstr "{{count}} прескочено"
+
+#. Plural form "other" for sr: used for counts like 0, 5, 6, 7, 8, 9.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "{{count}} прескочених"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "Групни режим остаје укључен док је више веза у пољу."
@@ -6268,6 +6461,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "Копирај линк до видеа у било којој апликацији и притисни пречицу: Creelbox га ставља у ред са твојим активним профилом, без мењања прозора. Линк до видеа са плејлисте преузима тај видео."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "Чека се први притисак на Wayland. Ако пречица не ради, укључи је или повежи у подешавањима пречица на тастатури радног окружења."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "Интерактивно преузимање"
@@ -6375,6 +6572,10 @@ msgstr "Прилагођено"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "Искључено"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "Унеси број између {{min}} и {{max}} секунди."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -6816,13 +7017,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "Преглед на екрану URL-а"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "Уклони"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "Уклони {{profileName}}"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "Ресетуј"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "Ресетуј {{profileName}}"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

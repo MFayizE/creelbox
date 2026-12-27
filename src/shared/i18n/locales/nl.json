@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Downloader met ingebouwde browser",
 		"licenseLine": "GPLv3 · door Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3-licentie",
 		"meta": "Versie {{version}} • Gratis & open source • Windows, macOS & Linux",
 		"openTitle": "Over Creelbox",
 		"reportIssue": "Een probleem melden",
+		"sourceCodeLink": "Broncode (v{{version}})",
 		"tagline": "Plak een link of surf erheen. YouTube en 2000+ andere sites.",
 		"thirdPartyNotices": "Kennisgevingen van derden bekijken",
 		"websiteLink": "Website"
@@ -35,7 +37,9 @@
 		"continue": "Doorgaan",
 		"loading": "Laden",
 		"retry": "Opnieuw proberen",
-		"startOver": "Opnieuw beginnen"
+		"startOver": "Opnieuw beginnen",
+		"undo": "Ongedaan maken",
+		"unknownError": "Onbekende fout"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Deze video heeft geen ondertitels in {{languages}}.",
+		"sourceItemMissing": "Dit item staat niet meer op dezelfde plek in het bericht. Plak de link opnieuw en kies uit wat er nu in het bericht staat.",
 		"ytdlp": {
 			"ageRestricted": "Deze video heeft een leeftijdsbeperking en kan niet worden gedownload zonder aangemeld account.",
 			"botBlock": "De botbeveiliging van de site heeft deze download gestopt. Wacht even en probeer het opnieuw, of download minder video’s tegelijk. Blijft het mislukken, dan is er mogelijk een tijdelijke wijziging aan de kant van de site — Creelbox werkt zijn downloadengine bij het opstarten bij, dus de oplossing komt automatisch zodra die beschikbaar is.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Die link kon niet worden toegevoegd — probeer het opnieuw in Creelbox"
 		},
 		"playlistFolderRejected": "Die map kan niet voor deze afspeellijst worden gebruikt.",
+		"profileDeleted": "Profiel verwijderd",
 		"queue": {
+			"commandFailed": "Die wachtrijactie kon niet worden voltooid.",
+			"removedUndo_one": "{{count}} download verwijderd",
+			"removedUndo_other": "{{count}} downloads verwijderd",
+			"saveFailed": "Creelbox kon je downloadwachtrij niet opslaan. Recente wijzigingen ontbreken mogelijk na opnieuw opstarten.",
 			"skippedAlreadyQueued_one": "{{count}} video staat al in de wachtrij — overgeslagen",
-			"skippedAlreadyQueued_other": "{{count}} video’s staan al in de wachtrij — overgeslagen"
+			"skippedAlreadyQueued_other": "{{count}} video’s staan al in de wachtrij — overgeslagen",
+			"waitingForConnection": "Downloads kunnen nu geen verbinding maken. Wachtende downloads starten opnieuw zodra de verbinding terug is. Pauzeer en hervat de wachtrij om het nu te proberen.",
+			"waitingForTool": "Downloads starten niet. Creelbox houdt de rest in de wacht en probeert het zo opnieuw. Pauzeer en hervat de wachtrij om het nu te proberen."
 		},
 		"quickDownload": {
 			"added": "Toegevoegd: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Verwijder elke download een paar seconden na voltooiing uit de lijst. Bestanden blijven in je map staan.",
 			"label": "Automatisch wissen"
 		},
+		"cancelAllConfirmAction": "Downloads annuleren",
+		"cancelAllConfirmDescription_one": "Hiermee stop je {{count}} actieve of wachtende download en worden de gedeeltelijke bestanden verwijderd.",
+		"cancelAllConfirmDescription_other": "Hiermee stop je {{count}} actieve of wachtende downloads en worden hun gedeeltelijke bestanden verwijderd.",
+		"cancelAllConfirmTitle": "Alle downloads annuleren?",
 		"cancelAllTitle": "Alle actieve en wachtende downloads annuleren",
 		"choice": {
 			"all": "Alle video’s",
@@ -442,6 +458,7 @@
 				"watchLater": "Deze link is een video uit je lijst Later bekijken. Alleen de video downloaden, of de hele lijst?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Mislukte en geannuleerde wissen",
 		"clearTitle": "Voltooide downloads wissen",
 		"empty": "Downloads in de wachtrij verschijnen hier",
 		"emptyDescription": "Downloads die je start vanuit het URL-veld, vanuit Verkennen of met de algemene sneltoets komen hier terecht.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Alle items",
 		"inspector": {
 			"added": "Toegevoegd",
+			"alreadyDownloaded": "Al gedownload",
+			"alreadyDownloadedDescription": "Er stond al een bestand met deze naam in de map, dus Creelbox heeft het ongemoeid gelaten.",
 			"copied": "Gekopieerd",
 			"copyLink": "Link kopiëren",
 			"copyLogs": "Diagnoselogboek kopiëren",
@@ -488,6 +507,7 @@
 			"progress": "Voortgang",
 			"remove": "Verwijderen",
 			"retryNow": "Nu opnieuw proberen",
+			"saveUnderAnotherName": "Opslaan onder een andere naam",
 			"savingTo": "Opslaan in",
 			"source": "Bron",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Detailpaneel tonen of verbergen",
 		"item": {
+			"alreadyDownloaded": "Al gedownload",
 			"audioKept": "Geluid niet verwijderd",
 			"audioKeptSubtitlesFailed": "Geluid niet verwijderd · sommige ondertitels mislukt",
 			"cancel": "Annuleren",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Geen ondertitels in {{languages}}",
 			"waitingForSite": "Wacht op {{site}} tot {{time}}",
 			"waitingHint": "{{site}} beperkt deze verbinding. Creelbox haalt de details van deze link op na {{time}}, zodat de limiet kan verdwijnen.",
-			"waitingHintDownload": "{{site}} beperkt deze verbinding. Creelbox start geen download vanaf {{site}} vóór {{time}}, zodat de limiet kan verdwijnen."
+			"waitingHintDownload": "{{site}} beperkt deze verbinding. Creelbox start geen download vanaf {{site}} vóór {{time}}, zodat de limiet kan verdwijnen.",
+			"waitingHintSignedIn": "Wacht tot {{time}} op het aanvraagtempo voor ingelogde sessies op {{site}} om je account te beschermen."
 		},
 		"listOffer": {
 			"dismiss": "Sluiten",
@@ -817,6 +839,10 @@
 		"whyTitle": "Waarom het profiel dit koos"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Pauzeert downloads bij mobiele data met datalimiet en hervat ze automatisch via wifi.",
+			"label": "Alleen via wifi downloaden"
+		},
 		"appearance": {
 			"aboutDesc": "Versie en licentie, delen en doorgeven wat er misgaat.",
 			"language": "Taal",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Minder: {{label}}",
 			"increase": "Meer: {{label}}"
+		},
+		"tools": {
+			"heading": "Hulpmiddelen",
+			"resetDefault": "Standaard herstellen",
+			"source": {
+				"custom": "Aangepast pad",
+				"env": "Omgevingsoverschrijving",
+				"managed": "Beheerd door Creelbox",
+				"system": "Systeem",
+				"unknown": "Nog niet gecontroleerd"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Eerste controle van deze versie — deze duurt langer. Meestal ongeveer een minuut.",
 		"verifying": "{{binary}} controleren…",
 		"warmup": "Downloads voorbereiden…",
-		"warmupFailedNoDiag": "Installatie mislukt. Open het installatielogboek voor details."
+		"warmupFailedNoDiag": "Installatie mislukt. Open het installatielogboek voor details.",
+		"warmupOpenSettings": "Instellingen",
+		"warmupTryAgain": "Opnieuw proberen"
 	},
 	"status": {
 		"audioKept": "Video opgeslagen met geluid — de audio kon niet worden verwijderd",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Dit profiel gebruikt al de ingebouwde instellingen",
 				"resetHint": "De ingebouwde profielinstellingen herstellen",
 				"save": "Profiel opslaan",
+				"saveDisabledHint": "Corrigeer de gemarkeerde velden voordat je opslaat",
 				"setOverride": "Profielvervanging instellen",
 				"setOverrideShort": "Vervanging instellen",
 				"useGlobalDefault": "Algemene standaard gebruiken",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Tot 128K",
 				"192": "Tot 192K",
+				"256": "Tot 256K",
 				"320": "Tot 320K",
 				"best": "Beste kwaliteit"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Eén herbruikbare configuratie voor Snel downloaden, Meerdere URL’s en afspeellijsten.",
 			"dialogTitle": "Downloadprofiel",
 			"dialogTitleNamed": "Profiel bewerken — {{profileName}}",
+			"discard": {
+				"description": "Je hebt niet-opgeslagen wijzigingen in dit profiel. Wil je doorgaan met bewerken of ze verwerpen?",
+				"discard": "Wijzigingen verwerpen",
+				"keepEditing": "Doorgaan met bewerken",
+				"title": "Niet-opgeslagen wijzigingen verwerpen?"
+			},
 			"error": {
 				"changeGlobalDestination": "De algemene bestemming kon niet worden gewijzigd.",
 				"folderPicker": "De mapkiezer kon niet worden geopend. Voer handmatig een pad in.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Voor een browser die niet in de lijst staat, zoals Floorp, Helium of Falkon, kies je waarop die is gebaseerd (Firefox of Chromium) en kies je de profielmap ervan. Zie je de map niet, typ dan het pad in het mapvenster.",
 				"profileHiddenLinux": "Profielmappen zijn verborgen: druk op Ctrl+H in het mapvenster om ze te tonen.",
 				"profileLabel": "Profielmap (optioneel)",
+				"profileLinuxSnapFlatpakHint": "Kies voor Snap- of Flatpak-browsers hun geïsoleerde profielmap (bijvoorbeeld ~/snap/chromium/common/chromium of ~/.var/app/com.google.Chrome/config/google-chrome). In de Flatpak van Creelbox geeft het kiezen van een map er ook toegang toe.",
 				"profilePlaceholder": "Het standaardprofiel van de browser",
 				"recommended": "Aanbevolen",
 				"risk": "Risico: een cookies.txt bevat elke aangemelde sessie van die browser — houd het privé.",
+				"safariFullDiskAccess": "Op macOS moet je voor het lezen van Safari-cookies Creelbox Volledige schijftoegang geven via Systeeminstellingen → Privacy en beveiliging → Volledige schijftoegang.",
 				"signInStoppedWorking": "{{site}} werkt niet meer met je aanmelding",
 				"signInStoppedWorkingDetail": "Downloads van {{site}} worden nu afgemeld uitgevoerd. Meld je opnieuw aan bij {{site}} in <explore>Verkennen</explore>, dan gebruikt Creelbox die aanmelding.",
 				"sourceBrowser": "Browser",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Actieve & recente downloads",
 				"quickProfiles": "Snelprofielen — wisselen met 1 klik",
 				"ready": "YouTube & 2.000+ sites klaar",
+				"skipped_one": "{{count}} overgeslagen",
+				"skipped_other": "{{count}} overgeslagen",
 				"smartDisabledHint": "Batchmodus blijft aan zolang er meerdere links in het vak staan.",
 				"subtitle": "Plak één video, een afspeellijst of meerdere URL’s — Creelbox past zich automatisch aan.",
 				"switchProfile": "Van profiel wisselen",
@@ -2005,7 +2056,8 @@
 				"reset": "Standaard herstellen",
 				"test": "Testen",
 				"toggle": "Algemene sneltoets inschakelen",
-				"toggleDescriptionDetail": "Kopieer in een willekeurige app een videolink en druk op de sneltoets: Creelbox zet hem met je actieve profiel in de wachtrij, zonder van venster te wisselen. Bij een link naar een video in een afspeellijst wordt de video gedownload."
+				"toggleDescriptionDetail": "Kopieer in een willekeurige app een videolink en druk op de sneltoets: Creelbox zet hem met je actieve profiel in de wachtrij, zonder van venster te wisselen. Bij een link naar een video in een afspeellijst wordt de video gedownload.",
+				"waylandWaiting": "Wachten op de eerste toetsaanslag op Wayland. Als de sneltoets niet werkt, schakel hem dan in of wijs hem toe in de sneltoetsinstellingen van je bureaublad."
 			},
 			"interactiveDownload": "Interactief downloaden",
 			"interactiveDownloadAsks": "Interactief downloaden…",
@@ -2043,6 +2095,7 @@
 					"custom": "Aangepast",
 					"off": "Uit"
 				},
+				"rangeError": "Voer een getal in tussen {{min}} en {{max}} seconden.",
 				"summary": "Wachttijden: {{requests}} tussen controles, {{downloads}} voordat media start, {{subtitles}} voor ondertitelbestanden.",
 				"tooltip": "Deze wachttijden vinden plaats binnen elke download. Hoeveel downloads tegelijk lopen, stel je apart in bij Downloads tegelijk.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "{{profileName}} vastmaken aan het URL-scherm",
 				"pinnedFull": "Het URL-scherm toont er {{count}} tegelijk. Maak er meer vast, dan wachten ze op een vrije plek.",
 				"previewOnUrl": "Voorbeeld op URL-scherm",
-				"remove": "Verwijderen",
+				"removeNamed": "{{profileName}} verwijderen",
 				"reset": "Herstellen",
+				"resetNamed": "{{profileName}} herstellen",
 				"resetOrder": "Volgorde herstellen",
 				"savesTo": "Slaat op in",
 				"searchLabel": "Profielen doorzoeken",

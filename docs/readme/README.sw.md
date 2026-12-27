@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**Kipakuzi cha video cha mezani kwa wote** kwa YouTube na tovuti nyingine 2,000+ — chenye kivinjari halisi kilichojengewa ndani.<br />Cha bure, chanzo wazi, na chako milele kwenye **Windows, macOS, na Linux**.
+**Kipakuzi cha video kwa wote** kwa YouTube na tovuti nyingine 2,000+ — chenye kivinjari halisi kilichojengewa ndani.<br />Cha bure, chanzo wazi, na chako milele kwenye **Windows, macOS, Linux, na Android**.
 
 **Hakuna matangazo. Hakuna akaunti. Hakuna ushawishi wa kununua. Hakuna kinachoondoka kwenye mashine yako isipokuwa upakuaji wenyewe.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Creelbox kwa Android
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+Uzoefu asili wa simu kwa **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — umejengwa kwa Capacitor, `yt-dlp` iliyopachikwa + QuickJS-ng, uunganishaji wa HD wa `MediaMuxer` bila kupoteza ubora kwenye kifaa, upokeaji kupitia Share Sheet (`Shiriki → Creelbox`), kivinjari cha Gundua kilichojengwa ndani bila matangazo chenye utambuzi wa viungo vya ukurasa moja kwa moja, kichagua folda ya kuhifadhi cha SAF, na upakuaji wa chinichini kupitia huduma ya mbele. Vifaa vya Android vya 32-bit havitumiki.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="Kupakua na Wasifu wa Haraka" /><br/>
+      <sub><strong>Kupakua na Wasifu wa Haraka</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="Gundua na Utambuzi wa Papo Hapo" /><br/>
+      <sub><strong>Gundua na Utambuzi wa Papo Hapo</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="Vipakuliwa na Maendeleo ya Papo Hapo" /><br/>
+      <sub><strong>Vipakuliwa na Maendeleo ya Papo Hapo</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="Wasifu Maalum" /><br/>
+      <sub><strong>Wasifu Maalum</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox hupakua kutoka **YouTube** na **tovuti nyingine 2,000+ za video, sauti,
 
 ## <a id="install"></a>📥 Sakinisha
 
-**Mahitaji:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon na Intel) · Linux (AppImage, Flatpak au tar.gz) — haihitaji Python, FFmpeg, wala zana za CLI.
+**Mahitaji:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon na Intel) · Linux x86_64 (AppImage, Flatpak au tar.gz) · Android 8.0+ (APK ya 64-bit) — huhitaji Python, FFmpeg, au zana za CLI.
 
 | Jukwaa | Pakua | Maelezo |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Kisakinishi cha kawaida cha NSIS (`Setup.exe`) au Inayobebeka bila kusakinisha (`.exe`). |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | Kisakinishi cha kawaida cha NSIS (`Setup.exe`), Portable (`.exe`, inashiriki `%APPDATA%\creelbox`), au Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | Buruta hadi `Applications` (Apple Silicon na Intel), au sakinisha kupitia Homebrew cask. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), kifurushi cha Flatpak, au kumbukumbu inayobebeka ya `.tar.gz`. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage ya `x86_64` (`chmod +x`), kifurushi cha Flatpak, au kumbukumbu ya `.tar.gz` inayobebeka. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | APK za Android 8.0+ za 64-bit (`arm64-v8a`, `x86_64`, au `universal` ya 64-bit) zenye kisasishi ndani ya programu; Android ya 32-bit haitumiki. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**Pata toleo la hivi karibuni**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-Hati ya usakinishaji huchagua toleo sahihi kwa mashine yako na kuliweka kwenye PATH yako.
+Skripti ya usakinishaji ya Linux husakinisha toleo la `x86_64` kwenye `~/.local/bin` na huonya ikiwa `~/.local/bin` bado haipo kwenye PATH yako.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox bado haijasainiwa kwa cheti cha msimbo, kwa hivyo Windows SmartScreen i
 
 <br/>
 
-Homebrew cask inakushughulikia hili. Ikiwa ulipakua `.dmg` moja kwa moja, macOS itasema programu haiwezi kukaguliwa; ifungue kutoka Finder kwa **Control-bofya → Open**, au futa alama ya quarantine:
+Kask ya Homebrew inakufanyia hili. Ikiwa ulipakua `.dmg` moja kwa moja, macOS itazuia ufunguzi wa kwanza; fungua **Mipangilio ya Mfumo → Faragha na Usalama** na uchague **Fungua Hata Hivyo**, au ondoa alama ya karantini:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage inahitaji ruhusa ya kutekelezwa (`chmod +x`). Matoleo ya Flatpak na tar.gz huendeshwa kama yalivyo. Kwenye Wayland, Creelbox hutumia portal kwa vidirisha vya faili.
+AppImage inahitaji ruhusa ya kutekeleza (`chmod +x`). Matoleo ya Flatpak na tar.gz hufanya kazi kama yalivyo. Kwenye Wayland, Creelbox hutumia portal kwa vidirisha vya faili na njia za mkato za kimataifa (thibitisha au unganisha njia ya mkato katika mipangilio ya Njia za Mkato za Kibodi za eneo-kazi lako ikihitajika); usimbuaji wa vidakuzi vya kivinjari hutumia Huduma ya Siri ya eneo-kazi (`org.freedesktop.secrets`). Ikiwa dirisha litafunguka tupu kwa sababu ya tatizo la kiendeshi cha GPU, unda `argv.json` kwenye folda yako ya data ya mtumiaji yenye `{"disable-hardware-acceleration": true}` kisha uanzishe upya.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **Imejengwa kwa msingi wa mahali hapo.** Creelbox haina akaunti za watumiaji, haina matangazo, na haina ufuatiliaji. Vipakuliwa vyako, wasifu wako, na vikao vya kivinjari cha Gundua hubaki kwenye mashine yako mwenyewe pekee.
 
-- **Hakuna kinachoondoka bila kuomba.** Trafiki pekee ambayo Creelbox hutuma kwa chaguo-msingi ni kwenda kwenye tovuti unazoielekeza, na kwenda GitHub kwa masasisho yake yenyewe na zana za runtime za `yt-dlp` / `FFmpeg`.
+- **Hakuna kinachotoka bila kuomba.** Trafiki pekee ambayo Creelbox hutuma kwa chaguo-msingi ni kwa tovuti unazoelekeza, kwa GitHub kwa masasisho yake na zana za wakati wa utekelezaji za `yt-dlp` / `FFmpeg`, na ombi moja kwa YouTube wakati wa kuanza ili kuandaa tokeni za kipindi.
 - **Ishara ya hiari isiyo na jina (imezimwa kwa chaguo-msingi):** Ikiwashwa chini ya *Mipangilio → Tabia*, hutuma ishara ya kila siku yenye toleo la programu, njia ya usakinishaji, OS, lugha, nchi, na hali ya usanidi wa injini pekee — **kamwe haitumi vitambulisho, URL, majina ya video, wala majina ya faili**.
-- **Kuingia hubaki kimetengwa.** Vikao katika Gundua huishi katika wasifu wa kivinjari uliotengwa kwenye diski; Creelbox kamwe haisomi, hainakili, wala haipakii.
-- **Maktaba yako ni faili za kawaida.** Hali ya foleni na wasifu viko katika folda yako ya data ya mtumiaji; vifute na Creelbox itasahau. *Hifadhi faili la uchunguzi* huondoa jina lako la mtumiaji/njia ya OS kabla ya kufunga kumbukumbu.
+- **Kuingia kunabaki kutengwa.** Vipindi katika Gundua vinaishi kwenye wasifu wa kivinjari uliotengwa kwenye diski; unapopakua kutoka tovuti uliyoingia, vidakuzi husomwa na kunakiliwa kwenye kompyuta hii, vinatumwa tu kwa tovuti inayopakuliwa, na havitumwi kamwe kwa Creelbox.
+- **Maktaba yako ni faili za kawaida.** Mipangilio, hali ya foleni, kuingia kwa Gundua, na zana zilizopakuliwa vinaishi kwenye folda yako ya data ya mtumiaji (`%APPDATA%\creelbox` kwenye Windows ikijumuisha Portable/Scoop, `~/Library/Application Support/creelbox` kwenye macOS, `${XDG_CONFIG_HOME:-~/.config}/creelbox` kwenye Linux, na `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox` kwenye Flatpak); kuondoa programu hakugusi folda hii isipokuwa uchague kuifuta. *Hifadhi faili la uchunguzi* huondoa jina lako la mtumiaji/njia ya mfumo wa uendeshaji kabla ya kufunga kumbukumbu.
 
 > [!WARNING]
 > **Taarifa ya akaunti unapotumia Vidakuzi / kuingia kwa Gundua:** Tovuti kama YouTube zinaweza kuweka alama — na wakati mwingine kuwekea vikwazo — akaunti ambazo vidakuzi vyake vinatumiwa na zana za kupakua. Ukiingia ndani ya Gundua kwa ajili ya video za faragha au zenye kikomo cha umri, tumia akaunti ya pili inapowezekana.
@@ -407,7 +407,7 @@ Ripoti za hitilafu, tafsiri (lugha 50), maboresho ya kiolesura, na maombi ya kuv
 
 Creelbox ni zana ya mezani ya matumizi ya jumla kwa matumizi binafsi. Unachopakua kwayo, na kama una haki ya kufanya hivyo, ni jukumu lako kujibu — ikiwa ni pamoja na masharti ya tovuti na sheria ya hakimiliki mahali unapoishi. Usiitumie kunakili au kusambaza tena kazi ambazo huna haki nazo; waandishi hawakubali dhima yoyote kwa matumizi mabaya.
 
-Imetolewa chini ya [**GNU General Public License v3.0 au baadaye (GPLv3)**](../../LICENSE) — bure, chanzo wazi, na yako milele. Creelbox ilianza kama tawi la mradi wa GPLv3 wa Antonio Orionus, ambaye notisi zake za hakimiliki zinabaki katika `LICENSE` na `THIRD_PARTY_NOTICES.txt` kama leseni hiyo inavyohitaji; Creelbox si mradi huo, haibebi chapa yake yoyote, na haijaidhinishwa wala kuungwa mkono na mwandishi wake. Hitilafu hapa zinapaswa kuripotiwa katika [hazina hii](https://github.com/MFayizE/creelbox/issues).
+Imetolewa chini ya [**GNU General Public License v3.0 au baadaye (GPLv3)**](../../LICENSE) — bure, chanzo wazi, na yako milele. Creelbox ilianza kama tawi la [Arroxy](https://github.com/Arroxy/Arroxy) wa [Antonio Orionus](https://github.com/antonio-orionus), ambaye notisi zake za hakimiliki zinabaki katika `LICENSE` na `THIRD_PARTY_NOTICES.txt` kama leseni hiyo inavyohitaji; Creelbox si mradi huo, haibebi chapa yake yoyote, na haijaidhinishwa wala kuungwa mkono na mwandishi wake. Hitilafu hapa zinapaswa kuripotiwa katika [hazina hii](https://github.com/MFayizE/creelbox/issues).
 
 ---
 
@@ -421,6 +421,6 @@ Imetolewa chini ya [**GNU General Public License v3.0 au baadaye (GPLv3)**](../.
 
 GPLv3 · Imejengwa na <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Rudi juu</a>
 
-<sub>Imesasishwa mara ya mwisho: 2026-12-25.</sub>
+<sub>Imesasishwa mara ya mwisho: 2026-12-26.</sub>
 
 </div>

@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Sisseehitatud brauseriga allalaadija",
 		"licenseLine": "GPLv3 · autor Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3 litsents",
 		"meta": "Versioon {{version}} • Tasuta ja avatud lähtekoodiga • Windows, macOS ja Linux",
 		"openTitle": "Teave Creelbox kohta",
 		"reportIssue": "Teata veast",
+		"sourceCodeLink": "Lähtekood (v{{version}})",
 		"tagline": "Kleepige link või sirvige selleni. YouTube ja üle 2000 muu saidi.",
 		"thirdPartyNotices": "Kuva kolmandate osapoolte teatised",
 		"websiteLink": "Veebisait"
@@ -35,7 +37,9 @@
 		"continue": "Jätka",
 		"loading": "Laadimine",
 		"retry": "Proovi uuesti",
-		"startOver": "Alusta otsast"
+		"startOver": "Alusta otsast",
+		"undo": "Võta tagasi",
+		"unknownError": "Tundmatu viga"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Sellel videol pole subtiitreid keeltes: {{languages}}.",
+		"sourceItemMissing": "See üksus ei ole postituses enam seal, kus see oli. Kleepige link uuesti ja valige selle hulgast, mis postituses praegu on.",
 		"ytdlp": {
 			"ageRestricted": "See video on vanusepiiranguga ja seda ei saa ilma sisselogitud kontota alla laadida.",
 			"botBlock": "Saidi robotikaitse peatas selle allalaadimise. Oodake hetk ja proovige uuesti või laadige korraga alla vähem videoid. Kui see jätkuvalt ebaõnnestub, võib tegu olla saidi ajutise muudatusega – Creelbox uuendab käivitumisel allalaadimismootorit, seega jõuab parandus automaatselt kohale kohe, kui see välja antakse.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Linki ei õnnestunud lisada – proovige Creelboxs uuesti"
 		},
 		"playlistFolderRejected": "Seda kausta ei saa selle esitusloendi jaoks kasutada.",
+		"profileDeleted": "Profiil kustutatud",
 		"queue": {
+			"commandFailed": "Seda järjekorra toimingut ei saanud lõpule viia.",
+			"removedUndo_one": "Eemaldati {{count}} allalaadimine",
+			"removedUndo_other": "Eemaldati {{count}} allalaadimist",
+			"saveFailed": "Creelbox ei saanud Teie allalaadimisjärjekorda salvestada. Hiljutised muudatused võivad pärast taaskäivitamist puududa.",
 			"skippedAlreadyQueued_one": "{{count}} video on juba järjekorras – vahele jäetud",
-			"skippedAlreadyQueued_other": "{{count}} videot on juba järjekorras – vahele jäetud"
+			"skippedAlreadyQueued_other": "{{count}} videot on juba järjekorras – vahele jäetud",
+			"waitingForConnection": "Allalaadimised ei saa praegu ühendust luua. Ootel allalaadimised algavad uuesti, kui ühendus taastub. Kohe proovimiseks peatage järjekord ja jätkake seda.",
+			"waitingForTool": "Allalaadimised ei käivitu. Creelbox hoiab ülejäänud ootel ja proovib peagi uuesti. Kohe proovimiseks peatage järjekord ja jätkake seda."
 		},
 		"quickDownload": {
 			"added": "Lisatud: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Eemaldab iga allalaadimise loendist mõni sekund pärast selle lõppu. Failid jäävad teie kausta.",
 			"label": "Automaatne tühjendamine"
 		},
+		"cancelAllConfirmAction": "Tühista allalaadimised",
+		"cancelAllConfirmDescription_one": "See peatab {{count}} aktiivse või ootel allalaadimise ja eemaldab selle osalised failid.",
+		"cancelAllConfirmDescription_other": "See peatab {{count}} aktiivset või ootel allalaadimist ja eemaldab nende osalised failid.",
+		"cancelAllConfirmTitle": "Kas tühistada kõik allalaadimised?",
 		"cancelAllTitle": "Tühista kõik aktiivsed ja ootel allalaadimised",
 		"choice": {
 			"all": "Kõik videod",
@@ -442,6 +458,7 @@
 				"watchLater": "See link on video Teie loendis Vaata hiljem. Kas laadida alla ainult video või kogu loend?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Eemalda ebaõnnestunud ja tühistatud",
 		"clearTitle": "Tühjenda lõpetatud allalaadimised",
 		"empty": "Järjekorda pandud allalaadimised ilmuvad siia",
 		"emptyDescription": "URL-i väljalt, vahekaardilt Avasta või globaalse kiirklahviga alustatud allalaadimised ilmuvad siia.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Kõik üksused",
 		"inspector": {
 			"added": "Lisatud",
+			"alreadyDownloaded": "Juba alla laaditud",
+			"alreadyDownloadedDescription": "Selle nimega fail oli kaustas juba olemas, nii et Creelbox jättis selle puutumata.",
 			"copied": "Kopeeritud",
 			"copyLink": "Kopeeri link",
 			"copyLogs": "Kopeeri diagnostikalogi",
@@ -488,6 +507,7 @@
 			"progress": "Edenemine",
 			"remove": "Eemalda",
 			"retryNow": "Proovi kohe uuesti",
+			"saveUnderAnotherName": "Salvesta teise nimega",
 			"savingTo": "Salvestatakse kausta",
 			"source": "Allikas",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Kuva või peida üksikasjade paneel",
 		"item": {
+			"alreadyDownloaded": "Juba alla laaditud",
 			"audioKept": "Heli pole eemaldatud",
 			"audioKeptSubtitlesFailed": "Heli pole eemaldatud · mõned subtiitrid ebaõnnestusid",
 			"cancel": "Tühista",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Subtiitreid pole keeltes: {{languages}}",
 			"waitingForSite": "Ootab saiti {{site}} kuni {{time}}",
 			"waitingHint": "{{site}} piirab selle ühenduse päringuid. Creelbox toob selle lingi üksikasjad pärast kellaaega {{time}}, et piirang jõuaks lõppeda.",
-			"waitingHintDownload": "{{site}} piirab selle ühenduse päringuid. Creelbox ei alusta saidilt {{site}} ühtegi allalaadimist enne kellaaega {{time}}, et piirang jõuaks lõppeda."
+			"waitingHintDownload": "{{site}} piirab selle ühenduse päringuid. Creelbox ei alusta saidilt {{site}} ühtegi allalaadimist enne kellaaega {{time}}, et piirang jõuaks lõppeda.",
+			"waitingHintSignedIn": "Oodatakse saidil {{site}} sisselogitud päringute rütmi kuni kellaajani {{time}}, et kaitsta Teie kontot."
 		},
 		"listOffer": {
 			"dismiss": "Sule",
@@ -817,6 +839,10 @@
 		"whyTitle": "Miks profiil selle valis"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Peatab allalaadimised mahupõhise mobiilse andmeside korral ja jätkab neid Wi-Fi-võrgus automaatselt.",
+			"label": "Laadi alla ainult Wi-Fi kaudu"
+		},
 		"appearance": {
 			"aboutDesc": "Versioon ja litsents, jagamine ning vigadest teatamine.",
 			"language": "Keel",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Vähem: {{label}}",
 			"increase": "Rohkem: {{label}}"
+		},
+		"tools": {
+			"heading": "Tööriistad",
+			"resetDefault": "Taasta vaikeväärtus",
+			"source": {
+				"custom": "Kohandatud tee",
+				"env": "Keskkonnamuutuja ülekirjutus",
+				"managed": "Haldab Creelbox",
+				"system": "Süsteem",
+				"unknown": "Veel kontrollimata"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Selle versiooni esimene kontroll – see on aeglane. Tavaliselt umbes minut.",
 		"verifying": "{{binary}} kontrollimine…",
 		"warmup": "Allalaadimiste ettevalmistamine…",
-		"warmupFailedNoDiag": "Seadistamine ebaõnnestus. Üksikasjade nägemiseks avage seadistuslogi."
+		"warmupFailedNoDiag": "Seadistamine ebaõnnestus. Üksikasjade nägemiseks avage seadistuslogi.",
+		"warmupOpenSettings": "Sätted",
+		"warmupTryAgain": "Proovi uuesti"
 	},
 	"status": {
 		"audioKept": "Video salvestati heliga – heli eemaldamine ebaõnnestus",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "See profiil kasutab juba sisseehitatud sätteid",
 				"resetHint": "Taasta profiili sisseehitatud sätted",
 				"save": "Salvesta profiil",
+				"saveDisabledHint": "Enne salvestamist parandage esiletõstetud väljad",
 				"setOverride": "Määra profiili alistus",
 				"setOverrideShort": "Määra alistus",
 				"useGlobalDefault": "Kasuta globaalset vaikeväärtust",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Kuni 128K",
 				"192": "Kuni 192K",
+				"256": "Kuni 256K",
 				"320": "Kuni 320K",
 				"best": "Parim kvaliteet"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Üks taaskasutatav seadistus kiirallalaadimisele, hulgi-URL-idele ja esitusloenditele.",
 			"dialogTitle": "Allalaadimisprofiil",
 			"dialogTitleNamed": "Muuda profiili — {{profileName}}",
+			"discard": {
+				"description": "Teil on selle profiili salvestamata muudatusi. Kas soovite muutmist jätkata või neist loobuda?",
+				"discard": "Loobu muudatustest",
+				"keepEditing": "Jätka muutmist",
+				"title": "Kas loobuda salvestamata muudatustest?"
+			},
 			"error": {
 				"changeGlobalDestination": "Globaalset sihtkohta ei õnnestunud muuta.",
 				"folderPicker": "Kaustavalijat ei õnnestunud avada. Sisestage tee käsitsi.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Brauseri puhul, mida loendis pole (nt Floorp, Helium või Falkon), valige brauser, millel see põhineb (Firefox või Chromium), ning valige selle profiilikaust. Kui te kausta ei näe, tippige selle tee kaustadialoogi.",
 				"profileHiddenLinux": "Profiilikaustad on peidetud: nende kuvamiseks vajutage kaustadialoogis Ctrl+H.",
 				"profileLabel": "Profiilikaust (valikuline)",
+				"profileLinuxSnapFlatpakHint": "Snap- või Flatpak-brauserite puhul valige nende liivakasti profiilikaust (näiteks ~/snap/chromium/common/chromium või ~/.var/app/com.google.Chrome/config/google-chrome). Creelboxi Flatpakis annab kausta valimine ühtlasi sellele juurdepääsu.",
 				"profilePlaceholder": "Brauseri vaikeprofiil",
 				"recommended": "Soovitatav",
 				"risk": "Risk: cookies.txt sisaldab kõiki selle brauseri sisselogitud seansse – hoidke see privaatsena.",
+				"safariFullDiskAccess": "macOS-is nõuab Safari küpsiste lugemine Creelboxile täieliku kettajuurdepääsu andmist jaotises Süsteemisätted → Privaatsus ja turvalisus → Täielik kettajuurdepääs.",
 				"signInStoppedWorking": "{{site}} lõpetas teie sisselogimisega töötamise",
 				"signInStoppedWorkingDetail": "Allalaadimised saidilt {{site}} toimuvad nüüd välja logituna. Logige saidil {{site}} uuesti sisse vahekaardil <explore>Avasta</explore> ja Creelbox kasutab seda.",
 				"sourceBrowser": "Brauser",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Aktiivsed ja hiljutised allalaadimised",
 				"quickProfiles": "Kiirprofiilid — ühe klõpsuga vahetus",
 				"ready": "YouTube ja üle 2000 saidi on valmis",
+				"skipped_one": "{{count}} vahele jäetud",
+				"skipped_other": "{{count}} vahele jäetud",
 				"smartDisabledHint": "Hulgirežiim jääb sisselülitatuks, kuni väljal on mitu linki.",
 				"subtitle": "Kleepige üksik video, esitusloend või mitu URL-i — Creelbox kohandub automaatselt.",
 				"switchProfile": "Vaheta profiili",
@@ -2005,7 +2056,8 @@
 				"reset": "Lähtesta vaikeväärtusele",
 				"test": "Testi",
 				"toggle": "Luba globaalne kiirklahv",
-				"toggleDescriptionDetail": "Kopeerige videolink mis tahes rakenduses ja vajutage kiirklahvi: Creelbox lisab selle Teie aktiivse profiiliga järjekorda ilma akent vahetamata. Esitusloendis oleva video link laadib alla video."
+				"toggleDescriptionDetail": "Kopeerige videolink mis tahes rakenduses ja vajutage kiirklahvi: Creelbox lisab selle Teie aktiivse profiiliga järjekorda ilma akent vahetamata. Esitusloendis oleva video link laadib alla video.",
+				"waylandWaiting": "Oodatakse esimest vajutust Waylandis. Kui otsetee ei käivitu, lubage või siduge see oma töölaua Klaviatuuri otseteede sätetes."
 			},
 			"interactiveDownload": "Interaktiivne allalaadimine",
 			"interactiveDownloadAsks": "Interaktiivne allalaadimine…",
@@ -2043,6 +2095,7 @@
 					"custom": "Kohandatud",
 					"off": "Väljas"
 				},
+				"rangeError": "Sisestage arv vahemikus {{min}}–{{max}} sekundit.",
 				"summary": "Ooteajad: {{requests}} kontrollide vahel, {{downloads}} enne meedia algust, {{subtitles}} enne subtiitrifaile.",
 				"tooltip": "Need ooteajad toimuvad iga allalaadimise sees. Mitu allalaadimist korraga töötab, määratakse eraldi valikus Allalaadimisi korraga.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "Kinnita {{profileName}} URL-i kuvale",
 				"pinnedFull": "URL-i kuval näidatakse korraga {{count}}. Kinnitage rohkem ja need ootavad vaba kohta.",
 				"previewOnUrl": "Eelvaade URL-i kuval",
-				"remove": "Eemalda",
+				"removeNamed": "Eemalda {{profileName}}",
 				"reset": "Lähtesta",
+				"resetNamed": "Lähtesta {{profileName}}",
 				"resetOrder": "Lähtesta järjekord",
 				"savesTo": "Salvestab kausta",
 				"searchLabel": "Otsi profiile",

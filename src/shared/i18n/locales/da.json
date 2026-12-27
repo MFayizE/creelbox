@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Downloader med indbygget browser",
 		"licenseLine": "GPLv3 · af Mohamed Fayis Elayodath",
+		"licenseLink": "GPLv3-licens",
 		"meta": "Version {{version}} • Gratis & Open Source • Windows, macOS & Linux",
 		"openTitle": "Om Creelbox",
 		"reportIssue": "Rapportér et problem",
+		"sourceCodeLink": "Kildekode (v{{version}})",
 		"tagline": "Indsæt et link, eller surf frem til det. YouTube og over 2000 andre websteder.",
 		"thirdPartyNotices": "Vis tredjepartsmeddelelser",
 		"websiteLink": "Websted"
@@ -35,7 +37,9 @@
 		"continue": "Fortsæt",
 		"loading": "Indlæser",
 		"retry": "Prøv igen",
-		"startOver": "Start forfra"
+		"startOver": "Start forfra",
+		"undo": "Fortryd",
+		"unknownError": "Ukendt fejl"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Denne video har ingen undertekster på {{languages}}.",
+		"sourceItemMissing": "Dette element er ikke længere der, hvor det var i opslaget. Indsæt linket igen for at vælge blandt det, opslaget indeholder nu.",
 		"ytdlp": {
 			"ageRestricted": "Denne video er aldersbegrænset og kan ikke downloades uden en konto, du er logget ind på.",
 			"botBlock": "Webstedets botbeskyttelse stoppede dette download. Vent lidt og prøv igen, eller download færre videoer ad gangen. Hvis det bliver ved med at fejle, kan det være en midlertidig ændring på webstedets side — Creelbox opdaterer sin download-motor ved start, så rettelsen kommer automatisk, så snart den er udgivet.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Kunne ikke tilføje det link — prøv igen i Creelbox"
 		},
 		"playlistFolderRejected": "Den mappe kan ikke bruges til denne afspilningsliste.",
+		"profileDeleted": "Profil slettet",
 		"queue": {
+			"commandFailed": "Den køhandling kunne ikke fuldføres.",
+			"removedUndo_one": "Fjernede {{count}} download",
+			"removedUndo_other": "Fjernede {{count}} downloads",
+			"saveFailed": "Creelbox kunne ikke gemme din downloadkø. Seneste ændringer kan mangle efter en genstart.",
 			"skippedAlreadyQueued_one": "{{count}} video er allerede i køen — sprunget over",
-			"skippedAlreadyQueued_other": "{{count}} videoer er allerede i køen — sprunget over"
+			"skippedAlreadyQueued_other": "{{count}} videoer er allerede i køen — sprunget over",
+			"waitingForConnection": "Downloads kan ikke oprette forbindelse lige nu. Ventende downloads starter igen, når forbindelsen er tilbage. For at prøve nu kan du sætte køen på pause og genoptage den.",
+			"waitingForTool": "Downloads starter ikke. Creelbox lader resten vente og prøver igen snart. For at prøve nu kan du sætte køen på pause og genoptage den."
 		},
 		"quickDownload": {
 			"added": "Tilføjet: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Fjern hvert download fra listen få sekunder efter, at det er færdigt. Filerne bliver i din mappe.",
 			"label": "Ryd automatisk"
 		},
+		"cancelAllConfirmAction": "Annuller downloads",
+		"cancelAllConfirmDescription_one": "Dette stopper {{count}} aktiv eller ventende download og fjerner dens delvise filer.",
+		"cancelAllConfirmDescription_other": "Dette stopper {{count}} aktive eller ventende downloads og fjerner deres delvise filer.",
+		"cancelAllConfirmTitle": "Annuller alle downloads?",
 		"cancelAllTitle": "Annuller alle aktive og afventende downloads",
 		"choice": {
 			"all": "Alle videoer",
@@ -442,6 +458,7 @@
 				"watchLater": "Dette link er en video på din liste Se senere. Download kun videoen eller hele listen?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Ryd mislykkede og annullerede",
 		"clearTitle": "Ryd gennemførte downloads",
 		"empty": "Downloads i kø vises her",
 		"emptyDescription": "Downloads, du starter fra URL-feltet, fra Udforsk eller med den globale genvejstast, havner her.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Alle elementer",
 		"inspector": {
 			"added": "Tilføjet",
+			"alreadyDownloaded": "Allerede downloadet",
+			"alreadyDownloadedDescription": "Der fandtes allerede en fil med dette navn i mappen, så Creelbox lod den være urørt.",
 			"copied": "Kopieret",
 			"copyLink": "Kopiér link",
 			"copyLogs": "Kopiér diagnosticeringslog",
@@ -488,6 +507,7 @@
 			"progress": "Fremskridt",
 			"remove": "Fjern",
 			"retryNow": "Prøv nu",
+			"saveUnderAnotherName": "Gem under et andet navn",
 			"savingTo": "Gemmer i",
 			"source": "Kilde",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Vis eller skjul detaljepanelet",
 		"item": {
+			"alreadyDownloaded": "Allerede downloadet",
 			"audioKept": "Lyd ikke fjernet",
 			"audioKeptSubtitlesFailed": "Lyd ikke fjernet · nogle undertekster mislykkedes",
 			"cancel": "Annuller",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Ingen undertekster på {{languages}}",
 			"waitingForSite": "Venter på {{site}} til {{time}}",
 			"waitingHint": "{{site}} begrænser denne forbindelse. Creelbox henter oplysningerne om dette link efter {{time}}, så grænsen kan ophæves.",
-			"waitingHintDownload": "{{site}} begrænser denne forbindelse. Creelbox starter ingen downloads fra {{site}} før {{time}}, så grænsen kan ophæves."
+			"waitingHintDownload": "{{site}} begrænser denne forbindelse. Creelbox starter ingen downloads fra {{site}} før {{time}}, så grænsen kan ophæves.",
+			"waitingHintSignedIn": "Venter på tempoet for indloggede forespørgsler på {{site}} indtil {{time}} for at beskytte din konto."
 		},
 		"listOffer": {
 			"dismiss": "Luk",
@@ -817,6 +839,10 @@
 		"whyTitle": "Hvorfor profilen valgte denne"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Sætter downloads på pause på forbrugsafregnet mobildata og genoptager dem automatisk på Wi-Fi.",
+			"label": "Download kun via Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Version og licens, deling og fejlrapportering.",
 			"language": "Sprog",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Færre: {{label}}",
 			"increase": "Flere: {{label}}"
+		},
+		"tools": {
+			"heading": "Værktøjer",
+			"resetDefault": "Nulstil til standard",
+			"source": {
+				"custom": "Tilpasset sti",
+				"env": "Miljøtilsidesættelse",
+				"managed": "Administreret af Creelbox",
+				"system": "System",
+				"unknown": "Endnu ikke kontrolleret"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Første kontrol af denne version — den er langsom. Tager normalt omkring et minut.",
 		"verifying": "Kontrollerer {{binary}}…",
 		"warmup": "Klargør downloads…",
-		"warmupFailedNoDiag": "Opsætningen mislykkedes. Åbn opsætningsloggen for at se detaljer."
+		"warmupFailedNoDiag": "Opsætningen mislykkedes. Åbn opsætningsloggen for at se detaljer.",
+		"warmupOpenSettings": "Indstillinger",
+		"warmupTryAgain": "Prøv igen"
 	},
 	"status": {
 		"audioKept": "Video gemt med lyd — lyden kunne ikke fjernes",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Denne profil bruger allerede de indbyggede indstillinger",
 				"resetHint": "Gendan profilens indbyggede indstillinger",
 				"save": "Gem profil",
+				"saveDisabledHint": "Ret de fremhævede felter, før du gemmer",
 				"setOverride": "Angiv tilsidesættelse for profil",
 				"setOverrideShort": "Angiv tilsidesættelse",
 				"useGlobalDefault": "Brug global standard",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Op til 128K",
 				"192": "Op til 192K",
+				"256": "Op til 256K",
 				"320": "Op til 320K",
 				"best": "Bedste kvalitet"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Én genbrugelig opsætning til Hurtig download, Bulk-URL'er og afspilningslister.",
 			"dialogTitle": "Downloadprofil",
 			"dialogTitleNamed": "Rediger profil — {{profileName}}",
+			"discard": {
+				"description": "Du har ugemte ændringer til denne profil. Vil du fortsætte med at redigere eller kassere dem?",
+				"discard": "Kassér ændringer",
+				"keepEditing": "Fortsæt med at redigere",
+				"title": "Kassér ugemte ændringer?"
+			},
 			"error": {
 				"changeGlobalDestination": "Kunne ikke ændre det globale mål.",
 				"folderPicker": "Kunne ikke åbne mappevælgeren. Angiv en sti manuelt.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "For en browser, der ikke står på listen, som Floorp, Helium eller Falkon, skal du vælge den, den bygger på (Firefox eller Chromium), og vælge dens profilmappe. Hvis du ikke kan se mappen, så skriv dens sti i mappedialogen.",
 				"profileHiddenLinux": "Profilmapper er skjulte: Tryk på Ctrl+H i mappedialogen for at vise dem.",
 				"profileLabel": "Profilmappe (valgfri)",
+				"profileLinuxSnapFlatpakHint": "For Snap- eller Flatpak-browsere skal du vælge deres sandboxede profilmappe (f.eks. ~/snap/chromium/common/chromium eller ~/.var/app/com.google.Chrome/config/google-chrome). I Creelbox' Flatpak giver valg af en mappe også adgang til den.",
 				"profilePlaceholder": "Browserens standardprofil",
 				"recommended": "Anbefalet",
 				"risk": "Risiko: En cookies.txt indeholder alle indloggede sessioner for den browser — hold den privat.",
+				"safariFullDiskAccess": "På macOS kræver læsning af Safari-cookies, at du giver Creelbox fuld diskadgang i Systemindstillinger → Anonymitet & sikkerhed → Fuld diskadgang.",
 				"signInStoppedWorking": "{{site}} holdt op med at virke med dit login",
 				"signInStoppedWorkingDetail": "Downloads fra {{site}} kører nu uden login. Log ind på {{site}} igen i <explore>Udforsk</explore>, så bruger Creelbox det.",
 				"sourceBrowser": "Browser",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Aktive & seneste downloads",
 				"quickProfiles": "Hurtigprofiler — 1-kliks skift",
 				"ready": "YouTube & over 2.000 websteder klar",
+				"skipped_one": "{{count}} sprunget over",
+				"skipped_other": "{{count}} sprunget over",
 				"smartDisabledHint": "Tilstanden til flere links forbliver aktiv, så længe der er flere links i feltet.",
 				"subtitle": "Indsæt en enkelt video, en afspilningsliste eller flere URL'er — Creelbox tilpasser sig automatisk.",
 				"switchProfile": "Skift profil",
@@ -2005,7 +2056,8 @@
 				"reset": "Nulstil til standard",
 				"test": "Test",
 				"toggle": "Aktivér global genvejstast",
-				"toggleDescriptionDetail": "Kopiér et videolink i en vilkårlig app, og tryk på genvejen: Creelbox sætter det i kø med din aktive profil uden at skifte vindue. Et link til en video i en afspilningsliste downloader videoen."
+				"toggleDescriptionDetail": "Kopiér et videolink i en vilkårlig app, og tryk på genvejen: Creelbox sætter det i kø med din aktive profil uden at skifte vindue. Et link til en video i en afspilningsliste downloader videoen.",
+				"waylandWaiting": "Venter på det første tryk på Wayland. Hvis genvejen ikke udløses, skal du aktivere eller tilknytte den i dit skrivebords indstillinger for tastaturgenveje."
 			},
 			"interactiveDownload": "Interaktiv download",
 			"interactiveDownloadAsks": "Interaktiv download…",
@@ -2043,6 +2095,7 @@
 					"custom": "Tilpasset",
 					"off": "Fra"
 				},
+				"rangeError": "Indtast et tal mellem {{min}} og {{max}} sekunder.",
 				"summary": "Pauser: {{requests}} mellem kontroller, {{downloads}} før medier starter, {{subtitles}} før undertekstfiler.",
 				"tooltip": "Disse pauser sker inden i hvert download. Hvor mange downloads der kører samtidig, indstilles separat under Downloads ad gangen.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "Fastgør {{profileName}} til URL-skærmen",
 				"pinnedFull": "URL-skærmen viser {{count}} ad gangen. Fastgør flere, så venter de på en ledig plads.",
 				"previewOnUrl": "Forhåndsvis på URL-skærmen",
-				"remove": "Fjern",
+				"removeNamed": "Fjern {{profileName}}",
 				"reset": "Nulstil",
+				"resetNamed": "Nulstil {{profileName}}",
 				"resetOrder": "Nulstil rækkefølge",
 				"savesTo": "Gemmer i",
 				"searchLabel": "Søg i profiler",

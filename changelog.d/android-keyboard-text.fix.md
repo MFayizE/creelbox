@@ -1,1 +1,0 @@
-On Android, typing now uses the phone's standard keyboard input, which fixes lost text when you paste from the keyboard's clipboard bar, swipe to type or use emoji. Released versions of the app no longer accept a remote debugger.

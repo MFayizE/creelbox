@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Descargador cun navegador integrado",
 		"licenseLine": "GPLv3 · de Mohamed Fayis Elayodath",
+		"licenseLink": "Licenza GPLv3",
 		"meta": "Versión {{version}} • Gratuíto e de código aberto • Windows, macOS e Linux",
 		"openTitle": "Acerca de Creelbox",
 		"reportIssue": "Informar dun problema",
+		"sourceCodeLink": "Código fonte (v{{version}})",
 		"tagline": "Pega unha ligazón ou navega ata ela. YouTube e máis de 2000 sitios.",
 		"thirdPartyNotices": "Ver avisos de terceiros",
 		"websiteLink": "Sitio web"
@@ -35,7 +37,9 @@
 		"continue": "Continuar",
 		"loading": "Cargando",
 		"retry": "Tentar de novo",
-		"startOver": "Comezar de novo"
+		"startOver": "Comezar de novo",
+		"undo": "Desfacer",
+		"unknownError": "Erro descoñecido"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Este vídeo non ten subtítulos en {{languages}}.",
+		"sourceItemMissing": "Este elemento xa non está onde estaba na publicación. Pega de novo a ligazón para escoller entre o que ten agora a publicación.",
 		"ytdlp": {
 			"ageRestricted": "Este vídeo ten restrición de idade e non se pode descargar sen unha conta con sesión iniciada.",
 			"botBlock": "A protección contra bots do sitio deteu esta descarga. Agarda un pouco e tenta de novo, ou descarga menos vídeos á vez. Se segue fallando, pode ser un cambio temporal no sitio: Creelbox actualiza o seu motor de descarga ao iniciarse, así que a corrección chegará soa en canto se publique.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Non se puido engadir esa ligazón: tenta de novo en Creelbox"
 		},
 		"playlistFolderRejected": "Ese cartafol non se pode usar para esta lista de reprodución.",
+		"profileDeleted": "Perfil eliminado",
 		"queue": {
+			"commandFailed": "Non se puido completar esa acción da cola.",
+			"removedUndo_one": "Eliminouse {{count}} descarga",
+			"removedUndo_other": "Elimináronse {{count}} descargas",
+			"saveFailed": "Creelbox non puido gardar a túa cola de descargas. Os cambios recentes poden faltar tras reiniciar.",
 			"skippedAlreadyQueued_one": "{{count}} vídeo xa está na cola: omitido",
-			"skippedAlreadyQueued_other": "{{count}} vídeos xa están na cola: omitidos"
+			"skippedAlreadyQueued_other": "{{count}} vídeos xa están na cola: omitidos",
+			"waitingForConnection": "As descargas non poden conectarse agora mesmo. As descargas en espera volverán comezar cando volva a conexión. Para tentalo agora, pon en pausa e retoma a cola.",
+			"waitingForTool": "As descargas non comezan. Creelbox mantén o resto en espera e tentarano de novo en breve. Para tentalo agora, pon en pausa e retoma a cola."
 		},
 		"quickDownload": {
 			"added": "Engadido: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Quita cada descarga da lista uns segundos despois de rematar. Os ficheiros quedan no teu cartafol.",
 			"label": "Limpeza automática"
 		},
+		"cancelAllConfirmAction": "Cancelar descargas",
+		"cancelAllConfirmDescription_one": "Isto detén {{count}} descarga activa ou en espera e elimina os seus ficheiros parciais.",
+		"cancelAllConfirmDescription_other": "Isto detén {{count}} descargas activas ou en espera e elimina os seus ficheiros parciais.",
+		"cancelAllConfirmTitle": "Cancelar todas as descargas?",
 		"cancelAllTitle": "Cancelar todas as descargas activas e pendentes",
 		"choice": {
 			"all": "Todos os vídeos",
@@ -442,6 +458,7 @@
 				"watchLater": "Esta ligazón é un vídeo da túa lista Ver máis tarde. Descargar só o vídeo ou toda a lista?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Limpar falladas e canceladas",
 		"clearTitle": "Limpar as descargas completadas",
 		"empty": "As descargas en cola aparecerán aquí",
 		"emptyDescription": "As descargas que inicies desde o cadro de URL, desde Explorar ou co atallo global aparecerán aquí.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Todos os elementos",
 		"inspector": {
 			"added": "Engadida",
+			"alreadyDownloaded": "Xa descargado",
+			"alreadyDownloadedDescription": "Xa había un ficheiro con este nome no cartafol, así que Creelbox deixouno sen tocar.",
 			"copied": "Copiado",
 			"copyLink": "Copiar ligazón",
 			"copyLogs": "Copiar rexistro de diagnóstico",
@@ -488,6 +507,7 @@
 			"progress": "Progreso",
 			"remove": "Quitar",
 			"retryNow": "Tentar de novo agora",
+			"saveUnderAnotherName": "Gardar con outro nome",
 			"savingTo": "Gardando en",
 			"source": "Orixe",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Amosar ou agochar o panel de detalles",
 		"item": {
+			"alreadyDownloaded": "Xa descargado",
 			"audioKept": "Son sen quitar",
 			"audioKeptSubtitlesFailed": "Son sen quitar · fallaron algúns subtítulos",
 			"cancel": "Cancelar",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Sen subtítulos en {{languages}}",
 			"waitingForSite": "Espera por {{site}} ata {{time}}",
 			"waitingHint": "{{site}} está limitando as solicitudes desta conexión. Creelbox obterá os datos desta ligazón despois de {{time}}, para que o límite se levante.",
-			"waitingHintDownload": "{{site}} está limitando esta conexión. Creelbox non comezará ningunha descarga de {{site}} antes das {{time}}, para que o límite se levante."
+			"waitingHintDownload": "{{site}} está limitando esta conexión. Creelbox non comezará ningunha descarga de {{site}} antes das {{time}}, para que o límite se levante.",
+			"waitingHintSignedIn": "Agardando polo ritmo de solicitudes con sesión iniciada en {{site}} ata as {{time}} para protexer a túa conta."
 		},
 		"listOffer": {
 			"dismiss": "Ignorar",
@@ -817,6 +839,10 @@
 		"whyTitle": "Por que o perfil escolleu isto"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Pon en pausa as descargas con datos móbiles de uso medido e retómaas automaticamente con Wi-Fi.",
+			"label": "Descargar só con Wi-Fi"
+		},
 		"appearance": {
 			"aboutDesc": "Versión e licenza, compartir e avisarnos cando algo vai mal.",
 			"language": "Idioma",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Menos: {{label}}",
 			"increase": "Máis: {{label}}"
+		},
+		"tools": {
+			"heading": "Ferramentas",
+			"resetDefault": "Restablecer aos valores predeterminados",
+			"source": {
+				"custom": "Ruta personalizada",
+				"env": "Sobrescritura de contorno",
+				"managed": "Xestionado por Creelbox",
+				"system": "Sistema",
+				"unknown": "Aínda sen comprobar"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Primeira comprobación desta versión: esta é lenta. Adoita levar un minuto.",
 		"verifying": "Comprobando {{binary}}…",
 		"warmup": "Preparando as descargas…",
-		"warmupFailedNoDiag": "A configuración fallou. Abre o rexistro de configuración para ver os detalles."
+		"warmupFailedNoDiag": "A configuración fallou. Abre o rexistro de configuración para ver os detalles.",
+		"warmupOpenSettings": "Configuración",
+		"warmupTryAgain": "Tentar de novo"
 	},
 	"status": {
 		"audioKept": "Vídeo gardado co seu son: non se puido quitar o audio",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Este perfil xa usa a configuración integrada",
 				"resetHint": "Restaura a configuración integrada do perfil",
 				"save": "Gardar perfil",
+				"saveDisabledHint": "Corrixe os campos destacados antes de gardar",
 				"setOverride": "Definir sobrescritura do perfil",
 				"setOverrideShort": "Definir sobrescritura",
 				"useGlobalDefault": "Usar o valor global predeterminado",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Ata 128K",
 				"192": "Ata 192K",
+				"256": "Ata 256K",
 				"320": "Ata 320K",
 				"best": "Mellor calidade"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Unha configuración reutilizable para Descarga rápida, URLs en lote e listas de reprodución.",
 			"dialogTitle": "Perfil de descarga",
 			"dialogTitleNamed": "Editar perfil — {{profileName}}",
+			"discard": {
+				"description": "Tes cambios sen gardar neste perfil. Queres seguir editando ou descartalos?",
+				"discard": "Descartar cambios",
+				"keepEditing": "Seguir editando",
+				"title": "Descartar os cambios sen gardar?"
+			},
 			"error": {
 				"changeGlobalDestination": "Non se puido cambiar o destino global.",
 				"folderPicker": "Non se puido abrir o selector de cartafoles. Introduce unha ruta manualmente.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Para un navegador que non estea na lista, como Floorp, Helium ou Falkon, escolle aquel no que se basea (Firefox ou Chromium) e selecciona o seu cartafol de perfil. Se non ves o cartafol, escribe a súa ruta no cadro de selección.",
 				"profileHiddenLinux": "Os cartafoles de perfil están agochados: preme Ctrl+H no selector de cartafoles para amosalos.",
 				"profileLabel": "Cartafol de perfil (opcional)",
+				"profileLinuxSnapFlatpakHint": "Para navegadores Snap ou Flatpak, escolle o seu cartafol de perfil illado (por exemplo ~/snap/chromium/common/chromium ou ~/.var/app/com.google.Chrome/config/google-chrome). Dentro do Flatpak de Creelbox, escoller un cartafol tamén concede acceso a el.",
 				"profilePlaceholder": "O perfil predeterminado do navegador",
 				"recommended": "Recomendado",
 				"risk": "Risco: un cookies.txt contén todas as sesións iniciadas dese navegador; mantenno privado.",
+				"safariFullDiskAccess": "En macOS, ler as cookies de Safari require conceder a Creelbox Acceso total ao disco en Configuración do sistema → Privacidade e seguridade → Acceso total ao disco.",
 				"signInStoppedWorking": "{{site}} deixou de funcionar co teu inicio de sesión",
 				"signInStoppedWorkingDetail": "As descargas de {{site}} agora execútanse sen sesión iniciada. Inicia sesión en {{site}} de novo en <explore>Explorar</explore> e Creelbox usaraa.",
 				"sourceBrowser": "Navegador",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Descargas activas e recentes",
 				"quickProfiles": "Perfís rápidos — cambio nun clic",
 				"ready": "YouTube e máis de 2000 sitios listos",
+				"skipped_one": "{{count}} omitida",
+				"skipped_other": "{{count}} omitidas",
 				"smartDisabledHint": "O modo por lotes segue activo mentres haxa varias ligazóns no cadro.",
 				"subtitle": "Pega un só vídeo, unha lista de reprodución ou varias URLs — Creelbox adáptase automaticamente.",
 				"switchProfile": "Cambiar de perfil",
@@ -2005,7 +2056,8 @@
 				"reset": "Restablecer o valor predeterminado",
 				"test": "Probar",
 				"toggle": "Activar o atallo global",
-				"toggleDescriptionDetail": "Copia a ligazón dun vídeo en calquera aplicación e preme o atallo: Creelbox ponna en cola co teu perfil activo, sen cambiar de xanela. Unha ligazón a un vídeo dunha lista descarga o vídeo."
+				"toggleDescriptionDetail": "Copia a ligazón dun vídeo en calquera aplicación e preme o atallo: Creelbox ponna en cola co teu perfil activo, sen cambiar de xanela. Unha ligazón a un vídeo dunha lista descarga o vídeo.",
+				"waylandWaiting": "Agardando pola primeira pulsación en Wayland. Se o atallo non se activa, actívao ou asígnao na configuración de Atallos de teclado do teu escritorio."
 			},
 			"interactiveDownload": "Descarga interactiva",
 			"interactiveDownloadAsks": "Descarga interactiva…",
@@ -2043,6 +2095,7 @@
 					"custom": "Personalizado",
 					"off": "Desactivado"
 				},
+				"rangeError": "Introduce un número entre {{min}} e {{max}} segundos.",
 				"summary": "Esperas: {{requests}} entre comprobacións, {{downloads}} antes de que comece o multimedia, {{subtitles}} antes dos ficheiros de subtítulos.",
 				"tooltip": "Estas esperas ocorren dentro de cada descarga. Cantas descargas se executan ao mesmo tempo defínese á parte, en Descargas simultáneas.",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "Fixar {{profileName}} na pantalla de URL",
 				"pinnedFull": "A pantalla de URL amosa {{count}} á vez. Se fixas máis, agardarán por un oco libre.",
 				"previewOnUrl": "Previsualizar na pantalla de URL",
-				"remove": "Quitar",
+				"removeNamed": "Eliminar {{profileName}}",
 				"reset": "Restablecer",
+				"resetNamed": "Restablecer {{profileName}}",
 				"resetOrder": "Restablecer orde",
 				"savesTo": "Gárdase en",
 				"searchLabel": "Buscar perfís",

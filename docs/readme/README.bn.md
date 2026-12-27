@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**সার্বজনীন ডেস্কটপ ভিডিও ডাউনলোডার** — YouTube ও ২,০০০+ সাইটের জন্য, সাথে রয়েছে একটি আসল ব্রাউজার।<br />বিনামূল্যে, ওপেন সোর্স এবং **Windows, macOS ও Linux**-এ ব্যবহারের জন্য আপনার নিজের।
+**সার্বজনীন ভিডিও ডাউনলোডার** — YouTube ও ২,০০০+ সাইটের জন্য, সাথে রয়েছে একটি আসল ব্রাউজার।<br />বিনামূল্যে, ওপেন সোর্স এবং **Windows, macOS, Linux ও Android**-এ ব্যবহারের জন্য আপনার নিজের।
 
 **কোনো বিজ্ঞাপন নেই। কোনো অ্যাকাউন্ট নেই। কোনো আপসেল নেই। ডাউনলোড ছাড়া আপনার মেশিন থেকে কিছুই বাইরে যায় না।**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>Android-এর জন্য Creelbox
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+**Android 8.0+ (64-বিট: `arm64-v8a`, `x86_64`)**-এর জন্য নেটিভ মোবাইল অভিজ্ঞতা — Capacitor দিয়ে তৈরি, এতে রয়েছে এম্বেড করা `yt-dlp` + QuickJS-ng, ডিভাইসেই মান অক্ষুণ্ণ রেখে `MediaMuxer` HD মার্জিং, Share Sheet থেকে গ্রহণ (`Share → Creelbox`), লাইভ পেজ লিংক শনাক্তকরণসহ বিল্ট-ইন বিজ্ঞাপনমুক্ত অন্বেষণ ব্রাউজার, SAF সেভ ফোল্ডার পিকার এবং ব্যাকগ্রাউন্ড foreground-service ডাউনলোড। 32-বিট Android ডিভাইস সমর্থিত নয়।
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="ডাউনলোড ও দ্রুত প্রোফাইল" /><br/>
+      <sub><strong>ডাউনলোড ও দ্রুত প্রোফাইল</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="অন্বেষণ ও সরাসরি শনাক্তকরণ" /><br/>
+      <sub><strong>অন্বেষণ ও সরাসরি শনাক্তকরণ</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="ডাউনলোড ও সরাসরি অগ্রগতি" /><br/>
+      <sub><strong>ডাউনলোড ও সরাসরি অগ্রগতি</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="কাস্টম প্রোফাইল" /><br/>
+      <sub><strong>কাস্টম প্রোফাইল</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox **YouTube** এবং **২,০০০+ অন্যান্য ভি�
 
 ## <a id="install"></a>📥 ইনস্টল
 
-**প্রয়োজনীয়তা:** Windows ১০/১১ (x৬৪) · macOS ১৩+ (Apple Silicon ও Intel) · Linux (AppImage, Flatpak বা tar.gz) — কোনো Python, FFmpeg বা CLI টুলের প্রয়োজন নেই।
+**প্রয়োজনীয়তা:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon ও Intel) · Linux x86_64 (AppImage, Flatpak বা tar.gz) · Android 8.0+ (64-বিট APK) — কোনো Python, FFmpeg বা CLI টুলের প্রয়োজন নেই।
 
 | প্ল্যাটফর্ম | ডাউনলোড | নোট |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | স্ট্যান্ডার্ড NSIS ইনস্টলার (`Setup.exe`) অথবা জিরো-ইনস্টল পোর্টেবল (`.exe`)। |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | সাধারণ NSIS ইনস্টলার (`Setup.exe`), পোর্টেবল (`.exe`, `%APPDATA%\creelbox` শেয়ার করে), অথবা Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`)। |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | `Applications`-এ ড্র্যাগ করুন (Apple Silicon ও Intel), অথবা Homebrew cask-এর মাধ্যমে ইনস্টল করুন। |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`), Flatpak বান্ডেল, অথবা পোর্টেবল `.tar.gz` আর্কাইভ। |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`), Flatpak বান্ডেল, অথবা পোর্টেবল `.tar.gz` আর্কাইভ। |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | ইন-অ্যাপ আপডেটারসহ Android 8.0+ 64-বিট APK সমূহ (`arm64-v8a`, `x86_64`, অথবা 64-বিট `universal`); 32-বিট Android সমর্থিত নয়। |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**সর্বশেষ রিলিজ নিন**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-ইনস্টলার স্ক্রিপ্ট আপনার মেশিনের জন্য সঠিক বিল্ডটি বেছে নেয় এবং আপনার PATH-এ রাখে।
+Linux ইনস্টলার স্ক্রিপ্টটি `x86_64` বিল্ডটি `~/.local/bin`-এ ইনস্টল করে এবং `~/.local/bin` আপনার PATH-এ না থাকলে সতর্ক করে।
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox এখনো কোড-সাইন করা হয়নি, তাই �
 
 <br/>
 
-Homebrew cask এটি আপনার জন্য হ্যান্ডেল করবে। যদি সরাসরি `.dmg` ডাউনলোড করে থাকেন, macOS বলবে অ্যাপটি চেক করা যাচ্ছে না; Finder থেকে **Control-click → Open** করুন, অথবা কোয়ারেন্টাইন ফ্ল্যাগ ক্লিয়ার করুন:
+Homebrew cask এটি আপনার হয়ে করে দেয়। আপনি সরাসরি `.dmg` ডাউনলোড করলে macOS প্রথমবার চালু হতে বাধা দেবে; **System Settings → Privacy & Security** খুলে **Open Anyway** নির্বাচন করুন, অথবা quarantine ফ্ল্যাগটি মুছে ফেলুন:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage-এর জন্য এক্সিকিউটেবল বিট (`chmod +x`) প্রয়োজন। Flatpak ও tar.gz বিল্ডগুলো সরাসরি চলে। Wayland-এ, Creelbox ফাইল ডায়ালগের জন্য পোর্টাল ব্যবহার করে।
+AppImage-এর এক্সিকিউটেবল অনুমতি (`chmod +x`) প্রয়োজন। Flatpak এবং tar.gz বিল্ডগুলো সরাসরি চলে। Wayland-এ Creelbox ফাইল ডায়ালগ ও গ্লোবাল শর্টকাটের জন্য পোর্টাল ব্যবহার করে (প্রয়োজনে আপনার ডেস্কটপের Keyboard Shortcuts সেটিংসে শর্টকাটটি নিশ্চিত বা নির্ধারণ করুন); ব্রাউজার কুকি ডিক্রিপশন ডেস্কটপের Secret Service (`org.freedesktop.secrets`) ব্যবহার করে। GPU ড্রাইভার সমস্যার কারণে উইন্ডোটি ফাঁকা খুললে আপনার ইউজার ডেটা ফোল্ডারে `{"disable-hardware-acceleration": true}` সহ `argv.json` তৈরি করে পুনরায় চালু করুন।
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **ডিজাইন অনুযায়ী লোকাল-ফার্স্ট।** Creelbox-এ কোনো ইউজার অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকিং নেই। আপনার ডাউনলোড, প্রোফাইল ও অন্বেষণ ব্রাউজার সেশনগুলো কঠোরভাবে আপনার নিজের মেশিনে থাকে।
 
-- **না জিজ্ঞাসা করে কিছুই বাইরে যায় না।** ডিফল্টভাবে Creelbox শুধুমাত্র সেই সাইটগুলোর সাথে যোগাযোগ করে যেখানে আপনি এটি ব্যবহার করেন, এবং নিজস্ব আপডেট ও রানটাইম `yt-dlp` / `FFmpeg` টুলের জন্য GitHub-এর সাথে যোগাযোগ করে।
+- **জিজ্ঞেস না করে কিছুই বাইরে যায় না।** ডিফল্টভাবে Creelbox শুধুমাত্র আপনি যে সাইটগুলোতে নির্দেশ করেন সেখানে, নিজের আপডেট এবং রানটাইম `yt-dlp` / `FFmpeg` টুলের জন্য GitHub-এ, এবং সেশন টোকেন প্রস্তুত করতে চালুর সময় YouTube-এ একটি অনুরোধ পাঠায়।
 - **ঐচ্ছিক বেনামী হার্টবিট (ডিফল্টভাবে বন্ধ):** *Settings → Behaviour*-এর অধীনে সক্রিয় করলে, এটি প্রতিদিন শুধুমাত্র অ্যাপ ভার্সন, ইনস্টল চ্যানেল, OS, ভাষা, দেশ ও ইঞ্জিন সেটআপের স্বাস্থ্য নিয়ে একটি পিং পাঠায় — **কখনোই আইডি, ইউআরএল, ভিডিও শিরোনাম বা ফাইলের নাম নয়**।
-- **সাইন-ইনগুলো আলাদা থাকে।** অন্বেষণে সেশনগুলো ডিস্কে একটি আইসোলেটেড ব্রাউজার প্রোফাইলে থাকে; Creelbox কখনোই সেগুলো পড়ে না, কপি করে না বা আপলোড করে না।
-- **আপনার লাইব্রেরি সাধারণ ফাইল।** সারির অবস্থা ও প্রোফাইলগুলো আপনার ইউজার ডেটা ফোল্ডারে থাকে; সেগুলো ডিলিট করলে Creelbox ভুলে যায়। *Save diagnostics* লগ বান্ডেল করার আগে আপনার OS ইউজারনেম/পাথ মুছে ফেলে।
+- **সাইন-ইন আলাদা রাখা হয়।** অন্বেষণ-এর সেশনগুলো ডিস্কে একটি বিচ্ছিন্ন ব্রাউজার প্রোফাইলে থাকে; আপনি সাইন-ইন করা কোনো সাইট থেকে ডাউনলোড করলে কুকিগুলো এই কম্পিউটারেই পড়া ও কপি করা হয়, শুধুমাত্র সেই সাইটেই পাঠানো হয় এবং কখনোই Creelbox-এ পাঠানো হয় না।
+- **আপনার লাইব্রেরি সাধারণ ফাইল হিসেবে থাকে।** সেটিংস, সারির অবস্থা, অন্বেষণ সাইন-ইন এবং ডাউনলোড করা টুলগুলো আপনার ইউজার ডেটা ফোল্ডারে থাকে (পোর্টেবল/Scoop-সহ Windows-এ `%APPDATA%\creelbox`, macOS-এ `~/Library/Application Support/creelbox`, Linux-এ `${XDG_CONFIG_HOME:-~/.config}/creelbox`, এবং Flatpak-এ `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox`); আপনি নিজে মুছে ফেলার অপশন না বেছে নিলে আনইনস্টল করার পরেও এই ফোল্ডারটি অক্ষত থাকে। *ডায়াগনস্টিক সংরক্ষণ করুন* লগ বান্ডেল করার আগে আপনার OS ইউজারনেম/পাথ মুছে ফেলে।
 
 > [!WARNING]
 > **কুকি / অন্বেষণ সাইন-ইন ব্যবহারের সময় অ্যাকাউন্টের সতর্কতা:** YouTube-এর মতো সাইটগুলো এমন অ্যাকাউন্ট ফ্ল্যাগ করতে পারে — এবং মাঝে মাঝে সীমাবদ্ধ করতে পারে — যেগুলোর কুকি ডাউনলোড টুলে ব্যবহৃত হয়। প্রাইভেট বা বয়স-সীমাবদ্ধ ভিডিওর জন্য অন্বেষণে সাইন ইন করলে, সম্ভব হলে একটি সেকেন্ডারি অ্যাকাউন্ট ব্যবহার করুন।
@@ -407,7 +407,7 @@ bun run dist:win     # সমর্থিত হোস্টে Windows টা�
 
 Creelbox ব্যক্তিগত ব্যবহারের জন্য একটি সাধারণ ডেস্কটপ টুল। আপনি এটি দিয়ে কী ডাউনলোড করছেন এবং আপনার তা করার অধিকার আছে কিনা, তা আপনার নিজের দেখার বিষয় — যার মধ্যে সাইটের শর্তাবলী ও আপনার এলাকার কপিরাইট আইন অন্তর্ভুক্ত। আপনার অধিকার নেই এমন কাজ কপি বা রিডিস্ট্রিবিউট করতে এটি ব্যবহার করবেন না; অপব্যবহারের জন্য লেখকরা কোনো দায়ভার গ্রহণ করেন না।
 
-[**GNU General Public License v৩.০ বা তার পরবর্তী (GPLv৩)**](../../LICENSE)-এর অধীনে রিলিজ করা হয়েছে — বিনামূল্যে, ওপেন সোর্স এবং আপনার ব্যবহারের জন্য। Creelbox আন্তোনিও ওরিওনাসের একটি GPLv৩ প্রজেক্টের ফর্ক হিসেবে শুরু হয়েছিল, যার কপিরাইট নোটিশ লাইসেন্সের নিয়ম অনুযায়ী `LICENSE` ও `THIRD_PARTY_NOTICES.txt`-এ রাখা হয়েছে; Creelbox সেই প্রজেক্ট নয়, এর কোনো ব্র্যান্ডিং বহন করে না এবং এর লেখকের দ্বারা অনুমোদিত বা সমর্থিত নয়। এখানকার বাগগুলো [এই রিপোজিটরিতে](https://github.com/MFayizE/creelbox/issues) জানান।
+[**GNU General Public License v৩.০ বা তার পরবর্তী (GPLv৩)**](../../LICENSE)-এর অধীনে রিলিজ করা হয়েছে — বিনামূল্যে, ওপেন সোর্স এবং আপনার ব্যবহারের জন্য। Creelbox [আন্তোনিও ওরিওনাসের](https://github.com/antonio-orionus) [Arroxy](https://github.com/Arroxy/Arroxy)-এর ফর্ক হিসেবে শুরু হয়েছিল, যার কপিরাইট নোটিশ লাইসেন্সের নিয়ম অনুযায়ী `LICENSE` ও `THIRD_PARTY_NOTICES.txt`-এ রাখা হয়েছে; Creelbox সেই প্রজেক্ট নয়, এর কোনো ব্র্যান্ডিং বহন করে না এবং এর লেখকের দ্বারা অনুমোদিত বা সমর্থিত নয়। এখানকার বাগগুলো [এই রিপোজিটরিতে](https://github.com/MFayizE/creelbox/issues) জানান।
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox ব্যক্তিগত ব্যবহারের জন্য �
 
 GPLv৩ · তৈরি করেছেন <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ উপরে ফিরে যান</a>
 
-<sub>সর্বশেষ আপডেট: 2026-12-25।</sub>
+<sub>সর্বশেষ আপডেট: 2026-12-26।</sub>
 
 </div>

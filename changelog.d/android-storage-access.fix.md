@@ -1,1 +1,0 @@
-On Android 8 and 9, Creelbox now asks for storage access before it downloads instead of failing at the end, and says what to do if you refuse. Saved files open from the app again and show up in your gallery.

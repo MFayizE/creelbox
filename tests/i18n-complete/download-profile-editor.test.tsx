@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest'
 import {render, screen} from '@testing-library/react'
 import {describe, expect, it} from 'vite-plus/test'
 import {DownloadProfileEditor} from '@renderer/components/wizard/DownloadProfileEditor.js'

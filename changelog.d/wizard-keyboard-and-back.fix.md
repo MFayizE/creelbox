@@ -1,1 +1,0 @@
-Preserve loaded playlists when clicking Back in the wizard, move keyboard focus to the new step heading on navigation, announce link-check and batch-count updates to screen readers, remove individual URL tokens on shared batch lines, honor the global filename pattern on the link tab, keep one primary glow button on the review step, and fix semantic markup in wizard controls.

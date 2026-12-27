@@ -1,1 +1,0 @@
-On Android, vertical videos such as Reels and Shorts now save in the quality you chose: "Up to 1080p" gives 1080 x 1920 instead of a much smaller version. The limit now also holds for videos that come as a single file. Downloads start sooner because each link is read only once, and posts that mix pictures and videos download their videos instead of failing.

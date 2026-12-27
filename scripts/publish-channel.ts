@@ -2,7 +2,8 @@
 // Idempotent version guard for downstream release channels (Scoop, Homebrew,
 // Flatpak repo). Reads the channel's current published version and decides
 // whether publishing the target version should proceed, skip cleanly (equal),
-// or fail closed (refuse downgrade).
+// or fail closed (refuse downgrade). The channel jobs run it without
+// `bun install`, so import only node: built-ins.
 //
 // Usage:
 //   bun scripts/publish-channel.ts check --channel scoop|homebrew|flatpak \
@@ -10,7 +11,6 @@
 
 import {readFileSync} from 'node:fs'
 import {parseArgs} from 'node:util'
-import {z} from 'zod'
 
 const SEMVER_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/
 
@@ -62,12 +62,16 @@ export function decideChannelAction(currentVersion: string | null, targetVersion
 	return 'refuse-downgrade'
 }
 
-const scoopManifestSchema = z.object({version: z.string().optional()})
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 export function extractScoopVersion(jsonText: string): string | null {
-	const parsed = scoopManifestSchema.parse(JSON.parse(jsonText))
-	const trimmed = parsed.version?.trim() ?? ''
-	return trimmed.length > 0 ? trimmed : null
+	const manifest: unknown = JSON.parse(jsonText)
+	if (!isRecord(manifest)) throw new Error('Scoop manifest is not an object')
+	if (manifest.version === undefined) return null
+	if (typeof manifest.version !== 'string') throw new Error('Scoop manifest version is not a string')
+	return manifest.version.trim() || null
 }
 
 export function extractHomebrewVersion(rbText: string): string | null {
@@ -76,14 +80,15 @@ export function extractHomebrewVersion(rbText: string): string | null {
 	return trimmed.length > 0 ? trimmed : null
 }
 
-export function extractChannelVersion(channel: 'scoop' | 'homebrew' | 'flatpak', text: string): string | null {
+const CHANNELS = ['scoop', 'homebrew', 'flatpak'] as const
+type Channel = (typeof CHANNELS)[number]
+
+export function extractChannelVersion(channel: Channel, text: string): string | null {
 	if (channel === 'scoop') return extractScoopVersion(text)
 	if (channel === 'homebrew') return extractHomebrewVersion(text)
 	const trimmed = text.trim()
 	return trimmed || null
 }
-
-const channelSchema = z.enum(['scoop', 'homebrew', 'flatpak'])
 
 function main(argv: string[]): number {
 	const [command, ...rest] = argv
@@ -92,7 +97,11 @@ function main(argv: string[]): number {
 		return 2
 	}
 	const {values} = parseArgs({args: rest, options: {channel: {type: 'string'}, target: {type: 'string'}, current: {type: 'string'}, file: {type: 'string'}}})
-	const channel = channelSchema.parse(values.channel)
+	const channel = CHANNELS.find(name => name === values.channel)
+	if (!channel) {
+		console.error(`--channel must be one of ${CHANNELS.join(', ')}`)
+		return 2
+	}
 	if (!values.target) {
 		console.error('--target is required')
 		return 2

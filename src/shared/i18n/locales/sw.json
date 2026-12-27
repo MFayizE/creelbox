@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "Kipakuzi chenye kivinjari kilichojengewa ndani",
 		"licenseLine": "GPLv3 · na Mohamed Fayis Elayodath",
+		"licenseLink": "Leseni ya GPLv3",
 		"meta": "Toleo {{version}} • Bure na Chanzo Wazi • Windows, macOS na Linux",
 		"openTitle": "Kuhusu Creelbox",
 		"reportIssue": "Ripoti tatizo",
+		"sourceCodeLink": "Msimbo chanzo (v{{version}})",
 		"tagline": "Bandika kiungo, au vinjari kukifikia. YouTube na tovuti nyingine 2000+.",
 		"thirdPartyNotices": "Tazama notisi za wengine",
 		"websiteLink": "Tovuti"
@@ -35,7 +37,9 @@
 		"continue": "Endelea",
 		"loading": "Inapakia…",
 		"retry": "Jaribu tena",
-		"startOver": "Anza upya"
+		"startOver": "Anza upya",
+		"undo": "Tendua",
+		"unknownError": "Hitilafu isiyojulikana"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "Video hii haina manukuu katika lugha: {{languages}}.",
+		"sourceItemMissing": "Kipengee hiki hakipo tena mahali kilipokuwa kwenye chapisho. Bandika kiungo tena ili uchague kutoka kwa kilichopo sasa kwenye chapisho.",
 		"ytdlp": {
 			"ageRestricted": "Video hii ina kikwazo cha umri na haiwezi kupakuliwa bila akaunti iliyoingia.",
 			"botBlock": "Ulinzi wa boti wa tovuti umesimamisha upakuaji huu. Subiri kidogo kisha ujaribu tena, au pakua video chache kwa wakati mmoja. Ikiwa itaendelea kushindwa, hii inaweza kuwa mabadiliko ya muda upande wa tovuti — Creelbox husasisha injini yake ya upakuaji wakati wa uzinduzi, kwa hivyo marekebisho yatafika kiotomatiki mara yakitolewa.",
@@ -311,9 +316,16 @@
 			"submissionFailed": "Kiungo hicho hakiweza kuongezwa — jaribu tena katika Creelbox"
 		},
 		"playlistFolderRejected": "Folda hiyo haiwezi kutumika kwa orodha hii ya kucheza.",
+		"profileDeleted": "Wasifu umefutwa",
 		"queue": {
+			"commandFailed": "Kitendo hicho cha foleni hakikuweza kukamilika.",
+			"removedUndo_one": "Upakuaji {{count}} umeondolewa",
+			"removedUndo_other": "Vipakuliwa {{count}} vimeondolewa",
+			"saveFailed": "Creelbox haikuweza kuhifadhi foleni yako ya upakuaji. Mabadiliko ya hivi karibuni yanaweza kukosekana baada ya kuanzisha upya.",
 			"skippedAlreadyQueued_one": "Video {{count}} tayari iko kwenye foleni — imerukwa",
-			"skippedAlreadyQueued_other": "Video {{count}} tayari ziko kwenye foleni — zimerukwa"
+			"skippedAlreadyQueued_other": "Video {{count}} tayari ziko kwenye foleni — zimerukwa",
+			"waitingForConnection": "Vipakuliwa haviwezi kuunganishwa sasa hivi. Vipakuliwa vinavyosubiri vitaanza tena muunganisho utakaporudi. Ili kujaribu sasa, sitisha na uendelee na foleni.",
+			"waitingForTool": "Vipakuliwa havianzi. Creelbox inaviweka vingine vikisubiri na itajaribu tena hivi karibuni. Ili kujaribu sasa, sitisha na uendelee na foleni."
 		},
 		"quickDownload": {
 			"added": "Imeongezwa: {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "Huondoa kila kipakuzi kwenye orodha sekunde chache baada ya kukamilika. Faili hubaki kwenye folda yako.",
 			"label": "Futa kiotomatiki"
 		},
+		"cancelAllConfirmAction": "Ghairi vipakuliwa",
+		"cancelAllConfirmDescription_one": "Hii itasimamisha upakuaji {{count}} unaoendelea au unaosubiri na kuondoa faili zake zisizokamilika.",
+		"cancelAllConfirmDescription_other": "Hii itasimamisha vipakuliwa {{count}} vinavyoendelea au vinavyosubiri na kuondoa faili zake zisizokamilika.",
+		"cancelAllConfirmTitle": "Ghairi vipakuliwa vyote?",
 		"cancelAllTitle": "Ghairi vipakuzi vyote vinavyoendelea na vinavyosubiri",
 		"choice": {
 			"all": "Video zote",
@@ -442,6 +458,7 @@
 				"watchLater": "Kiungo hiki ni video iliyo kwenye orodha yako ya Tazama baadaye. Pakua video pekee, au orodha nzima?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "Futa vilivyoshindwa na vilivyoghairiwa",
 		"clearTitle": "Futa vipakuzi vilivyokamilika",
 		"empty": "Vipakuliwa vilivyowekwa kwenye foleni vitaonekana hapa",
 		"emptyDescription": "Vipakuliwa unavyoanzisha kutoka kwenye kisanduku cha URL, kutoka Gundua, au kwa njia ya mkato ya kimataifa huja hapa.",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "Vipengee vyote",
 		"inspector": {
 			"added": "Imeongezwa",
+			"alreadyDownloaded": "Tayari imepakuliwa",
+			"alreadyDownloadedDescription": "Faili yenye jina hili tayari ilikuwepo kwenye folda, kwa hivyo Creelbox iliiacha bila kuigusa.",
 			"copied": "Imenakiliwa",
 			"copyLink": "Nakili kiungo",
 			"copyLogs": "Nakili kumbukumbu ya uchunguzi",
@@ -488,6 +507,7 @@
 			"progress": "Maendeleo",
 			"remove": "Ondoa",
 			"retryNow": "Jaribu tena sasa",
+			"saveUnderAnotherName": "Hifadhi kwa jina lingine",
 			"savingTo": "Inahifadhiwa kwenye",
 			"source": "Chanzo",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "Onyesha au ficha kidirisha cha maelezo",
 		"item": {
+			"alreadyDownloaded": "Tayari imepakuliwa",
 			"audioKept": "Sauti haijaondolewa",
 			"audioKeptSubtitlesFailed": "Sauti haijaondolewa · baadhi ya manukuu yameshindwa",
 			"cancel": "Ghairi",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "Hakuna manukuu katika lugha: {{languages}}",
 			"waitingForSite": "Inasubiri {{site}} hadi {{time}}",
 			"waitingHint": "{{site}} inabana maombi kutoka kwa muunganisho huu. Creelbox itapata maelezo ya kiungo hiki baada ya {{time}}, ili kikomo kiondoke.",
-			"waitingHintDownload": "{{site}} inabana kasi ya muunganisho huu. Creelbox haitaanzisha upakuaji wowote kutoka {{site}} kabla ya {{time}}, ili kikomo kiondoke."
+			"waitingHintDownload": "{{site}} inabana kasi ya muunganisho huu. Creelbox haitaanzisha upakuaji wowote kutoka {{site}} kabla ya {{time}}, ili kikomo kiondoke.",
+			"waitingHintSignedIn": "Inasubiri mwendo wa maombi ya akaunti iliyoingia kwenye {{site}} hadi {{time}} ili kulinda akaunti yako."
 		},
 		"listOffer": {
 			"dismiss": "Funga",
@@ -817,6 +839,10 @@
 		"whyTitle": "Kwa nini wasifu ulichagua hii"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "Husitisha vipakuliwa kwenye data ya simu inayopimwa na kuviendeleza kiotomatiki kwenye Wi-Fi.",
+			"label": "Pakua kwa Wi-Fi pekee"
+		},
 		"appearance": {
 			"aboutDesc": "Toleo na leseni, kushiriki, na kutuambia tatizo lilipo.",
 			"language": "Lugha",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "Punguza: {{label}}",
 			"increase": "Ongeza: {{label}}"
+		},
+		"tools": {
+			"heading": "Zana",
+			"resetDefault": "Rejesha chaguo-msingi",
+			"source": {
+				"custom": "Njia maalum",
+				"env": "Ubatilishaji wa mazingira",
+				"managed": "Inasimamiwa na Creelbox",
+				"system": "Mfumo",
+				"unknown": "Haijakaguliwa bado"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "Ukaguzi wa kwanza wa toleo hili — huu ni wa polepole. Kwa kawaida huchukua takribani dakika moja.",
 		"verifying": "Inakagua {{binary}}…",
 		"warmup": "Inaandaa vipakuliwa…",
-		"warmupFailedNoDiag": "Usanidi umeshindwa. Fungua kumbukumbu ya usanidi kwa maelezo zaidi."
+		"warmupFailedNoDiag": "Usanidi umeshindwa. Fungua kumbukumbu ya usanidi kwa maelezo zaidi.",
+		"warmupOpenSettings": "Mipangilio",
+		"warmupTryAgain": "Jaribu tena"
 	},
 	"status": {
 		"audioKept": "Video imehifadhiwa pamoja na sauti — sauti haikuweza kuondolewa",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "Wasifu huu tayari unatumia mipangilio iliyojengwa ndani",
 				"resetHint": "Rejesha mipangilio ya wasifu iliyojengwa ndani",
 				"save": "Hifadhi wasifu",
+				"saveDisabledHint": "Rekebisha sehemu zilizoangaziwa kabla ya kuhifadhi",
 				"setOverride": "Weka ubatilishaji wa wasifu",
 				"setOverrideShort": "Weka ubatilishaji",
 				"useGlobalDefault": "Tumia chaguo-msingi la jumla",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "Hadi 128K",
 				"192": "Hadi 192K",
+				"256": "Hadi 256K",
 				"320": "Hadi 320K",
 				"best": "Ubora bora"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "Mpangilio mmoja unaoweza kutumika tena kwa Upakuaji wa Haraka, URL za Wingi na orodha za kucheza.",
 			"dialogTitle": "Wasifu wa upakuaji",
 			"dialogTitleNamed": "Hariri wasifu — {{profileName}}",
+			"discard": {
+				"description": "Una mabadiliko ambayo hayajahifadhiwa kwenye wasifu huu. Je, ungependa kuendelea kuhariri au kuyatupa?",
+				"discard": "Tupa mabadiliko",
+				"keepEditing": "Endelea kuhariri",
+				"title": "Tupa mabadiliko ambayo hayajahifadhiwa?"
+			},
 			"error": {
 				"changeGlobalDestination": "Imeshindwa kubadilisha lengo la jumla.",
 				"folderPicker": "Haikuweza kufungua kichagua folda. Weka njia mwenyewe.",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "Kwa kivinjari ambacho hakijaorodheshwa, kama Floorp, Helium au Falkon, chagua kile kilichojengwa juu yake (Firefox au Chromium) na uchague folda yake ya wasifu. Ikiwa huoni folda, chapa njia yake kwenye kidirisha cha folda.",
 				"profileHiddenLinux": "Folda za wasifu zimefichwa: bonyeza Ctrl+H kwenye kidirisha cha folda ili kuzionyesha.",
 				"profileLabel": "Folda ya wasifu (hiari)",
+				"profileLinuxSnapFlatpakHint": "Kwa vivinjari vya Snap au Flatpak, chagua folda yake ya wasifu iliyo ndani ya sandbox (kwa mfano ~/snap/chromium/common/chromium au ~/.var/app/com.google.Chrome/config/google-chrome). Ndani ya Flatpak ya Creelbox, kuchagua folda pia kunatoa ruhusa ya kuifikia.",
 				"profilePlaceholder": "Wasifu chaguo-msingi wa kivinjari",
 				"recommended": "Inapendekezwa",
 				"risk": "Hatari: cookies.txt ina vikao vyote vilivyoingia kwa kivinjari hicho — weka siri.",
+				"safariFullDiskAccess": "Kwenye macOS, kusoma vidakuzi vya Safari kunahitaji kuipa Creelbox ruhusa ya Ufikiaji Kamili wa Diski katika Mipangilio ya Mfumo → Faragha na Usalama → Ufikiaji Kamili wa Diski.",
 				"signInStoppedWorking": "{{site}} iliacha kufanya kazi na kuingia kwako",
 				"signInStoppedWorkingDetail": "Vipakuliwa kutoka {{site}} sasa vinaendeshwa bila kuingia. Ingia kwenye {{site}} tena katika <explore>Gundua</explore>, na Creelbox itakitumia.",
 				"sourceBrowser": "Kivinjari",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "Vipakuliwa vinavyoendelea na vya hivi karibuni",
 				"quickProfiles": "Wasifu wa haraka — badilisha kwa mbofyo 1",
 				"ready": "YouTube na tovuti 2,000+ ziko tayari",
+				"skipped_one": "{{count}} imerukwa",
+				"skipped_other": "{{count}} zimerukwa",
 				"smartDisabledHint": "Hali ya kundi hubaki imewashwa wakati viungo vingi viko kwenye kisanduku.",
 				"subtitle": "Bandika video moja, orodha ya kucheza, au URL nyingi — Creelbox hujirekebisha kiotomatiki.",
 				"switchProfile": "Badilisha wasifu",
@@ -2005,7 +2056,8 @@
 				"reset": "Rejesha chaguo-msingi",
 				"test": "Jaribu",
 				"toggle": "Washa njia ya mkato ya kimataifa",
-				"toggleDescriptionDetail": "Nakili kiungo cha video katika programu yoyote kisha bonyeza njia ya mkato: Creelbox huiweka kwenye foleni kwa wasifu wako unaotumika, bila kubadilisha madirisha. Kiungo cha video iliyo kwenye playlist hupakua video hiyo."
+				"toggleDescriptionDetail": "Nakili kiungo cha video katika programu yoyote kisha bonyeza njia ya mkato: Creelbox huiweka kwenye foleni kwa wasifu wako unaotumika, bila kubadilisha madirisha. Kiungo cha video iliyo kwenye playlist hupakua video hiyo.",
+				"waylandWaiting": "Inasubiri bonyezo la kwanza kwenye Wayland. Ikiwa njia ya mkato haifanyi kazi, iwashe au iunganishe kwenye mipangilio ya Njia za Mkato za Kibodi za eneo-kazi lako."
 			},
 			"interactiveDownload": "Upakuaji shirikishi",
 			"interactiveDownloadAsks": "Upakuaji shirikishi…",
@@ -2043,6 +2095,7 @@
 					"custom": "Maalum",
 					"off": "Zima"
 				},
+				"rangeError": "Weka nambari kati ya sekunde {{min}} na {{max}}.",
 				"summary": "Mapumziko: {{requests}} kati ya ukaguzi, {{downloads}} kabla ya media kuanza, {{subtitles}} kabla ya faili za manukuu.",
 				"tooltip": "Vipindi hivi vya kusubiri hutokea ndani ya kila upakuaji. Upakuaji mangapi unaendelea kwa wakati mmoja huwekwa kando, katika «Upakuaji kwa wakati mmoja».",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "Bandika {{profileName}} kwenye skrini ya URL",
 				"pinnedFull": "Skrini ya URL huonyesha {{count}} kwa wakati mmoja. Ukibandika zaidi, husubiri nafasi wazi.",
 				"previewOnUrl": "Hakiki kwenye skrini ya URL",
-				"remove": "Ondoa",
+				"removeNamed": "Ondoa {{profileName}}",
 				"reset": "Weka upya",
+				"resetNamed": "Weka upya {{profileName}}",
 				"resetOrder": "Weka upya mpangilio",
 				"savesTo": "Huhifadhi kwenye",
 				"searchLabel": "Tafuta wasifu",

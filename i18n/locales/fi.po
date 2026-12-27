@@ -27,6 +27,10 @@ msgctxt "about.licenseLine"
 msgid "GPLv3 · by Mohamed Fayis Elayodath"
 msgstr "GPLv3 · tekijä Mohamed Fayis Elayodath"
 
+msgctxt "about.licenseLink"
+msgid "GPLv3 licence"
+msgstr "GPLv3-lisenssi"
+
 msgctxt "about.meta"
 msgid "Version {{version}} • Free & Open Source • Windows, macOS & Linux"
 msgstr "Versio {{version}} • Vapaa ja avoin lähdekoodi • Windows, macOS & Linux"
@@ -38,6 +42,10 @@ msgstr "Tietoja Creelboxsta"
 msgctxt "about.reportIssue"
 msgid "Report an issue"
 msgstr "Ilmoita ongelmasta"
+
+msgctxt "about.sourceCodeLink"
+msgid "Source code (v{{version}})"
+msgstr "Lähdekoodi (v{{version}})"
 
 msgctxt "about.tagline"
 msgid "Paste a link, or browse to it. YouTube and 2000+ other sites."
@@ -127,6 +135,14 @@ msgctxt "common.startOver"
 msgid "Start over"
 msgstr "Aloita alusta"
 
+msgctxt "common.undo"
+msgid "Undo"
+msgstr "Kumoa"
+
+msgctxt "common.unknownError"
+msgid "Unknown error"
+msgstr "Tuntematon virhe"
+
 msgctxt "dialogs.closeToTray.detail"
 msgid "Creelbox keeps running and finishes active downloads. Change this later in Advanced settings."
 msgstr "Creelbox jatkaa toimintaansa ja viimeistelee käynnissä olevat lataukset. Voit muuttaa tämän myöhemmin lisäasetuksista."
@@ -188,6 +204,10 @@ msgstr "Lataa uudelleen"
 msgctxt "errors.noSubtitlesIn"
 msgid "This video has no subtitles in {{languages}}."
 msgstr "Tällä videolla ei ole tekstityksiä kielillä: {{languages}}."
+
+msgctxt "errors.sourceItemMissing"
+msgid "This item is no longer where it was in the post. Paste the link again to choose from what the post has now."
+msgstr "Tämä kohde ei ole enää samassa paikassa julkaisussa. Liitä linkki uudelleen ja valitse siitä, mitä julkaisussa nyt on."
 
 msgctxt "errors.ytdlp.ageRestricted"
 msgid "This video is age-restricted and cannot be downloaded without a signed-in account."
@@ -975,6 +995,28 @@ msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
 msgstr "Tätä kansiota ei voi käyttää tälle soittolistalle."
 
+msgctxt "notifications.profileDeleted"
+msgid "Profile deleted"
+msgstr "Profiili poistettu"
+
+msgctxt "notifications.queue.commandFailed"
+msgid "That queue action couldn't be completed."
+msgstr "Jonotoimintoa ei voitu suorittaa."
+
+#. Plural form "one" for fi: used for counts like 1.
+msgctxt "notifications.queue.removedUndo_one"
+msgid "Removed {{count}} download"
+msgstr "Poistettiin {{count}} lataus"
+
+#. Plural form "other" for fi: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "notifications.queue.removedUndo_other"
+msgid "Removed {{count}} downloads"
+msgstr "Poistettiin {{count}} latausta"
+
+msgctxt "notifications.queue.saveFailed"
+msgid "Creelbox couldn't save your download queue. Recent changes may be missing after a restart."
+msgstr "Creelbox ei voinut tallentaa latausjonoasi. Viimeisimmät muutokset voivat puuttua uudelleenkäynnistyksen jälkeen."
+
 #. Plural form "one" for fi: used for counts like 1.
 msgctxt "notifications.queue.skippedAlreadyQueued_one"
 msgid "{{count}} video is already in the queue — skipped"
@@ -984,6 +1026,14 @@ msgstr "{{count}} video on jo jonossa – ohitettu"
 msgctxt "notifications.queue.skippedAlreadyQueued_other"
 msgid "{{count}} videos are already in the queue — skipped"
 msgstr "{{count}} videota on jo jonossa – ohitettu"
+
+msgctxt "notifications.queue.waitingForConnection"
+msgid "Downloads can't connect right now. Waiting downloads start again when the connection is back. To try now, pause and resume the queue."
+msgstr "Lataukset eivät saa yhteyttä juuri nyt. Odottavat lataukset jatkuvat, kun yhteys palaa. Kokeile heti keskeyttämällä jono ja jatkamalla sitä."
+
+msgctxt "notifications.queue.waitingForTool"
+msgid "Downloads aren't starting. Creelbox keeps the rest waiting and tries again soon. To try now, pause and resume the queue."
+msgstr "Lataukset eivät käynnisty. Creelbox pitää loput odottamassa ja yrittää pian uudelleen. Kokeile heti keskeyttämällä jono ja jatkamalla sitä."
 
 msgctxt "notifications.quickDownload.added"
 msgid "Added: {{title}}"
@@ -1291,6 +1341,24 @@ msgctxt "queue.autoRemoveCompleted.label"
 msgid "Auto-clear"
 msgstr "Automaattinen tyhjennys"
 
+msgctxt "queue.cancelAllConfirmAction"
+msgid "Cancel downloads"
+msgstr "Peruuta lataukset"
+
+#. Plural form "one" for fi: used for counts like 1.
+msgctxt "queue.cancelAllConfirmDescription_one"
+msgid "This stops {{count}} active or waiting download and removes its partial files."
+msgstr "Tämä pysäyttää {{count}} aktiivisen tai odottavan latauksen ja poistaa sen keskeneräiset tiedostot."
+
+#. Plural form "other" for fi: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "queue.cancelAllConfirmDescription_other"
+msgid "This stops {{count}} active or waiting downloads and removes their partial files."
+msgstr "Tämä pysäyttää {{count}} aktiivista tai odottavaa latausta ja poistaa niiden keskeneräiset tiedostot."
+
+msgctxt "queue.cancelAllConfirmTitle"
+msgid "Cancel all downloads?"
+msgstr "Peruutetaanko kaikki lataukset?"
+
 msgctxt "queue.cancelAllTitle"
 msgid "Cancel all active and pending downloads"
 msgstr "Peruuta kaikki aktiiviset ja odottavat lataukset"
@@ -1383,6 +1451,10 @@ msgctxt "queue.choice.videoOrList.watchLater"
 msgid "This link is a video in your Watch later list. Download just the video, or the whole list?"
 msgstr "Tämä linkki on Katso myöhemmin -listasi video. Ladataanko vain video vai koko lista?"
 
+msgctxt "queue.clearFailedAndCancelledTitle"
+msgid "Clear failed and cancelled"
+msgstr "Tyhjennä epäonnistuneet ja peruutetut"
+
 msgctxt "queue.clearTitle"
 msgid "Clear completed downloads"
 msgstr "Tyhjennä valmistuneet lataukset"
@@ -1458,6 +1530,14 @@ msgstr "Kaikki kohteet"
 msgctxt "queue.inspector.added"
 msgid "Added"
 msgstr "Lisätty"
+
+msgctxt "queue.inspector.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Jo ladattu"
+
+msgctxt "queue.inspector.alreadyDownloadedDescription"
+msgid "A file with this name was already in the folder, so Creelbox left it untouched."
+msgstr "Kansiossa oli jo samanniminen tiedosto, joten Creelbox jätti sen koskemattomaksi."
 
 msgctxt "queue.inspector.copied"
 msgid "Copied"
@@ -1547,6 +1627,10 @@ msgctxt "queue.inspector.retryNow"
 msgid "Retry Now"
 msgstr "Yritä uudelleen nyt"
 
+msgctxt "queue.inspector.saveUnderAnotherName"
+msgid "Save under another name"
+msgstr "Tallenna toisella nimellä"
+
 msgctxt "queue.inspector.savingTo"
 msgid "Saving to"
 msgstr "Tallennuskohde"
@@ -1574,6 +1658,10 @@ msgstr "Tuntematon"
 msgctxt "queue.inspectorToggle"
 msgid "Show or hide the details panel"
 msgstr "Näytä tai piilota tietopaneeli"
+
+msgctxt "queue.item.alreadyDownloaded"
+msgid "Already downloaded"
+msgstr "Jo ladattu"
 
 msgctxt "queue.item.audioKept"
 msgid "Sound not removed"
@@ -1698,6 +1786,10 @@ msgstr "Sivusto {{site}} rajoittaa tämän yhteyden pyyntöjä. Creelbox hakee t
 msgctxt "queue.item.waitingHintDownload"
 msgid "{{site}} is rate-limiting this connection. Creelbox starts no download from {{site}} before {{time}}, so the limit can clear."
 msgstr "{{site}} rajoittaa tätä yhteyttä. Creelbox ei aloita latausta sivustolta {{site}} ennen kuin {{time}}, jotta rajoitus ehtii poistua."
+
+msgctxt "queue.item.waitingHintSignedIn"
+msgid "Waiting for the signed-in request pace on {{site}} until {{time}} to protect your account."
+msgstr "Odotetaan sivuston {{site}} kirjautuneiden pyyntöjen tahtia klo {{time}} asti tilisi suojaamiseksi."
 
 msgctxt "queue.listOffer.dismiss"
 msgid "Dismiss"
@@ -2401,6 +2493,14 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "Miksi profiili valitsi tämän"
 
+msgctxt "settings.androidWifiOnly.description"
+msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
+msgstr "Keskeyttää lataukset käytön mukaan laskutettavassa mobiiliverkossa ja jatkaa niitä automaattisesti Wi-Fi-verkossa."
+
+msgctxt "settings.androidWifiOnly.label"
+msgid "Download on Wi-Fi only"
+msgstr "Lataa vain Wi-Fi-verkossa"
+
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "Versio ja lisenssi, jakaminen ja palautteen antaminen."
@@ -2711,6 +2811,34 @@ msgctxt "settings.stepper.increase"
 msgid "More: {{label}}"
 msgstr "Enemmän: {{label}}"
 
+msgctxt "settings.tools.heading"
+msgid "Tools"
+msgstr "Työkalut"
+
+msgctxt "settings.tools.resetDefault"
+msgid "Reset to default"
+msgstr "Palauta oletus"
+
+msgctxt "settings.tools.source.custom"
+msgid "Custom path"
+msgstr "Mukautettu polku"
+
+msgctxt "settings.tools.source.env"
+msgid "Environment override"
+msgstr "Ympäristömuuttujan ohitus"
+
+msgctxt "settings.tools.source.managed"
+msgid "Managed by Creelbox"
+msgstr "Creelboxin hallinnoima"
+
+msgctxt "settings.tools.source.system"
+msgid "System"
+msgstr "Järjestelmä"
+
+msgctxt "settings.tools.source.unknown"
+msgid "Not yet checked"
+msgstr "Ei vielä tarkistettu"
+
 msgctxt "share.copied"
 msgid "Copied!"
 msgstr "Kopioitu!"
@@ -2816,6 +2944,14 @@ msgstr "Valmistellaan latauksia…"
 msgctxt "splash.warmupFailedNoDiag"
 msgid "Setup failed. Open the setup log for details."
 msgstr "Asennus epäonnistui. Katso lisätiedot asennuslokista."
+
+msgctxt "splash.warmupOpenSettings"
+msgid "Settings"
+msgstr "Asetukset"
+
+msgctxt "splash.warmupTryAgain"
+msgid "Try again"
+msgstr "Yritä uudelleen"
 
 msgctxt "status.audioKept"
 msgid "Video saved with its sound — the audio could not be removed"
@@ -4693,6 +4829,10 @@ msgctxt "wizard.profileEditor.action.save"
 msgid "Save profile"
 msgstr "Tallenna profiili"
 
+msgctxt "wizard.profileEditor.action.saveDisabledHint"
+msgid "Fix the highlighted fields before saving"
+msgstr "Korjaa korostetut kentät ennen tallentamista"
+
 msgctxt "wizard.profileEditor.action.setOverride"
 msgid "Set profile override"
 msgstr "Aseta profiilin ohitus"
@@ -4732,6 +4872,10 @@ msgstr "Enintään 128K"
 msgctxt "wizard.profileEditor.audioQuality.192"
 msgid "Up to 192K"
 msgstr "Enintään 192K"
+
+msgctxt "wizard.profileEditor.audioQuality.256"
+msgid "Up to 256K"
+msgstr "Enintään 256K"
 
 msgctxt "wizard.profileEditor.audioQuality.320"
 msgid "Up to 320K"
@@ -4804,6 +4948,22 @@ msgstr "Latausprofiili"
 msgctxt "wizard.profileEditor.dialogTitleNamed"
 msgid "Edit profile — {{profileName}}"
 msgstr "Muokkaa profiilia — {{profileName}}"
+
+msgctxt "wizard.profileEditor.discard.description"
+msgid "You have unsaved changes to this profile. Do you want to keep editing or discard them?"
+msgstr "Sinulla on tallentamattomia muutoksia tässä profiilissa. Haluatko jatkaa muokkaamista vai hylätä ne?"
+
+msgctxt "wizard.profileEditor.discard.discard"
+msgid "Discard changes"
+msgstr "Hylkää muutokset"
+
+msgctxt "wizard.profileEditor.discard.keepEditing"
+msgid "Keep editing"
+msgstr "Jatka muokkaamista"
+
+msgctxt "wizard.profileEditor.discard.title"
+msgid "Discard unsaved changes?"
+msgstr "Hylätäänkö tallentamattomat muutokset?"
 
 msgctxt "wizard.profileEditor.error.changeGlobalDestination"
 msgid "Could not change global destination."
@@ -5671,6 +5831,10 @@ msgctxt "wizard.url.cookies.profileLabel"
 msgid "Profile folder (optional)"
 msgstr "Profiilikansio (valinnainen)"
 
+msgctxt "wizard.url.cookies.profileLinuxSnapFlatpakHint"
+msgid "For Snap or Flatpak browsers, pick their sandboxed profile folder (for example ~/snap/chromium/common/chromium or ~/.var/app/com.google.Chrome/config/google-chrome). Inside Creelbox's Flatpak, choosing a folder also grants access to it."
+msgstr "Snap- tai Flatpak-selaimille valitse niiden eristetty profiilikansio (esimerkiksi ~/snap/chromium/common/chromium tai ~/.var/app/com.google.Chrome/config/google-chrome). Creelboxin Flatpak-versiossa kansion valitseminen myöntää siihen myös käyttöoikeuden."
+
 msgctxt "wizard.url.cookies.profilePlaceholder"
 msgid "The browser's default profile"
 msgstr "Selaimen oletusprofiili"
@@ -5682,6 +5846,10 @@ msgstr "Suositeltu"
 msgctxt "wizard.url.cookies.risk"
 msgid "Risk: a cookies.txt contains every logged-in session for that browser — keep it private."
 msgstr "Riski: cookies.txt sisältää kaikki kyseisen selaimen kirjautuneet istunnot – pidä se yksityisenä."
+
+msgctxt "wizard.url.cookies.safariFullDiskAccess"
+msgid "On macOS, reading Safari cookies requires granting Creelbox Full Disk Access in System Settings → Privacy & Security → Full Disk Access."
+msgstr "macOS:ssä Safarin evästeiden lukeminen edellyttää, että Creelboxille annetaan koko levyn käyttöoikeus kohdassa Järjestelmäasetukset → Tietosuoja ja suojaus → Koko levyn käyttöoikeus."
 
 msgctxt "wizard.url.cookies.signInStoppedWorking"
 msgid "{{site}} stopped working with your sign-in"
@@ -5885,6 +6053,16 @@ msgctxt "wizard.url.deck.ready"
 msgid "YouTube & 2,000+ sites ready"
 msgstr "YouTube ja yli 2 000 sivustoa valmiina"
 
+#. Plural form "one" for fi: used for counts like 1.
+msgctxt "wizard.url.deck.skipped_one"
+msgid "{{count}} skipped"
+msgstr "{{count}} ohitettu"
+
+#. Plural form "other" for fi: used for counts like 0, 2, 3, 4, 5, 6.
+msgctxt "wizard.url.deck.skipped_other"
+msgid "{{count}} skipped"
+msgstr "{{count}} ohitettu"
+
 msgctxt "wizard.url.deck.smartDisabledHint"
 msgid "Batch mode stays on while multiple links are in the box."
 msgstr "Erätila pysyy päällä niin kauan kuin ruudussa on useita linkkejä."
@@ -6033,6 +6211,10 @@ msgctxt "wizard.url.hotkey.toggleDescriptionDetail"
 msgid "Copy a video link in any app and press the shortcut: Creelbox queues it with your active profile, without switching windows. A link to a video in a playlist downloads the video."
 msgstr "Kopioi videolinkki missä tahansa sovelluksessa ja paina pikanäppäintä: Creelbox lisää sen jonoon aktiivisella profiililla ilman ikkunan vaihtamista. Soittolistan videoon osoittava linkki lataa videon."
 
+msgctxt "wizard.url.hotkey.waylandWaiting"
+msgid "Waiting for the first press on Wayland. If the shortcut does not trigger, enable or bind it in your desktop's Keyboard Shortcuts settings."
+msgstr "Odotetaan ensimmäistä painallusta Waylandissa. Jos pikanäppäin ei käynnisty, ota se käyttöön tai sido se työpöytäsi Pikanäppäimet-asetuksissa."
+
 msgctxt "wizard.url.interactiveDownload"
 msgid "Interactive Download"
 msgstr "Ohjattu lataus"
@@ -6140,6 +6322,10 @@ msgstr "Mukautettu"
 msgctxt "wizard.url.networkPacing.presets.off"
 msgid "Off"
 msgstr "Pois"
+
+msgctxt "wizard.url.networkPacing.rangeError"
+msgid "Enter a number between {{min}} and {{max}} seconds."
+msgstr "Anna luku väliltä {{min}}–{{max}} sekuntia."
 
 msgctxt "wizard.url.networkPacing.summary"
 msgid "Waits: {{requests}} between checks, {{downloads}} before media starts, {{subtitles}} before subtitle files."
@@ -6581,13 +6767,17 @@ msgctxt "wizard.url.profile.previewOnUrl"
 msgid "Preview on URL screen"
 msgstr "Esikatselu URL-ruudussa"
 
-msgctxt "wizard.url.profile.remove"
-msgid "Remove"
-msgstr "Poista"
+msgctxt "wizard.url.profile.removeNamed"
+msgid "Remove {{profileName}}"
+msgstr "Poista {{profileName}}"
 
 msgctxt "wizard.url.profile.reset"
 msgid "Reset"
 msgstr "Palauta"
+
+msgctxt "wizard.url.profile.resetNamed"
+msgid "Reset {{profileName}}"
+msgstr "Palauta {{profileName}}"
 
 msgctxt "wizard.url.profile.resetOrder"
 msgid "Reset order"

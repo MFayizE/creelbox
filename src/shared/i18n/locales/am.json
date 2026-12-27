@@ -5,9 +5,11 @@
 		"githubLink": "GitHub",
 		"headlineSubtitle": "አሳሽ የተገጠመለት አውራጅ",
 		"licenseLine": "GPLv3 · በMohamed Fayis Elayodath",
+		"licenseLink": "የGPLv3 ፈቃድ",
 		"meta": "ስሪት {{version}} • ነጻ እና ክፍት ምንጭ • Windows፣ macOS እና Linux",
 		"openTitle": "ስለ Creelbox",
 		"reportIssue": "ችግር ሪፖርት ያድርጉ",
+		"sourceCodeLink": "ምንጭ ኮድ (v{{version}})",
 		"tagline": "አገናኝ ይለጥፉ ወይም ወደ እሱ ያስሱ። YouTube እና 2000+ ሌሎች ጣቢያዎች።",
 		"thirdPartyNotices": "የሦስተኛ ወገን ማስታወቂያዎችን ይመልከቱ",
 		"websiteLink": "ድረ-ገጽ"
@@ -35,7 +37,9 @@
 		"continue": "ቀጥል",
 		"loading": "በመጫን ላይ…",
 		"retry": "እንደገና ሞክር",
-		"startOver": "ከመጀመሪያ ጀምር"
+		"startOver": "ከመጀመሪያ ጀምር",
+		"undo": "ቀልብስ",
+		"unknownError": "ያልታወቀ ስህተት"
 	},
 	"dialogs": {
 		"closeToTray": {
@@ -61,6 +65,7 @@
 	},
 	"errors": {
 		"noSubtitlesIn": "ይህ ቪዲዮ በእነዚህ ቋንቋዎች ንዑስ ርዕሶች የሉትም፦ {{languages}}።",
+		"sourceItemMissing": "ይህ ንጥል በልጥፉ ውስጥ በነበረበት ቦታ ላይ የለም። ልጥፉ አሁን ካለው ውስጥ ለመምረጥ አገናኙን እንደገና ይለጥፉ።",
 		"ytdlp": {
 			"ageRestricted": "ይህ ቪዲዮ ዕድሜ-ተገደቧል ያለ የገቡ መለያ ሊዳውንሎድ አይችልም።",
 			"botBlock": "የጣቢያው የቦት መከላከያ ይህን ውርድ አቆመው። ትንሽ ቆይተው እንደገና ይሞክሩ፣ ወይም በአንድ ጊዜ ጥቂት ቪዲዮዎችን ያውርዱ። አሁንም ካልሰራ፣ ይህ ጊዜያዊ የጣቢያ ወገን ለውጥ ሊሆን ይችላል — Creelbox በጅምር የማውረጃ ሞተሩን ያዘምናል፣ ስለዚህ ማስተካከያው ሲወጣ ራሱ ይደርሳል።",
@@ -311,9 +316,16 @@
 			"submissionFailed": "ያ አገናኝ ማከል አልተቻለም — በCreelbox ውስጥ እንደገና ይሞክሩ"
 		},
 		"playlistFolderRejected": "ያ አቃፊ ለዚህ የአጫዋች ዝርዝር መጠቀም አይቻልም።",
+		"profileDeleted": "መገለጫ ተሰርዟል",
 		"queue": {
+			"commandFailed": "ያ የወረፋ እርምጃ ሊጠናቀቅ አልቻለም።",
+			"removedUndo_one": "{{count}} ማውረድ ተወግዷል",
+			"removedUndo_other": "{{count}} ማውረዶች ተወግደዋል",
+			"saveFailed": "Creelbox የማውረድ ወረፋዎን ማስቀመጥ አልቻለም። ከዳግም ጀማመር በኋላ የቅርብ ጊዜ ለውጦች ሊጠፉ ይችላሉ።",
 			"skippedAlreadyQueued_one": "{{count}} ቪዲዮ ቀድሞ በወረፋ ውስጥ ነው — ተዘሏል",
-			"skippedAlreadyQueued_other": "{{count}} ቪዲዮዎች ቀድሞ በወረፋ ውስጥ ናቸው — ተዘለዋል"
+			"skippedAlreadyQueued_other": "{{count}} ቪዲዮዎች ቀድሞ በወረፋ ውስጥ ናቸው — ተዘለዋል",
+			"waitingForConnection": "ማውረዶች አሁን መገናኘት አልቻሉም። ግንኙነቱ ሲመለስ በመጠባበቅ ላይ ያሉ ማውረዶች እንደገና ይጀምራሉ። አሁን ለመሞከር ወረፋውን ያቁሙና እንደገና ያስጀምሩ።",
+			"waitingForTool": "ማውረዶች እየጀመሩ አይደሉም። Creelbox የቀሩትን በመጠባበቅ ላይ ያቆያል እና በቅርቡ እንደገና ይሞክራል። አሁን ለመሞከር ወረፋውን ያቁሙና እንደገና ያስጀምሩ።"
 		},
 		"quickDownload": {
 			"added": "ተጨምሯል፦ {{title}}",
@@ -414,6 +426,10 @@
 			"hint": "እያንዳንዱን ዳውንሎድ ከተጠናቀቀ ከጥቂት ሰከንዶች በኋላ ከዝርዝሩ ያስወግደዋል። ፋይሎቹ በአቃፊዎ ውስጥ ይቀራሉ።",
 			"label": "ራስ-ሰር ማጽጃ"
 		},
+		"cancelAllConfirmAction": "ማውረዶችን ሰርዝ",
+		"cancelAllConfirmDescription_one": "ይህ {{count}} ንቁ ወይም በመጠባበቅ ላይ ያለ ማውረድን ያቆማል እና ከፊል ፋይሎቹን ያስወግዳል።",
+		"cancelAllConfirmDescription_other": "ይህ {{count}} ንቁ ወይም በመጠባበቅ ላይ ያሉ ማውረዶችን ያቆማል እና ከፊል ፋይሎቻቸውን ያስወግዳል።",
+		"cancelAllConfirmTitle": "ሁሉንም ማውረዶች ይሰረዙ?",
 		"cancelAllTitle": "ሁሉንም ንቁ እና በመጠባበቅ ላይ ያሉ ዳውንሎዶችን ሰርዝ",
 		"choice": {
 			"all": "ሁሉም ቪዲዮዎች",
@@ -442,6 +458,7 @@
 				"watchLater": "ይህ አገናኝ በ“በኋላ ይመልከቱ” ዝርዝርዎ ውስጥ ያለ ቪዲዮ ነው። ቪዲዮውን ብቻ ወይስ ሙሉውን ዝርዝር ያውርዱ?"
 			}
 		},
+		"clearFailedAndCancelledTitle": "ያልተሳኩትን እና የተሰረዙትን አጽዳ",
 		"clearTitle": "የተጠናቀቁ ዳውንሎዶችን አጽዳ",
 		"empty": "በወረፋ የተጨመሩ ማውረዶች እዚህ ይታያሉ",
 		"emptyDescription": "ከአገናኝ ሳጥን፣ ከዳሰሳ ወይም በአለምአቀፍ አቋራጭ የሚጀምሯቸው ማውረዶች እዚህ ይደርሳሉ።",
@@ -466,6 +483,8 @@
 		"globalActionsLabel": "ሁሉም ንጥሎች",
 		"inspector": {
 			"added": "ታክሏል",
+			"alreadyDownloaded": "ቀድሞ ወርዷል",
+			"alreadyDownloadedDescription": "በዚህ ስም ያለ ፋይል ቀድሞ በአቃፊው ውስጥ ስለነበረ Creelbox ሳይነካው ትቶታል።",
 			"copied": "ተገለበጠ",
 			"copyLink": "አገናኝ ቅዳ",
 			"copyLogs": "የምርመራ መዝገብ ቅዳ",
@@ -488,6 +507,7 @@
 			"progress": "ሂደት",
 			"remove": "አስወግድ",
 			"retryNow": "አሁን እንደገና ይሞክሩ",
+			"saveUnderAnotherName": "በሌላ ስም አስቀምጥ",
 			"savingTo": "ወደዚህ በማስቀመጥ ላይ",
 			"source": "ምንጭ",
 			"sponsorBlock": "SponsorBlock",
@@ -497,6 +517,7 @@
 		},
 		"inspectorToggle": "የዝርዝሮች ፓነልን አሳይ ወይም ደብቅ",
 		"item": {
+			"alreadyDownloaded": "ቀድሞ ወርዷል",
 			"audioKept": "ድምፅ አልተወገደም",
 			"audioKeptSubtitlesFailed": "ድምፅ አልተወገደም · አንዳንድ ንዑስ ርዕሶች አልተሳኩም",
 			"cancel": "ሰርዝ",
@@ -527,7 +548,8 @@
 			"subtitleLanguagesMissing": "ንዑስ ርዕሶች የሉም፦ {{languages}}",
 			"waitingForSite": "{{site}}ን እስከ {{time}} ይጠብቃል",
 			"waitingHint": "{{site}} የዚህን ግንኙነት ጥያቄዎች እየገደበ ነው። ገደቡ እንዲነሳ Creelbox የዚህን አገናኝ ዝርዝሮች ከ{{time}} በኋላ ያመጣል።",
-			"waitingHintDownload": "{{site}} ይህንን ግንኙነት እየገደበው ነው። Creelbox ገደቡ እንዲጸዳ ከ{{time}} በፊት ከ{{site}} ምንም ማውረድ አይጀምርም።"
+			"waitingHintDownload": "{{site}} ይህንን ግንኙነት እየገደበው ነው። Creelbox ገደቡ እንዲጸዳ ከ{{time}} በፊት ከ{{site}} ምንም ማውረድ አይጀምርም።",
+			"waitingHintSignedIn": "መለያዎን ለመጠበቅ በ{{site}} ላይ የገቡበት የጥያቄ ፍጥነት እስከ {{time}} ድረስ እየተጠበቀ ነው።"
 		},
 		"listOffer": {
 			"dismiss": "ዝጋ",
@@ -817,6 +839,10 @@
 		"whyTitle": "መገለጫው ይህን ለምን መረጠ"
 	},
 	"settings": {
+		"androidWifiOnly": {
+			"description": "በሚለካ የሞባይል ዳታ ላይ ማውረዶችን ለአፍታ ያቆማል፣ በWi-Fi ላይ ደግሞ በራስ-ሰር ይቀጥላል።",
+			"label": "በWi-Fi ብቻ አውርድ"
+		},
 		"appearance": {
 			"aboutDesc": "ስሪት እና ፈቃድ፣ ማጋራት እና ምን ችግር እንዳለ መናገር።",
 			"language": "ቋንቋ",
@@ -935,6 +961,17 @@
 		"stepper": {
 			"decrease": "ያነሰ፡ {{label}}",
 			"increase": "ተጨማሪ፡ {{label}}"
+		},
+		"tools": {
+			"heading": "መሳሪያዎች",
+			"resetDefault": "ወደ ነባሪ ዳግም አስጀምር",
+			"source": {
+				"custom": "ብጁ መንገድ",
+				"env": "የአካባቢ መተኪያ",
+				"managed": "በCreelbox የሚተዳደር",
+				"system": "ስርዓት",
+				"unknown": "ገና አልተረጋገጠም"
+			}
 		}
 	},
 	"share": {
@@ -972,7 +1009,9 @@
 		"verifyFirstCheck": "የዚህ ስሪት የመጀመሪያ ምርመራ — ይህኛው ዘገምተኛ ነው። አብዛኛውን ጊዜ አንድ ደቂቃ ያህል ይወስዳል።",
 		"verifying": "{{binary}} እየተመረመረ ነው…",
 		"warmup": "ውርዶችን በማዘጋጀት ላይ…",
-		"warmupFailedNoDiag": "ማዋቀር አልተሳካም። ዝርዝሮችን ለማየት የማዋቀሪያ ምዝግብ ፋይሉን ይክፈቱ።"
+		"warmupFailedNoDiag": "ማዋቀር አልተሳካም። ዝርዝሮችን ለማየት የማዋቀሪያ ምዝግብ ፋይሉን ይክፈቱ።",
+		"warmupOpenSettings": "ቅንብሮች",
+		"warmupTryAgain": "እንደገና ይሞክሩ"
 	},
 	"status": {
 		"audioKept": "ቪዲዮ ከድምፁ ጋር ተቀምጧል — ድምፁን ማስወገድ አልተቻለም",
@@ -1548,6 +1587,7 @@
 				"resetDisabledHint": "ይህ መገለጫ አስቀድሞ አብሮገነብ ቅንብሮችን ይጠቀማል",
 				"resetHint": "አብሮገነብ የመገለጫ ቅንብሮችን ወደነበሩበት መልስ",
 				"save": "መገለጫ አስቀምጥ",
+				"saveDisabledHint": "ከማስቀመጥዎ በፊት የደመቁትን መስኮች ያስተካክሉ",
 				"setOverride": "የመገለጫ ተሻሪ አዘጋጅ",
 				"setOverrideShort": "ተሻሪ አዘጋጅ",
 				"useGlobalDefault": "አጠቃላይ ነባሪን ተጠቀም",
@@ -1562,6 +1602,7 @@
 			"audioQuality": {
 				"128": "እስከ 128K",
 				"192": "እስከ 192K",
+				"256": "እስከ 256K",
 				"320": "እስከ 320K",
 				"best": "ምርጥ ጥራት"
 			},
@@ -1583,6 +1624,12 @@
 			"dialogDescription": "ለፈጣን ማውረድ፣ ለጅምላ አድራሻዎች እና ለዝርዝሮች የሚያገለግል አንድ ተደጋጋሚ ቅንብር።",
 			"dialogTitle": "የማውረድ መገለጫ",
 			"dialogTitleNamed": "መገለጫ አርትዕ — {{profileName}}",
+			"discard": {
+				"description": "በዚህ መገለጫ ላይ ያልተቀመጡ ለውጦች አሉዎት። አርትዖቱን መቀጠል ወይም መተው ይፈልጋሉ?",
+				"discard": "ለውጦችን ተው",
+				"keepEditing": "አርትዖት ቀጥል",
+				"title": "ያልተቀመጡ ለውጦች ይተዉ?"
+			},
 			"error": {
 				"changeGlobalDestination": "አጠቃላይ መድረሻን መቀየር አልተቻለም።",
 				"folderPicker": "የአቃፊ መምረጫን መክፈት አልተቻለም። መንገዱን በእጅ ያስገቡ።",
@@ -1902,9 +1949,11 @@
 				"profileHelp": "ለFloorp፣ Helium ወይም Falkon ላሉ ያልተዘረዘሩ አሳሾች፣ የተገነባበትን (Firefox ወይም Chromium) ይምረጡ እና የመገለጫ አቃፊውን ይምረጡ። አቃፊውን ካላዩ፣ በአቃፊው መገናኛ ውስጥ መንገዱን ይተይቡ።",
 				"profileHiddenLinux": "የመገለጫ አቃፊዎች ተደብቀዋል፡ ለማሳየት በአቃፊው መገናኛ ውስጥ Ctrl+H ይጫኑ።",
 				"profileLabel": "የመገለጫ አቃፊ (አማራጭ)",
+				"profileLinuxSnapFlatpakHint": "ለSnap ወይም Flatpak አሳሾች የተገለለውን የመገለጫ አቃፊያቸውን ይምረጡ (ለምሳሌ ~/snap/chromium/common/chromium ወይም ~/.var/app/com.google.Chrome/config/google-chrome)። በCreelbox Flatpak ውስጥ አቃፊ መምረጥ የመዳረሻ ፈቃድም ይሰጠዋል።",
 				"profilePlaceholder": "የአሳሹ ነባሪ መገለጫ",
 				"recommended": "የሚመከር",
 				"risk": "አደጋ: cookies.txt ለዚያ አሳሽ ሁሉንም የገቡ ስሬቶች ይዟል — ይጠብቁ።",
+				"safariFullDiskAccess": "በmacOS ላይ የSafari ኩኪዎችን ለማንበብ በSystem Settings → Privacy & Security → Full Disk Access ውስጥ ለCreelbox ሙሉ የዲስክ መዳረሻ መስጠት ያስፈልጋል።",
 				"signInStoppedWorking": "{{site}} ከመግቢያዎ ጋር መስራት አቁሟል",
 				"signInStoppedWorkingDetail": "ከ{{site}} የሚደረጉ ማውረዶች አሁን ሳይገቡ ይሰራሉ። በ<explore>ዳሰሳ</explore> ውስጥ እንደገና ወደ {{site}} ይግቡ፣ እና Creelbox ይጠቀምበታል።",
 				"sourceBrowser": "አሳሽ",
@@ -1955,6 +2004,8 @@
 				"pullsTitle": "ንቁ እና የቅርብ ጊዜ መውረዶች",
 				"quickProfiles": "ፈጣን መገለጫዎች — 1-ጠቅታ መቀየሪያ",
 				"ready": "YouTube እና 2,000+ ጣቢያዎች ዝግጁ ናቸው",
+				"skipped_one": "{{count}} ተዘሏል",
+				"skipped_other": "{{count}} ተዘለዋል",
 				"smartDisabledHint": "በርካታ አገናኞች በሳጥኑ ውስጥ እስካሉ ድረስ የባች ሁነታ በርቶ ይቆያል።",
 				"subtitle": "አንድ ቪዲዮ፣ አጫዋች ዝርዝር ወይም በርካታ አገናኞችን ይለጥፉ — Creelbox በራስ-ሰር ይላመዳል።",
 				"switchProfile": "መገለጫ ቀይር",
@@ -2005,7 +2056,8 @@
 				"reset": "ወደ ነባሪ መልስ",
 				"test": "ፈትሽ",
 				"toggle": "አለም አቀፍ ፈጣን ቁልፍ አንቃ",
-				"toggleDescriptionDetail": "በማንኛውም መተግበሪያ ውስጥ የቪዲዮ አገናኝ ይቅዱ እና አቋራጩን ይጫኑ፦ Creelbox መስኮቶችን ሳይቀይሩ ከነቃው መገለጫዎ ጋር ወደ ወረፋ ያስገባዋል። በቪዲዮ ዝርዝር ውስጥ ያለ ቪዲዮ አገናኝ ቪዲዮውን ያወርዳል።"
+				"toggleDescriptionDetail": "በማንኛውም መተግበሪያ ውስጥ የቪዲዮ አገናኝ ይቅዱ እና አቋራጩን ይጫኑ፦ Creelbox መስኮቶችን ሳይቀይሩ ከነቃው መገለጫዎ ጋር ወደ ወረፋ ያስገባዋል። በቪዲዮ ዝርዝር ውስጥ ያለ ቪዲዮ አገናኝ ቪዲዮውን ያወርዳል።",
+				"waylandWaiting": "በWayland ላይ የመጀመሪያውን መጫን በመጠባበቅ ላይ። አቋራጩ ካልሰራ በዴስክቶፕዎ የቁልፍ ሰሌዳ አቋራጮች ቅንብሮች ውስጥ ያንቁት ወይም ያያይዙት።"
 			},
 			"interactiveDownload": "በይነተገናኝ ማውረድ",
 			"interactiveDownloadAsks": "በይነተገናኝ ማውረድ…",
@@ -2043,6 +2095,7 @@
 					"custom": "ብጁ",
 					"off": "ጠፍ"
 				},
+				"rangeError": "በ{{min}} እና {{max}} ሰከንዶች መካከል ያለ ቁጥር ያስገቡ።",
 				"summary": "መጠበቂያ: {{requests}} ምርምሮች መካከል፣ {{downloads}} ሚዲያ ከመጀመሩ በፊት፣ {{subtitles}} ንዑስ ርዕስ ፋይሎች በፊት።",
 				"tooltip": "እነዚህ ጥበቃዎች በእያንዳንዱ ዳውንሎድ ውስጥ ይከሰታሉ። በአንድ ጊዜ ስንት ዳውንሎዶች እንደሚሄዱ በ«በአንድ ጊዜ ዳውንሎዶች» ስር ለየብቻ ይዘጋጃል።",
 				"tooltips": {
@@ -2173,8 +2226,9 @@
 				"pinAria": "{{profileName}}ን ወደ አገናኝ ማያ ገጽ ይሰኩ",
 				"pinnedFull": "የአገናኝ ማያ ገጽ በአንድ ጊዜ {{count}} ያሳያል። ተጨማሪ ይሰኩ እና ለነጻ ክፍተት ይጠብቃሉ።",
 				"previewOnUrl": "በአገናኝ ማያ ገጽ ላይ ቅድመ እይታ",
-				"remove": "አስወግድ",
+				"removeNamed": "{{profileName}} አስወግድ",
 				"reset": "ዳግም አስጀምር",
+				"resetNamed": "{{profileName}} ዳግም አስጀምር",
 				"resetOrder": "ቅደም ተከተል ዳግም አስጀምር",
 				"savesTo": "የሚቀመጥበት",
 				"searchLabel": "መገለጫዎችን ይፈልጉ",

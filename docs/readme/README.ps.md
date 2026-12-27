@@ -6,7 +6,7 @@
   <img alt="Creelbox" src="../../brand/logo/wordmark-primary.svg" height="58">
 </picture>
 
-**د ډیسکټاپ لپاره د ویډیو نړیوال ډاونلوډر** د YouTube او له 2,000 څخه د زیاتو نورو سایټونو لپاره — له یو ریښتیني جوړ شوي براوزر سره.<br />وړیا، پرانیستې سرچینه، او ستاسو په **Windows، macOS، او Linux** کې د تل لپاره.
+**د ویډیو نړیوال ډاونلوډر** د YouTube او له 2,000 څخه د زیاتو نورو سایټونو لپاره — له یو ریښتیني جوړ شوي براوزر سره.<br />وړیا، پرانیستې سرچینه، او ستاسو په **Windows، macOS، Linux، او Android** کې د تل لپاره.
 
 **هیڅ اعلان نشته. هیڅ اکاونټ نشته. هیڅ اضافي پلور نشته. د ډاونلوډ پرته بل هیڅ شی ستاسو له ماشین څخه نه وځي.**
 
@@ -114,27 +114,27 @@
 
 </details>
 
-## <a id="android"></a>Creelbox for Android
+## <a id="android"></a>د Android لپاره Creelbox
 
-Native mobile experience for **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** — built with Capacitor, embedded `yt-dlp` + QuickJS-ng, lossless on-device `MediaMuxer` HD merging, Share Sheet intake (`Share → Creelbox`), built-in ad-free Explore browser with live page link detection, SAF save folder picker, and background foreground-service downloads. 32-bit Android devices are not supported.
+د **Android 8.0+ (64-bit: `arm64-v8a`, `x86_64`)** لپاره اصلي ګرځنده تجربه — په Capacitor جوړه شوې، له دننه `yt-dlp` + QuickJS-ng سره، په وسیله کې له ضایع پرته د `MediaMuxer` HD یوځای کول، د شریکولو پاڼې منل (`Share → Creelbox`)، دننه پرته له اعلانونو د سپړنې براوزر چې د پاڼې لینکونه ژوندي پېژني، د SAF خوندي کولو فولډر ټاکونکی، او د شالید مخکښ خدمت ډاونلوډونه. د 32-bit Android وسیلې نه ملاتړ کېږي.
 
 <table>
   <tr>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-pull.png" alt="Pull & Quick Profiles" /><br/>
-      <sub><strong>Pull & Quick Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-pull.png" alt="ډاونلوډ او چټک پروفایلونه" /><br/>
+      <sub><strong>ډاونلوډ او چټک پروفایلونه</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-explore.png" alt="Explore & Live Sniffer" /><br/>
-      <sub><strong>Explore & Live Sniffer</strong></sub>
+      <img src="../../build/screenshots/android/android-explore.png" alt="سپړنه او ژوندۍ پېژندنه" /><br/>
+      <sub><strong>سپړنه او ژوندۍ پېژندنه</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-downloads.png" alt="Downloads & Live Progress" /><br/>
-      <sub><strong>Downloads & Live Progress</strong></sub>
+      <img src="../../build/screenshots/android/android-downloads.png" alt="ډاونلوډونه او ژوندی پرمختګ" /><br/>
+      <sub><strong>ډاونلوډونه او ژوندی پرمختګ</strong></sub>
     </td>
     <td width="25%" align="center" valign="top">
-      <img src="../../build/screenshots/android/android-profiles.png" alt="Custom Profiles" /><br/>
-      <sub><strong>Custom Profiles</strong></sub>
+      <img src="../../build/screenshots/android/android-profiles.png" alt="دودیز پروفایلونه" /><br/>
+      <sub><strong>دودیز پروفایلونه</strong></sub>
     </td>
   </tr>
 </table>
@@ -151,14 +151,14 @@ Creelbox له **YouTube** او **2,000+ نورو ویډیو، آډیو، او خ
 
 ## <a id="install"></a>📥 نصب
 
-**اړتیاوې:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux (AppImage، Flatpak یا tar.gz) — هیڅ Python، FFmpeg، یا CLI وسیلو ته اړتیا نشته.
+**اړتیاوې:** Windows 10/11 (x64) · macOS 13+ (Apple Silicon & Intel) · Linux x86_64 (AppImage، Flatpak یا tar.gz) · Android 8.0+ (64-bit APK) — Python، FFmpeg، یا د CLI وسیلو ته اړتیا نشته.
 
 | پلیټفارم | ډاونلوډ | یادښتونه |
 | :--- | :--- | :--- |
-| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | معیاري NSIS انسټالر (`Setup.exe`) یا د پورټ ایبل (`.exe`) چې نصب ته اړتیا نلري. |
+| **Windows** | [![Windows Setup](https://img.shields.io/badge/Windows-Setup-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Setup.exe) [![Windows Portable](https://img.shields.io/badge/Windows-Portable-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-win-x64-Portable.exe) | معیاري NSIS نصبوونکی (`Setup.exe`)، پورټیبل (`.exe`، `%APPDATA%\creelbox` شریکوي)، یا Scoop (`scoop bucket add creelbox https://github.com/MFayizE/scoop-bucket && scoop install creelbox`). |
 | **macOS** | [![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-arm64.dmg) [![macOS Intel](https://img.shields.io/badge/macOS-Intel-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-mac-x64.dmg) | د `Applications` فولډر ته یې کش کړئ (Apple Silicon & Intel)، یا د Homebrew cask له لارې نصب کړئ. |
-| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | AppImage (`chmod +x`)، Flatpak بنډل، یا پورټ ایبل `.tar.gz` آرشیف. |
-| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | Android 8.0+ 64-bit APKs (`arm64-v8a`, `x86_64`, or 64-bit `universal`) with in-app updater; 32-bit Android is not supported. |
+| **Linux** | [![Linux AppImage](https://img.shields.io/badge/Linux-AppImage-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.AppImage) [![Linux Flatpak](https://img.shields.io/badge/Linux-Flatpak-4A90D9?style=for-the-badge&logo=flathub&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.flatpak) [![Linux tar.gz](https://img.shields.io/badge/Linux-tar.gz-6B7280?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/Creelbox-linux-x64.tar.gz) | `x86_64` AppImage (`chmod +x`)، د Flatpak بسته، یا پورټیبل `.tar.gz` ارشیف. |
+| **Android** | [![Android APK](https://img.shields.io/badge/Android-APK%20(arm64%20%2F%20universal)-3DDC84?style=for-the-badge&logo=android&logoColor=black)](https://github.com/MFayizE/creelbox/releases) | د Android 8.0+ لپاره 64-bit APK فایلونه (`arm64-v8a`، `x86_64`، یا 64-bit `universal`) له دننه اپډیټر سره؛ 32-bit Android نه ملاتړ کېږي. |
 | **Verify** | [![SHA256 Checksums](https://img.shields.io/badge/SHA256-Checksums-4B5563?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MFayizE/creelbox/releases/latest/download/SHA256SUMS) | [**وروستۍ خپرونه ترلاسه کړئ**](https://github.com/MFayizE/creelbox/releases/latest) |
 
 <details>
@@ -177,7 +177,7 @@ curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/insta
 curl -fsSL https://raw.githubusercontent.com/MFayizE/creelbox/main/scripts/install.sh | sh -s -- --flatpak
 ```
 
-د نصبولو سکریپټ ستاسو د ماشین لپاره سم جوړښت غوره کوي او ستاسو په PATH کې یې اچوي.
+د Linux نصبولو سکریپټ د `x86_64` جوړښت په `~/.local/bin` کې نصبوي او خبرداری ورکوي که `~/.local/bin` لا تر اوسه ستاسو په PATH کې نه وي.
 
 </details>
 
@@ -200,7 +200,7 @@ Creelbox لا تر اوسه کوډ-سائن شوی نه دی، نو Windows Smar
 
 <br/>
 
-د Homebrew cask دا ستاسو لپاره اداره کوي. که تاسو `.dmg` په مستقیم ډول ډاونلوډ کړی وي، macOS به ووایي چې اپلیکیشن نشي تایید کیدی؛ دا له Finder څخه د **Control-click → Open** سره پرانیزئ، یا د قرنطین بیرغ پاک کړئ:
+د Homebrew cask دا ستاسو لپاره سمبالوي. که تاسو `.dmg` په مستقیم ډول ډاونلوډ کړی وي، macOS به لومړۍ پرانیسته بنده کړي؛ **System Settings → Privacy & Security** پرانیزئ او **Open Anyway** وټاکئ، یا د قرنطین نښه پاکه کړئ:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Creelbox.app
@@ -213,7 +213,7 @@ xattr -dr com.apple.quarantine /Applications/Creelbox.app
 
 <br/>
 
-AppImage د اجرا وړ بټ (`chmod +x`) ته اړتیا لري. Flatpak او tar.gz جوړښتونه لکه څنګه چې دي چلیږي. په Wayland کې، Creelbox د فایل ډیالوګونو لپاره پورټل کاروي.
+AppImage د اجرا وړ بټ (`chmod +x`) ته اړتیا لري. د Flatpak او tar.gz جوړښتونه لکه څنګه چې دي چلېږي. په Wayland کې، Creelbox د فایل ډایلاګونو او نړیوالو شارټ کټونو لپاره پورټل کاروي (که اړتیا وي شارټ کټ د خپل ډیسټاپ د کیبورډ شارټ کټونو په امستنو کې تایید یا وتړئ)؛ د براوزر کوکیز ډیکریپټ کول د ډیسټاپ Secret Service (`org.freedesktop.secrets`) کاروي. که کړکۍ د GPU ډرایور د ستونزې له امله تشه پرانیستل شي، د خپل کارن ډیټا فولډر کې `argv.json` له `{"disable-hardware-acceleration": true}` سره جوړ کړئ او بیا یې پیل کړئ.
 
 ```bash
 chmod +x Creelbox-linux-x64.AppImage
@@ -227,10 +227,10 @@ chmod +x Creelbox-linux-x64.AppImage
 > [!TIP]
 > **په ډیزاین کې محلي-لومړی.** Creelbox هیڅ کارن اکاونټ، هیڅ اعلان، او هیڅ تعقیب نلري. ستاسو ډاونلوډونه، پروفایلونه، او د سپړنې براوزر سیشنونه په کلکه ستاسو په خپل ماشین کې پاتې کېږي.
 
-- **هیڅ شی د پوښتنې پرته نه وځي.** یوازینی ترافیک چې Creelbox په ډیفالټ ډول جوړوي هغه سایټونو ته دي چې تاسو یې ورته اشاره کوئ، او GitHub ته د خپلو تازه معلوماتو او رن ټایم `yt-dlp` / `FFmpeg` وسیلو لپاره.
+- **له پوښتنې پرته هېڅ شی نه وځي.** یوازینی ټرافیک چې Creelbox یې په ډیفالټ ډول کوي هغو سایټونو ته دی چې تاسو یې په نښه کوئ، GitHub ته د خپلو تازه کولو او د چلولو پر مهال د `yt-dlp` / `FFmpeg` وسیلو لپاره، او په پیل کې YouTube ته یوه غوښتنه د ناستې ټوکنو د چمتو کولو لپاره.
 - **اختیاري نامعلوم هارټ بیټ (په ډیفالټ بند دی):** که د *Settings → Behaviour* لاندې فعال شي، هره ورځ یو پینګ لیږي چې یوازې د اپلیکیشن نسخه، د نصب کولو چینل، OS، ژبه، هیواد، او د انجن تنظیم روغتیا لري — **هیڅکله ID، URL، د ویډیو سرلیکونه، یا د فایل نومونه نه.**
-- **ننوتل جلا پاتې کېږي.** په سپړنه کې سیشنونه په ډیسک کې په یو جلا براوزر پروفایل کې ژوند کوي؛ Creelbox هیڅکله دوی نه لولي، کاپي کوي، یا اپلوډ کوي.
-- **ستاسو کتابتون ساده فایلونه دي.** د قطار حالت او پروفایلونه ستاسو د کارن ډیټا فولډر کې ناست دي؛ دوی حذف کړئ او Creelbox هېروي. *Save diagnostics* ستاسو د OS کارن نوم/لاره د لاګونو بنډل کولو دمخه لرې کوي.
+- **ننوتل جلا پاتې کېږي.** په سپړنه کې ناستې په ډیسک کې په یوه جلا براوزر پروفایل کې ساتل کېږي؛ کله چې تاسو له داسې سایټ څخه ډاونلوډ کوئ چې پکې ننوتي یاست، کوکیز په دې کمپیوټر کې لوستل او کاپي کېږي، یوازې هغه سایټ ته لېږل کېږي چې ترې ډاونلوډ کېږي، او هېڅکله Creelbox ته نه لېږل کېږي.
+- **ستاسو کتابتون ساده فایلونه دي.** امستنې، د قطار حالت، د سپړنې ننوتنې، او ډاونلوډ شوې وسیلې ستاسو د کارن ډیټا فولډر کې پرتې دي (په Windows کې `%APPDATA%\creelbox` د Portable/Scoop په ګډون، په macOS کې `~/Library/Application Support/creelbox`، په Linux کې `${XDG_CONFIG_HOME:-~/.config}/creelbox`، او په Flatpak کې `~/.var/app/io.github.MFayizE.Creelbox/config/creelbox`)؛ حذف کول دا فولډر پرېږدي پرته له دې چې تاسو یې د حذف کولو اختیار وټاکئ. *د تشخیص فایل خوندي کړئ* د لاګونو له راټولولو دمخه ستاسو د OS کارن نوم/لاره لرې کوي.
 
 > [!WARNING]
 > **د اکاونټ خبرتیا کله چې کوکیز / د سپړنې ننوتل کاروئ:** سایټونه لکه YouTube ممکن هغه اکاونټونه بیرغ کړي — او ځینې وختونه محدود کړي — چې کوکیز یې د ډاونلوډ وسیلو لخوا کارول کېږي. که تاسو د شخصي یا عمر محدود ویډیوګانو لپاره په سپړنه کې ننوځئ، کله چې امکان ولري دوهم اکاونټ وکاروئ.
@@ -407,7 +407,7 @@ bun run dist:win     # د Windows هدفونه پیکیج کړئ کله چې پ�
 
 Creelbox د شخصي کارونې لپاره د عمومي هدف ډیسکټاپ وسیله ده. هغه څه چې تاسو یې ورسره ډاونلوډ کوئ، او ایا تاسو یې حق لرئ، ستاسو د ځواب ویلو مسؤلیت دی — په شمول د سایټ شرایط او د کاپي رایټ قانون چیرې چې تاسو ژوند کوئ. دا د هغه کار کاپي یا بیا ویشلو لپاره مه کاروئ چې تاسو یې حق نلرئ؛ لیکوالان د ناوړه ګټې اخیستنې لپاره هیڅ مسؤلیت نه مني.
 
-د [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) لاندې خپور شوی — وړیا، پرانیستې سرچینه، او ستاسو د ساتلو لپاره. Creelbox د انتونیو اوریونس لخوا د GPLv3 پروژې د فورک په توګه پیل شو، چې د کاپي رایټ خبرتیاوې یې په `LICENSE` او `THIRD_PARTY_NOTICES.txt` کې پاتې دي لکه څنګه چې دا جواز غوښتنه کوي؛ Creelbox هغه پروژه نه ده، هیڅ برانډینګ یې نه لري، او نه د هغې د لیکوال لخوا تایید یا ملاتړ شوی. دلته بګونه په [دې مخزن](https://github.com/MFayizE/creelbox/issues) کې پورې اړه لري.
+د [**GNU General Public License v3.0 or later (GPLv3)**](../../LICENSE) لاندې خپور شوی — وړیا، پرانیستې سرچینه، او ستاسو د ساتلو لپاره. Creelbox د [انتونیو اوریونس](https://github.com/antonio-orionus) لخوا د [Arroxy](https://github.com/Arroxy/Arroxy) د فورک په توګه پیل شو، چې د کاپي رایټ خبرتیاوې یې په `LICENSE` او `THIRD_PARTY_NOTICES.txt` کې پاتې دي لکه څنګه چې دا جواز غوښتنه کوي؛ Creelbox هغه پروژه نه ده، هیڅ برانډینګ یې نه لري، او نه د هغې د لیکوال لخوا تایید یا ملاتړ شوی. دلته بګونه په [دې مخزن](https://github.com/MFayizE/creelbox/issues) کې پورې اړه لري.
 
 ---
 
@@ -421,6 +421,6 @@ Creelbox د شخصي کارونې لپاره د عمومي هدف ډیسکټاپ
 
 GPLv3 · د <a href="https://github.com/MFayizE">@MFayizE</a> لخوا جوړ شوی · <a href="#top">↑ پورته ته بېرته</a>
 
-<sub>وروستی تازه کول: 2026-12-25.</sub>
+<sub>وروستی تازه کول: 2026-12-26.</sub>
 
 </div>
