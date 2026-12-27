@@ -10,11 +10,11 @@
 
 **Brez oglasov. Brez računov. Brez vsiljene prodaje. Z vašega računalnika ne odide nič razen samega prenosa.**
 
-[![Izdaja](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Gradnja](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Spletna stran](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Platforme](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Licenca](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Jeziki](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Izdaja](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Gradnja](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Spletna stran](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Platforme](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Licenca](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Jeziki](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Spletna stran ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Namestite Creelbox**](#install) &nbsp;·&nbsp; [Raziščite zaslone](#the-four-screens) &nbsp;·&nbsp; [Gradnja iz izvorne kode](#under-the-hood) &nbsp;·&nbsp; [Prijavite težavo](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/sl-852ae1d76f.jpg" alt="Creelbox: zaslon za URL s povezavo, pripravljeno za prenos, poleg vgrajenega brskalnika." width="1200" />
+<img src="../../build/banners/sl-222abec566.jpg" alt="Creelbox: zaslon za URL s povezavo, pripravljeno za prenos, poleg vgrajenega brskalnika." width="1200" />
 
 [3 načini za prenos](#three-ways-to-start-a-download) · [4 zasloni](#the-four-screens) · [Kaj lahko prenese](#what-it-can-fetch) · [2000+ spletnih mest](#sites) · [Namestitev](#install) · [Zasebnost](#privacy) · [Pogosta vprašanja](#questions) · [Gradnja](#under-the-hood)
 
@@ -421,6 +421,6 @@ Izdano pod licenco [**GNU General Public License v3.0 ali novejšo (GPLv3)**](..
 
 GPLv3 · Ustvaril <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Nazaj na vrh</a>
 
-<sub>Zadnja posodobitev: 2026-12-26.</sub>
+<sub>Zadnja posodobitev: 2026-12-27.</sub>
 
 </div>

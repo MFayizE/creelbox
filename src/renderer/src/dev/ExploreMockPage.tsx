@@ -3,7 +3,7 @@ import {Search} from 'lucide-react'
 import {cn} from '@renderer/lib/utils.js'
 import {Skeleton} from '../components/ui/skeleton.js'
 import {readKnobs} from './browserMockKnobs.js'
-import {showcaseArtwork, showcaseTitle} from './showcaseContent.js'
+import {SHOWCASE_CHANNEL, showcaseArtwork, showcaseTitle} from './showcaseContent.js'
 import {ExploreMockLinkMenu} from './ExploreMockLinkMenu.js'
 
 // Each card is a link of one kind; right-click it for the link menu's stand-in.
@@ -31,7 +31,6 @@ const CHANNEL_TABS = [
 ] as const
 
 // A neutral sample channel name: no real channel is shown.
-const SHOWCASE_CHANNEL = 'Slow Travel Films · Sample channel'
 
 function showcaseEnabled(): boolean {
 	try {
@@ -99,7 +98,7 @@ export function ExploreMockPage(): ReactNode {
 						<div className="flex items-center gap-3">
 							{showcase ? <img src={showcaseArtwork('explore-channel')} alt="" className="size-12 shrink-0 rounded-full object-cover" /> : <Block className="size-12 shrink-0" />}
 							<div className="flex min-w-0 flex-1 flex-col gap-1.5">
-								{showcase ? <p className="truncate text-sm font-semibold text-foreground">{SHOWCASE_CHANNEL}</p> : <Block className="h-3 w-40" />}
+								{showcase ? <p className="truncate text-sm font-semibold text-foreground">{`${SHOWCASE_CHANNEL} · Sample channel`}</p> : <Block className="h-3 w-40" />}
 								<Block className="h-2 w-28" />
 							</div>
 							<Skeleton className="h-7 w-20 shrink-0 animate-none rounded-full bg-foreground/30" />

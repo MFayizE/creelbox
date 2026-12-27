@@ -6,7 +6,7 @@ export const buttonVariants = cva(
 		variants: {
 			variant: {
 				default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
-				// The one primary action per view (Pull it!, Continue). DESIGN.md "Bloom-Is-Rationed":
+				// The one primary action per view (Pull it!, Continue). DESIGN.md "Glow-Is-Rationed":
 				// never more than one glow button on screen.
 				glow: 'bg-primary text-primary-foreground shadow-glow hover:bg-[var(--brand-hover)] disabled:shadow-none aria-disabled:shadow-none aria-disabled:hover:bg-primary',
 				outline: 'border-border-strong bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground aria-disabled:hover:bg-background aria-disabled:hover:text-inherit dark:bg-input/30 dark:hover:bg-input/50 dark:aria-disabled:hover:bg-input/30',

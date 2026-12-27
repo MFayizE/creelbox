@@ -10,11 +10,11 @@
 
 **ማስታወቂያ የለም። መለያ የለም። ተጨማሪ ሽያጭ የለም። ከማውረዱ በስተቀር ምንም ነገር ከኮምፒውተርዎ አይወጣም።**
 
-[![ስሪት](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![ግንባታ](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![ድር ጣቢያ](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![መድረኮች](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![ፈቃድ](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![ቋንቋዎች](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![ስሪት](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![ግንባታ](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![ድር ጣቢያ](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![መድረኮች](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![ፈቃድ](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![ቋንቋዎች](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**ድር ጣቢያ ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Creelboxን ይጫኑ**](#install) &nbsp;·&nbsp; [ማያ ገጾቹን ያስሱ](#the-four-screens) &nbsp;·&nbsp; [ከምንጭ ይገንቡ](#under-the-hood) &nbsp;·&nbsp; [ችግር ሪፖርት ያድርጉ](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/am-2a7a7759ec.jpg" alt="Creelbox፡ አገናኝ ለመውረድ ዝግጁ የሆነበት የዩአርኤል ማያ ገጽ፣ አብሮ ከተሰራው አሳሽ ጎን።" width="1200" />
+<img src="../../build/banners/am-36e5b1ac51.jpg" alt="Creelbox፡ አገናኝ ለመውረድ ዝግጁ የሆነበት የዩአርኤል ማያ ገጽ፣ አብሮ ከተሰራው አሳሽ ጎን።" width="1200" />
 
 [የማውረጃ 3 መንገዶች](#three-ways-to-start-a-download) · [4ቱ ማያ ገጾች](#the-four-screens) · [ምን ማውረድ ይችላል](#what-it-can-fetch) · [2,000+ ጣቢያዎች](#sites) · [ጫን](#install) · [ግላዊነት](#privacy) · [ተደጋጋሚ ጥያቄዎች](#questions) · [ግንባታ](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox ለግል ጥቅም የሚውል ሁለገብ የዴስክቶፕ መሳ
 
 GPLv3 · የተገነባው በ <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ ወደ ላይ ተመለስ</a>
 
-<sub>መጨረሻ የተዘመነው፦ 2026-12-26።</sub>
+<sub>መጨረሻ የተዘመነው፦ 2026-12-27።</sub>
 
 </div>

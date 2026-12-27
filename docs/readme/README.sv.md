@@ -10,11 +10,11 @@
 
 **Inga annonser. Inga konton. Inga merförsäljningar. Ingenting lämnar din maskin förutom själva hämtningen.**
 
-[![Version](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Bygge](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Webbplats](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Plattformar](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Licens](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Språk](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Version](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Bygge](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Webbplats](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Plattformar](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Licens](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Språk](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Webbplats ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Installera Creelbox**](#install) &nbsp;·&nbsp; [Utforska skärmarna](#the-four-screens) &nbsp;·&nbsp; [Bygg från källkod](#under-the-hood) &nbsp;·&nbsp; [Rapportera ett problem](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/sv-cf89755bb8.jpg" alt="Creelbox: URL-vyn med en länk redo att hämtas, bredvid den inbyggda webbläsaren." width="1200" />
+<img src="../../build/banners/sv-d3983d2495.jpg" alt="Creelbox: URL-vyn med en länk redo att hämtas, bredvid den inbyggda webbläsaren." width="1200" />
 
 [3 sätt att hämta](#three-ways-to-start-a-download) · [De 4 skärmarna](#the-four-screens) · [Vad den hämtar](#what-it-can-fetch) · [2 000+ webbplatser](#sites) · [Installera](#install) · [Integritet](#privacy) · [FAQ](#questions) · [Bygg](#under-the-hood)
 
@@ -421,6 +421,6 @@ Släppt under [**GNU General Public License v3.0 or later (GPLv3)**](../../LICEN
 
 GPLv3 · Byggd av <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Tillbaka till toppen</a>
 
-<sub>Senast uppdaterad: 2026-12-26.</sub>
+<sub>Senast uppdaterad: 2026-12-27.</sub>
 
 </div>

@@ -10,11 +10,11 @@
 
 **광고 없음. 계정 없음. 유도 판매 없음. 다운로드 파일 외에는 어떤 데이터도 컴퓨터 밖으로 유출되지 않습니다.**
 
-[![릴리스](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![빌드](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![웹사이트](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![플랫폼](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![라이선스](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![언어](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![릴리스](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![빌드](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![웹사이트](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![플랫폼](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![라이선스](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![언어](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**웹사이트 ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Creelbox 설치**](#install) &nbsp;·&nbsp; [화면 살펴보기](#the-four-screens) &nbsp;·&nbsp; [소스에서 빌드하기](#under-the-hood) &nbsp;·&nbsp; [문제 신고하기](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/ko-25d490e3a5.jpg" alt="Creelbox: 링크를 바로 다운로드할 수 있는 URL 화면과 내장 브라우저" width="1200" />
+<img src="../../build/banners/ko-7c10edfb66.jpg" alt="Creelbox: 링크를 바로 다운로드할 수 있는 URL 화면과 내장 브라우저" width="1200" />
 
 [다운로드 시작하는 3가지 방법](#three-ways-to-start-a-download) · [4가지 화면](#the-four-screens) · [다운로드 가능한 항목](#what-it-can-fetch) · [2,000+ 사이트](#sites) · [설치](#install) · [개인정보 보호](#privacy) · [FAQ](#questions) · [빌드](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox는 개인용 범용 데스크톱 도구입니다. 다운로드하는 �
 
 GPLv3 · 제작: <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ 맨 위로</a>
 
-<sub>최종 업데이트: 2026-12-26.</sub>
+<sub>최종 업데이트: 2026-12-27.</sub>
 
 </div>

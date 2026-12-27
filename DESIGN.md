@@ -6,6 +6,7 @@ colors:
   brand-hover: "hsl(81 100% 42%)"
   bg-base: "#000000"
   surface-light: "#f8faf8"
+  surface-field-dark: "#070707"
   surface-card-dark: "#101110"
   surface-popover-dark: "#161717"
   surface-raised-dark: "#202120"
@@ -13,6 +14,7 @@ colors:
   ink-dark: "#f2f4f3"
   selected-light: "#0e3d2e"
   subtle-fill-light: "#e7ffe9"
+  picked-wash-dark: "rgb(167 255 0 / 0.13)"
   text-subtle-light: "#567067"
   text-subtle-dark: "#a2a6a3"
   control-edge-light: "#6f887d"
@@ -73,7 +75,7 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.brand}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.ink-light}"
     rounded: "{rounded.lg}"
     padding: "0 14px"
     height: "32px"
@@ -81,23 +83,23 @@ components:
   button-primary-hover:
     backgroundColor: "{colors.brand-hover}"
   button-ghost:
-    textColor: "{colors.ink-muted}"
+    textColor: "{colors.ink-dark}"
     rounded: "{rounded.lg}"
     height: "32px"
-  panel-glass:
-    backgroundColor: "{colors.surface-glass}"
-    textColor: "{colors.ink}"
+  panel-stage:
+    backgroundColor: "{colors.surface-card-dark}"
+    textColor: "{colors.ink-dark}"
     rounded: "{rounded.2xl}"
     padding: "20px"
   input-url:
-    backgroundColor: "{colors.surface-glass}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.surface-field-dark}"
+    textColor: "{colors.ink-dark}"
     rounded: "{rounded.lg}"
     height: "44px"
     padding: "0 16px"
   choice-surface-selected:
-    backgroundColor: "{colors.border-glow}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.picked-wash-dark}"
+    textColor: "{colors.brand}"
     rounded: "{rounded.md}"
 ---
 
@@ -234,54 +236,57 @@ Colour alone is not a message.
 
 ## 4. Elevation
 
-Depth is **glass over an aurora-lit canvas, lit at the edges**. Not flat tonal layering, not soft drop-shadow lift. Two glass materials, both translucent so the bloom reads through, both edged with a luminous teal ring:
+Depth is **a step of grey and a hairline**. Nothing is translucent, nothing is blurred, and no surface glows. In the dark a shadow cannot be seen, so a surface that floats is also one step lighter than what it covers.
 
-- **`glow-panel`** — the outermost / standalone surface (the Download input panel, the helper card, a manage card). Owns the backdrop blur (`--glass-blur`, 14px: frosted, so the aurora's shapes still read through; not opaque), a diagonal inner sheen, a gradient teal/cyan edge, a top highlight, and a soft outer bloom (`--panel-glow`).
-- **`glow-tile`** — a tile that lives *inside* a glow-panel (the URL field and secondary action rows). Same lit edge + gradient, **no backdrop blur of its own** (the parent already blurred the canvas; re-blurring blurred content only muddies it). One blur layer per stack.
+| Step | Dark | Light | Carries |
+| --- | --- | --- | --- |
+| Canvas, rail, bars | `#000000` | `#f8faf8`, `#ffffff`, `#eff5f1` | The window itself |
+| Tile | `#070707` | `#f3f8f5` | Fields and rows inside a card (`glow-tile`) |
+| Card, stage | `#101110` | `#ffffff` | The surface a view lives on (`glow-panel`, `Card`) |
+| Menu, popover | `#161717` | `#ffffff` | What opens over a card |
+| Panel in a card | `#202120` | `#f2f7f4` | `Card variant="inset"`, hover, muted fills |
 
-Glow carries meaning at two intensities: the soft edge gradient says "this is a surface in the Aurora Console"; the bright bloom says "primary / live". Status glow (green/amber/red, very low alpha) tints a completed/paused/failed row.
+`glow-panel` and `glow-tile` keep their names from an older look: they draw a solid fill with a flat hairline, because every tint, sheen and glow token they read is `transparent` (§8).
 
 ### Shadow Vocabulary
 
-- **Panel glow** (`--panel-glow`): the ambient bloom under every glow-panel/tile. Mode-aware.
-- **Edge** (`--edge`, `--edge-soft`, `--edge-selected`): the luminous cyan-to-teal border on glass surfaces.
-- **Focus ring** (`box-shadow: 0 0 0 3px var(--ring)/0.5`): keyboard focus on any control.
-- **Primary glow** (`shadow-glow`, `0 4px 14px var(--brand-glow)`): under the one `glow` button per view.
+- **Edge** (`--edge`, `--edge-soft`, `--edge-selected`): the hairline of a surface, and the one lime (dark) or Secondary green (light) line around the picked option.
+- **Deck** (`--shadow-deck`): the hairline and soft lift of the URL card.
+- **Focus ring** (`--ring`): keyboard focus on any control, never removed.
+- **Primary glow** (`shadow-glow`): under the one `glow` button per view.
 
 ### Named Rules
 
-**The Glass-Floats, Background-Recedes Rule.** Only floating/elevated surfaces are glass. The background, void in dark, field in light, is never glass and never blurred; it is the solid canvas the aurora lives in. Glass is frosted white (~60%) in light, translucent teal (~55%) in dark, both lit at the edge.
+**The Step-And-Line Rule.** Two surfaces that touch differ by a step of grey **and** a hairline. A shadow alone does not separate them on black.
 
-**The One-Blur Rule.** Exactly one element in any nested stack owns the backdrop blur (the `glow-panel`); tiles inside it use `glow-tile` (no blur). Never stack backdrop-blurs, blurring already-blurred glass turns it to mud and costs frames. Edge gradients and glow may nest freely; blur may not.
+**The Solid Rule.** No backdrop blur and no see-through panels. Blur costs what it re-composites, which is why the glass look was removed (ADR 0023). The one exception is the light veil behind an alert dialog.
 
-**The Nothing-Moves-Behind-Glass Rule.** Backdrop blur costs what it re-composites. Over an animated backdrop it was charged every frame, which measured 21 fps against 38 fps without it, and that is why Creelbox no longer paints one (ADR 0023). Blur is affordable now because the canvas behind it is still: keep it that way, and never animate what sits behind a blurred surface.
-
-**The Bloom-Is-Rationed Rule.** The soft edge gradient is the default and may appear on every glass surface. The bright *outer bloom* is rationed: one primary control per view, plus genuine live/focused states. If three things on a screen have a strong outer bloom, two are wrong, dial them back to the edge gradient.
+**The Glow-Is-Rationed Rule.** One primary button per view glows. If a second thing on the screen glows, one of them is wrong.
 
 ## 5. Components
 
 ### Buttons
 
-- **Shape:** 16px radius (`{rounded.lg}`), compact 32px height. Icon buttons are square at the same height.
-- **Primary:** `variant="glow"`: Deep Teal fill with `shadow-glow` beneath. Exactly one per view (Continue, + Queue, Save profile). It always sits last in a button row. Hover deepens to Teal Deepen; disabled drops the glow.
+- **Shape:** 10px radius (`{rounded.lg}`), compact 32px height. Icon buttons are square at the same height.
+- **Primary:** `variant="glow"`: lime fill, ink label, `shadow-glow` beneath. Exactly one per view (Continue, + Queue, Save profile). It always sits last in a button row. Hover deepens the lime (`--brand-hover`); disabled drops the glow.
 - **Hover / Focus:** All buttons transition `all` ~150-200ms. Focus-visible draws the 3px brand ring.
 - **Secondary / Outline / Ghost:** `outline` (strong border) carries Back, Skip, and every other secondary action; ghost is text-only until hover; `link` with `size="inline"` sits inside running text. Never restate a button's size, colour, or shadow at the call site.
 - **Destructive:** Low-alpha Error Red fill (`destructive/10`) with Error Red text, not a solid red block. Hover deepens the alpha.
 
 ### Inputs / Fields
 
-- **Style:** Glass Surface fill, gradient edge, 16px radius. The URL field is the hero input: taller (~44px), generous horizontal padding, and a leading link/clipboard icon. It does **not** show a trailing add button at rest; when text exists, the trailing affordance is clear (`X`) only.
-- **Focus:** Border shifts to brand, 3px brand ring glow. The field lights up when active, reinforcing One Voice.
+- **Style:** Tile fill, a 3:1 edge (`--line`), 10px radius. The URL field is the hero input: taller (~44px), generous horizontal padding, and a leading link/clipboard icon. It does **not** show a trailing add button at rest; when text exists, the trailing affordance is clear (`X`) only.
+- **Focus:** Border shifts to brand with the 3px focus ring. The field lights up when active, reinforcing One Voice.
 - **Placeholder:** Ink Subtle, but must still clear 4.5:1; "Paste a URL…" sits in muted, not faint.
 - **Error / Disabled:** Error draws the destructive border + low-alpha ring; disabled drops to 50% opacity, no pointer. Contrast limits for text (4.5:1) and control edges/states (3:1, WCAG 1.4.11) are merge-blocking (`OD-032` default `(a)`); see `tests/unit/style-contract.test.ts` and `tests/browser/accessibility-known-faults.json`.
 
 ### Cards / Panels
 
-- **Card variants:** `variant="glass"` is the lit stage a view lives on (one per view, owns the blur; URL, Downloads, Profiles, Settings, and the wizard). Its glass is as see-through as contrast allows: muted text keeps 4.5:1 over the brightest aurora behind it, so the sky reads through as soft colour, never as detail. `variant="inset"` is a calm sub-panel inside a stage or dialog. `Panel` = inset card + title, description, and an end-aligned action; `PanelSection` = a labelled sub-group inside a Panel. Panels never nest.
-- **Corner Style:** Large, 20-28px (`{rounded.xl}`-`{rounded.2xl}`) on hero panels and the split Quick Download/profile cluster; 13-16px on list rows.
-- **Background:** Glass Surface over void; raised glass for the active-profile card so it reads as the live selection.
-- **Border:** Hairline at rest. Glow Border when the panel is the primary/active surface (Quick Download tile, selected profile).
-- **Shadow Strategy:** Primary glow only on the split Quick Download/profile control; everything else relies on the glass edge and panel glow. See Elevation.
+- **Card variants:** `variant="glass"` is the stage a view lives on (one per view: URL, Downloads, Profiles, Settings, and the wizard): a solid card with a hairline, whatever its older name says. `variant="inset"` is a calm sub-panel inside a stage or dialog. `Panel` = inset card + title, description, and an end-aligned action; `PanelSection` = a labelled sub-group inside a Panel. Panels never nest.
+- **Corner Style:** 20px on the URL card, 18px (`{rounded.2xl}`) on a stage, 13-14px on panels and rows inside it.
+- **Background:** Card over canvas; the profile in force takes `--active-card-fill`, so it reads as the live selection.
+- **Border:** Hairline at rest, `--edge-selected` when the panel is the picked one.
+- **Shadow Strategy:** `--shadow-deck` on the URL card and the glow under the one primary button; everything else is told apart by step and hairline. See Elevation.
 - **Internal Padding:** 20px on hero panels, 12-16px on rows. No nested cards.
 
 ### Navigation
@@ -291,8 +296,8 @@ Glow carries meaning at two intensities: the soft edge gradient says "this is a 
 
 ### Choice Surfaces (signature)
 
-- **One look for "selectable", one for "selected", everywhere.** The `choice-surface` utility: a dark glass fill with a soft lit edge at rest; selected adds the teal tint and the full glow-gradient edge. Selection is driven by the control's own state (a checked radio or checkbox inside, a pressed toggle, or `data-selected`), never by per-screen classes. Selected text uses `text-selected-foreground` (icy teal in dark, deep teal in light), never `text-primary`: Deep Teal measures about 5.3:1 on the light sky but only 3.3:1 on the dark one, so a teal label made the chosen option read as the muted one wherever it fell short. The teal lives in the fill, edge, and control; the label gets brighter, not dimmer.
-- **Format chips:** the Format screen's Video and Audio lists, as grids of `RadioGroupChip`s held by one `RadioGroup`, so arrow keys move across both. Video is one row per resolution tier ("2160p 4K", rounded from the probe's size) by one column per dynamic range (HDR formats, then SDR); Audio is one column per codec, best bitrate first, with a language picker and its count when a video has several tracks, and DRC twins folded into one "Even out loudness" switch. Columns are as wide as their widest chip and pack to the start; from `lg` the two lists sit side by side at their own width, and below it a grid of two or more columns stacks each chip's size under its label. A chip says only what sets it apart (codec, an odd frame rate, 5.1, E-AC-3); its hover hint and spoken name carry every fact. The chosen chip is a flat teal tint and edge, the profile's pick a small teal dot explained once on the "Pre-selected from" line. Sizes in chips are Inter with `tabular-nums`: static values that line up by column, not live numbers. The audio quality meter takes the chip's ink, never status colours.
+- **One look for "selectable", one for "selected", everywhere.** The `choice-surface` utility: a solid fill with a hairline at rest; selected adds the lime wash and the `--edge-selected` line. Selection is driven by the control's own state (a checked radio or checkbox inside, a pressed toggle, or `data-selected`), never by per-screen classes. Selected text uses `text-selected-foreground` (lime in dark, Secondary green in light), never `text-primary`: lime on a white card is 1.24:1.
+- **Format chips:** the Format screen's Video and Audio lists, as grids of `RadioGroupChip`s held by one `RadioGroup`, so arrow keys move across both. Video is one row per resolution tier ("2160p 4K", rounded from the probe's size) by one column per dynamic range (HDR formats, then SDR); Audio is one column per codec, best bitrate first, with a language picker and its count when a video has several tracks, and DRC twins folded into one "Even out loudness" switch. Columns are as wide as their widest chip and pack to the start; from `lg` the two lists sit side by side at their own width, and below it a grid of two or more columns stacks each chip's size under its label. A chip says only what sets it apart (codec, an odd frame rate, 5.1, E-AC-3); its hover hint and spoken name carry every fact. The chosen chip is a flat lime wash and edge, the profile's pick a small lime dot explained once on the "Pre-selected from" line. Sizes in chips are Inter with `tabular-nums`: static values that line up by column, not live numbers. The audio quality meter takes the chip's ink, never status colours.
 - **CheckRow:** the checkbox sibling for multi-select grids (SponsorBlock categories, subtitle languages).
 - **OptionCard:** a `ToggleGroupItem` card, vertical (icon over title over description: download type, playlist tiers) or horizontal (icon, title, end meta: save location).
 - **Profile cards** use the same surface with `data-selected`.
@@ -308,43 +313,43 @@ Glow carries meaning at two intensities: the soft edge gradient says "this is a 
 ### Speech Bubble and Icon Tile
 
 - `SpeechBubble` is how the app speaks to the user: popover surface, strong border, a tail on any side (RTL-aware).
-- `IconTile` carries one icon before a title: `lit` (the gradient Aurora tile, home entry points) or `soft` (primary tint, headers and cards).
+- `IconTile` carries one icon before a title: `lit` (the brand tint, home entry points) or `soft` (primary tint, headers and cards).
 
 ### Tip / Helper card (signature)
 
-- A friendly, low-stakes glass card with a short contextual title/body, three checkmarked helper bullets, and a capability matrix. The matrix names YouTube and 2000+ sites, using recognizable site logos and tooltip badges for details. Warm, human, never a modal. It teaches without blocking.
+- A friendly, low-stakes card with a short contextual title/body, three checkmarked helper bullets, and a capability matrix. The matrix names YouTube and 2000+ sites, using recognizable site logos and tooltip badges for details. Warm, human, never a modal. It teaches without blocking.
 
 ### Queue (signature)
 
-- A virtualized table inside the Downloads glass stage: thumbnail, title, a status `Badge` (secondary / info / warning / success / destructive, always with an icon and a label), progress, format, artifacts. Status never reads by colour alone.
+- A virtualized table inside the Downloads stage: thumbnail, title, a status `Badge` (secondary / info / warning / success / destructive, always with an icon and a label), progress, format, artifacts. Status never reads by colour alone.
 
 ### Wizard
 
-- The wizard sits on the same glass stage as the tabs: stepper at the top of the stage, the step's content, and a sticky footer that is the stage's bottom bar (it pins to the window bottom while a long step scrolls). Footer order is Back, secondary actions, then the one `glow` primary last.
+- The wizard sits on the same stage as the tabs: stepper at the top of the stage, the step's content, and a sticky footer that is the stage's bottom bar (it pins to the window bottom while a long step scrolls). Footer order is Back, secondary actions, then the one `glow` primary last.
 
 ## 6. Do's and Don'ts
 
 ### Do:
-- **Do** keep Deep Teal as the One Voice: one primary glow per calm screen, color for state only.
-- **Do** make glass float above the solid void; backdrop-blur the panels, never the background.
+- **Do** keep lime as the One Voice: one primary glow per calm screen, color for state only.
+- **Do** tell surfaces apart by a step of grey and a hairline; on black a shadow alone is invisible.
 - **Do** tie every glow to a state (primary / focused / live / status). If it doesn't mean something, delete it.
 - **Do** render live numbers in JetBrains Mono with `tabular-nums`.
 - **Do** pair every status color with an icon and text (color blindness + every supported locale incl. RTL).
 - **Do** ship both schemes as peers: true black and a pale green-white, same lime signal, same status colors, only the neutrals change.
-- **Do** use big rounding (16-28px) on hero panels for the friendly, approachable read.
+- **Do** take radii from the scale (18-20px on a stage or the URL card, 13-14px inside it).
 - **Do** honor `prefers-reduced-motion`: glows stay (they're static state), but slide/float/shimmer/pulse animations collapse to instant or crossfade.
 - **Do** keep copy human and plain ("Pull it! ↓", "Fetch formats →"), verb + object on every button.
 - **Do** name every option for both audiences (the Two-Audience Rule). Creelbox is feature rich but intuitive, so each choice carries three layers: a **name** of two or three plain words saying what the user gets ("Smart TV", "Small file"); a **tag** chip with the technical facts for power users (`MP4 · H.264 · ≤1080p`); and a **tooltip or description** with the reason and the catch ("Plays on TVs, phones and editors. YouTube only offers H.264 up to 1080p."). Keep names laconic: specs go in the tag, explanations in the tooltip, never both crammed into the name.
 
 ### Don't:
-- **Don't** let it look like a **sketchy downloader site**: no ad-shaped blocks, no fake-button bait, no upsell chrome. The clean glass surface is the proof of trust.
+- **Don't** let it look like a **sketchy downloader site**: no ad-shaped blocks, no fake-button bait, no upsell chrome. The clean, quiet surface is the proof of trust.
 - **Don't** ship the **generic gray SaaS dashboard** or the identical icon+heading+text card grid. Creelbox commits to one saturated identity.
 - **Don't** expose **raw yt-dlp flag soup**; depth (formats, SponsorBlock, subtitle modes) lives behind the friendly wizard, never in the newcomer's face.
 - **Don't** make it a **bloated legacy media suite**: no modal stacks, no clutter. Exhaust inline/progressive before reaching for a modal.
-- **Don't** blur the background canvas or stack backdrop-blurs (One-Blur Rule). Blurring blurred glass turns it to mud and costs frames.
-- **Don't** give three+ surfaces a strong *outer bloom*; the bright bloom belongs to the primary control. Everything else gets the soft edge gradient (Bloom-Is-Rationed).
-- **Don't** make the light field warm: no cream / sand / beige / parchment near-white. The light sky is cool-teal, the dark sky's inverse, never a warm-neutral default.
-- **Don't** treat light mode as a second-class recolor; both skies are designed peers.
+- **Don't** bring back blur, see-through panels or tinted gradients on surfaces (the Solid Rule).
+- **Don't** let a second thing on a screen glow; the glow belongs to the primary button (Glow-Is-Rationed).
+- **Don't** make the light canvas warm (no cream, sand, beige or parchment) or tint the dark one: light is a pale green-white, dark is true black under neutral greys.
+- **Don't** treat light mode as a second-class recolor; both schemes are designed peers.
 - **Don't** use side-stripe borders (`border-left`/`right` > 1px as a colored accent), gradient text (`background-clip: text`), or all-caps body copy.
 - **Don't** reintroduce Outfit or Geist, or add a third UI font family.
 - **Don't** use em dashes in UI copy; use commas, colons, periods, or parentheses.
@@ -353,7 +358,7 @@ Glow carries meaning at two intensities: the soft edge gradient says "this is a 
 
 - **Primitives** live in `src/renderer/src/components/ui/` (shadcn base-nova, customised there and only there). **Composites** live in `components/shared/`: `SectionLabel`, `SettingRow`, `SettingSwitch`, `HelpTip`, `Hint`, `Panel`, `PanelSection`, `CheckRow`, `OptionCard`, `IconTile`, `SpeechBubble`, `MascotBubble`.
 - Screens compose these; they do not restate sizes, colours, radii, or shadows. `tests/unit/ui-consistency-ratchet.test.ts` counts one-off values per file and only lets the count go down.
-- Review any primitive or composite change in the UI Kit (`bun run dev:mock`, then `/?kit`), in both skies and in RTL.
+- Review any primitive or composite change in the UI Kit (`bun run dev:mock`, then `/?kit`), in both schemes and in RTL.
 - **Tokens and variants, never arbitrary values.** Express a need as a primitive variant or token (`variant="glow"`, `Badge size="sm"`, `text-caption`, `text-subtle-foreground`, `bg-primary/12`, `shadow-glow`, `text-success`), not `shadow-[…]`, `text-[9px]`, `border-[1.5px]` or raw Tailwind palette colours. The ratchet counts those, plus raw `<button>`/`<input>`/`<select>`/`<textarea>`/`<label>`, outside `components/ui/` and `dev/` against `tests/unit/ui-consistency-baseline.json`. After a cleanup lower the baseline with `UPDATE_UI_RATCHET=1 bunx vp test run --project node tests/unit/ui-consistency-ratchet.test.ts`; never raise it.
 - **One hint, one bubble.** Every hover/focus hint goes through the `Hint` composite (the app tooltip), never the native `title` attribute: `title` draws a second, unstyled bubble beside the tooltip, or a lone one that matches nothing else. An icon-only control carries `aria-label` and the same name in its `Hint`. A button whose hint explains why it is disabled takes `focusableWhenDisabled`, because the browser sends no hover to a disabled button. The full text of a truncated label uses `<Hint reveal>`, which waits before opening so sweeping across a list flashes nothing. A hint inside a menu is `aria-description`, not a tooltip. `tests/unit/no-native-title.test.ts` fails the build on a native `title` hint.
 - **Segmented controls own their own layout.** `toggleVariants` already provides pressed-state brand styling, `min-w-0`, `wrap-anywhere` and `min-h-*` sizing, so a `ToggleGroupItem` never needs `whitespace-*`, `shrink-*`, `min-w-*`, a fixed `h-*`, or any `aria-pressed:` / `data-[state=on]:` colour at the call site. Pass `shape="chip"` when a short token (bitrate, extension, file format) must stay on one line, and give that group `flex-wrap`: `ToggleGroup` is a non-wrapping flex row and unshrinkable chips would overflow it.

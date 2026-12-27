@@ -1338,7 +1338,7 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 }
 
 /* Inside the wizard stage the footer is the stage's bottom bar: the stage's
-   rounded corners and no blur of its own (One-Blur Rule). It keeps its own
+   rounded corners and no blur of its own. It keeps its own
    near-opaque fill on purpose: the footer is sticky and long steps scroll
    beneath it, so a see-through footer would show content behind the buttons. */
 body [data-wizard-stage] .wizard-footer-surface {

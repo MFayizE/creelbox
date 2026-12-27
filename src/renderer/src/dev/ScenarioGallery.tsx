@@ -8,7 +8,7 @@ import type {UiTheme} from '@shared/schemas.js'
 import {cn} from '../lib/utils.js'
 import {useAppStore} from '../store/useAppStore.js'
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '../components/ui/select.js'
-import {showcasePlaylistEntry, showcaseWatchUrl} from './showcaseContent.js'
+import {showcasePlaylistEntry, showcasePlaylistTitle, showcaseWatchUrl} from './showcaseContent.js'
 import type {AppState} from '../store/types.js'
 
 const GROUPS: BrowserMockScenarioGroup[] = ['General', 'Playlist', 'Profiles', 'Probe Results', 'Real sites', 'Probe Errors', 'Dialogs', 'Updates', 'Queue', 'Diagnostics', 'Setup', 'Explore']
@@ -34,8 +34,8 @@ function activeUrlParams(): ReturnType<typeof readUrlParams> {
 // rewrites them on the way in, like the mock bridge does for probes and the queue.
 function setScenarioState(patch: Partial<AppState>): void {
 	if (!activeKnobs().showcase) return useAppStore.setState(patch)
-	const {playlistItems, wizardUrl} = patch
-	useAppStore.setState({...patch, ...(playlistItems ? {playlistItems: playlistItems.map(showcasePlaylistEntry)} : {}), ...(wizardUrl ? {wizardUrl: showcaseWatchUrl(wizardUrl)} : {})})
+	const {playlistItems, playlistTitle, wizardUrl} = patch
+	useAppStore.setState({...patch, ...(playlistTitle ? {playlistTitle: showcasePlaylistTitle(playlistTitle)} : {}), ...(playlistItems ? {playlistItems: playlistItems.map(showcasePlaylistEntry)} : {}), ...(wizardUrl ? {wizardUrl: showcaseWatchUrl(wizardUrl)} : {})})
 }
 
 function activeKnobs(): ReturnType<typeof readKnobs> {

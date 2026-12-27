@@ -10,11 +10,11 @@
 
 **広告なし。アカウント登録不要。アップセルなし。ダウンロードしたファイル以外、何もあなたのマシンから外部へ送信されません。**
 
-[![リリース](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![ビルド](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![ウェブサイト](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![プラットフォーム](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![ライセンス](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![対応言語](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![リリース](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![ビルド](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![ウェブサイト](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![プラットフォーム](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![ライセンス](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![対応言語](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**ウェブサイト ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Creelbox をインストール**](#install) &nbsp;·&nbsp; [画面を見る](#the-four-screens) &nbsp;·&nbsp; [ソースからビルド](#under-the-hood) &nbsp;·&nbsp; [問題を報告](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/ja-17dea1a7a0.jpg" alt="リンクを貼り付けるか、そのままブラウズしてください。ダウンロード進行中の Creelbox の URL 画面と内蔵ブラウザー。" width="1200" />
+<img src="../../build/banners/ja-380ac72997.jpg" alt="リンクを貼り付けるか、そのままブラウズしてください。ダウンロード進行中の Creelbox の URL 画面と内蔵ブラウザー。" width="1200" />
 
 [3 つの開始方法](#three-ways-to-start-a-download) · [4 つの画面](#the-four-screens) · [取得できるもの](#what-it-can-fetch) · [2,000 以上のサイト](#sites) · [インストール](#install) · [プライバシー](#privacy) · [FAQ](#questions) · [ビルド](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox は個人的な使用を目的とした汎用デスクトップツー�
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> により制作 · <a href="#top">↑ トップへ戻る</a>
 
-<sub>最終更新：2026-12-26。</sub>
+<sub>最終更新：2026-12-27。</sub>
 
 </div>

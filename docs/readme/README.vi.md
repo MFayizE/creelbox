@@ -10,11 +10,11 @@
 
 **Không quảng cáo. Không tài khoản. Không chào mời nâng cấp. Không có gì rời khỏi máy của bạn ngoại trừ chính tệp tải xuống.**
 
-[![Phiên bản](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Trang web](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Nền tảng](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Giấy phép](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Ngôn ngữ](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Phiên bản](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Trang web](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Nền tảng](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Giấy phép](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Ngôn ngữ](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Trang web ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Cài đặt Creelbox**](#install) &nbsp;·&nbsp; [Khám phá các màn hình](#the-four-screens) &nbsp;·&nbsp; [Build từ mã nguồn](#under-the-hood) &nbsp;·&nbsp; [Báo cáo sự cố](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/vi-681cc7fcb8.jpg" alt="Creelbox: màn hình URL với một liên kết sẵn sàng để tải xuống, bên cạnh trình duyệt tích hợp." width="1200" />
+<img src="../../build/banners/vi-187b639637.jpg" alt="Creelbox: màn hình URL với một liên kết sẵn sàng để tải xuống, bên cạnh trình duyệt tích hợp." width="1200" />
 
 [3 cách để tải xuống](#three-ways-to-start-a-download) · [4 màn hình](#the-four-screens) · [Khả năng tải xuống](#what-it-can-fetch) · [Hơn 2.000 trang web](#sites) · [Cài đặt](#install) · [Quyền riêng tư](#privacy) · [Câu hỏi thường gặp](#questions) · [Build](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox là công cụ máy tính để bàn đa năng dành cho mục đích s
 
 GPLv3 · Được xây dựng bởi <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Quay lại đầu trang</a>
 
-<sub>Cập nhật lần cuối: 2026-12-26.</sub>
+<sub>Cập nhật lần cuối: 2026-12-27.</sub>
 
 </div>

@@ -10,11 +10,11 @@
 
 **Без реклами. Без акаунти. Без опити за продажба. Нищо не напуска машината ви, освен самото изтегляне.**
 
-[![Издание](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Изграждане](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Уебсайт](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![Платформи](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![Лиценз](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![Езици](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Издание](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Изграждане](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![Уебсайт](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![Платформи](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![Лиценз](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![Езици](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**Уебсайт ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Инсталирайте Creelbox**](#install) &nbsp;·&nbsp; [Разгледайте екраните](#the-four-screens) &nbsp;·&nbsp; [Изграждане от изходен код](#under-the-hood) &nbsp;·&nbsp; [Докладвайте проблем](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/bg-12b50cf471.jpg" alt="Creelbox: екранът за URL с готова за изтегляне връзка, до вградения браузър." width="1200" />
+<img src="../../build/banners/bg-234456c9cc.jpg" alt="Creelbox: екранът за URL с готова за изтегляне връзка, до вградения браузър." width="1200" />
 
 [3 начина за изтегляне](#three-ways-to-start-a-download) · [Четирите екрана](#the-four-screens) · [Какво изтегля](#what-it-can-fetch) · [2000+ сайта](#sites) · [Инсталиране](#install) · [Поверителност](#privacy) · [Често задавани въпроси](#questions) · [Изграждане](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox е настолен инструмент с общо предназна
 
 GPLv3 · Създадено от <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ Нагоре</a>
 
-<sub>Последна актуализация: 2026-12-26.</sub>
+<sub>Последна актуализация: 2026-12-27.</sub>
 
 </div>

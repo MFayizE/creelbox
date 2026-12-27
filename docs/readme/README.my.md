@@ -10,11 +10,11 @@
 
 **ကြော်ငြာမပါ၊ အကောင့်မလို၊ ရောင်းချမှုမရှိပါ။ ဒေါင်းလုဒ်ဖိုင်မှလွဲ၍ မည်သည့်အရာမျှ သင့်စက်မှ ထွက်မသွားပါ။**
 
-[![Release](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![ဝဘ်ဆိုက်](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![ပလပ်ဖောင်းများ](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![လိုင်စင်](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![ဘာသာစကားများ](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![Release](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![ဝဘ်ဆိုက်](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![ပလပ်ဖောင်းများ](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![လိုင်စင်](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![ဘာသာစကားများ](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**ဝဘ်ဆိုက် ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ Creelbox ကို ထည့်သွင်းပါ**](#install) &nbsp;·&nbsp; [မျက်နှာပြင်များကို ကြည့်ရှုရန်](#the-four-screens) &nbsp;·&nbsp; [ရင်းမြစ်ကုဒ်မှ တည်ဆောက်ရန်](#under-the-hood) &nbsp;·&nbsp; [ပြဿနာတစ်ခုကို တိုင်ကြားရန်](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/my-ff15db969c.jpg" alt="လင့်ခ်တစ်ခုကို ကူးထည့်ရန် အသင့်ဖြစ်နေသော Creelbox ၏ URL မျက်နှာပြင်နှင့် ဘေးတွင်ပါဝင်သည့် ဘရောက်ဇာ။" width="1200" />
+<img src="../../build/banners/my-cb9e433acb.jpg" alt="လင့်ခ်တစ်ခုကို ကူးထည့်ရန် အသင့်ဖြစ်နေသော Creelbox ၏ URL မျက်နှာပြင်နှင့် ဘေးတွင်ပါဝင်သည့် ဘရောက်ဇာ။" width="1200" />
 
 [ဒေါင်းလုဒ်ဆွဲနည်း ၃ မျိုး](#three-ways-to-start-a-download) · [မျက်နှာပြင် ၄ ခု](#the-four-screens) · [ရယူနိုင်သည့်အရာများ](#what-it-can-fetch) · [ဝဘ်ဆိုက်ပေါင်း 2,000+](#sites) · [ထည့်သွင်းရန်](#install) · [ကိုယ်ရေးအချက်အလက်](#privacy) · [မေးလေ့ရှိသောမေးခွန်းများ](#questions) · [တည်ဆောက်ပုံ](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox သည် ကိုယ်ရေးကိုယ်တာအတွက် 
 
 GPLv3 · <a href="https://github.com/MFayizE">@MFayizE</a> မှ တည်ဆောက်ထားသည် · <a href="#top">↑ အပေါ်သို့ ပြန်သွားရန်</a>
 
-<sub>နောက်ဆုံးအပ်ဒိတ်: 2026-12-26။</sub>
+<sub>နောက်ဆုံးအပ်ဒိတ်: 2026-12-27။</sub>
 
 </div>

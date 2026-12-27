@@ -10,11 +10,11 @@
 
 **ไม่มีโฆษณา ไม่มีบัญชีผู้ใช้ ไม่มีการขายพ่วง ไม่มีอะไรออกจากเครื่องของคุณนอกจากตัวไฟล์ที่ดาวน์โหลด**
 
-[![รุ่น](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=071B18)](https://github.com/MFayizE/creelbox/releases/latest) [![บิลด์](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=071B18)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![เว็บไซต์](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=071B18)](https://mfayize.github.io/creelbox/) ![แพลตฟอร์ม](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=071B18) [![สัญญาอนุญาต](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=071B18)](../../LICENSE) ![ภาษา](https://img.shields.io/badge/languages-50-A7FF00?labelColor=071B18)
+[![รุ่น](https://img.shields.io/github/v/release/MFayizE/creelbox?label=Release&color=A7FF00&labelColor=101110)](https://github.com/MFayizE/creelbox/releases/latest) [![บิลด์](https://img.shields.io/github/actions/workflow/status/MFayizE/creelbox/release.yml?label=Build&labelColor=101110)](https://github.com/MFayizE/creelbox/actions/workflows/release.yml) [![เว็บไซต์](https://img.shields.io/badge/Website-creelbox-A7FF00?labelColor=101110)](https://mfayize.github.io/creelbox/) ![แพลตฟอร์ม](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-A7FF00?labelColor=101110) [![สัญญาอนุญาต](https://img.shields.io/badge/licence-GPLv3-A7FF00?labelColor=101110)](../../LICENSE) ![ภาษา](https://img.shields.io/badge/languages-50-A7FF00?labelColor=101110)
 
 [**เว็บไซต์ ↗**](https://mfayize.github.io/creelbox/) &nbsp;·&nbsp; [**↓ ติดตั้ง Creelbox**](#install) &nbsp;·&nbsp; [สำรวจหน้าจอต่างๆ](#the-four-screens) &nbsp;·&nbsp; [บิลด์จากซอร์ส](#under-the-hood) &nbsp;·&nbsp; [รายงานปัญหา](https://github.com/MFayizE/creelbox/issues)
 
-<img src="../../build/banners/th-b7f19dcd08.jpg" alt="Creelbox: หน้าจอ URL พร้อมลิงก์ที่พร้อมดาวน์โหลด อยู่ข้างเบราว์เซอร์ในตัว" width="1200" />
+<img src="../../build/banners/th-c83819c1be.jpg" alt="Creelbox: หน้าจอ URL พร้อมลิงก์ที่พร้อมดาวน์โหลด อยู่ข้างเบราว์เซอร์ในตัว" width="1200" />
 
 [3 วิธีในการดึงข้อมูล](#three-ways-to-start-a-download) · [4 หน้าจอหลัก](#the-four-screens) · [สิ่งที่ดึงข้อมูลได้](#what-it-can-fetch) · [2,000+ เว็บไซต์](#sites) · [ติดตั้ง](#install) · [ความเป็นส่วนตัว](#privacy) · [คำถามที่พบบ่อย](#questions) · [การบิลด์](#under-the-hood)
 
@@ -421,6 +421,6 @@ Creelbox เป็นเครื่องมือเดสก์ท็อป�
 
 GPLv3 · สร้างโดย <a href="https://github.com/MFayizE">@MFayizE</a> · <a href="#top">↑ กลับไปด้านบน</a>
 
-<sub>อัปเดตล่าสุด: 2026-12-26.</sub>
+<sub>อัปเดตล่าสุด: 2026-12-27.</sub>
 
 </div>
