@@ -245,7 +245,8 @@ for (const locale of LOCALES) {
 		}
 		const grid = await context.newPage()
 		await grid.setViewportSize({width: 1000, height: 420})
-		await grid.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(2,480px);gap:20px;width:max-content;background:transparent">${frames.map(frame => `<img src="data:image/png;base64,${frame}" style="width:480px;display:block;border-radius:14px">`).join('')}</body>`)
+		// The doctype matters: without it the body fills the window and leaves an empty strip under the pictures.
+		await grid.setContent(`<!doctype html><body style="margin:0;display:grid;grid-template-columns:repeat(2,480px);gap:20px;width:max-content;background:transparent">${frames.map(frame => `<img src="data:image/png;base64,${frame}" style="width:480px;display:block;border-radius:14px">`).join('')}</body>`)
 		await grid.waitForFunction(() => [...document.images].every(image => image.complete))
 		await save(locale, 'Themes-screenshot', await grid.locator('body').screenshot({omitBackground: true}))
 	})
