@@ -236,18 +236,21 @@ async function tabPaintGaps(page: Page): Promise<TabPaintGaps> {
 		const rail = document.querySelector<HTMLElement>('[data-testid="console-rail"]')
 		if (!rail) return {gaps: [], boxGaps: [], painted: ['rail missing']}
 		const triggers = [...rail.querySelectorAll<HTMLElement>('[data-rail-destination]')]
-		// In a narrow window the rail is a bar along the bottom: measure along it.
+		// In a narrow window the rail is a bar along the bottom: measure along it,
+		// in reading order, so that Settings is the last one in every language.
 		const isBar = new Set(triggers.map(trigger => Math.round(trigger.getBoundingClientRect().top))).size === 1
+		const isRtl = getComputedStyle(rail).direction === 'rtl'
+		const [barStart, barEnd] = isRtl ? (['right', 'left'] as const) : (['left', 'right'] as const)
 		const rects = triggers
 			.map(trigger => {
 				const rect = trigger.getBoundingClientRect()
-				const box = isBar ? {top: rect.left, bottom: rect.right} : {top: rect.top, bottom: rect.bottom}
+				const box = isBar ? (isRtl ? {top: window.innerWidth - rect.right, bottom: window.innerWidth - rect.left} : {top: rect.left, bottom: rect.right}) : {top: rect.top, bottom: rect.bottom}
 				const style = getComputedStyle(trigger)
 				const pill = getComputedStyle(trigger, '::before')
 				const pillShown = pill.content !== 'none' && parseFloat(pill.opacity) > 0
 				const pillReach = pillShown ? shadowReach(pill.boxShadow) : 0
-				const top = box.top + parseFloat(isBar ? pill.left : pill.top) - pillReach
-				const bottom = box.bottom - (parseFloat(isBar ? pill.right : pill.bottom) - pillReach)
+				const top = box.top + parseFloat(isBar ? pill[barStart] : pill.top) - pillReach
+				const bottom = box.bottom - (parseFloat(isBar ? pill[barEnd] : pill.bottom) - pillReach)
 				const outline = style.outlineStyle === 'none' ? 0 : parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
 				const ring = Math.max(shadowReach(style.boxShadow), outline)
 				// A ring around the trigger box counts only while it shows.
