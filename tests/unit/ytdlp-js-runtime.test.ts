@@ -1,7 +1,7 @@
 import {spawn} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import path from 'node:path'
-import {describe, expect, it} from 'vite-plus/test'
+import {describe, expect, it, vi} from 'vite-plus/test'
 import {applyJsRuntimeEnv, buildYtDlpJsRuntimeArgs, probeElectronNodeRuntime, summarizeYtDlpJsRuntimeForLog, type YtDlpJsRuntime} from '@main/services/ytDlpJsRuntime.js'
 
 const electronRuntime: YtDlpJsRuntime = {kind: 'electron-node', executablePath: '/Applications/Creelbox.app/Contents/MacOS/Creelbox', version: '24.16.0'}
@@ -48,6 +48,16 @@ describe('yt-dlp JS runtime selection', () => {
 		})
 
 		expect(result).toEqual({ok: true, runtime: {kind: 'electron-node', executablePath: '/mock/Creelbox', version: '24.16.0'}, output: 'v24.16.0'})
+	})
+
+	it('starts the check once per session, and asks again only after a failure', async () => {
+		const runVersionProbe = vi.fn<() => Promise<string>>().mockRejectedValueOnce(new Error('timed out')).mockResolvedValue('v24.16.0')
+		const check = (): ReturnType<typeof probeElectronNodeRuntime> => probeElectronNodeRuntime({executablePath: '/mock/once', runVersionProbe})
+
+		expect(await check()).toMatchObject({ok: false})
+		expect(await check()).toMatchObject({ok: true, runtime: {version: '24.16.0'}})
+		expect(await check()).toMatchObject({ok: true, runtime: {version: '24.16.0'}})
+		expect(runVersionProbe).toHaveBeenCalledTimes(2)
 	})
 
 	it('rejects old, empty, and failed Electron Node probes', async () => {

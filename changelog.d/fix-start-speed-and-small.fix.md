@@ -1,0 +1,1 @@
+After the first download, each further one starts a little sooner, a loaded part of a playlist keeps its real numbers, and a page in a second Explore tab comes back after you correct the proxy. "Save diagnostics" no longer freezes the app for a moment.

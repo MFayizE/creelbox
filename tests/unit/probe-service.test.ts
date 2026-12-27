@@ -360,6 +360,15 @@ describe('ProbeService — playlist probe', () => {
 			expect(ids).toEqual(['1::dup', '2::unique', '3::dup'])
 		}
 	})
+
+	it('keeps the real numbers of a loaded part of a playlist (M-223)', async () => {
+		const entries = ['aaaaaaaaaaa', 'bbbbbbbbbbb'].map(id => ({_type: 'url', id, title: id, url: `https://www.youtube.com/watch?v=${id}`}))
+		const json = JSON.stringify({_type: 'playlist', id: 'PLpart', title: 'Long list', extractor: 'youtube:tab', extractor_key: 'YoutubeTab', playlist_count: 200, requested_entries: [51, 52], entries})
+		vi.mocked(spawnYtDlp).mockReturnValue(makeFakeProcessEmitting(json) as never)
+
+		const r = await makeProbeService().probe('https://www.youtube.com/playlist?list=PLpart', {kind: 'interactive'})
+		expect(r.ok && r.data.kind === 'playlist' ? r.data.entries.map(entry => entry.playlistIndex) : r).toEqual([51, 52])
+	})
 })
 
 describe('ProbeService — heterogeneous playlist filter', () => {

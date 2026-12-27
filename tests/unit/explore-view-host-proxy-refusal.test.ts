@@ -130,4 +130,27 @@ describe('ExploreViewHost when the proxy setting is refused', () => {
 		expect(wc.reload).not.toHaveBeenCalled()
 		expect(h.host.getState().error).toBeNull()
 	})
+
+	// M-246: it stayed blank, because nothing had an address to load again.
+	it('a tab in the background comes back when it is opened after the setting is fixed', async () => {
+		const {h, wc} = await refusedOnWatchPage()
+		wc.emit('did-navigate', {}, 'about:blank', 200, 'OK')
+		const second = 'https://www.youtube.com/watch?v=second'
+		// Opened while the setting is refused, so its page never loaded at all.
+		await h.host.tabCommand({kind: 'open', url: second})
+		await h.host.tabCommand({kind: 'open', url: 'https://www.youtube.com/watch?v=third'})
+		h.session.whenReady.mockReturnValue(Promise.resolve())
+
+		await h.host.applyProxySetting()
+		expect(views[2]?.webContents.loadURL).toHaveBeenLastCalledWith('https://www.youtube.com/watch?v=third')
+
+		await h.host.tabCommand({kind: 'select', tabId: 'tab-1'})
+		expect(wc.loadURL).toHaveBeenLastCalledWith(WATCH)
+		expect(wc.reload).not.toHaveBeenCalled()
+		expect(h.host.getState().error).toBeNull()
+
+		await h.host.tabCommand({kind: 'select', tabId: 'tab-2'})
+		expect(views[1]?.webContents.loadURL).toHaveBeenLastCalledWith(second)
+		expect(h.host.getState().error).toBeNull()
+	})
 })

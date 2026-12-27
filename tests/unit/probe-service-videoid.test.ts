@@ -99,3 +99,17 @@ describe('mapPlaylistEntries — items of a post', () => {
 		expect(entries.every(entry => !('sourceItem' in entry))).toBe(true)
 	})
 })
+
+describe('mapPlaylistEntries — part of a playlist (M-223)', () => {
+	const flat = (id: string): InfoDict => ({_type: 'url', id, title: id, url: `https://www.youtube.com/watch?v=${id}`})
+	const numbers = (requestedEntries?: unknown): number[] => mapPlaylistEntries([flat('aaaaaaaaaaa'), flat('bbbbbbbbbbb')], 'https://www.youtube.com/playlist?list=PL1', 'youtube', requestedEntries).map(entry => entry.playlistIndex)
+
+	it("numbers the rows by yt-dlp's own positions in the playlist", () => {
+		expect(numbers([51, 52])).toEqual([51, 52])
+	})
+
+	it('counts from 1 when the whole playlist was listed or the positions cannot be read', () => {
+		expect(numbers()).toEqual([1, 2])
+		expect(numbers('51-52')).toEqual([1, 2])
+	})
+})

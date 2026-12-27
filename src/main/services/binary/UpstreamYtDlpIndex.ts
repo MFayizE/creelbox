@@ -83,30 +83,31 @@ export class UpstreamYtDlpIndexSource {
 
 	/** The newest upstream index, from cache when it is fresh, else from GitHub. */
 	async load(currentVersion: string, signal?: AbortSignal): Promise<RuntimeBinaryIndex | null> {
-		const cached = await this.readCache()
-		if (cached) return cached
-		const fetched = await this.fetchLatest(signal)
-		if (!fetched) return null
-		if (!isNewerYtDlpVersion(fetched.entries[0]?.version ?? '', currentVersion)) {
-			this.logger.info('Upstream yt-dlp is not newer than the pinned build', {upstream: fetched.entries[0]?.version, pinned: currentVersion})
-			await this.writeCache(fetched)
+		const index = (await this.readCache()) ?? (await this.fetchLatest(signal))
+		if (!index) return null
+		// Asked of a cached answer too: the cache also holds a release that was not
+		// newer, and the pinned build may have moved on since it was written.
+		if (!isNewerYtDlpVersion(index.entries[0]?.version ?? '', currentVersion)) {
+			this.logger.info('Upstream yt-dlp is not newer than the pinned build', {upstream: index.entries[0]?.version, pinned: currentVersion})
 			return null
 		}
-		await this.writeCache(fetched)
-		this.logger.info('Upstream yt-dlp index built from the latest release', {version: fetched.entries[0]?.version, entryCount: fetched.entries.length})
-		return fetched
+		return index
 	}
 
 	private async fetchLatest(signal?: AbortSignal): Promise<RuntimeBinaryIndex | null> {
 		try {
 			const release = releaseSchema.parse(JSON.parse(await this.fetchText(`${YT_DLP_SOURCES.stableGithub.api}/releases/latest`, signal)))
 			const sums = parseSha256Sums(await this.fetchText(`${YT_DLP_SOURCES.stableGithub.release}/${release.tag_name}/SHA2-256SUMS`, signal))
-			return buildUpstreamYtDlpIndex(
+			const index = buildUpstreamYtDlpIndex(
 				release.tag_name,
 				release.assets.map(asset => ({name: asset.name, size: asset.size})),
 				sums,
 				new Date(this.now()).toISOString()
 			)
+			if (!index) return null
+			await this.writeCache(index)
+			this.logger.info('Upstream yt-dlp index built from the latest release', {version: release.tag_name, entryCount: index.entries.length})
+			return index
 		} catch (error) {
 			// Offline, rate-limited or a changed payload: the caller keeps whatever
 			// it already had, which is what shipped with the app at worst. Noted
