@@ -78,6 +78,7 @@ import {safeStorageCipher} from '@main/control/clients/secretCipher.js'
 import {autoAllowsClients, localClientCipher, startAgentControl, stopAgentControlOnQuit} from '@main/control/startAgentControl.js'
 import {HiddenWindowTokenProvider} from '@main/token/providers/HiddenWindowTokenProvider.js'
 import {configureLogFile, mainLogPath} from '@main/utils/logFile.js'
+import {hardenProgramSearch} from '@main/utils/systemToolPath.js'
 import {applyUserDataOverride} from '@main/userDataOverride.js'
 import {resolveAppIconPath} from '@main/appIcon.js'
 import {currentRuntimeFacts, describeSessionContext} from '@main/utils/sessionContext.js'
@@ -102,6 +103,8 @@ import contextMenu from 'electron-context-menu'
 import windowStateKeeper from 'electron-window-state'
 
 log.initialize()
+// Before anything starts a program.
+hardenProgramSearch(process.env)
 
 // Settle the profile and point electron-log at its main.log before the first
 // log line. Otherwise early lines go to electron-log's own default file: the
@@ -403,6 +406,9 @@ if (hasSingleInstanceLock) {
 			queueService.setAutoRemoveCompleted(initialSettings.common.autoRemoveCompleted ?? false)
 			// The fixtures and the mock need no connection.
 			if (!isMockBackend && !e2eMode.enabled) queueService.setOnlineCheck(() => net.isOnline())
+			// Before init(), whose spawn pass may start children: each is recorded from
+			// here on, and the sweep deletes the record of the last session when done.
+			await sweepOrphanedChildGroups(configureChildGroupRegistry(userDataPath)).catch((err: unknown) => log.warn('Orphaned child-group sweep failed', err))
 			await queueService.init()
 
 			// Reclaim scratch directories a crashed or force-quit session left behind.
@@ -412,8 +418,6 @@ if (hasSingleInstanceLock) {
 			// complete before the sweep starts, and init()'s own boot-time spawn pass
 			// can only create directories that are seconds old — far inside the age
 			// gate that already protects a second running instance.
-			const childGroupRegistryPath = configureChildGroupRegistry(userDataPath)
-			void sweepOrphanedChildGroups(childGroupRegistryPath).catch((err: unknown) => log.warn('Orphaned child-group sweep failed', err))
 			void sweepStaleTempDirs({outputDirs: [...queueService.snapshot().map(item => item.outputDir), initialSettings.common.defaultOutputDir], keep: collectLiveTempDirs(queueService.snapshot())})
 
 			// Headless smoke mode — exercises PoT scrape + retry ladder against real

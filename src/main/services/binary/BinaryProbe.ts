@@ -3,6 +3,7 @@ import {constants as fsConstants} from 'node:fs'
 import fsPromises from 'node:fs/promises'
 import path from 'node:path'
 import type {DependencyFailure, DependencyId} from '@shared/types.js'
+import {prependToPathList} from '@main/utils/process.js'
 
 // ffmpeg/ffprobe ship inside the app bundle and answer `-version` in ~20ms.
 const PROBE_TIMEOUT_MS = 30_000
@@ -124,7 +125,7 @@ export async function probeBinary(filePath: string, args: string[], timeoutMs: n
 	// BtbN's Linux shared ffmpeg/ffprobe build expects libav*.so.* siblings in
 	// the executable's own directory. Inject LD_LIBRARY_PATH so probing the
 	// bundled binary works the same way spawnYtDlp/spawnFFmpeg do at runtime.
-	const env = process.platform === 'linux' ? {...process.env, LD_LIBRARY_PATH: path.dirname(filePath) + (process.env.LD_LIBRARY_PATH ? path.delimiter + process.env.LD_LIBRARY_PATH : '')} : undefined
+	const env = process.platform === 'linux' ? prependToPathList({...process.env}, 'LD_LIBRARY_PATH', path.dirname(filePath)) : undefined
 	return new Promise(resolve => {
 		let settled = false
 		const child = execFile(filePath, args, {timeout: timeoutMs, windowsHide: true, maxBuffer: 1024 * 1024, signal, env}, (err, stdout, stderr) => {

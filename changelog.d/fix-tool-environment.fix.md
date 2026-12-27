@@ -1,0 +1,1 @@
+The tools that download and join your videos no longer load programs or program parts that happen to lie in your download folder. On macOS and Linux, a proxy from Settings now also covers downloads of a part of a video, and on macOS a download that a crash left running is stopped at the next start.
