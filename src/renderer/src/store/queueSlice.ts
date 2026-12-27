@@ -69,8 +69,9 @@ async function submitWizardToQueue(set: SetState, get: GetState, lane: QueueLane
 	// Without this, a user who thinks the app froze will click the button again
 	// and end up with duplicate queue items. Pair with `isSubmittingToQueue`
 	// being read by StepConfirm to also disable the buttons.
-	if (get().isSubmittingToQueue) return
 	const stateBeforeSubmit = get()
+	// While a range reloads, the list on screen is the previous one.
+	if (stateBeforeSubmit.isSubmittingToQueue || stateBeforeSubmit.playlistScopeReloading) return
 	if (stateBeforeSubmit.wizardMode === 'bulk') {
 		bulkLogger.info('Bulk queue submission requested', {
 			lane,

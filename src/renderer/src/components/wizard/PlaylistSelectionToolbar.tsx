@@ -48,10 +48,12 @@ function PlaylistRangeSelect({disabled, onSelectRange}: {disabled: boolean; onSe
 interface PlaylistSelectionToolbarProps {
 	busy: boolean
 	searchQuery: string
+	/** The rows a search shows; undefined without one. */
+	shownIds: string[] | undefined
 	onSearchChange: (query: string) => void
 }
 
-export function PlaylistSelectionToolbar({busy, searchQuery, onSearchChange}: PlaylistSelectionToolbarProps): ReactNode {
+export function PlaylistSelectionToolbar({busy, searchQuery, shownIds, onSearchChange}: PlaylistSelectionToolbarProps): ReactNode {
 	const {t} = useTranslation()
 	const removedCount = useAppStore(s => s.removedPlaylistItemIds.length)
 	const selectAllPlaylistItems = useAppStore(s => s.selectAllPlaylistItems)
@@ -76,10 +78,10 @@ export function PlaylistSelectionToolbar({busy, searchQuery, onSearchChange}: Pl
 			</InputGroup>
 
 			<div className="flex flex-wrap items-center gap-1.5">
-				<Button type="button" variant="outline" size="sm" onClick={selectAllPlaylistItems} disabled={busy}>
+				<Button type="button" variant="outline" size="sm" onClick={() => selectAllPlaylistItems(shownIds)} disabled={busy}>
 					{t('wizard.playlist.selectAll')}
 				</Button>
-				<Button type="button" variant="outline" size="sm" onClick={selectNonePlaylistItems} disabled={busy}>
+				<Button type="button" variant="outline" size="sm" onClick={() => selectNonePlaylistItems(shownIds)} disabled={busy}>
 					{t('wizard.playlist.selectNone')}
 				</Button>
 				<RemovedPlaylistItemsRestore removedCount={removedCount} onRestore={restoreRemovedPlaylistItems} />

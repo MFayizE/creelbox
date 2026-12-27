@@ -10,7 +10,12 @@ import {wizardPartValidation} from './videoPart.js'
 export type SingleDownloadBlocker = 'media' | 'part' | 'subtitles' | 'folder' | 'fileName'
 
 function folderSelectionInvalid(dir: string, subfolderEnabled: boolean, subfolderName: string): boolean {
-	return !dir || (subfolderEnabled && subfolderName.trim() !== '' && !isValidSubfolder(subfolderName))
+	return !dir || subfolderNameInvalid(subfolderEnabled, subfolderName)
+}
+
+// A name no folder can have. Queueing with it would drop it without a word.
+export function subfolderNameInvalid(enabled: boolean, name: string): boolean {
+	return enabled && name.trim() !== '' && !isValidSubfolder(name)
 }
 
 type ReadinessFields = Pick<AppState, 'wizardMediaKind' | 'selectedVideoFormatId' | 'audioSelection' | 'wizardSubtitleLanguages' | 'wizardOutputDir' | 'wizardSubfolderEnabled' | 'wizardSubfolderName' | 'wizardFilenameTemplate' | 'wizardPart' | 'wizardDuration'>

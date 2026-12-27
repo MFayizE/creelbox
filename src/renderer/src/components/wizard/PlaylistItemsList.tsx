@@ -7,7 +7,7 @@ import {PlaylistItemRow} from './PlaylistItemRow.js'
 
 interface PlaylistItemsListProps {
 	visibleItems: PlaylistEntry[]
-	selectedPlaylistItemIds: string[]
+	visibleSelectedIds: string[]
 	selectedIdSet: ReadonlySet<string>
 	syncedIdSet: ReadonlySet<string>
 	bulkMetadataById: Record<string, BulkMetadataItemStatus>
@@ -21,13 +21,13 @@ interface PlaylistItemsListProps {
 	onAssignProfile?: (entryId: string, ref: DownloadProfileRef | null) => void
 }
 
-export function PlaylistItemsList({visibleItems, selectedPlaylistItemIds, selectedIdSet, syncedIdSet, bulkMetadataById, isBulk, hasAnyThumbnail, onSelectedChange, onRemove, inlineProfileMode = false, assignedProfileById, profileOptions, onAssignProfile}: PlaylistItemsListProps): ReactNode {
+export function PlaylistItemsList({visibleItems, visibleSelectedIds, selectedIdSet, syncedIdSet, bulkMetadataById, isBulk, hasAnyThumbnail, onSelectedChange, onRemove, inlineProfileMode = false, assignedProfileById, profileOptions, onAssignProfile}: PlaylistItemsListProps): ReactNode {
 	const parentRef = useRef<HTMLDivElement>(null)
 	// oxlint-disable-next-line react-hooks-js/incompatible-library
 	const virtualizer = useVirtualizer({count: visibleItems.length, getScrollElement: () => parentRef.current, estimateSize: () => 58, overscan: 5})
 
 	function removalTargets(entryId: string): string[] {
-		return selectedIdSet.has(entryId) ? selectedPlaylistItemIds : [entryId]
+		return selectedIdSet.has(entryId) ? visibleSelectedIds : [entryId]
 	}
 
 	return (
