@@ -156,6 +156,22 @@ describe('DownloadService (mock mode)', () => {
 		}
 	})
 
+	it('cancel() of a paused job leaves its temp folder to a caller that asks for it', async () => {
+		const {service} = makeService()
+		const {outputDir} = await folderWithStrangerPart()
+		try {
+			const tempDir = join(outputDir, '.creelbox-temp', 'paused-u')
+			await mkdir(tempDir, {recursive: true})
+			const pausedJobs = seedPausedJob(service, 'paused-undo-id', outputDir, tempDir)
+
+			expect(await service.cancel('paused-undo-id', {keepParkedFiles: true})).toEqual({ok: true, data: {cancelled: true}})
+			await expect(access(tempDir)).resolves.toBeUndefined()
+			expect(pausedJobs.size).toBe(0)
+		} finally {
+			await rm(outputDir, {recursive: true, force: true})
+		}
+	})
+
 	it("cancel-all removes each paused job's own temp folder and nothing else in the folder", async () => {
 		const {service} = makeService()
 		const {outputDir, strangerPart} = await folderWithStrangerPart()
