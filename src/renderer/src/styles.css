@@ -84,6 +84,7 @@
 	--brand-hover: hsl(81 100% 42%);
 	/* The red Windows gives every window's close button, in both schemes. */
 	--color-window-close: #c42b1c;
+	--color-window-close-foreground: #ffffff;
 	/* Queue status aliases over the semantic status tokens (`--success`,
 	   `--warning`, `--destructive`, defined per sky). */
 	--color-status-done: var(--success);
