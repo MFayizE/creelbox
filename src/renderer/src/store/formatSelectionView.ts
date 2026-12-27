@@ -5,7 +5,7 @@ import {useMemo} from 'react'
 import {useTranslation} from 'react-i18next'
 import {i18next} from '@shared/i18n/index.js'
 import {audioTrackNames, listedAudioFormats, trackOf} from '@renderer/lib/audioTracks.js'
-import {frameSize, humanBitrate, humanSize} from '@shared/format.js'
+import {approximateSize, frameSize, humanBitrate, humanSize} from '@shared/format.js'
 import {AUDIO_CONVERT_TARGETS} from '@shared/audioTargets.js'
 import {audioCodecName, VIDEO_CODEC_ORDER, videoCodecName} from '@shared/fileTypeFit.js'
 import {channelLabel, sampleRateLabel} from '@shared/audioTrackMeta.js'
@@ -176,7 +176,7 @@ interface SizeScale {
 
 function sizeScale(videoPart: SelectViewInput['videoPart'], language: string | undefined): SizeScale {
 	if (!videoPart) return {bytes: bytes => bytes, text: bytes => humanSize(bytes, language), scaled: false}
-	return {bytes: bytes => scaleBytesToPart(bytes, videoPart.part, videoPart.durationSeconds), text: bytes => `~${humanSize(bytes, language)}`, scaled: true}
+	return {bytes: bytes => scaleBytesToPart(bytes, videoPart.part, videoPart.durationSeconds), text: bytes => approximateSize(bytes, language), scaled: true}
 }
 
 // Dolby Digital and Dolby Digital Plus share the Dolby column; the chip says which.

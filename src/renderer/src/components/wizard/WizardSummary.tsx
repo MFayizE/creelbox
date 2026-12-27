@@ -2,7 +2,7 @@ import type {ReactNode} from 'react'
 import type {TFunction} from 'i18next'
 import {useTranslation} from 'react-i18next'
 import {Download, ListVideo, Video} from 'lucide-react'
-import {humanSize} from '@shared/format.js'
+import {approximateSize, humanSize} from '@shared/format.js'
 import {createTranslationPort} from '@renderer/lib/translation.js'
 import {cn} from '@renderer/lib/utils.js'
 import {useShallow} from 'zustand/react/shallow'
@@ -181,7 +181,7 @@ export function WizardSummaryContent({className}: {className?: string}): ReactNo
 						<KeyValue label={t('wizard.summary.savingTo')} value={<span className="font-mono text-deck-micro wrap-anywhere">{isBatch && review.inMultiProfile ? t('wizard.blueprint.perProfileFolders') : <PathText>{review.shortPath}</PathText>}</span>} testId="wizard-summary-saveto" />
 						<KeyValue
 							label={t('wizard.summary.estimated')}
-							value={isBatch ? (batchEstimate === null ? t('wizard.summary.unknownSize') : `~${humanSize(batchEstimate, i18n.language)}`) : formatView.selectedFilesize === undefined ? null : humanSize(formatView.selectedFilesize, i18n.language)}
+							value={isBatch ? (batchEstimate === null ? t('wizard.summary.unknownSize') : approximateSize(batchEstimate, i18n.language)) : formatView.selectedFilesize === undefined ? null : humanSize(formatView.selectedFilesize, i18n.language)}
 							placeholder={t('wizard.summary.unknownSize')}
 							testId="wizard-summary-size"
 						/>

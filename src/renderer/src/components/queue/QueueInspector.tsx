@@ -234,7 +234,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 							{t('queue.inspector.noFiles')}
 						</p>
 					) : (
-						files.map(artifact => <KeyValue key={artifact.id} label={<span className="break-all">{artifact.fileName}</span>} value={artifact.missing ? t('queue.inspector.missing') : artifact.sizeBytes === undefined ? null : humanSize(artifact.sizeBytes)} placeholder="—" />)
+						files.map(artifact => <KeyValue key={artifact.id} label={<span className="break-all">{artifact.fileName}</span>} value={artifact.missing ? t('queue.inspector.missing') : artifact.sizeBytes === undefined ? null : humanSize(artifact.sizeBytes, i18n.language)} placeholder="—" />)
 					)}
 				</KeyValueList>
 			) : null}
