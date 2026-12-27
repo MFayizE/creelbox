@@ -44,10 +44,13 @@ interface Shot {
 	spotlight?: readonly string[]
 }
 
+// The card that says what the pasted link is, not the moment it is still being read.
+const HOME_READY = '[data-testid="deck-peek-title"]'
+
 const SAMPLE_URLS = ['https://www.youtube.com/watch?v=aurora4k01', 'https://www.youtube.com/watch?v=reefdoc002', 'https://www.youtube.com/watch?v=nighttrain3']
 
 const SHOTS: readonly Shot[] = [
-	{name: 'Quick Download home', file: 'Main-screenshot', appstream: true, query: 'scenario=profiles-home-clipboard-single', width: 1160, height: 820, ready: '[data-testid="profiles-quick-download"]:not([aria-disabled="true"])'},
+	{name: 'Quick Download home', file: 'Main-screenshot', appstream: true, query: 'scenario=profiles-home-clipboard-single', width: 1160, height: 820, ready: HOME_READY},
 	{name: 'Download profiles', file: 'Download-profiles-screenshot', query: 'scenario=default', width: 1160, height: 875, ready: '[data-testid="profiles-manage-tab"]', prepare: page => openTab(page, 'profiles')},
 	{
 		name: 'Per-item playlist profiles',
@@ -192,10 +195,10 @@ async function spotlight(page: Page, selectors: readonly string[]): Promise<void
 			`height:${height + pad * 2}px`,
 			'border-radius:28px',
 			// The huge spread is the dimmed room; the blur feathers its edge into the light.
-			'box-shadow:0 0 0 200vmax rgb(3 5 14 / 0.66)',
+			'box-shadow:0 0 0 200vmax rgb(0 0 0 / 0.66)',
 			'filter:blur(22px)',
 			// A faint beam from above, as from a projector.
-			'background:radial-gradient(ellipse 70% 60% at 50% 0%, rgb(170 200 255 / 0.10), transparent 70%)'
+			'background:radial-gradient(ellipse 70% 60% at 50% 0%, rgb(242 244 243 / 0.08), transparent 70%)'
 		].join(';')
 		document.body.appendChild(light)
 	}, area)
@@ -237,7 +240,7 @@ for (const locale of LOCALES) {
 	test(titled('Themes', locale), async ({page, context}) => {
 		const frames: string[] = []
 		for (const look of LOOKS) {
-			await settle(page, 'scenario=profiles-home-clipboard-single', '[data-testid="profiles-quick-download"]:not([aria-disabled="true"])', {...look, locale})
+			await settle(page, 'scenario=profiles-home-clipboard-single', HOME_READY, {...look, locale})
 			frames.push((await page.screenshot({omitBackground: true})).toString('base64'))
 		}
 		const grid = await context.newPage()

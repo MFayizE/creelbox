@@ -19,6 +19,7 @@ describe('showcase content', () => {
 
 	it('replaces fixture titles, hosts, and remote thumbnails on a video probe', () => {
 		const probe = showcaseProbe(normalVideoProbe({webpageUrl: 'https://example.com/single-normal'}))
+		expect(probe.kind === 'video' && probe.videoId).toBe(new URL(probe.webpageUrl).searchParams.get('v'))
 		if (probe.kind !== 'video') throw new Error('expected a video probe')
 		expect(probe.title).not.toMatch(/^Mock/)
 		expect(probe.webpageUrl).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/)

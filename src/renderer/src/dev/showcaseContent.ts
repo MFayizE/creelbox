@@ -156,7 +156,9 @@ export function showcaseProbe(probe: ProbeResult): ProbeResult {
 	const seed = probe.webpageUrl
 	const webpageUrl = showcaseUrl(probe.webpageUrl, seed)
 	if (probe.kind === 'playlist') return {...probe, webpageUrl, playlistTitle: title(probe.playlistTitle, seed), entries: probe.entries.map(showcasePlaylistEntry)}
-	return {...probe, webpageUrl, title: title(probe.title, seed), thumbnail: showcaseArtwork(seed), duration: duration(probe.duration)}
+	// The name of the finished file shows the id, so it has to be the one in the link.
+	const videoId = probe.videoId ?? /[?&]v=([\w-]+)/.exec(webpageUrl)?.[1] ?? null
+	return {...probe, webpageUrl, videoId, title: title(probe.title, seed), thumbnail: showcaseArtwork(seed), duration: duration(probe.duration)}
 }
 
 // A placeholder row (no job yet) has no artwork in the app either, so it keeps none.
