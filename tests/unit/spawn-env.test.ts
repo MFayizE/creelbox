@@ -77,13 +77,15 @@ describe('program search on Windows', () => {
 	})
 
 	// A copy of process.env is a plain object, and Windows spells the name `Path`.
+	// The folders carry no drive letter: the separator is the test system's own,
+	// and `C:` would split at the `:` of Linux and macOS.
 	it('keeps the system path, however its name is spelled', () => {
 		setPlatform('win32')
-		vi.stubGlobal('process', {...process, platform: 'win32', env: {Path: `C:\\Windows${sep}C:\\Tools`}})
+		vi.stubGlobal('process', {...process, platform: 'win32', env: {Path: ['system', 'other'].join(sep)}})
 
 		const env = envWithFfmpegPaths(FFMPEG)
 
 		expect(Object.keys(env).filter(name => name.toUpperCase() === 'PATH')).toEqual(['Path'])
-		expect(env.Path?.split(sep)).toEqual(['tools', 'C:\\Windows', 'C:\\Tools'])
+		expect(env.Path?.split(sep)).toEqual(['tools', 'system', 'other'])
 	})
 })
