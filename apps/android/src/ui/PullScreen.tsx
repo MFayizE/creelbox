@@ -114,7 +114,7 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 				<textarea
 					className="cb-url-ta"
 					inputMode="url"
-					enterKeyHint="go"
+					enterKeyHint={batchMode ? 'enter' : 'go'}
 					autoCapitalize="off"
 					autoCorrect="off"
 					spellCheck={false}
@@ -127,7 +127,8 @@ export const PullScreen = memo(function PullScreen({urlText, onUrlTextChange, ac
 						onUrlTextChange(e.target.value)
 					}}
 					onKeyDown={e => {
-						if (e.key === 'Enter' && !e.shiftKey) {
+						// One link per line: in Batch, Enter only starts the next one.
+						if (e.key === 'Enter' && !e.shiftKey && !batchMode) {
 							e.preventDefault()
 							handleQuickPullClick()
 						}

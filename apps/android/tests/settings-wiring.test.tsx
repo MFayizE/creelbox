@@ -2,7 +2,7 @@ import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-libr
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 
 // The native engine, faked at the plugin boundary, so the bridge's own queue runs.
-const engine = vi.hoisted(() => ({startDownload: vi.fn(), cancelJob: vi.fn(), probe: vi.fn(), hasCookieFile: vi.fn(), deleteCookieFile: vi.fn()}))
+const engine = vi.hoisted(() => ({startDownload: vi.fn(), cancelJob: vi.fn(), probe: vi.fn(), hasCookieFile: vi.fn(), deleteCookieFile: vi.fn(), warmUp: vi.fn(), getTempCacheStats: vi.fn(), clearTempCache: vi.fn()}))
 
 vi.mock('@capacitor/core', () => ({
 	Capacitor: {isNativePlatform: () => true, getPlatform: () => 'android', isPluginAvailable: (name: string) => name === 'CreelboxEngine'},
@@ -11,9 +11,7 @@ vi.mock('@capacitor/core', () => ({
 		addListener: vi.fn().mockResolvedValue({remove: vi.fn()}),
 		getNetworkInfo: vi.fn().mockResolvedValue({connected: true, metered: false}),
 		requestNotificationPermission: vi.fn().mockResolvedValue({granted: true}),
-		getTempCacheStats: vi.fn().mockResolvedValue({bytes: 0, mb: 0}),
 		getDeviceAbi: vi.fn().mockResolvedValue({abi: 'arm64-v8a'}),
-		warmUp: vi.fn().mockResolvedValue({ok: true, ytDlpVersion: '2026.12.12', pythonVersion: '3.11', overlayActive: false, downloadsDir: ''}),
 		readClipboard: vi.fn().mockResolvedValue({text: ''})
 	})
 }))
@@ -89,6 +87,9 @@ beforeEach(() => {
 	engine.startDownload.mockReset().mockResolvedValue({ok: true, savedPath: 'Download/Creelbox/a.mp4', filename: 'a.mp4'})
 	engine.hasCookieFile.mockReset().mockResolvedValue({exists: true})
 	engine.deleteCookieFile.mockReset().mockResolvedValue({ok: true})
+	engine.warmUp.mockReset().mockResolvedValue({ok: true, ytDlpVersion: '2026.12.12', pythonVersion: '3.11', overlayActive: false, downloadsDir: ''})
+	engine.getTempCacheStats.mockReset().mockResolvedValue({bytes: 0, mb: 0})
+	engine.clearTempCache.mockReset().mockResolvedValue({ok: true})
 })
 
 afterEach(() => {
@@ -327,5 +328,37 @@ describe('a cookies file', () => {
 		click('Clear')
 		click('Remove')
 		expect(await screen.findByText('No cookies file selected')).toBeTruthy()
+	})
+})
+
+describe('unfinished files', () => {
+	it('are removed only after a question, and what is left is counted again', async () => {
+		engine.getTempCacheStats.mockResolvedValue({bytes: 0, mb: 48})
+		open()
+		await openSettings('Storage')
+		await screen.findByText('48 MB')
+		click('Clear')
+		expect(engine.clearTempCache).not.toHaveBeenCalled()
+		expect(screen.getByRole('alertdialog', {name: 'Clear unfinished files?'}).textContent).toContain('start again from the beginning')
+		click('Keep')
+		expect(engine.clearTempCache).not.toHaveBeenCalled()
+
+		// A download that runs keeps its files.
+		engine.getTempCacheStats.mockResolvedValue({bytes: 0, mb: 7})
+		click('Clear')
+		click('Clear files')
+		expect(await screen.findByText('Unfinished files cleared')).toBeTruthy()
+		expect(await screen.findByText('7 MB')).toBeTruthy()
+		expect(engine.clearTempCache).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('an engine that does not start', () => {
+	it('is told, and Settings does not say "loading" for ever', async () => {
+		engine.warmUp.mockRejectedValue(new Error('PyException: no module'))
+		open()
+		expect(await screen.findByText('The downloader did not start. Close Creelbox and open it again.')).toBeTruthy()
+		click('Open Settings')
+		expect(await screen.findByText(/yt-dlp not started/)).toBeTruthy()
 	})
 })

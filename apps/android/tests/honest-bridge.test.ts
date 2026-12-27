@@ -61,6 +61,9 @@ describe('IMP-042 honest bridge results & validated storage', () => {
 		const next = parsed ? rowAfterResult(validRow('good-1'), parsed, 'Downloads/Creelbox') : null
 		expect(next?.status).toBe(QUEUE_STATUS.done)
 		expect(next?.progressDetail).toMatch(/Downloads/i)
+		// The row names the folder the file is really in, not the one that was chosen.
+		const elsewhere = parsed ? rowAfterResult(validRow('good-1'), parsed, 'SD card/Films') : null
+		expect(elsewhere?.outputDir).toBe('Downloads/Creelbox')
 	})
 
 	it('infers mimeType from saved path extension for Open File (M-267)', () => {

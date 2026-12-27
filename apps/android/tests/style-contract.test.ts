@@ -247,6 +247,27 @@ describe('androidPrototype.css style contract', () => {
 		expect(resolveRuleDecl(root, '.cb-nav-item', ['min-width'], 'dark')).toBe('0')
 	})
 
+	it('makes everything that is pressed at least 48 px, on the narrowest phone too', () => {
+		const root = readCss()
+		const lastPart = (selector: string): string => selector.trim().split(/\s+/).at(-1) ?? ''
+		const pressed = new Set<string>()
+		root.walkDecls('cursor', decl => {
+			if (decl.value === 'pointer') for (const selector of (decl.parent as Rule).selectors) pressed.add(lastPart(selector))
+		})
+		expect(pressed.size).toBeGreaterThan(10)
+		const tooSmall: string[] = []
+		root.walkRules(rule => {
+			const selector = rule.selectors.find(one => pressed.has(lastPart(one)))
+			if (!selector) return
+			rule.each(child => {
+				if (child.type !== 'decl' || !/^(min-)?(width|height)$/.test(child.prop)) return
+				const px = /^(\d+)px$/.exec(child.value)
+				if (px && Number(px[1]) < 48) tooSmall.push(`${selector} ${child.prop}: ${child.value}`)
+			})
+		})
+		expect(tooSmall).toEqual([])
+	})
+
 	it('allows .cb-dialog to scroll cleanly at 200% font scale (M-125)', () => {
 		const root = readCss()
 		expect(resolveRuleDecl(root, '.cb-dialog', ['max-height'], 'dark')).toBe('100%')

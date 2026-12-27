@@ -2,6 +2,7 @@ import {memo, useEffect, useState, type ReactNode} from 'react'
 import {ArrowLeft, ChevronRight, Compass, Cookie, FolderOpen, Info, Search, Shield, Smartphone, SlidersHorizontal, Trash2, X} from 'lucide-react'
 import {CreelboxEngine} from '../bridge/androidEnginePlugin.js'
 import {AppUpdateControls} from './AppUpdate.js'
+import type {ConfirmRequest} from './ConfirmDialog.js'
 import {EngineUpdateCard} from './EngineUpdateCard.js'
 import {SEARCH_ENGINES, type SearchEngine} from './searchEngines.js'
 import {useInnerBackStep} from './useInnerBackStep.js'
@@ -28,6 +29,7 @@ interface SettingsScreenProps {
 	onRequestSignOutExplore: () => void
 	ytDlpVersion: string
 	onOpenFolder: () => void
+	askFirst: (request: ConfirmRequest) => void
 	onToast: (msg: string) => void
 	onClose: () => void
 }
@@ -66,6 +68,7 @@ export const SettingsScreen = memo(function SettingsScreen({
 	onRequestSignOutExplore,
 	ytDlpVersion,
 	onOpenFolder,
+	askFirst,
 	onToast,
 	onClose
 }: SettingsScreenProps): ReactNode {
@@ -80,10 +83,13 @@ export const SettingsScreen = memo(function SettingsScreen({
 	const [abi, setAbi] = useState('arm64-v8a')
 	const [savingDiag, setSavingDiag] = useState(false)
 
-	useEffect(() => {
+	const countCache = (): void =>
 		void CreelboxEngine.getTempCacheStats()
 			.then(s => setCacheMb(s.mb))
 			.catch(() => undefined)
+
+	useEffect(() => {
+		countCache()
 		void CreelboxEngine.getDeviceAbi()
 			.then(a => setAbi(a.abi))
 			.catch(() => undefined)
@@ -105,15 +111,14 @@ export const SettingsScreen = memo(function SettingsScreen({
 	const q = search.trim().toLowerCase()
 	const filteredCats = categories.filter(c => !q || `${c.title} ${c.sub} ${c.keywords}`.toLowerCase().includes(q))
 
-	async function handleClearCache(): Promise<void> {
+	async function clearCache(): Promise<void> {
 		const res = await CreelboxEngine.clearTempCache()
-		if (res.ok) {
-			setCacheMb(0)
-			onToast('Temporary cache cleared')
-		} else {
-			onToast(res.message ?? 'Could not clear cache')
-		}
+		onToast(res.ok ? 'Unfinished files cleared' : (res.message ?? 'Could not clear the files'))
+		// A download that runs keeps its files, so this need not be 0.
+		countCache()
 	}
+
+	const handleClearCache = (): void => askFirst({title: 'Clear unfinished files?', message: 'Paused downloads lose what they have loaded so far and start again from the beginning. Saved downloads stay.', cancelLabel: 'Keep', confirmLabel: 'Clear files', onConfirm: () => void clearCache()})
 
 	async function handleSaveDiagnostics(): Promise<void> {
 		setSavingDiag(true)
@@ -218,12 +223,12 @@ export const SettingsScreen = memo(function SettingsScreen({
 							<div className="cb-card">
 								<div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px'}}>
 									<div>
-										<strong style={{fontSize: '14.5px'}}>Temporary cache</strong>
+										<strong style={{fontSize: '14.5px'}}>Unfinished files</strong>
 										<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '2px'}}>
-											Partial and temporary files: <strong className="cb-num">{cacheMb} MB</strong>
+											What paused downloads have loaded so far: <strong className="cb-num">{cacheMb} MB</strong>
 										</div>
 									</div>
-									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => void handleClearCache()}>
+									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={handleClearCache}>
 										<Trash2 size={16} aria-hidden />
 										<span>Clear</span>
 									</button>

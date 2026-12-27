@@ -5,7 +5,7 @@ import type {QueueItem} from '@shared/types.js'
 import {DownloadRow} from './DownloadRow.js'
 import {bulkLabel, bulkOffer, type BulkAction} from './queueRows.js'
 
-type QueueFilter = 'all' | 'active' | 'needs' | 'paused' | 'done' | 'failed'
+type QueueFilter = 'all' | 'active' | 'paused' | 'done' | 'failed'
 
 interface DownloadsScreenProps {
 	items: readonly QueueItem[]
@@ -23,7 +23,6 @@ interface DownloadsScreenProps {
 const FILTERS: readonly [QueueFilter, string][] = [
 	['all', 'All'],
 	['active', 'Active'],
-	['needs', 'Choose format'],
 	['paused', 'Paused'],
 	['done', 'Saved'],
 	['failed', 'Failed']
@@ -45,7 +44,6 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 	const trimmed = query.trim().toLowerCase()
 	const filtered = items.filter(it => {
 		if (filter === 'active' && it.status !== QUEUE_STATUS.running && it.status !== QUEUE_STATUS.probing && it.status !== QUEUE_STATUS.pending) return false
-		if (filter === 'needs' && it.status !== QUEUE_STATUS.needsChoice) return false
 		if (filter === 'paused' && it.status !== QUEUE_STATUS.pausedActive && it.status !== QUEUE_STATUS.pausedHeld) return false
 		if (filter === 'done' && it.status !== QUEUE_STATUS.done) return false
 		if (filter === 'failed' && it.status !== QUEUE_STATUS.error && it.status !== QUEUE_STATUS.cancelled) return false

@@ -158,6 +158,24 @@ describe('what a long list can be told as a whole', () => {
 	})
 })
 
+describe('the list offers', () => {
+	it('no filter that can never find anything', async () => {
+		await openDownloads([row('one', 'pending')])
+		expect(screen.queryByRole('button', {name: 'Choose format'})).toBeNull()
+		expect(screen.getByRole('button', {name: 'Active'})).toBeTruthy()
+	})
+
+	it('a turn before the others only to a download that still waits', async () => {
+		await openDownloads([row('saved', 'done'), row('one', 'pending')])
+		press('Open details for Title saved')
+		expect(screen.getByRole('button', {name: 'Open folder'})).toBeTruthy()
+		expect(screen.queryByRole('button', {name: 'Prioritize'})).toBeNull()
+		press('Close')
+		press('Open details for Title one')
+		expect(screen.getByRole('button', {name: 'Prioritize'})).toBeTruthy()
+	})
+})
+
 describe('a saved file', () => {
 	const SAVED: QueueItem = {...row('saved', 'done'), artifacts: [{id: 'a', kind: 'media', path: 'content://saved/1.mp4', fileName: '1.mp4', discoveredAt: '2026-12-02T00:00:00.000Z'}]}
 

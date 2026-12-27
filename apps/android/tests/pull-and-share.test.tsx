@@ -199,3 +199,62 @@ describe('Quick Pull on a playlist', () => {
 		expect((JSON.parse(localStorage.getItem('creelbox:android:queue:v1') ?? '{"items":[]}') as {items: QueueItem[]}).items).toEqual([])
 	})
 })
+
+describe('what a pull says', () => {
+	const twice = `${link(1)}\n${link(2)}`
+
+	it('counts only what is new in the list', async () => {
+		start()
+		await pullOneByOne(1)
+		press(/^Pull$/)
+		paste(twice)
+		press('Pull 2')
+		expect(await screen.findByText('Queued 1 download · 1 is already in the list')).toBeTruthy()
+		expect(shownRows()).toHaveLength(2)
+	})
+
+	it('about a link that is in the list already is not an error text with an address', async () => {
+		start()
+		await pullOneByOne(1)
+		press(/^Pull$/)
+		paste(link(1))
+		press('Quick Pull')
+		expect(await screen.findByText('This link is already in the list')).toBeTruthy()
+	})
+
+	it('names the format that Interactive chose, not the profile', async () => {
+		engine.probe.mockResolvedValue({json: video(1)})
+		start()
+		paste(link(1))
+		press('Interactive')
+		await screen.findByText('Video 1')
+		fireEvent.click(within(screen.getByRole('group', {name: 'Resolution'})).getByRole('button', {name: 'Audio only'}))
+		press('Review')
+		press('Queue Download')
+		expect(await screen.findByText('Pulling: Audio only')).toBeTruthy()
+	})
+
+	it('stays on the screen when nothing could be queued', async () => {
+		start()
+		vi.spyOn(window.appApi.queue.cmd, 'add').mockResolvedValue({ok: false, error: {code: 'unknown', message: 'The list could not be changed'}})
+		paste(link(1))
+		press('Quick Pull')
+		await screen.findByText('The list could not be changed')
+		expect(screen.getByRole('button', {name: 'Dismiss'})).toBeTruthy()
+		expect(input().value).toBe(link(1))
+	})
+})
+
+describe('the link field', () => {
+	it('starts a new line with Enter in Batch, and the download without it', () => {
+		start()
+		paste(link(1))
+		press('Batch')
+		expect(input().getAttribute('enterkeyhint')).toBe('enter')
+		// Not prevented: the field writes the new line itself.
+		expect(fireEvent.keyDown(input(), {key: 'Enter'})).toBe(true)
+		press('Batch')
+		expect(input().getAttribute('enterkeyhint')).toBe('go')
+		expect(fireEvent.keyDown(input(), {key: 'Enter'})).toBe(false)
+	})
+})

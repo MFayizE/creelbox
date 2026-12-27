@@ -1,9 +1,10 @@
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react'
 import {App as CapacitorApp} from '@capacitor/app'
 import {Check, Compass, FolderOpen, Inbox, Link2, ListVideo, Loader2, Moon, Play, Plus, RotateCcw, Search, Settings, Sun, Users, Zap} from 'lucide-react'
+import {isLiveQueueItem} from '@shared/queueActions.js'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {SourceItem} from '@shared/sourceItem.js'
-import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, QueueItem} from '@shared/types.js'
+import type {AppError, ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, QueueItem} from '@shared/types.js'
 import {registerAndroidBackHandler, runBackChain, runInnerBackStep} from './bridge/androidBackButton.js'
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
 import {CreelboxExplore, withDetectedLinks, type DetectedExploreLink, type DetectedLinksByTab} from './bridge/androidExplorePlugin.js'
@@ -29,6 +30,7 @@ import {InteractiveSheet, type InteractiveQueueSelection} from './ui/Interactive
 import {formatPlaylistTruncationNotice, isLikelyPlaylistUrl, isMixedVideoAndPlaylistUrl, isPurePlaylistUrl, remainingUrlText, stripPlaylistParam} from './ui/playlistUtils.js'
 import {ProfileEditorSheet} from './ui/ProfileEditorSheet.js'
 import {ProfilesScreen} from './ui/ProfilesScreen.js'
+import {ALREADY_IN_LIST, pullMessage} from './ui/pullMessage.js'
 import {newestFirst, withAddedRows} from './ui/queueRows.js'
 import {statusLabel} from './ui/queueStatus.js'
 import {ProfileIcon, PullScreen} from './ui/PullScreen.js'
@@ -218,6 +220,9 @@ export function AndroidApp(): ReactNode {
 			}
 		) => {
 			if (urls.length === 0 && (!override?.entries || override.entries.length === 0)) return
+			const profileName = override?.tier === undefined ? activeProfile.name : null
+			// Nothing was queued. The link stays in the field, and an error on the screen until it is read.
+			const tellRefusal = (error: AppError): void => (error.code === 'conflict' ? showToast(ALREADY_IN_LIST) : showWarning(error.message))
 			// One time for all rows of a pull: the list is ordered by it.
 			const timeOfPull = (): string => new Date().toISOString()
 
@@ -241,12 +246,12 @@ export function AndroidApp(): ReactNode {
 				)
 				const res = await window.appApi.queue.cmd.add(items)
 				if (res.ok) {
-					showToast(items.length > 1 ? `Queued ${items.length} videos` : `Pulling with ${activeProfile.name}`)
+					showToast(pullMessage({items, alreadyInList: res.data.skippedAlreadyQueued, failed: 0, profileName}))
 					setUrlText(remainingUrlText(urlTextRef.current, urls))
 					if (override.switchToDownloads !== false) setTab('downloads')
 					void triggerLightHaptic()
 				} else {
-					showToast(res.error.message)
+					tellRefusal(res.error)
 				}
 				return
 			}
@@ -328,16 +333,16 @@ export function AndroidApp(): ReactNode {
 			const res = await window.appApi.queue.cmd.add(items)
 			if (res.ok) {
 				const consumed = urls.filter(u => !failedUrls.includes(u))
-				showToast(failedUrls.length > 0 ? `Queued ${items.length}; ${failedUrls.length} failed` : items.length > 1 ? `Queued ${items.length} downloads` : `Pulling with ${activeProfile.name}`)
+				showToast(pullMessage({items, alreadyInList: res.data.skippedAlreadyQueued, failed: failedUrls.length, profileName}))
 				setUrlText(failedUrls.length > 0 ? failedUrls.join('\n') : remainingUrlText(urlTextRef.current, consumed))
 				if (firstFailure) setPullFailure({url: firstFailure.url, error: firstFailure.error, retry: () => void enqueueUrls(failedUrls, override)})
 				else if (override?.switchToDownloads !== false) setTab('downloads')
 				void triggerLightHaptic()
 			} else {
-				showToast(res.error.message)
+				tellRefusal(res.error)
 			}
 		},
-		[activeProfile, saveFolderLabel, showToast, askAboutLink]
+		[activeProfile, saveFolderLabel, showToast, showWarning, askAboutLink]
 	)
 	// For what listens from the start of the app to its end: another profile must not start all of it again.
 	const enqueueUrlsRef = useRef(enqueueUrls)
@@ -426,6 +431,9 @@ export function AndroidApp(): ReactNode {
 			if (res.ok) {
 				const ver = res.data.dependencies['yt-dlp'].versionOutput
 				if (ver) setYtDlpVersion(ver)
+			} else {
+				setYtDlpVersion('not started')
+				showWarning('The downloader did not start. Close Creelbox and open it again.')
 			}
 			endSplash()
 			void findEngineUpdateDaily().then(version => {
@@ -919,6 +927,7 @@ export function AndroidApp(): ReactNode {
 					}}
 					ytDlpVersion={ytDlpVersion}
 					onOpenFolder={downloadActions.open}
+					askFirst={setConfirmDialog}
 					onToast={showToast}
 					onClose={() => setSettingsOpen(false)}
 				/>
@@ -1248,19 +1257,21 @@ export function AndroidApp(): ReactNode {
 										</strong>
 									</div>
 								</div>
-								<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px'}}>
-									<button
-										type="button"
-										className={`cb-btn-tonal cb-btn-sm${selectedQueueItem.lane === 'priority' ? ' on' : ''}`}
-										onClick={() => {
-											const nextLane = selectedQueueItem.lane === 'priority' ? 'normal' : 'priority'
-											void window.appApi.queue.cmd.setLane({itemId: selectedQueueItem.id, lane: nextLane})
-											showToast(nextLane === 'priority' ? 'Moved to high priority' : 'Set to normal priority')
-										}}
-									>
-										<Zap size={16} aria-hidden />
-										<span>{selectedQueueItem.lane === 'priority' ? 'Normal priority' : 'Prioritize'}</span>
-									</button>
+								<div style={{display: 'grid', gridAutoFlow: 'column', gridAutoColumns: '1fr', gap: '10px'}}>
+									{isLiveQueueItem(selectedQueueItem) ? (
+										<button
+											type="button"
+											className={`cb-btn-tonal cb-btn-sm${selectedQueueItem.lane === 'priority' ? ' on' : ''}`}
+											onClick={() => {
+												const nextLane = selectedQueueItem.lane === 'priority' ? 'normal' : 'priority'
+												void window.appApi.queue.cmd.setLane({itemId: selectedQueueItem.id, lane: nextLane})
+												showToast(nextLane === 'priority' ? 'Moved to high priority' : 'Set to normal priority')
+											}}
+										>
+											<Zap size={16} aria-hidden />
+											<span>{selectedQueueItem.lane === 'priority' ? 'Normal priority' : 'Prioritize'}</span>
+										</button>
+									) : null}
 									<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => downloadActions.open()}>
 										<FolderOpen size={16} aria-hidden />
 										<span>Open folder</span>

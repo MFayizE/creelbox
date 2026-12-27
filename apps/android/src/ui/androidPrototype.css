@@ -497,6 +497,10 @@ html[data-ime-open='true'] body {
 		background-color 0.14s ease,
 		transform 0.12s ease;
 }
+/* Next to a long text a button gives way, and its icon went first. */
+.cb-btn-tonal > svg {
+	flex-shrink: 0;
+}
 .cb-btn-tonal:active {
 	transform: scale(0.97);
 	background: var(--surf-3);
@@ -1157,7 +1161,7 @@ html[data-ime-open='true'] .cb-toast.in-explore {
 	background: rgba(166, 255, 0, 0.12);
 	border: none;
 	border-radius: 10px;
-	min-height: 44px;
+	min-height: 48px;
 	min-width: 64px;
 	padding: 0 14px;
 	cursor: pointer;
@@ -1346,12 +1350,8 @@ html[data-ime-open='true'] .cb-toast.in-explore {
 		width: 52px;
 	}
 	.cb-exp-dock {
-		padding: 4px;
+		padding: 4px 2px;
 		gap: 2px;
-	}
-	.cb-exp-dock .cb-ic-btn {
-		min-width: 44px;
-		width: 44px;
 	}
 }
 
