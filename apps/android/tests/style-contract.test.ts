@@ -174,17 +174,29 @@ describe('androidPrototype.css style contract', () => {
 		expect(matchedSelectors).toContain('.cb-prog.indeterminate > span')
 	})
 
-	it('uses --border-acc (not lime --accent) for focus marks and active switches (M-100)', () => {
+	it('uses --border-acc (not lime --accent) for focus marks (M-100)', () => {
 		const root = readCss()
 		for (const sel of ['.cb-composer:focus-within', '.cb-url-ta:focus', '.cb-search-inp:focus', '.cb-exp-pill:focus-within']) {
 			const border = resolveRuleDecl(root, sel, ['border-color'], 'light')
 			expect(border, `border-color for ${sel}`).toBe('var(--border-acc)')
 		}
-		expect(resolveRuleDecl(root, '.cb-sw.on .cb-sw-track', ['background', 'background-color'], 'light')).toBe('var(--border-acc)')
-		expect(resolveRuleDecl(root, '.cb-sw.on .cb-sw-track', ['border-color'], 'light')).toBe('var(--border-acc)')
 		const lightTokens = collectThemeTokens(root, 'light')
 		expect(contrastRatio(resolveValue('var(--border-acc)', lightTokens), resolveValue('var(--surf-1)', lightTokens))).toBeGreaterThanOrEqual(3)
 		expect(contrastRatio(resolveValue('var(--border-acc)', lightTokens), resolveValue('var(--bg)', lightTokens))).toBeGreaterThanOrEqual(3)
+	})
+
+	// Lime on white is 1.24:1, so the light theme takes the darker green of the brand.
+	it.each([
+		['light', '#0e3d2e'],
+		['dark', '#a7ff00']
+	] as const)('fills a switch that is on with the full brand colour, in %s theme (M-100)', (theme, colour) => {
+		const root = readCss()
+		const tokens = collectThemeTokens(root, theme)
+		for (const property of ['background', 'border-color']) {
+			const track = resolveValue(resolveRuleDecl(root, '.cb-sw.on .cb-sw-track', [property], theme)!, tokens)
+			expect(track, property).toBe(colour)
+			for (const under of ['var(--surf-1)', 'var(--bg)']) expect(contrastRatio(track, resolveValue(under, tokens))).toBeGreaterThanOrEqual(3)
+		}
 	})
 
 	it('keeps placeholder and muted --fg-3 text >= 4.5:1 in light and dark themes (M-279)', () => {
@@ -267,11 +279,8 @@ describe('androidPrototype.css style contract', () => {
 		const root = readCss()
 		const tokens = collectThemeTokens(root, theme)
 		const knob = resolveValue(resolveRuleDecl(root, '.cb-sw.on .cb-sw-thumb', ['background'], theme)!, tokens)
-		const track = parse(resolveValue('var(--border-acc)', tokens))!
-		const surface = parse(resolveValue('var(--surf-1)', tokens))!
-		const alpha = track.alpha ?? 1
-		const mix = (part: 'r' | 'g' | 'b'): number => (track.mode === 'rgb' && surface.mode === 'rgb' ? track[part] * alpha + surface[part] * (1 - alpha) : NaN)
-		expect(wcagContrast(parse(knob)!, {mode: 'rgb', r: mix('r'), g: mix('g'), b: mix('b')})).toBeGreaterThanOrEqual(3)
+		const track = resolveValue(resolveRuleDecl(root, '.cb-sw.on .cb-sw-track', ['background'], theme)!, tokens)
+		expect(contrastRatio(knob, track)).toBeGreaterThanOrEqual(3)
 	})
 
 	it('keeps the names in the bottom bar apart at a large text size', () => {
