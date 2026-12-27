@@ -135,7 +135,18 @@ export function AndroidApp(): ReactNode {
 	const toastTimerRef = useRef<number | null>(null)
 	const warningUntilRef = useRef(0)
 
+	// A pull or a check can end after the app has closed. It must not start a timer then: nothing would stop that one.
+	const closedRef = useRef(false)
+	useEffect(() => {
+		closedRef.current = false
+		return () => {
+			closedRef.current = true
+			if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
+		}
+	}, [])
+
 	const showToast = useCallback((msg: string, undo?: () => void) => {
+		if (closedRef.current) return
 		// A warning keeps its place: only an Undo, which has no second chance, takes it.
 		if (!undo && Date.now() < warningUntilRef.current) return
 		setToastState({msg, undo, persistent: false})
@@ -472,17 +483,27 @@ export function AndroidApp(): ReactNode {
 		}
 	}, [selectedQueueItemId, queueDetailTab, queueItems])
 
+	// The splash is taken away once it has faded out.
+	useEffect(() => {
+		if (splashPhase !== 'done') return
+		const timer = window.setTimeout(() => setSplashPhase('hidden'), 380)
+		return () => window.clearTimeout(timer)
+	}, [splashPhase])
+
 	// Hydrate settings, queue, warmup, Explore, live sniffer, and Share Sheet / deep links
 	useEffect(() => {
+		let closed = false
+		const endSplash = (): void => setSplashPhase(phase => (phase === 'hidden' ? phase : 'done'))
+
 		void window.appApi.settings.get().then(res => {
-			if (res.ok) {
+			if (res.ok && !closed) {
 				if (res.data.common.defaultOutputDir) setSaveFolderLabel(res.data.common.defaultOutputDir)
 				if (res.data.common.cookiesMode === 'file' && res.data.common.cookiesPath) setCookiesFilePath(res.data.common.cookiesPath)
 			}
 		})
 
 		void window.appApi.queue.cmd.getSnapshot().then(res => {
-			if (res.ok) {
+			if (res.ok && !closed) {
 				setQueueItems(newestFirst(res.data.items))
 				const activeJobIds = res.data.items.filter(item => item.status !== QUEUE_STATUS.done && item.status !== QUEUE_STATUS.cancelled).map(item => item.id)
 				void CreelboxEngine.pruneOrphanStaging?.({activeJobIds}).catch(() => undefined)
@@ -494,27 +515,24 @@ export function AndroidApp(): ReactNode {
 		}, 260)
 
 		void window.appApi.app.warmUp().then(res => {
+			if (closed) return
 			if (res.ok) {
 				const ver = res.data.dependencies['yt-dlp'].versionOutput
 				if (ver) setYtDlpVersion(ver)
 			}
-			setSplashPhase('done')
-			window.setTimeout(() => setSplashPhase('hidden'), 380)
+			endSplash()
 			void findEngineUpdateDaily().then(version => {
 				if (version) showToast(`yt-dlp ${version} is available in Settings`)
 			})
 		})
 
-		const splashSafetyTimer = window.setTimeout(() => {
-			setSplashPhase('done')
-			window.setTimeout(() => setSplashPhase('hidden'), 380)
-		}, 2400)
+		const splashSafetyTimer = window.setTimeout(endSplash, 2400)
 
 		void window.appApi.explore.getState().then(res => {
-			if (res.ok) setExploreState(res.data)
+			if (res.ok && !closed) setExploreState(res.data)
 		})
 		void window.appApi.explore.getTabs().then(res => {
-			if (res.ok) setExploreTabs(res.data)
+			if (res.ok && !closed) setExploreTabs(res.data)
 		})
 
 		const unsubAdded = window.appApi.queue.events.onAdded(({items}) => {
@@ -550,6 +568,7 @@ export function AndroidApp(): ReactNode {
 		netObserver.observe(document.documentElement, {attributes: true, attributeFilter: ['data-network-offline']})
 
 		return () => {
+			closed = true
 			unsubAdded()
 			unsubUpdated()
 			unsubRemoved()
@@ -569,6 +588,7 @@ export function AndroidApp(): ReactNode {
 	useEffect(() => {
 		// The welcome page comes first: nobody has asked for a link yet.
 		if (showOnboarding) return
+		let closed = false
 		let clipboardTimer: number | null = null
 		const scheduleClipboardCheck = (): void => {
 			if (clipboardTimer !== null) window.clearTimeout(clipboardTimer)
@@ -577,7 +597,7 @@ export function AndroidApp(): ReactNode {
 				void readAndroidClipboard()
 					.then(raw => {
 						const trimmed = raw.trim()
-						if (!trimmed) return
+						if (!trimmed || closed) return
 						const match = trimmed.match(/https?:\/\/[^\s"'<>]+/i)
 						const foundUrl = match?.[0]?.trim() ?? ''
 						if (!foundUrl || foundUrl === lastAutoClipboardRef.current) return
@@ -596,6 +616,7 @@ export function AndroidApp(): ReactNode {
 			if (isActive) scheduleClipboardCheck()
 		})
 		return () => {
+			closed = true
 			if (clipboardTimer !== null) window.clearTimeout(clipboardTimer)
 			window.removeEventListener('focus', scheduleClipboardCheck)
 			void appStateHandlePromise.then(h => h.remove()).catch(() => undefined)

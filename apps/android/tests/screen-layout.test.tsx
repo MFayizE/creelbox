@@ -2,7 +2,7 @@ import {act, cleanup, fireEvent, render, screen, waitFor, within} from '@testing
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import type {ExploreViewState} from '@shared/types.js'
 
-const native = vi.hoisted(() => ({readClipboard: vi.fn(), requestNotificationPermission: vi.fn(), setAdBlock: vi.fn(), scanLinks: vi.fn(), tabCommand: vi.fn()}))
+const native = vi.hoisted(() => ({readClipboard: vi.fn(), requestNotificationPermission: vi.fn(), setAdBlock: vi.fn(), scanLinks: vi.fn(), tabCommand: vi.fn(), warmUp: vi.fn()}))
 const listeners = vi.hoisted(() => new Map<string, (event: unknown) => void>())
 const {PAGE, TABS} = vi.hoisted(() => {
 	const page = {url: 'https://m.youtube.com/watch?v=abc', title: 'A video', canGoBack: true, canGoForward: false, loading: false, signedIn: false, error: null, adBlock: 'on', adBlockCount: 0} satisfies ExploreViewState
@@ -19,7 +19,6 @@ vi.mock('@capacitor/core', () => ({
 		},
 		getPendingResults: vi.fn().mockResolvedValue({activeRuns: [], results: []}),
 		getNetworkInfo: vi.fn().mockResolvedValue({connected: false, metered: false}),
-		warmUp: vi.fn().mockResolvedValue({ytDlpVersion: '2026.03.17', pythonVersion: '3.11'}),
 		checkYtDlp: vi.fn().mockResolvedValue({ok: true, available: false}),
 		getState: vi.fn().mockResolvedValue(PAGE),
 		getTabs: vi.fn().mockResolvedValue(TABS),
@@ -58,12 +57,51 @@ beforeEach(() => {
 	native.readClipboard.mockReset().mockResolvedValue({text: ''})
 	native.requestNotificationPermission.mockReset()
 	native.setAdBlock.mockReset().mockResolvedValue({enabled: false})
+	native.warmUp.mockReset().mockResolvedValue({ytDlpVersion: '2026.03.17', pythonVersion: '3.11'})
 	native.scanLinks.mockReset().mockResolvedValue(undefined)
 	native.tabCommand.mockReset().mockResolvedValue(TABS)
 })
 afterEach(() => {
 	cleanup()
+	vi.useRealTimers()
 	vi.unstubAllGlobals()
+})
+
+describe('the app that is closed while it starts', () => {
+	const splash = (): string | undefined => document.querySelector('.cb-splash')?.className
+
+	it('leaves no timer behind while the splash fades out', async () => {
+		vi.useFakeTimers()
+		start()
+		await act(() => vi.advanceTimersByTimeAsync(300))
+		expect(splash()).toBe('cb-splash hide')
+		cleanup()
+		expect(vi.getTimerCount()).toBe(0)
+	})
+
+	it('does nothing with answers that come later', async () => {
+		vi.useFakeTimers()
+		let answer = (_: object): void => undefined
+		native.warmUp.mockReturnValue(new Promise(resolve => (answer = resolve)))
+		start()
+		await act(() => vi.advanceTimersByTimeAsync(100))
+		expect(splash()).toBe('cb-splash')
+		cleanup()
+		answer({ytDlpVersion: '2026.03.17', pythonVersion: '3.11'})
+		await Promise.resolve()
+		await vi.advanceTimersByTimeAsync(0)
+		expect(vi.getTimerCount()).toBe(0)
+	})
+
+	it('shows the splash once', async () => {
+		vi.useFakeTimers()
+		start()
+		await act(() => vi.advanceTimersByTimeAsync(300))
+		await act(() => vi.advanceTimersByTimeAsync(400))
+		expect(splash()).toBeUndefined()
+		await act(() => vi.advanceTimersByTimeAsync(1750))
+		expect(splash()).toBeUndefined()
+	})
 })
 
 describe('a link in the clipboard', () => {
