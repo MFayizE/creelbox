@@ -4,7 +4,6 @@ import {Trans, useTranslation} from 'react-i18next'
 import {AlertTriangle} from 'lucide-react'
 import type {CookiesBrowser, CookiesMode} from '@shared/types.js'
 import {formatHomeRelativePath} from '@renderer/lib/utils.js'
-import {notify} from '@renderer/lib/notify.js'
 import {replaceHash} from '@renderer/lib/navigation.js'
 import {knownSiteSignIn, siteKeyLabel} from '@shared/sites/siteKeys.js'
 import {exploreSignInSiteFor} from '../../store/exploreSignInSite.js'
@@ -16,6 +15,7 @@ import {Field, FieldContent, FieldDescription, FieldLabel, FieldTitle} from '../
 import {InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput} from '../ui/input-group.js'
 import {Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue} from '../ui/select.js'
 import {ToggleGroup, ToggleGroupItem} from '../ui/toggle-group.js'
+import {openLink, pickBrowserProfileFolder, pickCookiesFile} from '@renderer/lib/hostActions.js'
 
 const COOKIES_BROWSERS: readonly {value: CookiesBrowser; label: string; macOnly?: boolean}[] = [
 	{value: 'firefox', label: 'Firefox'},
@@ -57,33 +57,35 @@ function CookiesSourceField({cookiesMode}: {cookiesMode: CookiesMode}): ReactNod
 				<FieldTitle id="profiles-settings-cookies-mode">{t('wizard.url.cookies.sourceLabel')}</FieldTitle>
 				<FieldDescription>{t('wizard.url.cookies.toggleDescription')}</FieldDescription>
 			</FieldContent>
-			<ToggleGroup
-				size="sm"
-				variant="outline"
-				value={[cookiesMode]}
-				onValueChange={value => {
-					if (value[0]) void setCookiesMode(value[0] as CookiesMode)
-				}}
-				spacing={1}
-				className="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-deck-chip border border-border-strong bg-background p-1"
-				aria-labelledby="profiles-settings-cookies-mode"
-			>
-				<ToggleGroupItem value="explore" className="gap-1.5 border-0 px-2.5 font-bold">
-					{t('wizard.url.cookies.sourceExplore')}
-					<Badge size="sm" className="h-auto py-0.5 text-label font-extrabold">
-						{t('wizard.url.cookies.recommended')}
-					</Badge>
-				</ToggleGroupItem>
-				<ToggleGroupItem value="off" className="border-0 px-2.5 font-bold">
-					{t('wizard.url.cookies.sourceOff')}
-				</ToggleGroupItem>
-				<ToggleGroupItem value="file" className="border-0 px-2.5 font-bold">
-					{t('wizard.url.cookies.sourceFile')}
-				</ToggleGroupItem>
-				<ToggleGroupItem value="browser" className="border-0 px-2.5 font-bold">
-					{t('wizard.url.cookies.sourceBrowser')}
-				</ToggleGroupItem>
-			</ToggleGroup>
+			<div>
+				<ToggleGroup
+					size="sm"
+					variant="outline"
+					value={[cookiesMode]}
+					onValueChange={value => {
+						if (value[0]) void setCookiesMode(value[0] as CookiesMode)
+					}}
+					spacing={1}
+					className="inline-flex w-fit max-w-full flex-wrap gap-1 rounded-deck-chip border border-border-strong bg-background p-1"
+					aria-labelledby="profiles-settings-cookies-mode"
+				>
+					<ToggleGroupItem value="explore" className="gap-1.5 border-0 px-2.5 font-bold">
+						{t('wizard.url.cookies.sourceExplore')}
+						<Badge size="sm" className="h-auto py-0.5 text-label font-extrabold">
+							{t('wizard.url.cookies.recommended')}
+						</Badge>
+					</ToggleGroupItem>
+					<ToggleGroupItem value="off" className="border-0 px-2.5 font-bold">
+						{t('wizard.url.cookies.sourceOff')}
+					</ToggleGroupItem>
+					<ToggleGroupItem value="file" className="border-0 px-2.5 font-bold">
+						{t('wizard.url.cookies.sourceFile')}
+					</ToggleGroupItem>
+					<ToggleGroupItem value="browser" className="border-0 px-2.5 font-bold">
+						{t('wizard.url.cookies.sourceBrowser')}
+					</ToggleGroupItem>
+				</ToggleGroup>
+			</div>
 			{cookiesMode === 'explore' ? <ExploreModeDescription enabled={exploreEnabled} linked={notWorking.length === 0} /> : null}
 			{cookiesMode === 'explore' ? <NotWorkingSignIns exploreEnabled={exploreEnabled} /> : null}
 			{cookiesMode !== 'off' ? <WarningText text={t('wizard.url.cookies.banWarning')} /> : null}
@@ -98,8 +100,8 @@ function CookiesFileField(): ReactNode {
 	const commonPaths = settings?.common?.commonPaths
 
 	async function chooseCookiesFile(): Promise<void> {
-		const result = await window.appApi.dialog.chooseFile()
-		if (result.ok && result.data.path) await setCookiesPath(result.data.path)
+		const file = await pickCookiesFile()
+		if (file) await setCookiesPath(file)
 	}
 
 	return (
@@ -120,13 +122,13 @@ function CookiesFileField(): ReactNode {
 			</InputGroup>
 			{cookiesPath.trim() ? null : <WarningText text={t('wizard.url.cookies.enabledButNoFile')} />}
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption">
-				<Button type="button" variant="link" size="inline" className="text-subtle-foreground hover:text-foreground" onClick={() => void window.appApi.shell.openExternal(COOKIES_HELP_URL)} data-testid="cookies-help-link">
+				<Button type="button" variant="link" size="inline" className="text-subtle-foreground hover:text-foreground" onClick={() => void openLink(COOKIES_HELP_URL)} data-testid="cookies-help-link">
 					{t('wizard.url.cookies.helpLink')}
 				</Button>
-				<Button type="button" variant="link" size="inline" className="text-subtle-foreground hover:text-foreground" onClick={() => void window.appApi.shell.openExternal(COOKIES_FIREFOX_URL)} data-testid="cookies-firefox-link">
+				<Button type="button" variant="link" size="inline" className="text-subtle-foreground hover:text-foreground" onClick={() => void openLink(COOKIES_FIREFOX_URL)} data-testid="cookies-firefox-link">
 					{t('wizard.url.cookies.extensionFirefox')}
 				</Button>
-				<Button type="button" variant="link" size="inline" className="text-subtle-foreground hover:text-foreground" onClick={() => void window.appApi.shell.openExternal(COOKIES_CHROME_URL)} data-testid="cookies-chrome-link">
+				<Button type="button" variant="link" size="inline" className="text-subtle-foreground hover:text-foreground" onClick={() => void openLink(COOKIES_CHROME_URL)} data-testid="cookies-chrome-link">
 					{t('wizard.url.cookies.extensionChrome')}
 				</Button>
 			</div>
@@ -182,16 +184,8 @@ function CookiesBrowserProfileField(): ReactNode {
 	const commonPaths = settings?.common?.commonPaths
 
 	async function chooseProfileFolder(): Promise<void> {
-		try {
-			const result = await window.appApi.dialog.chooseBrowserProfileFolder(profile || undefined)
-			if (!result.ok) {
-				notify.folderSelectFailed(result.error)
-				return
-			}
-			if (result.data.path) await setCookiesBrowserProfile(result.data.path)
-		} catch (error) {
-			notify.folderSelectFailed(error)
-		}
+		const dir = await pickBrowserProfileFolder(profile)
+		if (dir) await setCookiesBrowserProfile(dir)
 	}
 
 	return (

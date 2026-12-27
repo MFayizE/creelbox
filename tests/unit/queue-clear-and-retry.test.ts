@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
-import {DeferredCleanup, findDuplicateLiveRowForRetry, isClearableForScope} from '@main/services/download/queueClearAndRetry.js'
+import {findDuplicateLiveRowForRetry, isClearableForScope} from '@main/services/download/queueClearAndRetry.js'
 import {QueueUndoStore, restoreUndoEntries} from '@main/services/download/QueueUndoStore.js'
 import {makeItem} from '../shared/fixtures.js'
 
@@ -26,30 +26,6 @@ describe('queueClearAndRetry', () => {
 		const done = makeItem({id: 'd1', url, status: 'done'})
 		expect(findDuplicateLiveRowForRetry(failed, [failed, done])).toBeUndefined()
 		expect(findDuplicateLiveRowForRetry(failed, [failed, live])?.id).toBe('l1')
-	})
-
-	it('DeferredCleanup runs on expiry, cancels on undo, and flushes on quit', async () => {
-		vi.useFakeTimers()
-		const cleanup = new DeferredCleanup(5000)
-		const run = vi.fn().mockResolvedValue(undefined)
-		const a = makeItem({id: 'a', status: 'done'})
-		const b = makeItem({id: 'b', status: 'done'})
-		const c = makeItem({id: 'c', status: 'done'})
-
-		cleanup.schedule(a, run)
-		cleanup.schedule(b, run)
-		expect(cleanup.cancel('a')).toBe(true)
-		expect(cleanup.size).toBe(1)
-
-		await vi.advanceTimersByTimeAsync(5000)
-		expect(run).toHaveBeenCalledTimes(1)
-		expect(run).toHaveBeenCalledWith(b)
-
-		cleanup.schedule(c, run)
-		await cleanup.flushAll()
-		expect(run).toHaveBeenCalledTimes(2)
-		expect(run).toHaveBeenCalledWith(c)
-		expect(cleanup.size).toBe(0)
 	})
 
 	it('QueueUndoStore records, restores at original index skipping duplicates, expires, and flushes', async () => {

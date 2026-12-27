@@ -21,6 +21,14 @@ describe('IMP-046 shared links, host matching & Explore address rules', () => {
 		expect(normalizeExploreAddress('https://m.youtube.com/', 'DuckDuckGo')).toBe('https://m.youtube.com/')
 	})
 
+	it.each(['vimeo.com', 'tiktok.com', 'my.site.co.uk', 'Twitch.tv', 'music.youtube.com', 'site.test.org:8080', 'www.site.photo'])('opens the site when its name is typed: %s', name => {
+		expect(normalizeExploreAddress(name, 'DuckDuckGo')).toBe(`https://${name}`)
+	})
+
+	it.each(['node.js', 'main.py', 'README.md', 'build.sh', 'lib.rs', 'index.html', 'video.mp4', 'hello.world', 'vimeo', 'vimeo.com videos', 'e.g', '3.14', '.com'])('searches for %s', words => {
+		expect(normalizeExploreAddress(words, 'DuckDuckGo')).toBe(`https://duckduckgo.com/?q=${encodeURIComponent(words)}`)
+	})
+
 	it('does not falsely promise Share Sheet auto-queues without a tap (M-251)', () => {
 		expect(pullScreenSrc).not.toMatch(/queue immediately without switching apps/i)
 	})

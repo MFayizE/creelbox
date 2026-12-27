@@ -7,6 +7,7 @@ How the update banner works: the check, the per-channel action, and the Linux Ap
 | `src/main/ipc/registerUpdaterHandlers.ts` | Update check, `updater:available`, `updater:install` |
 | `src/main/installChannel.ts` | Install channel detection |
 | `src/renderer/src/components/system/updateBannerAction.ts` | `resolveAction(channel, platform)` |
+| `apps/android/src/bridge/appUpdate.ts`, `androidUpdater.ts` | The Android app's own check and install |
 
 ## Check and channel actions
 
@@ -32,6 +33,10 @@ How the update banner works: the check, the per-channel action, and the Linux Ap
 On Linux, electron-updater's default updater is `AppImageUpdater` (no `package-type` file shipped — we only build AppImage + tar.gz). `AppImageUpdater.isUpdaterActive()` returns `false` when `process.env.APPIMAGE` is unset and `forceDevUpdateConfig` is off, which silently short-circuits `AppUpdater.checkForUpdates()` (returns `null`, never emits `update-available`). See `node_modules/electron-updater/out/AppImageUpdater.js` (`isUpdaterActive`).
 
 Flatpak and the packaged tarball set `forceDevUpdateConfig`, so the check runs; both are non-installable, so nothing is downloaded. The switch also skips electron-updater's "not packaged" guard, and an unpackaged Linux run (`bun run dev`, `electron-vite preview`) has no `APPIMAGE` either and reads as `tarball`, so the tarball takes it only when `app.isPackaged`.
+
+## Android
+
+The app asks GitHub for the latest release once a day, on an unmetered network only, and names a new version once with "Update" and "Later"; "Later" is remembered for that version. Nothing is loaded before the user taps "Update": then `installApkFromUrl` loads the APK for the phone's ABI, checks its package, version and signing key, and opens Android's installer. Settings checks on request, on any network.
 
 ## IPC + types
 

@@ -61,12 +61,17 @@ export function canApplyQueueAction(action: QueueSelectionAction, status: QueueI
 	return VALID_STATUSES[action].has(status)
 }
 
-export function isNeverStartedPendingItem(item: QueueItem): boolean {
+// Items whose folder can still change: nothing of theirs is at work in the old
+// one. A held item that names a job has that job parked there.
+function canChangeOutputTarget(item: QueueItem): boolean {
+	if (item.job.kind === 'unresolved') return false
+	if (item.status === 'error' || item.status === 'cancelled') return true
+	if (item.status === 'paused-held') return !item.lastJobId
 	return item.status === 'pending' && !item.lastJobId && !item.tempDir && !item.resumeContext && item.progressPercent === 0
 }
 
 export function canApplyQueueActionToItem(action: QueuePlannableAction, item: QueueItem): boolean {
-	if (action === 'change-output-target') return isNeverStartedPendingItem(item)
+	if (action === 'change-output-target') return canChangeOutputTarget(item)
 	if (action === 'retry' && item.job.kind === 'unresolved') return false
 	return canApplyQueueAction(action, item.status)
 }

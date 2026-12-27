@@ -1,8 +1,10 @@
+import type {TFunction} from 'i18next'
 import {Compass, Cookie, Download, Folder, Info, Layers, ListVideo, Palette, RefreshCw, SlidersHorizontal, type LucideIcon} from 'lucide-react'
 import {DEFAULTS, NORMAL_LANE_CAP} from '@shared/constants.js'
 import {resolvePlaylistProbeLimit} from '@shared/networkPacing.js'
 import {exploreSearchEngineName, exploreSearchEngineOf} from '@shared/sites/exploreSearch.js'
-import type {AppSettings, UiTheme} from '@shared/types.js'
+import type {AppSettings, CookiesMode, UiTheme} from '@shared/types.js'
+import {formatHotkeyChord} from '../../lib/hotkeyLabel.js'
 
 export type SettingsSection = 'appearance' | 'downloads' | 'network' | 'playlists' | 'cookies' | 'explore' | 'profiles' | 'files' | 'behavior' | 'about'
 
@@ -38,33 +40,37 @@ export const SETTINGS_NAV_GROUPS: readonly SettingsNavGroup[] = [
 	{id: 'system', labelKey: 'settings.navGroup.system', items: [SETTINGS_SECTIONS[9]]}
 ] as const
 
+const THEME_LABEL_KEYS = {light: 'theme.light', dark: 'theme.dark', system: 'theme.system'} as const satisfies Record<UiTheme, string>
+
+const COOKIES_LABEL_KEYS = {explore: 'wizard.url.cookies.sourceExplore', off: 'wizard.url.cookies.sourceOff', file: 'wizard.url.cookies.sourceFile', browser: 'wizard.url.cookies.sourceBrowser'} as const satisfies Record<CookiesMode, string>
+
 /**
  * Computes the short live status pill shown next to each Settings nav item.
  */
-export function settingsSectionPill(section: SettingsSection, options: {uiTheme: UiTheme; settings: AppSettings | null; appVersion: string; offLabel: string; hiddenLabel: string; allLabel: string}): string | null {
+export function settingsSectionPill(section: SettingsSection, options: {uiTheme: UiTheme; settings: AppSettings | null; appVersion: string; t: TFunction}): string | null {
+	const {t} = options
 	const common = options.settings?.common
 	switch (section) {
 		case 'appearance':
-			return options.uiTheme
+			return t(THEME_LABEL_KEYS[options.uiTheme])
 		case 'behavior': {
-			if (!common?.hotkeyEnabled) return options.offLabel
-			const chord = common.hotkeyAccelerator && common.hotkeyAccelerator.trim() !== '' ? common.hotkeyAccelerator : DEFAULTS.hotkeyAccelerator
-			return chord.replace(/\s*\+\s*/g, '+')
+			if (!common?.hotkeyEnabled) return t('settings.navPill.off')
+			return formatHotkeyChord(common.hotkeyAccelerator?.trim() ? common.hotkeyAccelerator : DEFAULTS.hotkeyAccelerator).join('+')
 		}
 		case 'files':
 			return null
 		case 'downloads':
 			return `${common?.concurrentDownloads ?? NORMAL_LANE_CAP}×`
 		case 'network':
-			return common?.networkPacingPreset ?? 'balanced'
+			return t(`wizard.url.networkPacing.presets.${common?.networkPacingPreset ?? 'balanced'}`)
 		case 'playlists':
 			return String(resolvePlaylistProbeLimit(common))
 		case 'profiles':
-			return (common?.hdrPreference ?? DEFAULTS.hdrPreference).toUpperCase()
+			return t(`hdrPreference.${common?.hdrPreference ?? DEFAULTS.hdrPreference}`)
 		case 'cookies':
-			return common?.cookiesMode ?? 'off'
+			return t(COOKIES_LABEL_KEYS[common?.cookiesMode ?? 'off'])
 		case 'explore':
-			return common?.exploreEnabled === false ? options.hiddenLabel : exploreSearchEngineName(exploreSearchEngineOf(common ?? {}))
+			return common?.exploreEnabled === false ? t('settings.navPill.hidden') : exploreSearchEngineName(exploreSearchEngineOf(common ?? {}))
 		case 'about':
 			return options.appVersion
 	}

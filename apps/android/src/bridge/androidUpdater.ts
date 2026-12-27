@@ -47,6 +47,14 @@ export function pickApkAsset(assets: readonly ReleaseAsset[], abi: string): Rele
 	return apks.find(a => a.name.toLowerCase().includes(abiLower)) ?? apks.find(a => a.name.toLowerCase().includes('universal')) ?? null
 }
 
+async function deviceAbi(): Promise<string> {
+	try {
+		return (await CreelboxEngine.getDeviceAbi()).abi
+	} catch {
+		return 'arm64-v8a'
+	}
+}
+
 export function createNativeAndroidUpdater(currentVersion: string): AppApi['updater'] {
 	let status: UpdateCheckStatus = {kind: 'idle'}
 	let latestApkUrl: string | null = null
@@ -71,7 +79,7 @@ export function createNativeAndroidUpdater(currentVersion: string): AppApi['upda
 		check: async () => {
 			setStatus({kind: 'checking'})
 			try {
-				const [res, abiInfo] = await Promise.all([fetch(GITHUB_LATEST_RELEASE_API, {headers: {Accept: 'application/vnd.github+json'}}), CreelboxEngine.getDeviceAbi().catch(() => ({abi: 'arm64-v8a'}))])
+				const [res, abi] = await Promise.all([fetch(GITHUB_LATEST_RELEASE_API, {headers: {Accept: 'application/vnd.github+json'}}), deviceAbi()])
 				if (!res.ok) {
 					return setStatus({kind: 'error', message: `GitHub Releases returned HTTP ${res.status}`})
 				}
@@ -84,7 +92,7 @@ export function createNativeAndroidUpdater(currentVersion: string): AppApi['upda
 				const version = tagName.replace(/^v/i, '')
 				latestReleaseUrl = typeof rec.html_url === 'string' ? rec.html_url : `${RELEASES_URL}/tag/${tagName}`
 				const assets = parseReleaseAssets(rec.assets)
-				latestApkUrl = pickApkAsset(assets, abiInfo.abi)?.url ?? null
+				latestApkUrl = pickApkAsset(assets, abi)?.url ?? null
 
 				if (!version || !isNewerVersion(version, currentVersion)) {
 					return setStatus({kind: 'upToDate', checkedAt: Date.now()})
@@ -101,7 +109,7 @@ export function createNativeAndroidUpdater(currentVersion: string): AppApi['upda
 			if (latestApkUrl) {
 				const res = await CreelboxEngine.installApkFromUrl({url: latestApkUrl})
 				if (res.ok) return {ok: true}
-				return {ok: false, error: res.message ?? 'Could not install update APK'}
+				return {ok: false, error: res.message ?? 'Could not install the new version. Try again.'}
 			}
 			window.open(latestReleaseUrl, '_blank', 'noopener,noreferrer')
 			return {ok: true}

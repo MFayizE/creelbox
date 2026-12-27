@@ -222,6 +222,7 @@ export class QueueService extends EventEmitter {
 		if (item.status !== QUEUE_STATUS.pending) {
 			return fail(createAppError('validation', `cannot start item in status ${item.status}`))
 		}
+		if (this.spawning.has(itemId)) return ok(undefined)
 		return this.spawnViaStart(itemId, undefined)
 	}
 
@@ -340,6 +341,8 @@ export class QueueService extends EventEmitter {
 		if (item.status !== QUEUE_STATUS.pausedActive) {
 			return fail(createAppError('validation', `cannot resume item in status ${item.status}`))
 		}
+		// Already starting: a second job would work in, and then delete, the same partial folder.
+		if (this.spawning.has(itemId)) return ok(undefined)
 
 		// Try in-session resume first; with every slot taken or its site in a cooldown, wait as pending so the partial folder stays safe.
 		if (countQueueSlots(this.items, this.spawning).active >= this.maxConcurrent || this.siteHold.admit(item, Date.now()).kind === 'hold') {
@@ -359,8 +362,9 @@ export class QueueService extends EventEmitter {
 			if (resumeResult.ok && resumeResult.data.jobLive) return fail(createAppError('conflict', 'The download is still pausing; resume it again in a moment'))
 		}
 
-		const tempDir = await QueueResumeLifecycle.validateTempDir(item.tempDir)
-		if (item.tempDir && !tempDir) logger.debug('resume: persisted tempDir missing — restarting fresh', {itemId, tempDir: item.tempDir})
+		const tempDir = await QueueResumeLifecycle.keptTempDir(item)
+		// The folder check is async too: another resume, a cancel or a remove may have come first.
+		if (this.spawning.has(itemId) || this.findItem(itemId)?.status !== QUEUE_STATUS.pausedActive) return ok(undefined)
 		return this.spawnViaStart(itemId, tempDir)
 	}
 
@@ -481,6 +485,7 @@ export class QueueService extends EventEmitter {
 		this.items = items
 		this.itemIndex.rebuild(this.items)
 		this.persist()
+		this.autoRetry.rearmPersisted(entries.flatMap(entry => this.findItem(entry.item.id) ?? []))
 		this.emit('snapshot', this.snapshotPayload())
 		this.recomputeSchedule()
 		return ok({restored})
@@ -505,7 +510,7 @@ export class QueueService extends EventEmitter {
 	}
 
 	changeOutputTarget(itemIds: string[], outputDir: string): Promise<Result<QueueOutputTargetChangeResult>> {
-		return this.inBulk(() => changeQueueOutputTarget({findItem: itemId => this.findItem(itemId), patchItem: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher})}, itemIds, outputDir))
+		return this.inBulk(() => changeQueueOutputTarget({findItem: itemId => this.findItem(itemId), starting: this.spawning, cleanup: this.artifactCleanup, patchItem: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher})}, itemIds, outputDir))
 	}
 
 	async remove(itemId: string, reason: 'removed' | 'autoRemoved' = 'removed'): Promise<Result<UndoRemovalResult>> {
@@ -514,7 +519,8 @@ export class QueueService extends EventEmitter {
 		if (!item || this.probeLifecycle.discard(item, 'removed')) return ok({count: 0})
 		if (item.status === QUEUE_STATUS.running) return fail(createAppError('validation', 'cannot remove a running item — cancel it first'))
 		if ((item.status === QUEUE_STATUS.pausedActive || item.status === QUEUE_STATUS.pending || item.status === QUEUE_STATUS.pausedHeld) && item.lastJobId) {
-			const cancelResult = await this.downloadService.cancel(item.lastJobId)
+			// Its partial files wait for the end of the undo time, like every removed row's.
+			const cancelResult = await this.downloadService.cancel(item.lastJobId, {keepParkedFiles: true})
 			if (!cancelResult.ok) return fail(cancelResult.error)
 			this.forgetProgressState(item.lastJobId)
 		}
@@ -630,13 +636,7 @@ export class QueueService extends EventEmitter {
 				this.itemIndex.replaceAt(this.items, idx, prev, next)
 				// Progress updates never need a disk write (demoted on persist).
 				if (!isProgressOnlyMutation(mutation)) this.persist()
-				// Write the playlist M3U incrementally after each completed item.
-				if (next.status === QUEUE_STATUS.done && next.playlistGroupId && next.writeM3u !== false) {
-					const groupId = next.playlistGroupId
-					void this.playlistM3u.write(groupId).catch(err => {
-						logger.error('Failed to write playlist M3U', {playlistGroupId: groupId, error: err instanceof Error ? err.message : String(err)})
-					})
-				}
+				this.playlistM3u.writeAfter(next)
 				if (mutation.evt.kind === 'progress') this.progress.enqueue(next)
 				else this.emitImmediate(next)
 				break

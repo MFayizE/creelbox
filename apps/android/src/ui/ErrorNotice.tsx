@@ -15,6 +15,9 @@ interface ErrorNoticeProps {
 	onRetry?: () => void
 }
 
+/** Draws the notice for the screen it is on. `close` takes that screen away before another one opens. */
+export type RenderError = (error: LocalizedError, url: string | null, close: () => void, options?: {title?: string; onRetry?: () => void}) => ReactNode
+
 /** Why something failed and what helps, with yt-dlp's own words one tap away. */
 export function ErrorNotice({error, url, means, title, onSignIn, onCookies, onRetry}: ErrorNoticeProps): ReactNode {
 	const {message, details, signInAddress, cookies, retry} = errorGuidance(error, url, means)

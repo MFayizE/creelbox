@@ -9,7 +9,7 @@ import {describe, expect, it} from 'vite-plus/test'
 //
 // The components below take `title` as visible heading text, not a hint.
 // Any other JSX element carrying `title` fails.
-const TITLE_IS_VISIBLE_TEXT = new Set(['ActionRow', 'OptionCard', 'Panel', 'PanelSection', 'VideoSummaryCard'])
+const TITLE_IS_VISIBLE_TEXT = new Set(['ActionRow', 'OptionCard', 'Panel', 'PanelSection', 'SettingsHeading', 'VideoSummaryCard'])
 
 const RENDERER_SRC = path.resolve('src/renderer/src')
 const EXEMPT_DIRS = [path.join(RENDERER_SRC, 'dev')]

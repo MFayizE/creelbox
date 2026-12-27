@@ -81,10 +81,11 @@ class CreelboxDownloadService : Service() {
         const val CHANNEL_ALERTS = "creelbox_alerts"
         private const val NOTIF_ID_PROGRESS = 4101
         private const val NOTIF_ID_ALERT = 4102
-        private const val NOTIF_ID_DONE = 4103
+        private val noticeIds = mapOf(DownloadNotices.Kind.SAVED to 4103, DownloadNotices.Kind.FAILED to 4104, DownloadNotices.Kind.WAITING to 4105)
         private const val NOTIF_THROTTLE_MS = 500L
 
         internal val session = DownloadSession()
+        private val notices = DownloadNotices()
 
         @Volatile
         private var latest = Progress("Downloading", "Preparing transfer…", 0, true)
@@ -193,7 +194,8 @@ class CreelboxDownloadService : Service() {
             (stop?.owner as? Service)?.stopSelf(stop.startId)
         }
 
-        fun notifyFinished(context: Context, title: String, savedPath: String) {
+        /** Tells how a download ended. A notification that is still there changes without a sound. */
+        internal fun notifyEnded(context: Context, kind: DownloadNotices.Kind, title: String, detail: String) {
             try {
                 ensureChannels(context)
                 val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -203,16 +205,26 @@ class CreelboxDownloadService : Service() {
                     Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
+                val notice = notices.add(kind, title, detail)
                 val notif = NotificationCompat.Builder(context, CHANNEL_ALERTS)
                     .setSmallIcon(R.drawable.ic_stat_creelbox)
-                    .setContentTitle("Saved: $title")
-                    .setContentText(savedPath)
+                    .setContentTitle(notice.title)
+                    .setContentText(notice.text)
                     .setContentIntent(openIntent)
                     .setAutoCancel(true)
+                    .setOnlyAlertOnce(true)
                     .build()
-                manager.notify(NOTIF_ID_DONE, notif)
-            } catch (_: Exception) {
+                manager.notify(noticeIds.getValue(kind), notif)
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not tell how a download ended", e)
             }
+        }
+
+        /** The user is in the app, where the list says it all. */
+        fun noticesSeen(context: Context) {
+            notices.seen()
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            for (id in noticeIds.values) manager.cancel(id)
         }
     }
 }

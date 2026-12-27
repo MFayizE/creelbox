@@ -34,7 +34,7 @@ beforeEach(() => {
 		return ok({common: {...current.common, ...(input.common ?? {})}, playlist: {...current.playlist, ...(input.playlist ?? {})}, profiles: {...current.profiles, ...(input.profiles ?? {})}})
 	})
 	window.appApi = mockApi
-	quickDownloadSpy = vi.fn<AppState['quickDownload']>(async () => {})
+	quickDownloadSpy = vi.fn<AppState['quickDownload']>(async () => 'placed')
 	useAppStore.setState({initialized: true, settings: buildSettings(), quickDownload: quickDownloadSpy, mixedUrlPromptOpen: false, mixedUrlPending: null, mixedUrlPromptSource: null, cookiesConfigDialogIssue: null})
 })
 

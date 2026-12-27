@@ -58,4 +58,34 @@ internal object ExploreProfile {
         profileWebStorage = { ProfileStore.getInstance().getOrCreateProfile(NAME).webStorage },
         defaultWebStorage = { WebStorage.getInstance() }
     )
+
+    /**
+     * Forgets what sites stored. Only a store that belongs to Explore alone may be cleared whole: an old WebView has
+     * no profiles, and there the app's own page keeps the queue, the settings and the profiles in the same store.
+     */
+    fun clearSiteData(appUrl: String) {
+        val storage = webStorage()
+        if (isMultiProfileSupported()) {
+            storage.deleteAllData()
+            return
+        }
+        storage.getOrigins { stored ->
+            foreignOrigins(stored.orEmpty().keys.filterIsInstance<String>(), appUrl).forEach(storage::deleteOrigin)
+        }
+    }
+
+    /** True when sites and the app's own page share one store. */
+    fun sharesStore(): Boolean = !isMultiProfileSupported()
+
+    fun foreignOrigins(stored: Collection<String>, appUrl: String): List<String> {
+        val own = originOf(appUrl) ?: return emptyList()
+        return stored.filter { originOf(it) != own }
+    }
+
+    private val ORIGIN = Regex("^(https?)://([^/?#]+)", RegexOption.IGNORE_CASE)
+
+    private fun originOf(url: String): String? = ORIGIN.find(url.trim())?.let { found ->
+        val scheme = found.groupValues[1].lowercase()
+        "$scheme://" + found.groupValues[2].lowercase().removeSuffix(if (scheme == "https") ":443" else ":80")
+    }
 }

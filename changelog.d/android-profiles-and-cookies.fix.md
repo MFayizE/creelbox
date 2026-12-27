@@ -1,0 +1,1 @@
+On Android, you can delete your own profiles, hidden profiles stay unpinned, and a sixth pin no longer pushes out the fifth. A file that holds no cookies is refused with a reason instead of being imported, and a new cookies file replaces the old one.

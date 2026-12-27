@@ -4,6 +4,7 @@ import path from 'node:path'
 import {killProcessTree, SPAWN_AS_PROCESS_GROUP, type KillableProcess, type RunnerLogger} from 'yt-dlp-bridge/runner'
 import type {E2eHarnessMode} from '@main/e2eHarness.js'
 import {registerActiveChildGroup, unregisterActiveChildGroup} from './processRegistry.js'
+import {hardenProgramSearch} from './systemToolPath.js'
 
 // Linux: BtbN's shared ffmpeg build expects libav*.so.* siblings in
 // the executable's own directory (or LD_LIBRARY_PATH). The binary has
@@ -24,15 +25,25 @@ function withCaBundle(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 	return env
 }
 
+// Puts a folder first in a search list such as PATH. Empty elements go: an empty
+// one means "the current folder" to the Linux loader and to a Unix shell, and
+// yt-dlp's current folder is the download folder, where any page can save a file.
+// Windows ignores the case of the name, and a copy of process.env keeps the
+// spelling it found (usually `Path`), so the name is looked up the same way.
+export function prependToPathList(env: NodeJS.ProcessEnv, name: string, dir: string): NodeJS.ProcessEnv {
+	const key = process.platform === 'win32' ? (Object.keys(env).find(candidate => candidate.toUpperCase() === name) ?? name) : name
+	env[key] = [dir, ...(env[key] ?? '').split(path.delimiter)].filter(part => part !== '').join(path.delimiter)
+	return env
+}
+
 export function envWithFfmpegPaths(ffmpegPath: string | null, opts: {e2eMode?: E2eHarnessMode} = {}): NodeJS.ProcessEnv {
 	const env = opts.e2eMode?.applySpawnEnv(process.env) ?? {...process.env}
+	hardenProgramSearch(env)
 	if (!ffmpegPath) return env
 	withCaBundle(env)
 	const ffmpegDir = path.dirname(ffmpegPath)
-	env.PATH = ffmpegDir + path.delimiter + (env.PATH ?? '')
-	if (process.platform === 'linux') {
-		env.LD_LIBRARY_PATH = ffmpegDir + path.delimiter + (env.LD_LIBRARY_PATH ?? '')
-	}
+	prependToPathList(env, 'PATH', ffmpegDir)
+	if (process.platform === 'linux') prependToPathList(env, 'LD_LIBRARY_PATH', ffmpegDir)
 	return env
 }
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Fail if any TS/TSX file in src/ exceeds MAX_LOC.
+// Fail if any TS/TSX file of the desktop or the Android app exceeds MAX_LOC.
 // Soft target is ~700 (see AGENTS.md); hard cap defaults to 800.
 // Override: `--max 1000`.
 
 import {readdir, readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 
-const ROOT = 'src'
+const ROOTS = ['src', join('apps', 'android', 'src')]
 const DEFAULT_MAX = 800
 const args = process.argv.slice(2)
 const maxIdx = args.indexOf('--max')
@@ -30,7 +30,7 @@ async function walk(dir) {
 	return out
 }
 
-const files = await walk(ROOT)
+const files = (await Promise.all(ROOTS.map(walk))).flat()
 const offenders = []
 
 for (const f of files) {

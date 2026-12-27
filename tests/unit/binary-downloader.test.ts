@@ -5,9 +5,10 @@ import os from 'node:os'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
 import cacache from 'cacache'
-import {describe, expect, it} from 'vite-plus/test'
+import {afterEach, describe, expect, it, vi} from 'vite-plus/test'
 import {DownloadIntegrityError, DownloadSizeMismatchError, DownloadStalledError, TEXT_FETCH_DEADLINE_MS, classifyDownloadError, copyCachedArtifactToFile, downloadArtifactToCache, downloadFile, downloadText, sha256HexToSri} from '@main/services/binary/BinaryDownloader.js'
 import {isAbortError} from '@main/services/binary/BinaryProbe.js'
+import {configureDownloadProxy, downloadProxyOptions} from '@main/services/binary/downloadProxy.js'
 
 async function withServer(handler: http.RequestListener, run: (url: string) => Promise<void>): Promise<void> {
 	// Sockets are tracked and destroyed by hand because server.close() only stops
@@ -47,6 +48,73 @@ function sha256(buffer: Buffer): string {
 async function cacheRoot(): Promise<string> {
 	return fs.mkdtemp(path.join(os.tmpdir(), 'binary-cache-'))
 }
+
+// On a network that needs a proxy the first set-up has no other way out.
+describe('downloads through a proxy', () => {
+	// No such host: only a proxy can answer for it.
+	const TOOL_URL = 'http://tools.creelbox.invalid/yt-dlp'
+	const asked: (string | undefined)[] = []
+	const proxyServer: http.RequestListener = (req, res) => {
+		asked.push(req.url)
+		res.end('through the proxy')
+	}
+
+	afterEach(() => {
+		configureDownloadProxy(null)
+		asked.length = 0
+	})
+
+	it('uses the proxy from Settings before the one of the system', async () => {
+		await withServer(proxyServer, async appProxyUrl => {
+			const systemProxy = vi.fn().mockResolvedValue('PROXY 127.0.0.1:1')
+			configureDownloadProxy({appProxyUrl: () => appProxyUrl, systemProxy})
+			await expect(downloadText(TOOL_URL)).resolves.toBe('through the proxy')
+			expect(asked).toEqual([TOOL_URL])
+			expect(systemProxy).not.toHaveBeenCalled()
+		})
+	})
+
+	it('uses the proxy the system names for the address, for text and for files', async () => {
+		const dir = await cacheRoot()
+		try {
+			await withServer(proxyServer, async url => {
+				const systemProxy = vi.fn().mockResolvedValue(`PROXY ${new URL(url).host}; DIRECT`)
+				configureDownloadProxy({appProxyUrl: () => undefined, systemProxy})
+				await expect(downloadText(TOOL_URL)).resolves.toBe('through the proxy')
+				await downloadFile(TOOL_URL, path.join(dir, 'yt-dlp'))
+				await expect(fs.readFile(path.join(dir, 'yt-dlp'), 'utf8')).resolves.toBe('through the proxy')
+				expect(systemProxy).toHaveBeenCalledWith(TOOL_URL)
+			})
+		} finally {
+			await fs.rm(dir, {recursive: true, force: true})
+		}
+	})
+
+	it.each([
+		['the system uses none', () => Promise.resolve('DIRECT')],
+		['the system cannot say', () => Promise.reject(new Error('no answer'))]
+	])('goes out directly when %s', async (_case, systemProxy) => {
+		await withServer(
+			(_req, res) => res.end('direct'),
+			async url => {
+				configureDownloadProxy({appProxyUrl: () => 'not a proxy', systemProxy})
+				await expect(downloadText(url)).resolves.toBe('direct')
+			}
+		)
+	})
+
+	it.each([
+		['PROXY proxy.example:3128; DIRECT', {proxy: 'http://proxy.example:3128'}],
+		['HTTPS proxy.example:443', {proxy: 'https://proxy.example:443'}],
+		['SOCKS5 [::1]:1080', {proxy: 'socks5h://[::1]:1080'}],
+		['SOCKS proxy.example:1080', {proxy: 'socks4://proxy.example:1080'}],
+		['DIRECT; PROXY proxy.example:3128', {}],
+		['', {}]
+	])('reads the system answer "%s"', async (answer, expected) => {
+		configureDownloadProxy({appProxyUrl: () => undefined, systemProxy: () => Promise.resolve(answer)})
+		await expect(downloadProxyOptions(TOOL_URL)).resolves.toEqual(expected)
+	})
+})
 
 describe('BinaryDownloader', () => {
 	// The runtime index and checksum files are a few KB. A network that silently

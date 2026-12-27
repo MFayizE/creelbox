@@ -15,6 +15,7 @@ import type {LocalizedError, ProgressEvent, QueueArtifactEvent, QueueResumeConte
 import {artifactKindForPath} from '@shared/queueArtifacts.js'
 import type {ActiveDownload} from '../phases/types.js'
 import {nowIso} from '@main/utils/clock.js'
+import {redactLinks} from '../diagnosticRedaction.js'
 import {QueueResumeLifecycle} from './QueueResumeLifecycle.js'
 import {parseYtDlpOutputLine, YtDlpDownloadProgressTracker, type YtDlpOutputEvent, type YtDlpPostprocessPhase} from 'yt-dlp-bridge/parsers'
 import {splitOutputLines} from 'yt-dlp-bridge/runner'
@@ -24,6 +25,7 @@ const logger = log.scope('downloads')
 export type StatusEmit = (jobId: string, stage: StatusEvent['stage'], statusKey: StatusKey, params?: Record<string, string | number>, error?: LocalizedError, resumeContext?: QueueResumeContext) => void
 export type ProgressEmit = (event: ProgressEvent) => void
 export type ArtifactEmit = (event: QueueArtifactEvent) => void
+export type OutputLineEmit = (event: {jobId: string; line: string}) => void
 
 // Stands in for a percent yt-dlp cannot report, so such a file is logged once.
 const UNKNOWN_PROGRESS_STEP = -1
@@ -89,7 +91,7 @@ const TRAILING_PUNCTUATION = /(?<!['":,;)])['":,;)]+$/
 function shortenUrls(line: string): string {
 	const keepsPageLinks = YT_DLP_LINE.test(line)
 	return line.replace(URL_TO_NEXT_SPACE, match => {
-		if (keepsPageLinks && !SIGNED_URL_PART.test(match)) return match
+		if (keepsPageLinks && !SIGNED_URL_PART.test(match)) return redactLinks(match)
 		const trailing = TRAILING_PUNCTUATION.exec(match)?.[0] ?? ''
 		try {
 			return new URL(match.slice(0, match.length - trailing.length)).origin + trailing
@@ -103,19 +105,27 @@ export function sanitizeLogLine(line: string): string {
 	return shortSegmentOpen(line) ?? shortenUrls(line)
 }
 
-function logOutputLine(active: ActiveDownload, line: string, event: YtDlpOutputEvent | null, percent: number | undefined): void {
+// Returns whether the line belongs in the row's own log too: what the run says
+// in words, not the records it prints for this app nor a redraw left out here.
+function logOutputLine(active: ActiveDownload, line: string, event: YtDlpOutputEvent | null, percent: number | undefined): boolean {
 	const meta = {jobId: active.job.id, source: 'yt-dlp-progress'}
 	if (line.startsWith('WARNING:') || line.startsWith('ERROR:')) {
 		logger.warn(shortenUrls(line), meta)
-	} else if (event?.kind === 'download-progress') {
-		if (takeProgressLogStep(active, percent)) logger.debug(line, meta)
-	} else if (FFMPEG_STATUS_LINE.test(line)) {
-		if (takeFfmpegLogStep(active, line)) logger.debug(line, meta)
-	} else {
-		const segmentOpen = shortSegmentOpen(line)
-		if (segmentOpen !== null) logger.debug(segmentOpen, meta)
-		else logger.info(shortenUrls(line), meta)
+		return true
 	}
+	if (event?.kind === 'download-progress') {
+		if (takeProgressLogStep(active, percent)) logger.debug(line, meta)
+		return false
+	}
+	if (FFMPEG_STATUS_LINE.test(line)) {
+		const taken = takeFfmpegLogStep(active, line)
+		if (taken) logger.debug(line, meta)
+		return taken
+	}
+	const segmentOpen = shortSegmentOpen(line)
+	if (segmentOpen !== null) logger.debug(segmentOpen, meta)
+	else logger.info(shortenUrls(line), meta)
+	return event?.kind !== 'requested-formats'
 }
 
 // yt-dlp prints a path as argv gave it, so relative to the folder the run
@@ -154,7 +164,8 @@ export class ProgressParser {
 	constructor(
 		private readonly emitStatus: StatusEmit,
 		private readonly emitProgress: ProgressEmit,
-		private readonly emitArtifact?: ArtifactEmit
+		private readonly emitArtifact?: ArtifactEmit,
+		private readonly emitOutputLine?: OutputLineEmit
 	) {}
 
 	consume(active: ActiveDownload, text: string): void {
@@ -163,7 +174,7 @@ export class ProgressParser {
 			const parsed = parseYtDlpOutputLine(line)
 			const event = parsed && withRunPaths(active, parsed)
 			const combined = event?.kind === 'download-progress' ? this.trackerFor(active).update(event.progress) : undefined
-			logOutputLine(active, line, event, combined?.percent)
+			if (logOutputLine(active, line, event, combined?.percent)) this.emitOutputLine?.({jobId, line})
 			if (!event) continue
 
 			if (event.kind === 'requested-formats') {

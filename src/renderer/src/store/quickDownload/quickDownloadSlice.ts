@@ -20,6 +20,7 @@ import {policyForUrlIntent} from '@shared/intake/urlIntentPolicy.js'
 import {choosePlaceholder, keptChoiceProbe, placeListOffer, placeQuickDownload, retryPlaceholder} from './quickDownloadPipeline.js'
 import {quickDownloadToasts} from './quickDownloadToasts.js'
 import {withRetryTarget} from './exploreSignInRetry.js'
+import {dropUrlFromBatchText} from '@renderer/lib/urlDeckHelpers.js'
 
 function cleanQuickDownloadUrl(url: string): string {
 	return rewriteYouTubeChannelRoot(cleanUrl(url.trim()))
@@ -82,21 +83,21 @@ export function createQuickDownloadSlice(set: SetState, get: GetState): QuickDow
 
 		quickDownload: async ({url, entry, title, playlistMode, take}) => {
 			const cleaned = cleanQuickDownloadUrl(url)
-			if (!cleaned) return
+			if (!cleaned) return 'not-added'
 			// Decisions that need no probe stay upfront, as a dialog.
 			const issue = getIncompleteCookiesConfigIssue(get().settings?.common)
 			if (issue) {
 				set({cookiesConfigDialogIssue: issue})
-				return
+				return 'asked'
 			}
 			let mode: ProbePlaylistMode | undefined = playlistMode
 			if (!mode) {
 				const action = policyForUrlIntent(classifyUrlIntent(cleaned), 'quick-download')
 				if (action.kind === 'show-mixed-prompt') {
 					set(mixedUrlPromptPatch(cleaned, entry))
-					return
+					return 'asked'
 				}
-				if (!('playlistMode' in action)) return
+				if (!('playlistMode' in action)) return 'not-added'
 				mode = action.playlistMode
 			}
 			const toasts = quickDownloadToasts(entry, get)
@@ -111,13 +112,12 @@ export function createQuickDownloadSlice(set: SetState, get: GetState): QuickDow
 			// The link is in Downloads now: clear the field for the next one,
 			// unless the user already typed something else.
 			if (placed && entry === 'url-tab' && cleanQuickDownloadUrl(get().wizardUrl) === cleaned) get().setWizardUrl('')
+			return placed ? 'placed' : 'not-added'
 		},
 
 		bulkQuickDownload: async urls => {
-			const cleaned = urls.flatMap(url => {
-				const link = cleanQuickDownloadUrl(url)
-				return link ? [link] : []
-			})
+			const pasted = urls.filter(url => cleanQuickDownloadUrl(url) !== '')
+			const cleaned = pasted.map(cleanQuickDownloadUrl)
 			if (cleaned.length === 0) return false
 			const issue = getIncompleteCookiesConfigIssue(get().settings?.common)
 			if (issue) {
@@ -145,6 +145,10 @@ export function createQuickDownloadSlice(set: SetState, get: GetState): QuickDow
 				})
 				placements[index] = answer.placement ?? {kind: 'not-added'}
 			}
+			// The links are in Downloads now. One that was refused stays in the field.
+			const placed = pasted.filter((_, index) => placements[index] !== undefined && placements[index].kind !== 'not-added')
+			const left = placed.reduce(dropUrlFromBatchText, get().wizardUrl)
+			if (placed.length > 0) get().setWizardUrl(/https?:\/\//i.test(left) ? left : '')
 			const count = (kind: IntakePlacement['kind']): number => placements.filter(placement => placement.kind === kind).length
 			const first = placements.find(placement => placement.kind !== 'not-added')
 			const firstId = first?.kind === 'added' ? first.itemId : first?.kind === 'already-queued' ? first.itemId : null

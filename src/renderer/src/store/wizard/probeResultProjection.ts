@@ -65,6 +65,8 @@ export function projectProbeStart(state: AppState, url: string, playlistMode: Pr
 			formatsLoading: playlistMode !== 'playlist',
 			playlistProbeLoading: playlistMode !== 'video',
 			playlistScopeError: null,
+			// A range chosen for one list is not the next one's.
+			playlistScope: sameRun ? state.playlistScope : {items: {kind: 'app-limit'}},
 			wizardError: null,
 			cookiesConfigDialogIssue: null,
 			wizardFormats: [],

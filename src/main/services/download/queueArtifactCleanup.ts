@@ -30,7 +30,7 @@ export class QueueArtifactCleanup {
 		}
 	}
 
-	private async cleanupResumeContext(item: QueueItem): Promise<void> {
+	async cleanupResumeContext(item: QueueItem): Promise<void> {
 		try {
 			await QueueResumeLifecycle.cleanupResumeContext(item)
 		} catch (err) {

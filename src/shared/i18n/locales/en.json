@@ -301,13 +301,14 @@
 		"label": "Language"
 	},
 	"notifications": {
+		"copyFailed": "Could not copy that.",
 		"exploreSignInRetrying_one": "Signed in with Explore — retrying 1 link",
 		"exploreSignInRetrying_other": "Signed in with Explore — retrying {{count}} links",
 		"exploreSignOutFailed": "Could not sign out of Explore. Try again.",
+		"filePickerFailed": "Could not open the file picker.",
 		"filenameFolderTooDeep": "This folder is too deep for your system. The download may still fail — pick a shorter folder.",
 		"filenameTemplateCannotFit": "This video's name can't fit every part of your template, so the default name was used.",
 		"folderPickerFailed": "Could not open the folder picker.",
-		"folderSelectFailed": "Could not open the folder picker.",
 		"hotkey": {
 			"alreadyQueued": "Already in the queue — no copy added",
 			"cookiesSetup": "Finish setting up cookies in Creelbox, then try again",
@@ -317,6 +318,7 @@
 			"queued": "Download queued from clipboard",
 			"submissionFailed": "Could not add that link — try again in Creelbox"
 		},
+		"openFolderFailed": "Could not open that folder. A new folder is created when its first download starts.",
 		"playlistFolderRejected": "That folder can't be used for this playlist.",
 		"profileDeleted": "Profile deleted",
 		"queue": {
@@ -524,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Sound not removed · some subtitles failed",
 			"cancel": "Cancel",
 			"defaultError": "Download failed",
+			"notAvailable": "Not available",
 			"openDestinationFolder": "Open destination folder",
 			"openDestinationFolderShort": "Reveal",
 			"pause": "Pause",
-			"pendingOnly": "Pending only",
 			"pullNow": "Pull now — skip the queue",
 			"pullNowShort": "Prioritize",
 			"qualityLimited": "Limited to {{height}}p",
@@ -537,7 +539,7 @@
 			"retry": "Retry",
 			"retryingSoon": "retrying automatically (attempt {{attempt}})",
 			"setLocation": "Set location",
-			"setLocationHint": "Select pending items to set location.",
+			"setLocationUnavailable": "Only waiting, held, failed or cancelled items can move to another folder.",
 			"statusCancelled": "Cancelled",
 			"statusDone": "Done",
 			"statusError": "Error",
@@ -889,7 +891,6 @@
 			"downloads": "Downloads",
 			"explore": "Explore",
 			"files": "Files and folders",
-			"heading": "Settings",
 			"label": "Settings sections",
 			"network": "Network",
 			"playlists": "Playlists",
@@ -902,12 +903,8 @@
 			"system": "System"
 		},
 		"navPill": {
-			"all": "All",
 			"hidden": "Hidden",
 			"off": "Off"
-		},
-		"network": {
-			"pacingValuesSub": "Values are in seconds"
 		},
 		"savedFlash": "Saved ✓",
 		"search": {
@@ -2067,7 +2064,7 @@
 				"activeWarning": "Active downloads keep their current limit. Pause + Resume to apply changes.",
 				"custom": "Custom…",
 				"customPlaceholder": "e.g. 750K or 1.5M",
-				"description": "Cap bandwidth for media downloads. Request pacing below is usually the stronger rate-limit lever.",
+				"description": "Cap bandwidth for media downloads. To avoid limits of a site, Pacing under Network helps more.",
 				"invalid": "Use a number followed by K or M (e.g. 500K, 1.5M)",
 				"label": "Download speed limit",
 				"off": "Off"

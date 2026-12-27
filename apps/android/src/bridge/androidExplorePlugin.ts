@@ -24,12 +24,20 @@ interface CreelboxExplorePlugin {
 	addListener(eventName: 'stateChanged', listenerFunc: (state: ExploreViewState) => void): Promise<PluginListenerHandle>
 	addListener(eventName: 'tabsChanged', listenerFunc: (tabs: ExploreTabsState) => void): Promise<PluginListenerHandle>
 	addListener(eventName: 'linkAction', listenerFunc: (action: ExploreLinkAction) => void): Promise<PluginListenerHandle>
-	addListener(eventName: 'detectedLinks', listenerFunc: (payload: {tabId?: string; items: DetectedExploreLink[]}) => void): Promise<PluginListenerHandle>
+	addListener(eventName: 'detectedLinks', listenerFunc: (payload: unknown) => void): Promise<PluginListenerHandle>
 }
 
-/** Accepts a `detectedLinks` event when it omits `tabId` (legacy) or matches the active Explore tab. */
-export function shouldAcceptDetectedLinks(eventTabId: string | undefined, activeTabId: string): boolean {
-	return !eventTabId || !activeTabId || eventTabId === activeTabId
+/** The links found on each tab's page, by tab id. */
+export type DetectedLinksByTab = Readonly<Record<string, readonly DetectedExploreLink[]>>
+
+function isDetectedLink(value: unknown): value is DetectedExploreLink {
+	return typeof value === 'object' && value !== null && 'url' in value && typeof value.url === 'string' && 'title' in value && typeof value.title === 'string' && 'site' in value && typeof value.site === 'string'
+}
+
+/** Takes in a `detectedLinks` event, which also comes empty when a tab leaves its page. */
+export function withDetectedLinks(found: DetectedLinksByTab, event: unknown): DetectedLinksByTab {
+	if (typeof event !== 'object' || event === null || !('tabId' in event) || typeof event.tabId !== 'string' || !('items' in event) || !Array.isArray(event.items)) return found
+	return {...found, [event.tabId]: event.items.filter(isDetectedLink)}
 }
 
 export const CreelboxExplore = registerPlugin<CreelboxExplorePlugin>('CreelboxExplore')

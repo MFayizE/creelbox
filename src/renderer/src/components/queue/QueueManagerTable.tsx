@@ -85,7 +85,7 @@ const QueueContextMenuItems = memo(function QueueContextMenuItems({items, onActi
 						>
 							<Icon size={14} aria-hidden />
 							{t(action.labelKey)}
-							{disabledTooltip ? <ContextMenuShortcut className="normal-case tracking-normal">{t('queue.item.pendingOnly')}</ContextMenuShortcut> : null}
+							{disabledTooltip ? <ContextMenuShortcut className="normal-case tracking-normal">{t('queue.item.notAvailable')}</ContextMenuShortcut> : null}
 						</ContextMenuItem>
 					</Fragment>
 				)

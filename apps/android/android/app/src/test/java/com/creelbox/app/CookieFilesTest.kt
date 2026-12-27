@@ -91,4 +91,29 @@ class CookieFilesTest {
             assertTrue(path, other.exists() && inside.exists())
         }
     }
+
+    private val imports by lazy { File(folder.root, "cookies").apply { mkdirs() } }
+    private val good = "# Netscape HTTP Cookie File\n.vimeo.com\tTRUE\t/\tTRUE\t0\tsession\tabc\n"
+    private fun import(bytes: ByteArray) = CookieFiles.import(bytes.inputStream(), imports)
+
+    @Test
+    fun `an imported file replaces every one from before`() {
+        File(imports, "old_cookies.txt").writeText("old sign-ins")
+        val first = import(good.toByteArray())!!
+        assertEquals(good, first.readText())
+        val second = import(good.replace("abc", "def").toByteArray())!!
+        assertEquals(listOf(second.name), imports.list()!!.toList())
+        assertTrue(second.readText().contains("def"))
+    }
+
+    @Test
+    fun `a file without cookies is refused, and the imported one stays`() {
+        val kept = import(good.toByteArray())!!
+        val picture = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10) + ByteArray(4000) { it.toByte() }
+        for (bad in listOf(picture, "hello".toByteArray(), ByteArray(0), good.toByteArray() + ByteArray(CookieFiles.MAX_IMPORT_BYTES))) {
+            assertNull(import(bad))
+            assertEquals(good, kept.readText())
+            assertEquals(1, imports.list()!!.size)
+        }
+    }
 }

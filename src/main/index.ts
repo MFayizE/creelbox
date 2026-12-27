@@ -22,6 +22,7 @@ import {sharedQuitHooks} from '@main/sharedQuitHooks.js'
 import {detectInstallChannel} from '@main/installChannel.js'
 import {installChannelArg, osSandboxArgs, systemLanguageArg} from '@shared/runtimeInfo.js'
 import {BinaryManager} from '@main/services/BinaryManager.js'
+import {configureDownloadProxy} from '@main/services/binary/downloadProxy.js'
 import {DownloadService} from '@main/services/DownloadService.js'
 import {ExploreSessionService} from '@main/services/ExploreSessionService.js'
 import {ExploreViewHost} from '@main/services/explore/ExploreViewHost.js'
@@ -40,6 +41,7 @@ import {createExploreSignIns} from '@main/services/exploreSignIns.js'
 import {QueueService} from '@main/services/QueueService.js'
 import {reportStartupFailure} from './startupFailure.js'
 import {schedulePortableUnpackCleanup} from '@main/services/portableUnpackCleanup.js'
+import {keepInterfaceSize} from './interfaceSize.js'
 import {resolveWindowMinHeight} from './windowBounds.js'
 import {attachMainWindowCloseHandler} from './mainWindowClose.js'
 import {hasLinuxStatusNotifierWatcher} from '@main/services/linuxTraySupport.js'
@@ -52,6 +54,7 @@ import type {YtDlpFormat} from 'yt-dlp-bridge/info'
 import {ProbeInfoJsonCache} from '@main/services/ProbeInfoJsonCache.js'
 import {TokenService} from '@main/services/TokenService.js'
 import {YtDlp} from '@main/services/YtDlp.js'
+import {redactLinks} from '@main/services/diagnosticRedaction.js'
 import {SiteRequestState} from '@main/services/SiteRequestState.js'
 import {ProbeSlots} from '@main/services/ProbeSlots.js'
 import {proxyRouteKey} from '@main/utils/proxyUrl.js'
@@ -76,6 +79,7 @@ import {autoAllowsClients, localClientCipher, startAgentControl, stopAgentContro
 import {HiddenWindowTokenProvider} from '@main/token/providers/HiddenWindowTokenProvider.js'
 import {configureLogFile, mainLogPath} from '@main/utils/logFile.js'
 import {isOsSandboxMissing} from '@main/utils/osSandbox.js'
+import {hardenProgramSearch} from '@main/utils/systemToolPath.js'
 import {applyUserDataOverride} from '@main/userDataOverride.js'
 import {resolveAppIconPath} from '@main/appIcon.js'
 import {currentRuntimeFacts, describeSessionContext} from '@main/utils/sessionContext.js'
@@ -100,6 +104,8 @@ import contextMenu from 'electron-context-menu'
 import windowStateKeeper from 'electron-window-state'
 
 log.initialize()
+// Before anything starts a program.
+hardenProgramSearch(process.env)
 
 // Settle the profile and point electron-log at its main.log before the first
 // log line. Otherwise early lines go to electron-log's own default file: the
@@ -129,7 +135,7 @@ process.on('unhandledRejection', reason => {
 
 // Log platform identity at top-level (NOT inside whenReady) so a pre-ready
 // hang still produces a log line we can read in bug reports.
-log.info('boot', {platform: process.platform, arch: process.arch, release: os.release(), electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node, argv: process.argv.slice(1)})
+log.info('boot', {platform: process.platform, arch: process.arch, release: os.release(), electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node, argv: process.argv.slice(1).map(redactLinks)})
 
 const devSwitches = readDevSwitches(process.env, app.isPackaged)
 const isMockBackend = devSwitches.isMockBackend
@@ -235,7 +241,7 @@ const linkInbox = hasSingleInstanceLock
 
 const HEARTBEAT_CHECK_INTERVAL_MS = 60 * 60 * 1000
 
-function createMainWindow(presentation: MainWindowPresentationOptions, systemLanguage: SupportedLang): BrowserWindow {
+function createMainWindow(presentation: MainWindowPresentationOptions, systemLanguage: SupportedLang, zoomFactor: number): BrowserWindow {
 	const winState = windowStateKeeper({defaultWidth: WINDOW_DEFAULT_WIDTH, defaultHeight: WINDOW_DEFAULT_HEIGHT})
 	const preloadPath = resolveMainWindowPreloadPath(import.meta.dirname)
 
@@ -267,7 +273,7 @@ function createMainWindow(presentation: MainWindowPresentationOptions, systemLan
 		autoHideMenuBar: true,
 		...presentation,
 		show: !headless,
-		webPreferences: mainWindowWebPreferences({preloadPath, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage), ...osSandboxArgs({missing: osSandboxMissing})]})
+		webPreferences: mainWindowWebPreferences({preloadPath, zoomFactor, backgroundThrottling: !(e2eMode.enabled || headless), additionalArguments: [installChannelArg(detectInstallChannel(app.getName())), systemLanguageArg(systemLanguage), ...osSandboxArgs({missing: osSandboxMissing})]})
 	})
 
 	registerPreloadDiagnostics(mainWindow, preloadPath)
@@ -309,6 +315,7 @@ if (hasSingleInstanceLock) {
 			// Linux E2E runs always start without the sandbox and need the tab they test.
 			const settingsStore = new SettingsStore(userDataPath, e2eMode.applyAppSettingsDefaults(baseSettings), {exploreOffByDefault: osSandboxMissing && !e2eMode.enabled})
 			let initialSettings = await settingsStore.get()
+			void settingsStore.keepGoodCopy()
 			const e2eShouldDisableClipboardWatch = e2eMode.enabled && !e2eMode.allowClipboardWatch && initialSettings.common.clipboardWatchEnabled
 			if (e2eMode.enabled && (e2eShouldDisableClipboardWatch || initialSettings.common.analyticsEnabled !== false)) {
 				initialSettings = await settingsStore.update({common: {clipboardWatchEnabled: e2eMode.allowClipboardWatch ? initialSettings.common.clipboardWatchEnabled : false, analyticsEnabled: false}})
@@ -323,6 +330,7 @@ if (hasSingleInstanceLock) {
 			const queueStore = new QueueStore(userDataPath, {playlistLoadLimit: () => resolvePlaylistProbeLimit(settingsStore.getSync().common)})
 			const playlistManifestStore = new PlaylistManifestStore(userDataPath)
 			const probeInfoJsonCache = new ProbeInfoJsonCache(userDataPath)
+			configureDownloadProxy({appProxyUrl: () => settingsStore.getSync().common.proxyUrl, systemProxy: url => session.defaultSession.resolveProxy(url)})
 			const binaryManager = new BinaryManager(userDataPath, {overridesProvider: () => settingsStore.getSync().common.binaryOverrides, allowRuntimeIndexEnvOverrides: !app.isPackaged || e2eMode.enabled})
 
 			// Packaged runtime smoke mode — exercises Electron-as-Node and managed
@@ -401,6 +409,9 @@ if (hasSingleInstanceLock) {
 			queueService.setAutoRemoveCompleted(initialSettings.common.autoRemoveCompleted ?? false)
 			// The fixtures and the mock need no connection.
 			if (!isMockBackend && !e2eMode.enabled) queueService.setOnlineCheck(() => net.isOnline())
+			// Before init(), whose spawn pass may start children: each is recorded from
+			// here on, and the sweep deletes the record of the last session when done.
+			await sweepOrphanedChildGroups(configureChildGroupRegistry(userDataPath)).catch((err: unknown) => log.warn('Orphaned child-group sweep failed', err))
 			await queueService.init()
 
 			// Reclaim scratch directories a crashed or force-quit session left behind.
@@ -410,8 +421,6 @@ if (hasSingleInstanceLock) {
 			// complete before the sweep starts, and init()'s own boot-time spawn pass
 			// can only create directories that are seconds old — far inside the age
 			// gate that already protects a second running instance.
-			const childGroupRegistryPath = configureChildGroupRegistry(userDataPath)
-			void sweepOrphanedChildGroups(childGroupRegistryPath).catch((err: unknown) => log.warn('Orphaned child-group sweep failed', err))
 			void sweepStaleTempDirs({outputDirs: [...queueService.snapshot().map(item => item.outputDir), initialSettings.common.defaultOutputDir], keep: collectLiveTempDirs(queueService.snapshot())})
 
 			// Headless smoke mode — exercises PoT scrape + retry ladder against real
@@ -470,7 +479,9 @@ if (hasSingleInstanceLock) {
 			// Before the window exists, so the first paint and the Explore view agree with the saved theme.
 			applyNativeThemeSource(nativeTheme, initialSettings.common.uiTheme)
 			restrictMainWindowPermissions(session.defaultSession)
-			const mainWindow = createMainWindow(buildMainWindowOptions(initialSettings.common.uiTheme, nativeTheme.shouldUseDarkColors), systemLanguage)
+			const interfaceSize = (): number => settingsStore.getSync().common.uiZoom ?? DEFAULTS.uiZoom
+			const mainWindow = createMainWindow(buildMainWindowOptions(initialSettings.common.uiTheme, nativeTheme.shouldUseDarkColors), systemLanguage, interfaceSize())
+			keepInterfaceSize(mainWindow, interfaceSize)
 
 			// Linux resolves the desktop colour scheme through xdg-desktop-portal over
 			// D-Bus, which is activated on demand, so a cold start can create the window

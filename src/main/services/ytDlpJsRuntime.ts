@@ -24,6 +24,11 @@ export type ElectronNodeVersionProbeRunner = (opts: ElectronNodeVersionProbeOpti
 
 export type ElectronNodeRuntimeProbeResult = {ok: true; runtime: Extract<YtDlpJsRuntime, {kind: 'electron-node'}>; output: string} | {ok: false; reason: string}
 
+// Good answers, kept until the app closes. The app asks about its own program
+// file, which stays the same while it runs, so asking again before every download
+// only starts one more process. A failed check is not kept: the next may pass.
+const usableRuntimes = new Map<string, Extract<ElectronNodeRuntimeProbeResult, {ok: true}>>()
+
 export type YtDlpJsRuntimeLogSummary = {jsRuntime: null; ejsComponents: 'none'} | {jsRuntime: 'electron-node'; jsRuntimePath: string; jsRuntimeVersion: string; ejsComponents: 'remote-github' | 'bundled-required'}
 
 function errorMessage(err: unknown): string {
@@ -68,6 +73,8 @@ async function defaultRunVersionProbe(opts: ElectronNodeVersionProbeOptions): Pr
 
 export async function probeElectronNodeRuntime(opts: {executablePath?: string; baseEnv?: NodeJS.ProcessEnv; timeoutMs?: number; signal?: AbortSignal; runVersionProbe?: ElectronNodeVersionProbeRunner} = {}): Promise<ElectronNodeRuntimeProbeResult> {
 	const executablePath = opts.executablePath ?? process.execPath
+	const known = usableRuntimes.get(executablePath)
+	if (known) return known
 	const runtime: Extract<YtDlpJsRuntime, {kind: 'electron-node'}> = {kind: 'electron-node', executablePath, version: '0.0.0'}
 	const probeOpts: ElectronNodeVersionProbeOptions = {executablePath, args: ['--version'], env: applyJsRuntimeEnv(opts.baseEnv ?? process.env, runtime), shell: false, windowsHide: true, timeoutMs: opts.timeoutMs ?? ELECTRON_NODE_PROBE_TIMEOUT_MS, signal: opts.signal}
 
@@ -76,7 +83,9 @@ export async function probeElectronNodeRuntime(opts: {executablePath?: string; b
 		const version = parseNodeVersion(output)
 		if (!version) return {ok: false, reason: 'Electron Node probe returned empty or invalid version output'}
 		if (nodeMajor(version) < ELECTRON_NODE_MIN_MAJOR) return {ok: false, reason: `Electron Node ${version} is older than required Node ${ELECTRON_NODE_MIN_MAJOR}`}
-		return {ok: true, runtime: {...runtime, version}, output}
+		const usable = {ok: true as const, runtime: {...runtime, version}, output}
+		usableRuntimes.set(executablePath, usable)
+		return usable
 	} catch (err) {
 		return {ok: false, reason: errorMessage(err)}
 	}

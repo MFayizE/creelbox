@@ -662,7 +662,7 @@ export function installBrowserMock(): void {
 							skipped.push({itemId, status: item.status, reason: 'invalid-status'})
 							continue
 						}
-						setQueueItem({...item, outputDir})
+						if (item.outputDir !== outputDir) setQueueItem({...item, outputDir, tempDir: undefined, resumeContext: undefined, progressPercent: 0, progressDetail: null})
 						items.push({itemId, moved: [], missing: []})
 					}
 					return Promise.resolve({ok: true, data: {outputDir, items, skipped}} as const)

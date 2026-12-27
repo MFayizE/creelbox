@@ -1,25 +1,21 @@
 import type {ExploreViewBounds} from '@shared/types.js'
+import {hasOpenOverlay, OVERLAY_ROLES} from '../shared/isTypingTarget.js'
 
 // The native view paints over all DOM, so anything that floats above the page
 // hides it: Base UI dialogs and popovers (role="dialog"/"alertdialog"), select
 // lists and menus (which can open over the view, e.g. the footer language
 // picker), the startup splash, and the Tally feedback popup (added to <body>
-// with no role, removed on close). A popup kept mounted while closed sits in a
-// `hidden` positioner and does not count.
-const OVERLAY_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], .splash-overlay, .tally-popup'
+// with no role, removed on close).
+const OVERLAY_SELECTOR = `${OVERLAY_ROLES}, .splash-overlay, .tally-popup`
 
 export function hasBlockingOverlay(): boolean {
-	for (const element of document.querySelectorAll(OVERLAY_SELECTOR)) {
-		if (element.closest('[hidden]') === null) return true
-	}
-	return false
+	return hasOpenOverlay(OVERLAY_SELECTOR)
 }
 
 // The placeholder's rect as the view must cover it: clipped by every scrolling
 // or clipping ancestor and the window, so a scrolled-away part never paints
-// over the title bar or footer. Viewport CSS px — `getBoundingClientRect`
-// already includes the content wrapper's CSS `zoom`; main multiplies by the
-// main window's zoom factor (Cmd/Ctrl +/-) to get DIP.
+// over the title bar or footer. Viewport CSS px; main multiplies by the main
+// window's zoom factor (the interface size) to get DIP.
 export function visibleBounds(element: HTMLElement): ExploreViewBounds {
 	const rect = element.getBoundingClientRect()
 	let left = rect.left

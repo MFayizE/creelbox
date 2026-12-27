@@ -8,7 +8,7 @@ import type {TokenService} from '@main/services/TokenService.js'
 import type {SettingsStore} from '@main/stores/SettingsStore.js'
 import type {QueueService} from '@main/services/QueueService.js'
 import {QueueJobLog} from '@main/services/download/queueJobLog.js'
-import type {ProgressEvent} from '@shared/types.js'
+import type {OutputLineEmit} from '@main/services/download/progressParser.js'
 import type {ClipboardWatcher} from '@main/services/ClipboardWatcher.js'
 import type {HotkeyService} from '@main/services/HotkeyService.js'
 import type {ExploreViewHost} from '@main/services/explore/ExploreViewHost.js'
@@ -16,6 +16,7 @@ import type {PlaylistManifestStore} from '@main/stores/PlaylistManifestStore.js'
 import type {LaunchGate} from '@main/services/LaunchGate.js'
 import type {ProbeSlots} from '@main/services/ProbeSlots.js'
 import type {IntakeService} from '@main/intake/IntakeService.js'
+import {applyInterfaceSize} from '@main/interfaceSize.js'
 import {DownloadEventBridge} from '@main/services/DownloadEventBridge.js'
 import {QueueEventBridge} from '@main/services/QueueEventBridge.js'
 import {QueueTransferBridge} from '@main/services/QueueTransferBridge.js'
@@ -69,7 +70,7 @@ let activeQueueBridge: QueueEventBridge | null = null
 let activeQueueTransferBridge: QueueTransferBridge | null = null
 // One log for the window's lifetime; its listener is replaced with the window.
 const jobLog = new QueueJobLog()
-let activeJobLogListener: ((event: ProgressEvent) => void) | null = null
+let activeJobLogListener: OutputLineEmit | null = null
 let activeProbeBridge: ProbeEventBridge | null = null
 
 export function registerIpcHandlers(deps: IpcDependencies): void {
@@ -98,6 +99,7 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
 		},
 		onMenuStateChanged: refreshAppMenu,
 		onThemeChanged: theme => applyNativeThemeSource(nativeTheme, theme),
+		onInterfaceSizeChanged: zoom => applyInterfaceSize(mainWindow, zoom),
 		onConcurrentProbesChanged: limit => probeSlots.setBackgroundLimit(limit),
 		onSettingsChanged: settings => {
 			if (!mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_CHANNELS.settingsChanged, settings)
@@ -130,13 +132,16 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
 	activeQueueBridge = new QueueEventBridge(queueService, mainWindow)
 	activeQueueBridge.attach()
 
-	if (activeJobLogListener) downloadService.off('progress', activeJobLogListener)
+	if (activeJobLogListener) downloadService.off('outputLine', activeJobLogListener)
 	jobLog.clear()
 	activeQueueTransferBridge?.detach()
 	activeQueueTransferBridge = new QueueTransferBridge(downloadService, queueService, mainWindow)
-	// Every line a job writes, kept in memory for as long as its row is around,
-	// so the details panel can show what happened without a channel of its own.
-	activeJobLogListener = (event: ProgressEvent) => jobLog.record(event.jobId, event.line)
-	downloadService.on('progress', activeJobLogListener)
+	// What a job says, kept in memory for as long as its row is around, so the
+	// details panel can show what happened without a channel of its own.
+	activeJobLogListener = ({jobId, line}) => {
+		const row = queueService.findByJobId(jobId)
+		if (row) jobLog.record(row.id, jobId, line)
+	}
+	downloadService.on('outputLine', activeJobLogListener)
 	activeQueueTransferBridge.attach()
 }
