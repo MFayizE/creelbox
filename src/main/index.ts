@@ -306,6 +306,7 @@ if (hasSingleInstanceLock) {
 			const baseSettings = defaultAppSettings(app.getPath('downloads'))
 			const settingsStore = new SettingsStore(userDataPath, e2eMode.applyAppSettingsDefaults(baseSettings))
 			let initialSettings = await settingsStore.get()
+			void settingsStore.keepGoodCopy()
 			const e2eShouldDisableClipboardWatch = e2eMode.enabled && !e2eMode.allowClipboardWatch && initialSettings.common.clipboardWatchEnabled
 			if (e2eMode.enabled && (e2eShouldDisableClipboardWatch || initialSettings.common.analyticsEnabled !== false)) {
 				initialSettings = await settingsStore.update({common: {clipboardWatchEnabled: e2eMode.allowClipboardWatch ? initialSettings.common.clipboardWatchEnabled : false, analyticsEnabled: false}})
