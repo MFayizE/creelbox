@@ -2,7 +2,7 @@ import {ChevronsUp, Copy, FolderOpen, MapPin, Pause, Play, RotateCcw, Trash2, X}
 import type {ComponentType} from 'react'
 import type {TFunction} from 'i18next'
 import type {QueueItem, QueueItemStatus, QueueSelectionAction} from '@shared/types.js'
-import {canApplyQueueActionToItem, isNeverStartedPendingItem, type QueueOutputTargetAction} from '@shared/queueActions.js'
+import {canApplyQueueActionToItem, type QueueOutputTargetAction} from '@shared/queueActions.js'
 import type {QueueTableColumnId} from './queueTablePreferences.js'
 
 export type QueueSelectedAction = QueueSelectionAction | QueueOutputTargetAction | 'copy-link' | 'open-destination-folder'
@@ -70,10 +70,10 @@ function canApplySelectedAction(action: QueueSelectedAction, item: QueueItem): b
 
 export function actionButtonDisabled(action: QueueSelectedAction, selectedItems: QueueItem[]): boolean {
 	if (selectedItems.length === 0) return true
-	if (action === 'change-output-target') return !selectedItems.every(isNeverStartedPendingItem)
+	if (action === 'change-output-target') return !selectedItems.every(item => canApplyQueueActionToItem(action, item))
 	return !selectedItems.some(item => canApplySelectedAction(action, item))
 }
 
 export function actionDisabledTooltip(action: QueueSelectedAction, disabled: boolean, t: TFunction): string | undefined {
-	return action === 'change-output-target' && disabled ? t('queue.item.setLocationHint') : undefined
+	return action === 'change-output-target' && disabled ? t('queue.item.setLocationUnavailable') : undefined
 }

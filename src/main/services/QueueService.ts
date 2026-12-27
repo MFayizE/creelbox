@@ -505,7 +505,7 @@ export class QueueService extends EventEmitter {
 	}
 
 	changeOutputTarget(itemIds: string[], outputDir: string): Promise<Result<QueueOutputTargetChangeResult>> {
-		return this.inBulk(() => changeQueueOutputTarget({findItem: itemId => this.findItem(itemId), patchItem: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher})}, itemIds, outputDir))
+		return this.inBulk(() => changeQueueOutputTarget({findItem: itemId => this.findItem(itemId), starting: this.spawning, cleanup: this.artifactCleanup, patchItem: (itemId, reason, patcher) => this.commit({kind: 'patch', itemId, reason, patcher})}, itemIds, outputDir))
 	}
 
 	async remove(itemId: string, reason: 'removed' | 'autoRemoved' = 'removed'): Promise<Result<UndoRemovalResult>> {
@@ -633,7 +633,7 @@ export class QueueService extends EventEmitter {
 				// Write the playlist M3U incrementally after each completed item.
 				if (next.status === QUEUE_STATUS.done && next.playlistGroupId && next.writeM3u !== false) {
 					const groupId = next.playlistGroupId
-					void this.playlistM3u.write(groupId).catch(err => {
+					void this.playlistM3u.write(groupId, next.outputDir).catch(err => {
 						logger.error('Failed to write playlist M3U', {playlistGroupId: groupId, error: err instanceof Error ? err.message : String(err)})
 					})
 				}
