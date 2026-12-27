@@ -2,6 +2,7 @@ import {memo, useEffect, useRef, useState, type ReactNode} from 'react'
 import {AlertCircle, Ban, CheckCircle2, ChevronRight, Clock, Download, Inbox, Pause, RotateCcw, Search, SlidersHorizontal, X} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
+import {statusLabel} from './queueStatus.js'
 
 type QueueFilter = 'all' | 'active' | 'needs' | 'paused' | 'done' | 'failed'
 
@@ -44,28 +45,6 @@ function statusIcon(status: QueueItem['status']): ReactNode {
 			return <AlertCircle size={14} aria-hidden />
 		case QUEUE_STATUS.cancelled:
 			return <Ban size={14} aria-hidden />
-	}
-}
-
-function statusLabel(item: QueueItem): string {
-	switch (item.status) {
-		case QUEUE_STATUS.running:
-			return item.progressPercent <= 0 ? 'Fetching…' : `${Math.round(item.progressPercent)}%`
-		case QUEUE_STATUS.probing:
-			return 'Checking…'
-		case QUEUE_STATUS.pending:
-			return 'Queued'
-		case QUEUE_STATUS.needsChoice:
-			return 'Choose format'
-		case QUEUE_STATUS.pausedActive:
-		case QUEUE_STATUS.pausedHeld:
-			return 'Paused'
-		case QUEUE_STATUS.done:
-			return 'Saved'
-		case QUEUE_STATUS.error:
-			return 'Failed'
-		case QUEUE_STATUS.cancelled:
-			return 'Cancelled'
 	}
 }
 
@@ -135,10 +114,15 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 				))}
 			</div>
 
-			{items.some(it => it.status === QUEUE_STATUS.done) ? (
-				<button type="button" className="cb-sec-link" style={{alignSelf: 'flex-end'}} onClick={onClearFinished}>
-					Clear finished
-				</button>
+			{items.length > 0 ? (
+				<div className="cb-sec-row cb-q-head">
+					<span className="cb-num">{filtered.length === 1 ? '1 download' : `${filtered.length} downloads`}</span>
+					{items.some(it => it.status === QUEUE_STATUS.done) ? (
+						<button type="button" className="cb-sec-link" onClick={onClearFinished}>
+							Clear finished
+						</button>
+					) : null}
+				</div>
 			) : null}
 
 			{filtered.length === 0 ? (
