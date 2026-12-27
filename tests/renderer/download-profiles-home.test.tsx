@@ -297,7 +297,7 @@ describe('DownloadProfilesHome profiles tab visibility', () => {
 
 		const card = screen.getByTestId('profiles-manage-card-low-240')
 		expect(card).toHaveAttribute('data-disabled-profile', 'true')
-		expect(card.className).toMatch(/opacity-60/)
+		expect(card.className).toMatch(/opacity-80/)
 		// The badge says it is hidden, and so does the switch beside it.
 		expect(within(card).getAllByText('Hidden')).toHaveLength(2)
 		expect(within(card).getByTestId('profiles-manage-card-low-240-visibility')).toHaveTextContent('Hidden')

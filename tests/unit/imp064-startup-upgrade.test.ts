@@ -16,7 +16,7 @@ describe('IMP-064 startup and upgrade test hardening', () => {
 		const dark = buildMainWindowOptions('dark', false)
 		expect(dark.show).toBe(true)
 		expect(dark.paintWhenInitiallyHidden).toBe(false)
-		expect(dark.backgroundColor).toBe('#071b18')
+		expect(dark.backgroundColor).toBe('#000000')
 		const light = buildMainWindowOptions('light', true)
 		expect(light.backgroundColor).toBe('#f8faf8')
 	})

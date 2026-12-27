@@ -66,10 +66,10 @@ export function ThemeToggle({variant = 'compact'}: {variant?: 'compact' | 'cards
 	const {uiTheme, setUiTheme} = useAppStore(useShallow(state => ({uiTheme: state.uiTheme, setUiTheme: state.setUiTheme})))
 
 	if (variant === 'cards') {
-		const cards: readonly {value: UiTheme; labelKey: 'theme.light' | 'theme.system' | 'theme.dark'; subKey: 'settings.appearance.themeLightSub' | 'settings.appearance.themeSystemSub' | 'settings.appearance.themeDarkSub'; mockClass: string}[] = [
+		const cards: readonly {value: UiTheme; labelKey: 'theme.light' | 'theme.system' | 'theme.dark'; subKey: 'settings.appearance.themeLightSub' | 'settings.appearance.themeSystemSub' | 'settings.appearance.themeDarkSubBlack'; mockClass: string}[] = [
 			{value: 'light', labelKey: 'theme.light', subKey: 'settings.appearance.themeLightSub', mockClass: 'settings-theme-mock-light'},
 			{value: 'system', labelKey: 'theme.system', subKey: 'settings.appearance.themeSystemSub', mockClass: 'settings-theme-mock-system'},
-			{value: 'dark', labelKey: 'theme.dark', subKey: 'settings.appearance.themeDarkSub', mockClass: 'settings-theme-mock-dark'}
+			{value: 'dark', labelKey: 'theme.dark', subKey: 'settings.appearance.themeDarkSubBlack', mockClass: 'settings-theme-mock-dark'}
 		]
 		return (
 			<ToggleGroup

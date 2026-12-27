@@ -5,6 +5,7 @@ import {parse, wcagContrast} from 'culori'
 import {describe, expect, it} from 'vite-plus/test'
 
 const CSS_PATH = path.resolve(__dirname, '../src/ui/androidPrototype.css')
+const DESKTOP_CSS_PATH = path.resolve(__dirname, '../../../src/renderer/src/styles/minimal.css')
 const CAP_CONFIG_PATH = path.resolve(__dirname, '../capacitor.config.ts')
 
 type Theme = 'light' | 'dark'
@@ -95,6 +96,39 @@ describe('androidPrototype.css style contract', () => {
 		expect(rawFg, `.cb-btn-danger color in ${theme}`).toBeDefined()
 		expect(rawBg, `.cb-btn-danger background in ${theme}`).toBeDefined()
 		expect(contrastRatio(resolveValue(rawFg!, tokens), resolveValue(rawBg!, tokens))).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it.each(['light', 'dark'] as const)('keeps every text colour readable on every surface in %s theme', theme => {
+		const tokens = collectThemeTokens(readCss(), theme)
+		const misses: string[] = []
+		for (const text of ['--fg', '--fg-2', '--fg-3', '--acc-fg', '--ok', '--warn', '--err', '--info']) {
+			for (const surface of ['--bg', '--surf-1', '--surf-2', '--surf-3', '--nav-bg', '--input']) {
+				const ratio = contrastRatio(tokens.get(text)!, tokens.get(surface)!)
+				if (ratio < 4.5) misses.push(`${text} on ${surface}: ${ratio.toFixed(2)}`)
+			}
+		}
+		expect(misses).toEqual([])
+	})
+
+	// Both apps are one product: the phone's dark scheme is the desktop's.
+	it('takes its dark colours from the desktop stylesheet', () => {
+		const phone = collectThemeTokens(readCss(), 'dark')
+		const desktop = new Map<string, string>()
+		postcss.parse(readFileSync(DESKTOP_CSS_PATH, 'utf8')).walkRules('.dark', rule => rule.walkDecls(decl => void desktop.set(decl.prop, decl.value)))
+		for (const [here, there] of [
+			['--bg', '--background'],
+			['--surf-1', '--card'],
+			['--surf-2', '--secondary'],
+			['--nav-bg', '--surface-chrome'],
+			['--input', '--surface-tile'],
+			['--toast', '--popover'],
+			['--fg', '--foreground'],
+			['--fg-2', '--muted-foreground'],
+			['--fg-3', '--text-subtle'],
+			['--acc-fg', '--selected-foreground']
+		] as const) {
+			expect(phone.get(here), `${here} and ${there}`).toBe(desktop.get(there))
+		}
 	})
 
 	it.each(['.cb-sheet-body > *', '.cb-onboard-scroll > *'])('lets %s keep its height, because its parent scrolls', selector => {

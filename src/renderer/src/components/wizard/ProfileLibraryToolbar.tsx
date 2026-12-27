@@ -46,7 +46,7 @@ export function ProfileLibraryToolbar({
 							data-testid={`profiles-filter-${name}`}
 						>
 							{t(PROFILE_FILTER_LABEL_KEYS[name])}
-							<span className="font-mono text-deck-micro opacity-80">{counts[name]}</span>
+							<span className="font-mono text-deck-micro">{counts[name]}</span>
 						</Button>
 					)
 				})}

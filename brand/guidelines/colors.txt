@@ -54,6 +54,7 @@ module.exports = {
 }
 
 ## Approved Light & Dark Combinations
-- Dark UI Canvas (#071B18 / #0A1F1B): White (#FFFFFF) primary text, #C6DDD6 muted text, #A7FF00 accent & active CTA.
+- Dark App Canvas (#000000, cards #101110): #F2F4F3 primary text, #B2B6B4 muted text, #A7FF00 accent & active CTA. The dark scheme of the apps.
+- Dark Brand Canvas (#071B18 / #0A1F1B): White (#FFFFFF) primary text, #C6DDD6 muted text, #A7FF00 accent & active CTA. App icon and brand artwork.
 - Light UI Canvas (#FFFFFF / #F8FAF8): Ink (#071B18) primary text, #4B645C secondary text, #0E3D2E links, #E7FFE9 subtle badge fill.
 - Lime Accent Surface (#A7FF00): Always pair with solid Ink (#071B18) text and icons.
