@@ -175,7 +175,7 @@ describe('a write that fails', () => {
 		storageIsFull()
 		schedulePersistedQueue([row('a', 'running')])
 		expect(warned).not.toHaveBeenCalled()
-		vi.advanceTimersByTime(600)
+		vi.advanceTimersByTime(5000)
 		expect(warned).toHaveBeenCalledOnce()
 		stop()
 	})

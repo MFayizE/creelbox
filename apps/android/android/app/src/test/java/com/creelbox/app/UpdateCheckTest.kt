@@ -50,4 +50,12 @@ class UpdateCheckTest {
         val gradle = File("build.gradle").readText()
         assertFalse("release build must not fall back to signingConfigs.debug", gradle.contains("signingConfigs.debug"))
     }
+
+    @Test
+    fun `the new version is loaded by one call at a time`() {
+        val plugin = File("src/main/java/com/creelbox/app/CreelboxEnginePlugin.kt").readText()
+        val install = plugin.substringAfter("fun installApkFromUrl(").substringBefore("@PluginMethod")
+        assertTrue("two calls would write into one file", install.contains("apkLoading.compareAndSet(false, true)"))
+        assertTrue("a failure must allow the next try", install.substringAfter("finally").contains("apkLoading.set(false)"))
+    }
 }

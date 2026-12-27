@@ -1,0 +1,1 @@
+On Android, links that are in the list already no longer count as new downloads, Enter starts a new line in Batch, and a file that could not go to your folder is shown where it is. Clearing unfinished files asks first, errors stay until you close them, and you are told when the downloader does not start.

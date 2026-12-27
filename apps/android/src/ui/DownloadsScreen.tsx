@@ -1,10 +1,11 @@
 import {memo, useEffect, useRef, useState, type ReactNode} from 'react'
-import {AlertCircle, Ban, CheckCircle2, ChevronRight, Clock, Download, Inbox, Pause, RotateCcw, Search, SlidersHorizontal, X} from 'lucide-react'
+import {Download, Ellipsis, Inbox, Search, X} from 'lucide-react'
 import {QUEUE_STATUS} from '@shared/schemas.js'
 import type {QueueItem} from '@shared/types.js'
-import {statusLabel} from './queueStatus.js'
+import {DownloadRow} from './DownloadRow.js'
+import {bulkLabel, bulkOffer, type BulkAction} from './queueRows.js'
 
-type QueueFilter = 'all' | 'active' | 'needs' | 'paused' | 'done' | 'failed'
+type QueueFilter = 'all' | 'active' | 'paused' | 'done' | 'failed'
 
 interface DownloadsScreenProps {
 	items: readonly QueueItem[]
@@ -14,52 +15,20 @@ interface DownloadsScreenProps {
 	onPause: (itemId: string) => void
 	onResume: (itemId: string) => void
 	onRetry: (itemId: string) => void
-	onClearFinished: () => void
+	onBulk: (action: BulkAction) => void
+	onOpenBulk: () => void
 	onGoToPull: () => void
 }
 
 const FILTERS: readonly [QueueFilter, string][] = [
 	['all', 'All'],
 	['active', 'Active'],
-	['needs', 'Choose format'],
 	['paused', 'Paused'],
 	['done', 'Saved'],
 	['failed', 'Failed']
 ]
 
-function statusIcon(status: QueueItem['status']): ReactNode {
-	switch (status) {
-		case QUEUE_STATUS.running:
-			return <Download size={14} aria-hidden />
-		case QUEUE_STATUS.probing:
-		case QUEUE_STATUS.pending:
-			return <Clock size={14} aria-hidden />
-		case QUEUE_STATUS.needsChoice:
-			return <SlidersHorizontal size={14} aria-hidden />
-		case QUEUE_STATUS.pausedActive:
-		case QUEUE_STATUS.pausedHeld:
-			return <Pause size={14} aria-hidden />
-		case QUEUE_STATUS.done:
-			return <CheckCircle2 size={14} aria-hidden />
-		case QUEUE_STATUS.error:
-			return <AlertCircle size={14} aria-hidden />
-		case QUEUE_STATUS.cancelled:
-			return <Ban size={14} aria-hidden />
-	}
-}
-
-function hostShort(url: string): string {
-	try {
-		return new URL(url).hostname
-			.replace(/^www\./, '')
-			.slice(0, 2)
-			.toUpperCase()
-	} catch {
-		return 'DL'
-	}
-}
-
-export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen, isOffline, onSelectItem, onPause, onResume, onRetry, onClearFinished, onGoToPull}: DownloadsScreenProps): ReactNode {
+export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen, isOffline, onSelectItem, onPause, onResume, onRetry, onBulk, onOpenBulk, onGoToPull}: DownloadsScreenProps): ReactNode {
 	const [filter, setFilter] = useState<QueueFilter>('all')
 	const [query, setQuery] = useState('')
 	const searchInputRef = useRef<HTMLInputElement>(null)
@@ -75,13 +44,14 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 	const trimmed = query.trim().toLowerCase()
 	const filtered = items.filter(it => {
 		if (filter === 'active' && it.status !== QUEUE_STATUS.running && it.status !== QUEUE_STATUS.probing && it.status !== QUEUE_STATUS.pending) return false
-		if (filter === 'needs' && it.status !== QUEUE_STATUS.needsChoice) return false
 		if (filter === 'paused' && it.status !== QUEUE_STATUS.pausedActive && it.status !== QUEUE_STATUS.pausedHeld) return false
 		if (filter === 'done' && it.status !== QUEUE_STATUS.done) return false
 		if (filter === 'failed' && it.status !== QUEUE_STATUS.error && it.status !== QUEUE_STATUS.cancelled) return false
 		if (trimmed && !`${it.title} ${it.url} ${it.formatLabel}`.toLowerCase().includes(trimmed)) return false
 		return true
 	})
+
+	const offer = bulkOffer(items)
 
 	return (
 		<div className="cb-inner">
@@ -117,11 +87,18 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 			{items.length > 0 ? (
 				<div className="cb-sec-row cb-q-head">
 					<span className="cb-num">{filtered.length === 1 ? '1 download' : `${filtered.length} downloads`}</span>
-					{items.some(it => it.status === QUEUE_STATUS.done) ? (
-						<button type="button" className="cb-sec-link" onClick={onClearFinished}>
-							Clear finished
-						</button>
-					) : null}
+					<span className="cb-q-bulk">
+						{offer.first ? (
+							<button type="button" className="cb-sec-link" onClick={() => offer.first && onBulk(offer.first)}>
+								{bulkLabel(offer.first, items)}
+							</button>
+						) : null}
+						{offer.more.length > 0 ? (
+							<button type="button" className="cb-ic-btn" aria-label="More actions" onClick={onOpenBulk}>
+								<Ellipsis size={20} aria-hidden />
+							</button>
+						) : null}
+					</span>
 				</div>
 			) : null}
 
@@ -146,64 +123,9 @@ export const DownloadsScreen = memo(function DownloadsScreen({items, searchOpen,
 				</div>
 			) : (
 				<div style={{display: 'flex', flexDirection: 'column', gap: '12px'}}>
-					{filtered.map(it => {
-						const rowClass = it.status === QUEUE_STATUS.needsChoice ? 'cb-q-row needs' : it.status === QUEUE_STATUS.error ? 'cb-q-row err' : 'cb-q-row'
-						return (
-							<article key={it.id} className={rowClass}>
-								<button type="button" className="cb-q-hit" onClick={() => onSelectItem(it)} aria-label={`Open details for ${it.title}`}>
-									<div className="cb-q-thumb" aria-hidden>
-										{it.thumbnail ? <img src={it.thumbnail} alt="" /> : hostShort(it.url)}
-									</div>
-									<div style={{flex: 1, minWidth: 0}}>
-										<div style={{fontSize: '14.5px', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{it.title}</div>
-										<div style={{fontSize: '12.5px', color: 'var(--fg-2)', marginTop: '3px', overflowWrap: 'anywhere'}}>{it.progressDetail ?? it.formatLabel}</div>
-									</div>
-								</button>
-
-								<div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px'}}>
-									<span className={`cb-badge ${it.status}`}>
-										{statusIcon(it.status)}
-										<span>{statusLabel(it)}</span>
-									</span>
-
-									{it.status === QUEUE_STATUS.error || it.status === QUEUE_STATUS.cancelled ? (
-										<button type="button" className="cb-btn-tonal cb-btn-sm danger" onClick={() => onRetry(it.id)}>
-											<RotateCcw size={15} aria-hidden />
-											<span>Retry</span>
-										</button>
-									) : it.status === QUEUE_STATUS.running ? (
-										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onPause(it.id)}>
-											Pause
-										</button>
-									) : it.status === QUEUE_STATUS.pausedActive || it.status === QUEUE_STATUS.pausedHeld ? (
-										<button type="button" className="cb-btn-tonal cb-btn-sm" onClick={() => onResume(it.id)}>
-											Resume
-										</button>
-									) : (
-										<button type="button" className="cb-sec-link" onClick={() => onSelectItem(it)}>
-											<span>Details</span>
-											<ChevronRight size={15} aria-hidden />
-										</button>
-									)}
-								</div>
-
-								{it.status === QUEUE_STATUS.probing ? (
-									<div className="cb-shimmer" aria-hidden />
-								) : it.status === QUEUE_STATUS.running || it.status === QUEUE_STATUS.pausedActive ? (
-									<div
-										role="progressbar"
-										aria-label={it.title}
-										aria-valuemin={0}
-										aria-valuemax={100}
-										aria-valuenow={it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? undefined : Math.round(Math.max(0, Math.min(100, it.progressPercent)))}
-										className={`cb-prog${it.status === QUEUE_STATUS.pausedActive ? ' warn' : ''}${it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? ' indeterminate' : ''}`}
-									>
-										<span style={it.status === QUEUE_STATUS.running && it.progressPercent <= 0 ? undefined : {width: `${Math.max(2, Math.min(100, it.progressPercent))}%`}} />
-									</div>
-								) : null}
-							</article>
-						)
-					})}
+					{filtered.map(it => (
+						<DownloadRow key={it.id} item={it} onSelectItem={onSelectItem} onPause={onPause} onResume={onResume} onRetry={onRetry} />
+					))}
 				</div>
 			)}
 		</div>

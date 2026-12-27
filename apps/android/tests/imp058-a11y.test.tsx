@@ -46,7 +46,7 @@ function stubResizeObserver(): () => void {
 
 describe('IMP-058 Android states, focus, and messages', () => {
 	it('sets aria-pressed on active filter chips and theme segmented buttons (M-119)', () => {
-		render(<DownloadsScreen items={[]} searchOpen={false} isOffline={false} onSelectItem={vi.fn()} onPause={vi.fn()} onResume={vi.fn()} onRetry={vi.fn()} onClearFinished={vi.fn()} onGoToPull={vi.fn()} />)
+		render(<DownloadsScreen items={[]} searchOpen={false} isOffline={false} onSelectItem={vi.fn()} onPause={vi.fn()} onResume={vi.fn()} onRetry={vi.fn()} onBulk={vi.fn()} onOpenBulk={vi.fn()} onGoToPull={vi.fn()} />)
 		const allChip = screen.getByRole('button', {name: 'All'})
 		const failedChip = screen.getByRole('button', {name: 'Failed'})
 		expect(allChip.getAttribute('aria-pressed')).toBe('true')
@@ -68,8 +68,9 @@ describe('IMP-058 Android states, focus, and messages', () => {
 				cookiesFilePath={null}
 				onChooseCookieFile={vi.fn(async () => {})}
 				onClearCookieFile={vi.fn(async () => {})}
-				onRequestSignOutExplore={vi.fn()}
 				ytDlpVersion="2026.12.06"
+				onOpenFolder={vi.fn()}
+				askFirst={vi.fn()}
 				onToast={vi.fn()}
 				onClose={vi.fn()}
 			/>
@@ -114,7 +115,7 @@ describe('IMP-058 Android states, focus, and messages', () => {
 	})
 
 	it('exposes progressbar role and value on active download bars (M-122)', () => {
-		render(<DownloadsScreen items={[makeQueueItem({id: '1', status: QUEUE_STATUS.running, progressPercent: 42})]} searchOpen={false} isOffline={false} onSelectItem={vi.fn()} onPause={vi.fn()} onResume={vi.fn()} onRetry={vi.fn()} onClearFinished={vi.fn()} onGoToPull={vi.fn()} />)
+		render(<DownloadsScreen items={[makeQueueItem({id: '1', status: QUEUE_STATUS.running, progressPercent: 42})]} searchOpen={false} isOffline={false} onSelectItem={vi.fn()} onPause={vi.fn()} onResume={vi.fn()} onRetry={vi.fn()} onBulk={vi.fn()} onOpenBulk={vi.fn()} onGoToPull={vi.fn()} />)
 		const bar = screen.getByRole('progressbar')
 		expect(bar.getAttribute('aria-valuenow')).toBe('42')
 		expect(bar.getAttribute('aria-valuemin')).toBe('0')

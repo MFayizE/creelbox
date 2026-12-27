@@ -34,6 +34,15 @@ export function readStoredText(key: string): string {
 	}
 }
 
+/** True as well if it cannot be read: the welcome page would come back at every start. */
+export function isOnboarded(): boolean {
+	try {
+		return window.localStorage.getItem(ONBOARDED_KEY) === 'true'
+	} catch {
+		return true
+	}
+}
+
 export function storeText(key: string, value: string): void {
 	try {
 		window.localStorage.setItem(key, value)
@@ -53,6 +62,18 @@ export function readStoredProfiles(): AndroidProfileSummary[] {
 		// ignore
 	}
 	return [...DEFAULT_PROFILES]
+}
+
+/** Never a profile that is hidden or gone: it would take a place that nobody sees. */
+export function readStoredPins(profiles: readonly AndroidProfileSummary[]): string[] {
+	let pins = ['1080p', 'best', '720p', 'audio']
+	try {
+		const parsed: unknown = JSON.parse(readStoredText(PINNED_PROFILES_KEY) || 'null')
+		if (Array.isArray(parsed)) pins = parsed.filter((id): id is string => typeof id === 'string')
+	} catch {
+		// ignore
+	}
+	return pins.filter(id => profiles.some(profile => profile.id === id && !profile.hidden))
 }
 
 export function readStoredPrefs(): AndroidPrefsState {

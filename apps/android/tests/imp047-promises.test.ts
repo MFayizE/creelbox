@@ -4,7 +4,7 @@ import {describe, expect, it} from 'vite-plus/test'
 import {errorGuidance} from '../src/ui/errorGuidance.js'
 import {resolveEnglishSubtitleLangs} from '../src/ui/InteractiveSheet.js'
 
-const sheetSrc = readFileSync(path.resolve(import.meta.dirname, '../src/ui/InteractiveSheet.tsx'), 'utf8')
+const formatSrc = readFileSync(path.resolve(import.meta.dirname, '../src/ui/FormatChoice.tsx'), 'utf8')
 
 describe('IMP-047 Android engine promises', () => {
 	it('matches en-GB, en-US, and eng English subtitle codes (M-090)', () => {
@@ -17,8 +17,8 @@ describe('IMP-047 Android engine promises', () => {
 	})
 
 	it('labels the best codec option as Best quality rather than AV1/VP9 (M-266)', () => {
-		expect(sheetSrc).toContain('Best quality')
-		expect(sheetSrc).not.toContain('Best (AV1/VP9)')
+		expect(formatSrc).toContain('Best quality')
+		expect(formatSrc).not.toContain('Best (AV1/VP9)')
 	})
 
 	it('gives cookies-file-specific sign-in guidance when a cookies file is imported (M-091)', () => {

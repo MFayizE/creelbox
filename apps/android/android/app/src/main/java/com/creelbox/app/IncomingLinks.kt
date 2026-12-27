@@ -18,3 +18,18 @@ object IncomingLinks {
 
     private fun isPlain(link: String) = link.length <= MAX_LINK && link.none { it.isISOControl() }
 }
+
+/** Links that came before the page listens. The newest few wait, each once: a flood of them must not pile up. */
+internal class LinkInbox<T>(private val max: Int = 8) {
+    private val waiting = ArrayDeque<T>()
+
+    @Synchronized
+    fun add(link: T) {
+        waiting.remove(link)
+        waiting.addLast(link)
+        while (waiting.size > max) waiting.removeFirst()
+    }
+
+    @Synchronized
+    fun takeAll(): List<T> = waiting.toList().also { waiting.clear() }
+}

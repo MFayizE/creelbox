@@ -651,6 +651,53 @@ class Runs(EngineTest):
         return WATCH
 
 
+class RunningStreams(EngineTest):
+    """yt-dlp hands a stream that still runs to FFmpeg, which is not on the phone."""
+
+    LIVE = {"format_id": "720p", "url": "https://cdn.test/live.m3u8", "ext": "mp4", "vcodec": "avc1", "acodec": "mp4a", "height": 720}
+
+    def test_a_running_stream_is_refused_before_anything_is_loaded(self) -> None:
+        for protocol in ("m3u8_native", "m3u8", "http_dash_segments"):
+            with self.subTest(protocol=protocol):
+                FakeYoutubeDL.pages[POST] = video("live", is_live=True, formats=[{"format_id": "sb0", "vcodec": "none", "acodec": "none", "protocol": "mhtml"}, {**self.LIVE, "protocol": protocol}])
+                self.assertTrue(self.probe()["isLive"])
+                FakeYoutubeDL.calls.clear()
+                result = self.download()
+                self.assertEqual((result["ok"], result["code"]), (False, "live_stream"))
+                self.assertEqual(result["message"], "This stream is still running. Try again once it has ended.")
+                self.assertNotIn("download", self.kinds())
+
+    def test_a_stream_that_ended_and_a_plain_file_still_download(self) -> None:
+        for page in (video("ended", is_live=False, was_live=True, formats=[{**self.LIVE, "protocol": "m3u8_native"}]), video("radio", is_live=True)):
+            with self.subTest(page=page["id"]):
+                FakeYoutubeDL.pages[POST] = page
+                self.assertFalse(self.probe()["isLive"])
+                self.assertTrue(self.download()["ok"])
+
+
+class ProgressReports(EngineTest):
+    def test_come_a_few_times_a_second_at_most(self) -> None:
+        clock = [100.0]
+
+        def save(dl: FakeYoutubeDL, info: Any) -> None:
+            path = dl.prepare_filename(info)
+            dl._write(path)
+            for done in range(100):
+                clock[0] += 0.05
+                for hook in dl.params["progress_hooks"]:
+                    hook({"status": "downloading", "downloaded_bytes": done, "total_bytes": 1000})
+            for hook in dl.params["progress_hooks"]:
+                hook({"status": "finished", "filename": path, "info_dict": info})
+
+        FakeYoutubeDL.pages[POST] = video("one")
+        with mock.patch.object(FakeYoutubeDL, "_save", save), mock.patch.object(engine.time, "monotonic", lambda: clock[0]):
+            self.assertTrue(self.download()["ok"])
+        loading = [event for event in self.events if event.get("downloadedBytes") is not None]
+        # Five seconds of loading.
+        self.assertLessEqual(len(loading), 21)
+        self.assertGreater(len(loading), 10)
+
+
 class Resume(EngineTest):
     """What a stopped run leaves behind, and when the next run may go on from it."""
 
