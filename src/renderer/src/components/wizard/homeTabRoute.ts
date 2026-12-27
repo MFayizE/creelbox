@@ -31,19 +31,6 @@ export function isProfilesTab(value: unknown): value is ProfilesTab {
 	return typeof value === 'string' && PROFILE_TABS.includes(value as ProfilesTab)
 }
 
-function tabHash(tab: ProfilesTab): string {
-	if (tab === 'profiles') return '#profiles'
-	if (tab === 'explore') return '#explore'
-	if (tab === 'queue') return '#queue'
-	if (tab === 'settings') return '#settings'
-	return '#download'
-}
-
-export function selectProfilesTab(tab: ProfilesTab): void {
-	window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${tabHash(tab)}`)
-	window.dispatchEvent(new Event('hashchange'))
-}
-
 // The home's active tab, read from the location hash.
 export function useProfilesTabRoute(): {activeTab: ProfilesTab; exploreEnabled: boolean; compact: boolean} {
 	const hashTab = useSyncExternalStore(subscribeProfileTabHash, profileTabSnapshot, profileTabSnapshot)

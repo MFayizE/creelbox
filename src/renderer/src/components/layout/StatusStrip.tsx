@@ -28,7 +28,7 @@ import {queueGroupCounts} from '../queue/queueFiltering.js'
 // Each needs main-process plumbing that has nothing to do with layout, so they
 // are a follow-up rather than a stub -- this strip shows only figures that are
 // genuinely known.
-export function StatusStrip({className}: {className?: string}): ReactNode {
+export function StatusStrip(): ReactNode {
 	const {t} = useTranslation()
 	const profileName = useAppStore(state => profileDisplayName(resolveActiveDownloadProfile(state.settings?.profiles).profile))
 	const profilesPrefs = useAppStore(state => state.settings?.profiles)
@@ -46,7 +46,7 @@ export function StatusStrip({className}: {className?: string}): ReactNode {
 	const idle = active === 0 && paused === 0
 
 	return (
-		<footer className={cn('console-status flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-3 py-1.5 text-xs sm:px-4', className)} data-testid="console-status-strip">
+		<footer className="console-status flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-3 py-1.5 text-xs sm:px-4" data-testid="console-status-strip">
 			<span className="flex min-w-0 items-center gap-2">
 				<span className={cn('console-status-dot size-[7px] shrink-0 rounded-full', idle && 'console-status-dot-idle')} aria-hidden />
 				<span className="tabular-nums" data-testid="console-status-summary">

@@ -1,4 +1,5 @@
 import {execFile} from 'node:child_process'
+import {errorMessage} from '@shared/errorMessage.js'
 
 const ELECTRON_NODE_MIN_MAJOR = 22
 const ELECTRON_NODE_PROBE_TIMEOUT_MS = 30_000
@@ -30,10 +31,6 @@ export type ElectronNodeRuntimeProbeResult = {ok: true; runtime: Extract<YtDlpJs
 const usableRuntimes = new Map<string, Extract<ElectronNodeRuntimeProbeResult, {ok: true}>>()
 
 export type YtDlpJsRuntimeLogSummary = {jsRuntime: null; ejsComponents: 'none'} | {jsRuntime: 'electron-node'; jsRuntimePath: string; jsRuntimeVersion: string; ejsComponents: 'remote-github' | 'bundled-required'}
-
-function errorMessage(err: unknown): string {
-	return err instanceof Error ? err.message : String(err)
-}
 
 export function buildYtDlpJsRuntimeArgs(runtime: YtDlpJsRuntime | null | undefined): string[] {
 	if (!runtime) return []

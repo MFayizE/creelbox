@@ -843,10 +843,6 @@
 		"whyTitle": "Why the profile picked this"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Pause downloads on metered cellular data and resume automatically on Wi-Fi.",
-			"label": "Download on Wi-Fi only"
-		},
 		"appearance": {
 			"aboutDesc": "Version and licence, sharing, and telling us what is wrong.",
 			"language": "Language",
@@ -2050,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Change shortcut",
 				"conflict": "This shortcut is taken by another app — pick another one.",
-				"globalLabel": "Global shortcut",
 				"recording": "Press keys…",
 				"reset": "Reset to default",
 				"test": "Test",
@@ -2190,8 +2185,6 @@
 					"override": "Using profile override",
 					"overrideSubfolder": "Using profile override + profile subfolder"
 				},
-				"destinationEditHint": "To change where it saves, edit the profile.",
-				"destinationFallback": "Destination",
 				"edit": "Edit",
 				"editActive": "Edit active profile",
 				"emptySlotHint": "Pin below",
@@ -2255,7 +2248,6 @@
 			"quickDownloadTooltip": "Will download using: {{profileName}}",
 			"quickFailed": "Couldn't add this one: {{error}}",
 			"quickPrepareFailed": "Queue item could not be prepared",
-			"quickPreparing": "Preparing",
 			"quickProbeFailed": "Probe failed",
 			"quickSingleOnly": "Paste a video, playlist, channel, or search URL to get started.",
 			"reports": {

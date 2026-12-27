@@ -99,7 +99,6 @@ const SHOTS: readonly Shot[] = [
 	{name: 'Part of video', file: 'Part-of-video-screenshot', query: 'scenario=single-part', height: 1100, ready: '[data-testid="video-part-panel"]', spotlight: ['[data-testid="video-part-panel"]']},
 	{name: 'Explore', file: 'Explore-screenshot', query: 'scenario=explore-notice', width: 1160, height: 780, ready: '[data-testid="explore-notice"]'},
 	{name: 'Explore browsing', file: 'Explore-browsing-screenshot', query: 'scenario=explore-browsing', width: 1160, height: 780, ready: '[data-testid="explore-mock-page"] img'},
-	{name: 'Downloads attention', file: 'Downloads-attention-screenshot', query: 'scenario=queue-attention', width: 1200, height: 960, ready: '[data-testid="queue-attention-qa-capped"]', prepare: page => openTab(page, 'queue')},
 	{
 		name: 'Parallel downloads',
 		file: 'Downloading-in-parallel-screenshot',

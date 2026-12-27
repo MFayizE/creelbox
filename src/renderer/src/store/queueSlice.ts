@@ -21,11 +21,8 @@ import {submitPreparedQueueSubmission} from './wizard/queueSubmissionAdapter.js'
 import {settlePlaceholder} from './quickDownload/quickDownloadPipeline.js'
 import {isProbeErrorRow} from '../components/queue/queueAttention.js'
 import {DownloadProfileOutputMissingError} from '@shared/downloadProfiles.js'
+import {errorMessage} from '@shared/errorMessage.js'
 import {openFolder, openLink} from '@renderer/lib/hostActions.js'
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error)
-}
 
 async function runQueueCommand<T>(action: string, run: () => Promise<{ok: boolean; error?: unknown; data?: T}>): Promise<void> {
 	try {

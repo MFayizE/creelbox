@@ -48,7 +48,7 @@ interface QueueManagerTableProps {
 // Widths come from the header row (see QueueTableHeaderRow): the table has a
 // fixed layout, so its first row sizes every column. `renderedColumnIds` keeps
 // headers and cells 1:1 at every breakpoint without CSS/JS boundary drift.
-const COLUMN_CLASS_NAMES: Record<QueueTableColumnId, string> = {title: 'min-w-0', status: '', progressPercent: 'px-2', formatLabel: '', outputDir: '', artifacts: 'px-1.5 text-center', fileSize: '', addedAt: '', finishedAt: '', actions: 'px-1.5 text-end'}
+const COLUMN_CLASS_NAMES: Record<QueueTableColumnId, string> = {title: 'min-w-0', status: '', progressPercent: 'px-2', formatLabel: '', outputDir: '', artifacts: 'px-1.5 text-center', fileSize: 'px-2', addedAt: '', finishedAt: '', actions: 'px-1.5 text-end'}
 
 function tableMinWidthClass(renderedColumnCount: number): string {
 	if (renderedColumnCount >= 8) return 'min-w-[880px]'

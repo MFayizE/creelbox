@@ -14,8 +14,10 @@ import {useCopyFeedback} from '../shared/useCopyFeedback.js'
 import {formatLocalizedError, useAppStore} from '../../store/useAppStore.js'
 import {selectItemTransfer} from '../../store/queueTransfers.js'
 import {QueueInspectorLogs} from './QueueInspectorLogs.js'
+import {queueItemSite} from './queueFiltering.js'
 import {QueueStatusBadge} from './QueueStatusBadge.js'
 import {formatTransferRate, queueItemSizeBytes} from './queueFileSize.js'
+import {formatDateTime} from '@renderer/lib/dateTimeFormat.js'
 import {compactSize, humanSize} from '@shared/format.js'
 import {requestedSubtitles} from '@shared/subtitleTracks.js'
 import {PathText} from '../shared/PathText.js'
@@ -23,14 +25,6 @@ import {PathText} from '../shared/PathText.js'
 // The nine statuses, read down to the four tones a pill can carry. The pill
 // still says the status in words; the tone only sorts them apart at a glance.
 const TONE: Record<QueueItemStatus, StateTone> = {probing: 'waiting', 'needs-choice': 'waiting', pending: 'waiting', running: 'running', 'paused-held': 'stopped', 'paused-active': 'stopped', done: 'done', error: 'stopped', cancelled: 'stopped'}
-
-function hostOf(url: string): string | null {
-	try {
-		return new URL(url).host.replace(/^www\./, '')
-	} catch {
-		return null
-	}
-}
 
 // The request names either language codes or picked tracks; both read out as
 // a list of codes, and an empty list is honestly "off" rather than blank.
@@ -107,7 +101,7 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 		)
 	}
 
-	const host = hostOf(item.url)
+	const host = queueItemSite(item) || null
 	const files = item.artifacts.filter(artifact => !artifact.internal)
 	const sizeBytes = queueItemSizeBytes(item.artifacts)
 	const sponsorBlock = sponsorBlockSummary(item, t('queue.inspector.off'))
@@ -230,8 +224,8 @@ export function QueueInspector({item, onRemove, onClose, tab: controlledTab, onT
 							</span>
 						}
 					/>
-					<KeyValue label={t('queue.inspector.added')} value={item.addedAt ? new Date(item.addedAt).toLocaleString() : null} placeholder="—" />
-					<KeyValue label={t('queue.inspector.finished')} value={item.finishedAt ? new Date(item.finishedAt).toLocaleString() : null} placeholder="—" />
+					<KeyValue label={t('queue.inspector.added')} value={formatDateTime(item.addedAt, i18n.language)} placeholder="—" />
+					<KeyValue label={t('queue.inspector.finished')} value={formatDateTime(item.finishedAt, i18n.language)} placeholder="—" />
 				</KeyValueList>
 			) : tab === 'files' ? (
 				<KeyValueList testId="queue-inspector-files">

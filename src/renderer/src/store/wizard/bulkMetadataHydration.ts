@@ -1,5 +1,6 @@
 import type {BulkMetadataCancelReason, BulkMetadataItemStatus} from '@shared/types.js'
 import {PROBE_TIMEOUT_MS} from '@shared/constants.js'
+import {errorMessage} from '@shared/errorMessage.js'
 import {bulkLogger, redactUrlForLog} from '@renderer/lib/bulkLogger.js'
 import type {AppState, SetState} from '../types.js'
 
@@ -15,10 +16,6 @@ export function nextBulkMetadataRunId(): number {
 /** Current run id, so an async pre-pass can tell whether it was superseded. */
 export function currentBulkMetadataRunId(): number {
 	return bulkMetadataRunSeq
-}
-
-function errorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error)
 }
 
 // Hydration runs for bulk rows and for playlist-picker placeholder rows alike.

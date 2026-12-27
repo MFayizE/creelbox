@@ -6,6 +6,7 @@ import {DEFAULTS} from '@shared/constants.js'
 import {isBuiltinDownloadProfileId} from '@shared/downloadProfiles.js'
 import {profileFormatLabel} from '@shared/profileFormatLabel.js'
 import type {CommonSettings, DownloadProfile, HdrSetting, NativeAudioPreference} from '@shared/types.js'
+import {generateId} from '../../store/helpers.js'
 import {createDownloadProfileDraft, downloadProfileFromDraft, type DownloadProfileDraft, type DownloadProfileDraftAction, updateDownloadProfileDraft, validateDownloadProfileDraft} from '../../store/wizard/downloadProfileDraft.js'
 import {Alert, AlertDescription} from '../ui/alert.js'
 import {AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle} from '../ui/alert-dialog.js'
@@ -47,20 +48,6 @@ interface DownloadProfileEditorProps {
 	onPinCreated?: (id: string) => void
 }
 
-function createProfileId(): string {
-	if (typeof crypto !== 'undefined') {
-		if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-		if (typeof crypto.getRandomValues === 'function') {
-			const bytes = crypto.getRandomValues(new Uint8Array(16))
-			bytes[6] = (bytes[6] & 0x0f) | 0x40
-			bytes[8] = (bytes[8] & 0x3f) | 0x80
-			const hex = [...bytes].map(byte => byte.toString(16).padStart(2, '0'))
-			return `${hex.slice(0, 4).join('')}-${hex.slice(4, 6).join('')}-${hex.slice(6, 8).join('')}-${hex.slice(8, 10).join('')}-${hex.slice(10).join('')}`
-		}
-	}
-	return `profile-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
-}
-
 interface ProfileEditorActionsOptions {
 	draft: DownloadProfileDraft
 	pinOnCreate: boolean
@@ -95,7 +82,7 @@ function useProfileEditorActions({draft, pinOnCreate, onPinCreated, onOpenChange
 		setProfileActionError(null)
 		const now = new Date().toISOString()
 		const isNew = draft.profileId === null
-		const profile = downloadProfileFromDraft(draft, now, createProfileId)
+		const profile = downloadProfileFromDraft(draft, now, generateId)
 		try {
 			await onSave?.(profile)
 			if (isNew && pinOnCreate) onPinCreated?.(profile.id)
