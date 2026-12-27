@@ -161,6 +161,8 @@
 		"settings": {
 			"idleUnload": "Atbrīvot atmiņu prombūtnes laikā",
 			"idleUnloadDescription": "Pēc 5 minūtēm citā cilnē aizver YouTube sākumlapu vai meklēšanas lapu. Atgriežoties tā tiek pārlādēta, kas aizņem dažas sekundes.",
+			"noSandboxBody": "Šī sistēma neļauj Creelbox izmantot pārlūka smilškasti, kas kaitīgas vietnes notur tālāk no jūsu failiem. Tāpēc Izpēte šeit sākumā ir izslēgta. Ja to ieslēdzat, atveriet tikai vietnes, kurām uzticaties.",
+			"noSandboxTitle": "Izpēte šajā sistēmā ir mazāk aizsargāta",
 			"searchEngine": "Meklētājprogramma",
 			"searchEngineDescription": "Kur tiek meklēts adreses joslā ievadītais teksts. Saites tiek atvērtas tādas, kā ievadītas.",
 			"showTab": "Rādīt cilni Izpēte",
@@ -304,14 +306,15 @@
 		"label": "Valoda"
 	},
 	"notifications": {
+		"copyFailed": "Neizdevās nokopēt.",
 		"exploreSignInRetrying_one": "Pierakstīts sadaļā Izpēte — atkārtoti mēģina {{count}} saiti",
 		"exploreSignInRetrying_other": "Pierakstīts sadaļā Izpēte — atkārtoti mēģina {{count}} saites",
 		"exploreSignInRetrying_zero": "Pierakstīts sadaļā Izpēte — atkārtoti mēģina {{count}} saišu",
 		"exploreSignOutFailed": "Neizdevās izrakstīties no sadaļas Izpēte. Mēģiniet vēlreiz.",
+		"filePickerFailed": "Neizdevās atvērt faila izvēles logu.",
 		"filenameFolderTooDeep": "Šī mape jūsu sistēmai ir pārāk dziļa. Lejupielāde joprojām var neizdoties — izvēlieties īsāku mapi.",
 		"filenameTemplateCannotFit": "Šī video nosaukums nevar ietvert visas jūsu veidnes daļas, tāpēc tika izmantots noklusējuma nosaukums.",
 		"folderPickerFailed": "Neizdevās atvērt mapes izvēles logu.",
-		"folderSelectFailed": "Neizdevās atvērt mapes izvēles logu.",
 		"hotkey": {
 			"alreadyQueued": "Jau rindā — kopija netika pievienota",
 			"cookiesSetup": "Pabeidziet sīkfailu iestatīšanu Creelbox un mēģiniet vēlreiz",
@@ -321,6 +324,7 @@
 			"queued": "Lejupielāde no starpliktuves pievienota rindai",
 			"submissionFailed": "Neizdevās pievienot šo saiti — mēģiniet vēlreiz lietotnē Creelbox"
 		},
+		"openFolderFailed": "Neizdevās atvērt šo mapi. Jauna mape tiek izveidota, kad sākas tās pirmā lejupielāde.",
 		"playlistFolderRejected": "Šo mapi nevar izmantot šim atskaņošanas sarakstam.",
 		"profileDeleted": "Profils izdzēsts",
 		"queue": {
@@ -540,10 +544,10 @@
 			"audioKeptSubtitlesFailed": "Skaņa nav noņemta · daži subtitri neizdevās",
 			"cancel": "Atcelt",
 			"defaultError": "Lejupielāde neizdevās",
+			"notAvailable": "Nav pieejams",
 			"openDestinationFolder": "Atvērt mērķa mapi",
 			"openDestinationFolderShort": "Parādīt",
 			"pause": "Pauzēt",
-			"pendingOnly": "Tikai gaidošie",
 			"pullNow": "Sākt tūlīt — izlaist rindu",
 			"pullNowShort": "Prioritizēt",
 			"qualityLimited": "Ierobežots līdz {{height}}p",
@@ -553,7 +557,7 @@
 			"retry": "Mēģināt vēlreiz",
 			"retryingSoon": "mēģina automātiski vēlreiz (mēģinājums {{attempt}})",
 			"setLocation": "Iestatīt atrašanās vietu",
-			"setLocationHint": "Atlasiet gaidošos vienumus, lai iestatītu atrašanās vietu.",
+			"setLocationUnavailable": "Uz citu mapi var pārvietot tikai gaidošus, aizturētus, neizdevušos vai atceltus vienumus.",
 			"statusCancelled": "Atcelts",
 			"statusDone": "Pabeigts",
 			"statusError": "Kļūda",
@@ -635,7 +639,7 @@
 			"profile": "Profils: {{name}}",
 			"switchProfile": "Mainīt aktīvo profilu: {{name}}"
 		},
-		"summaryBar": "{{active}} aktīvas • {{paused}} pauzētas • {{done}} pabeigtas • {{error}} kļūdas",
+		"summaryBar": "{{active}} aktīvas • {{paused}} pauzētas • {{done}} pabeigtas • {{error}} neizdevušās",
 		"tabLabel": "Lejupielādes",
 		"tabTip": "Lejupielādes tagad atrodas cilnē Lejupielādes — atveriet to jebkurā laikā, lai sekotu progresam.",
 		"table": {
@@ -860,17 +864,13 @@
 		"whyTitle": "Kāpēc profils izvēlējās šo"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Aptur lejupielādes, izmantojot ierobežotus mobilos datus, un automātiski atsāk Wi-Fi tīklā.",
-			"label": "Lejupielādēt tikai Wi-Fi tīklā"
-		},
 		"appearance": {
 			"aboutDesc": "Versija un licence, kopīgošana un ziņošana par problēmām.",
 			"language": "Valoda",
 			"languageDesc": "Creelbox runā piecdesmit valodās.",
 			"theme": "Motīvs",
 			"themeCycleSub": "Sānu joslas poga pārslēdz to pašu iestatījumu",
-			"themeDarkSub": "Creelbox tumšā tinte",
+			"themeDarkSubBlack": "Pilnīgi melns un laima zaļš",
 			"themeDesc": "Sekot sistēmai vai izvēlēties gaišo vai tumšo. Sānu joslas poga pārslēdz to pašu iestatījumu.",
 			"themeLightSub": "Tīrs piparmētru un balts",
 			"themeSystemSub": "Sekot OS izskatam",
@@ -908,7 +908,6 @@
 			"downloads": "Lejupielādes",
 			"explore": "Izpēte",
 			"files": "Faili un mapes",
-			"heading": "Iestatījumi",
 			"label": "Iestatījumu sadaļas",
 			"network": "Tīkls",
 			"playlists": "Atskaņošanas saraksti",
@@ -921,12 +920,8 @@
 			"system": "Sistēma"
 		},
 		"navPill": {
-			"all": "Visi",
 			"hidden": "Paslēpti",
 			"off": "Izslēgts"
-		},
-		"network": {
-			"pacingValuesSub": "Vērtības ir sekundēs"
 		},
 		"savedFlash": "Saglabāts ✓",
 		"search": {
@@ -2101,7 +2096,6 @@
 			"hotkey": {
 				"changeShortcut": "Mainīt īsinājumtaustiņu",
 				"conflict": "Šo īsinājumtaustiņu izmanto cita lietotne — izvēlieties citu.",
-				"globalLabel": "Globālais īsinājumtaustiņš",
 				"recording": "Nospiediet taustiņus…",
 				"reset": "Atiestatīt uz noklusējumu",
 				"test": "Pārbaudīt",
@@ -2115,7 +2109,7 @@
 				"activeWarning": "Aktīvās lejupielādes saglabā savu pašreizējo ierobežojumu. Lai piemērotu izmaiņas, pauzējiet un atsāciet.",
 				"custom": "Pielāgot…",
 				"customPlaceholder": "piem., 750K vai 1.5M",
-				"description": "Ierobežo joslas platumu multivides lejupielādēm. Zemāk esošais pieprasījumu temps parasti ir spēcīgāks ierobežošanas līdzeklis.",
+				"description": "Ierobežo joslas platumu multivides lejupielādēm. Lai izvairītos no vietnes ierobežojumiem, vairāk palīdz “Temps” sadaļā “Tīkls”.",
 				"invalid": "Izmantojiet skaitli, kam seko K vai M (piem., 500K, 1.5M)",
 				"label": "Lejupielādes ātruma ierobežojums",
 				"off": "Izslēgts"
@@ -2185,10 +2179,12 @@
 				"dialogDescription": "Izvēlieties, ko Creelbox ielādē šim atskaņošanas sarakstam.",
 				"dialogTitle": "Atskaņošanas saraksta tvērums",
 				"emptyTitle": "Šajā tvērumā nav video",
+				"failedTitle": "Neizdevās ielādēt šo atskaņošanas saraksta daļu",
 				"first": "Pirmie",
 				"invalid": "Izmantojiet veselus vienumu numurus no 1 līdz {{max}}, sākumam nebūdams lielākam par beigām.",
 				"itemsLabel": "Ielādējamie vienumi",
 				"label": "Atskaņošanas saraksta tvērums",
+				"listKept": "Joprojām tiek rādīts iepriekšējais saraksts.",
 				"range": "Diapazons",
 				"reloading": "Pārlādē...",
 				"reset": "Atiestatīt",
@@ -2239,8 +2235,6 @@
 					"override": "Izmanto profila nepārklājumu",
 					"overrideSubfolder": "Izmanto profila nepārklājumu + profila apakšmapi"
 				},
-				"destinationEditHint": "Lai mainītu saglabāšanas vietu, rediģējiet profilu.",
-				"destinationFallback": "Galamērķis",
 				"edit": "Rediģēt",
 				"editActive": "Rediģēt aktīvo profilu",
 				"emptySlotHint": "Piespraust zemāk",
@@ -2296,6 +2290,7 @@
 			"proxy": {
 				"clear": "Notīrīt",
 				"description": "Novirza datplūsmu caur starpniekserveri.",
+				"invalid": "Šī nav starpniekservera adrese. Rakstiet to kā http://host:port vai socks5://host:port.",
 				"label": "Starpniekservera URL",
 				"placeholder": "http://host:port"
 			},
@@ -2303,7 +2298,6 @@
 			"quickDownloadTooltip": "Lejupielādēs, izmantojot: {{profileName}}",
 			"quickFailed": "Neizdevās pievienot šo: {{error}}",
 			"quickPrepareFailed": "Rindas vienumu nevarēja sagatavot",
-			"quickPreparing": "Sagatavo",
 			"quickProbeFailed": "Pārbaude neizdevās",
 			"quickSingleOnly": "Lai sāktu, ielīmējiet video, atskaņošanas saraksta, kanāla vai meklēšanas URL.",
 			"reports": {

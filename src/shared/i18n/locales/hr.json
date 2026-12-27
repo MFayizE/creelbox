@@ -161,6 +161,8 @@
 		"settings": {
 			"idleUnload": "Oslobodi memoriju tijekom odsutnosti",
 			"idleUnloadDescription": "Nakon 5 minuta na drugoj kartici zatvara početnu stranicu ili stranicu pretraživanja YouTubea. Povratak je ponovno učitava, što traje nekoliko sekundi.",
+			"noSandboxBody": "Ovaj sustav ne dopušta da Creelbox koristi izolirano okruženje preglednika, koje štetna web-mjesta drži podalje od vaših datoteka. Zato je Istraži ovdje na početku isključeno. Ako ga uključite, otvarajte samo web-mjesta kojima vjerujete.",
+			"noSandboxTitle": "Istraži je slabije zaštićeno na ovom sustavu",
 			"searchEngine": "Tražilica",
 			"searchEngineDescription": "Gdje se pretražuje tekst upisan u adresnu traku. Poveznice se otvaraju kako su upisane.",
 			"showTab": "Prikaži karticu Istraži",
@@ -304,14 +306,15 @@
 		"label": "Jezik"
 	},
 	"notifications": {
+		"copyFailed": "Kopiranje nije uspjelo.",
 		"exploreSignInRetrying_few": "Prijavljeni ste u Istraži — ponovno se pokušava s {{count}} poveznice",
 		"exploreSignInRetrying_one": "Prijavljeni ste u Istraži — ponovno se pokušava s {{count}} poveznicom",
 		"exploreSignInRetrying_other": "Prijavljeni ste u Istraži — ponovno se pokušava s {{count}} poveznica",
 		"exploreSignOutFailed": "Odjava iz Istraži nije uspjela. Pokušajte ponovo.",
+		"filePickerFailed": "Odabir datoteke nije se mogao otvoriti.",
 		"filenameFolderTooDeep": "Ova je mapa preduboko za vaš sustav. Preuzimanje bi i dalje moglo propasti — odaberite plići put.",
 		"filenameTemplateCannotFit": "Naziv ovog videozapisa ne može sadržavati sve dijelove vašeg predloška pa je upotrijebljen zadani naziv.",
 		"folderPickerFailed": "Odabir mape nije se mogao otvoriti.",
-		"folderSelectFailed": "Odabir mape nije se mogao otvoriti.",
 		"hotkey": {
 			"alreadyQueued": "Već je u redu — kopija nije dodana",
 			"cookiesSetup": "Dovršite postavljanje kolačića u Creelboxju pa pokušajte ponovo",
@@ -321,6 +324,7 @@
 			"queued": "Preuzimanje iz međuspremnika dodano u red",
 			"submissionFailed": "Poveznicu nije bilo moguće dodati — pokušajte ponovo u Creelboxju"
 		},
+		"openFolderFailed": "Ta se mapa nije mogla otvoriti. Nova mapa nastaje kad započne njezino prvo preuzimanje.",
 		"playlistFolderRejected": "Ta se mapa ne može upotrijebiti za ovaj popis za reprodukciju.",
 		"profileDeleted": "Profil izbrisan",
 		"queue": {
@@ -540,10 +544,10 @@
 			"audioKeptSubtitlesFailed": "Zvuk nije uklonjen · neki titlovi nisu uspjeli",
 			"cancel": "Otkaži",
 			"defaultError": "Preuzimanje nije uspjelo",
+			"notAvailable": "Nije dostupno",
 			"openDestinationFolder": "Otvori odredišnu mapu",
 			"openDestinationFolderShort": "Prikaži",
 			"pause": "Pauziraj",
-			"pendingOnly": "Samo stavke na čekanju",
 			"pullNow": "Preuzmi odmah — preskoči red",
 			"pullNowShort": "Prioritet",
 			"qualityLimited": "Ograničeno na {{height}}p",
@@ -553,7 +557,7 @@
 			"retry": "Pokušaj ponovo",
 			"retryingSoon": "automatski ponovni pokušaj (pokušaj {{attempt}})",
 			"setLocation": "Postavi lokaciju",
-			"setLocationHint": "Odaberite stavke na čekanju da biste postavili lokaciju.",
+			"setLocationUnavailable": "U drugu mapu mogu se premjestiti samo stavke koje čekaju, koje su zadržane, neuspjele ili otkazane.",
 			"statusCancelled": "Otkazano",
 			"statusDone": "Gotovo",
 			"statusError": "Pogreška",
@@ -635,7 +639,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Promijeni aktivni profil: {{name}}"
 		},
-		"summaryBar": "Aktivno: {{active}} • Pauzirano: {{paused}} • Dovršeno: {{done}} • Pogreške: {{error}}",
+		"summaryBar": "Aktivno: {{active}} • Pauzirano: {{paused}} • Dovršeno: {{done}} • Neuspjelo: {{error}}",
 		"tabLabel": "Preuzimanja",
 		"tabTip": "Preuzimanja su sada na kartici Preuzimanja — otvorite je kad god želite pratiti napredak.",
 		"table": {
@@ -860,17 +864,13 @@
 		"whyTitle": "Zašto je profil odabrao ovo"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Pauzira preuzimanja na mobilnim podacima s ograničenim prometom i automatski ih nastavlja na Wi-Fi mreži.",
-			"label": "Preuzimaj samo putem Wi-Fi mreže"
-		},
 		"appearance": {
 			"aboutDesc": "Verzija i licencija, dijeljenje i prijava problema.",
 			"language": "Jezik",
 			"languageDesc": "Creelbox govori pedeset jezika.",
 			"theme": "Tema",
 			"themeCycleSub": "Gumb na bočnoj traci mijenja istu postavku",
-			"themeDarkSub": "Tamna tinta programa Creelbox",
+			"themeDarkSubBlack": "Potpuno crna i limeta",
 			"themeDesc": "Pratite sustav ili odaberite svijetlu ili tamnu temu. Gumb na bočnoj traci mijenja istu postavku.",
 			"themeLightSub": "Čista menta i bijela",
 			"themeSystemSub": "Prati izgled OS-a",
@@ -908,7 +908,6 @@
 			"downloads": "Preuzimanja",
 			"explore": "Istraži",
 			"files": "Datoteke i mape",
-			"heading": "Postavke",
 			"label": "Odjeljci postavki",
 			"network": "Mreža",
 			"playlists": "Popisi za reprodukciju",
@@ -921,12 +920,8 @@
 			"system": "Sustav"
 		},
 		"navPill": {
-			"all": "Sve",
 			"hidden": "Skriveno",
 			"off": "Isključeno"
-		},
-		"network": {
-			"pacingValuesSub": "Vrijednosti su u sekundama"
 		},
 		"savedFlash": "Spremljeno ✓",
 		"search": {
@@ -2101,7 +2096,6 @@
 			"hotkey": {
 				"changeShortcut": "Promijeni prečac",
 				"conflict": "Ovaj prečac koristi druga aplikacija — odaberite drugi.",
-				"globalLabel": "Globalni prečac",
 				"recording": "Pritisnite tipke…",
 				"reset": "Vrati na zadano",
 				"test": "Testiraj",
@@ -2115,7 +2109,7 @@
 				"activeWarning": "Aktivna preuzimanja zadržavaju trenutačno ograničenje. Pauzirajte pa nastavite da biste primijenili promjene.",
 				"custom": "Prilagođeno…",
 				"customPlaceholder": "npr. 750K ili 1.5M",
-				"description": "Ograničava propusnost za preuzimanje medija. Tempo zahtjeva u nastavku obično je jača poluga za ograničenje brzine.",
+				"description": "Ograničava propusnost za preuzimanje medija. Protiv ograničenja web-mjesta više pomaže „Tempo” u odjeljku „Mreža”.",
 				"invalid": "Upotrijebite broj iza kojeg slijedi K ili M (npr. 500K, 1.5M)",
 				"label": "Ograničenje brzine preuzimanja",
 				"off": "Isključeno"
@@ -2185,10 +2179,12 @@
 				"dialogDescription": "Odaberite što Creelbox učitava za ovaj popis za reprodukciju.",
 				"dialogTitle": "Opseg popisa za reprodukciju",
 				"emptyTitle": "Nema videozapisa u tom opsegu",
+				"failedTitle": "Taj dio popisa za reprodukciju nije se mogao učitati",
 				"first": "Prvih",
 				"invalid": "Upotrijebite cijele brojeve stavki od 1 do {{max}}, pri čemu početak nije veći od kraja.",
 				"itemsLabel": "Stavke za učitavanje",
 				"label": "Opseg popisa za reprodukciju",
+				"listKept": "Vaš prethodni popis i dalje se prikazuje.",
 				"range": "Raspon",
 				"reloading": "Ponovno učitavanje...",
 				"reset": "Vrati",
@@ -2239,8 +2235,6 @@
 					"override": "Koristi se zamjena profila",
 					"overrideSubfolder": "Koristi se zamjena profila + podmapa profila"
 				},
-				"destinationEditHint": "Da biste promijenili gdje se sprema, uredite profil.",
-				"destinationFallback": "Odredište",
 				"edit": "Uredi",
 				"editActive": "Uredi aktivni profil",
 				"emptySlotHint": "Prikvačite u nastavku",
@@ -2296,6 +2290,7 @@
 			"proxy": {
 				"clear": "Očisti",
 				"description": "Usmjerite promet putem proxy poslužitelja.",
+				"invalid": "Ovo nije adresa proxyja. Upišite je kao http://host:port ili socks5://host:port.",
 				"label": "URL proxyja",
 				"placeholder": "http://host:port"
 			},
@@ -2303,7 +2298,6 @@
 			"quickDownloadTooltip": "Preuzet će se s profilom: {{profileName}}",
 			"quickFailed": "Ovo nije bilo moguće dodati: {{error}}",
 			"quickPrepareFailed": "Stavku reda nije bilo moguće pripremiti",
-			"quickPreparing": "Priprema",
 			"quickProbeFailed": "Provjera nije uspjela",
 			"quickSingleOnly": "Zalijepite URL videozapisa, popisa za reprodukciju, kanala ili pretrage za početak.",
 			"reports": {

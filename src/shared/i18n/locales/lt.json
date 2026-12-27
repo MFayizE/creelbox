@@ -162,6 +162,8 @@
 		"settings": {
 			"idleUnload": "Atlaisvinti atmintį, kai nenaudojama",
 			"idleUnloadDescription": "Praėjus 5 minutėms kitame skirtuke, uždaro YouTube pagrindinį arba paieškos puslapį. Grįžus jis įkeliamas iš naujo, o tai užtrunka kelias sekundes.",
+			"noSandboxBody": "Ši sistema neleidžia „Creelbox“ naudoti naršyklės izoliuotos aplinkos, kuri saugo jūsų failus nuo kenksmingų svetainių. Todėl „Naršymas“ čia iš pradžių išjungtas. Jei jį įjungsite, atverkite tik patikimas svetaines.",
+			"noSandboxTitle": "„Naršymas“ šioje sistemoje apsaugotas silpniau",
 			"searchEngine": "Paieškos variklis",
 			"searchEngineDescription": "Kur ieškoma adreso juostoje įvestas tekstas. Nuorodos atveriamos tokios, kokios įvestos.",
 			"showTab": "Rodyti skirtuką „Naršymas“",
@@ -309,15 +311,16 @@
 		"label": "Kalba"
 	},
 	"notifications": {
+		"copyFailed": "Nepavyko nukopijuoti.",
 		"exploreSignInRetrying_few": "Prisijungta per Naršymą – kartojama {{count}} nuorodos",
 		"exploreSignInRetrying_many": "Prisijungta per Naršymą – kartojama {{count}} nuorodos",
 		"exploreSignInRetrying_one": "Prisijungta per Naršymą – kartojama {{count}} nuoroda",
 		"exploreSignInRetrying_other": "Prisijungta per Naršymą – kartojama {{count}} nuorodų",
 		"exploreSignOutFailed": "Nepavyko atsijungti nuo Naršymo. Bandykite dar kartą.",
+		"filePickerFailed": "Nepavyko atverti failo parinkiklio.",
 		"filenameFolderTooDeep": "Šis aplankas jūsų sistemai per giliai. Atsisiuntimas vis tiek gali nepavykti – pasirinkite artimesnį aplanką.",
 		"filenameTemplateCannotFit": "Šio vaizdo įrašo pavadinimas netelpa į visas jūsų šablono dalis, todėl naudotas numatytasis pavadinimas.",
 		"folderPickerFailed": "Nepavyko atverti aplanko parinkiklio.",
-		"folderSelectFailed": "Nepavyko atverti aplanko parinkiklio.",
 		"hotkey": {
 			"alreadyQueued": "Jau eilėje – kopija nepridėta",
 			"cookiesSetup": "Užbaikite slapukų sąranką Creelbox ir bandykite dar kartą",
@@ -327,6 +330,7 @@
 			"queued": "Atsisiuntimas įtrauktas į eilę iš iškarpinės",
 			"submissionFailed": "Nepavyko pridėti tos nuorodos – bandykite dar kartą Creelbox"
 		},
+		"openFolderFailed": "Nepavyko atverti šio aplanko. Naujas aplankas sukuriamas, kai prasideda pirmasis jo atsisiuntimas.",
 		"playlistFolderRejected": "Šio aplanko negalima naudoti šiam grojaraščiui.",
 		"profileDeleted": "Profilis ištrintas",
 		"queue": {
@@ -558,10 +562,10 @@
 			"audioKeptSubtitlesFailed": "Garsas nepašalintas · kai kurių subtitrų nepavyko gauti",
 			"cancel": "Atšaukti",
 			"defaultError": "Atsisiųsti nepavyko",
+			"notAvailable": "Nepasiekiama",
 			"openDestinationFolder": "Atverti paskirties aplanką",
 			"openDestinationFolderShort": "Rodyti",
 			"pause": "Pristabdyti",
-			"pendingOnly": "Tik laukiantiems",
 			"pullNow": "Atsisiųsti dabar – praleisti eilę",
 			"pullNowShort": "Pirmiau",
 			"qualityLimited": "Apribota iki {{height}}p",
@@ -571,7 +575,7 @@
 			"retry": "Bandyti dar kartą",
 			"retryingSoon": "automatiškai bandoma dar kartą ({{attempt}}-as bandymas)",
 			"setLocation": "Nustatyti vietą",
-			"setLocationHint": "Pasirinkite laukiančius elementus, kad nustatytumėte vietą.",
+			"setLocationUnavailable": "Į kitą aplanką galima perkelti tik laukiančius, sulaikytus, nepavykusius arba atšauktus elementus.",
 			"statusCancelled": "Atšaukta",
 			"statusDone": "Baigta",
 			"statusError": "Klaida",
@@ -655,7 +659,7 @@
 			"profile": "Profilis: {{name}}",
 			"switchProfile": "Keisti aktyvų profilį: {{name}}"
 		},
-		"summaryBar": "Aktyvių: {{active}} • Pristabdytų: {{paused}} • Baigtų: {{done}} • Klaidų: {{error}}",
+		"summaryBar": "Aktyvių: {{active}} • Pristabdytų: {{paused}} • Baigtų: {{done}} • Nepavykusių: {{error}}",
 		"tabLabel": "Atsisiuntimai",
 		"tabTip": "Atsisiuntimai dabar rodomi skirtuke „Atsisiuntimai“ – atverkite jį bet kada, kad stebėtumėte eigą.",
 		"table": {
@@ -881,17 +885,13 @@
 		"whyTitle": "Kodėl profilis pasirinko šį"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Pristabdo atsisiuntimus naudojant ribojamus mobiliuosius duomenis ir automatiškai tęsia prisijungus prie „Wi-Fi“.",
-			"label": "Atsisiųsti tik per „Wi-Fi“"
-		},
 		"appearance": {
 			"aboutDesc": "Versija ir licencija, dalijimasis ir pranešimas, jei kas nors neveikia.",
 			"language": "Kalba",
 			"languageDesc": "Creelbox kalba penkiasdešimčia kalbų.",
 			"theme": "Tema",
 			"themeCycleSub": "Šoninės juostos mygtukas perjungia tą patį parametrą",
-			"themeDarkSub": "Creelbox tamsusis rašalas",
+			"themeDarkSubBlack": "Tikra juoda ir laimo žalia",
 			"themeDesc": "Sekti sistemą arba pasirinkti šviesiąją ar tamsiąją. Šoninės juostos mygtukas perjungia tą patį parametrą.",
 			"themeLightSub": "Švarus mėtinis ir baltas",
 			"themeSystemSub": "Sekti OS išvaizdą",
@@ -929,7 +929,6 @@
 			"downloads": "Atsisiuntimai",
 			"explore": "Naršymas",
 			"files": "Failai ir aplankai",
-			"heading": "Parametrai",
 			"label": "Parametrų skiltys",
 			"network": "Tinklas",
 			"playlists": "Grojaraščiai",
@@ -942,12 +941,8 @@
 			"system": "Sistema"
 		},
 		"navPill": {
-			"all": "Visi",
 			"hidden": "Paslėpti",
 			"off": "Išjungta"
-		},
-		"network": {
-			"pacingValuesSub": "Reikšmės sekundėmis"
 		},
 		"savedFlash": "Įrašyta ✓",
 		"search": {
@@ -2151,7 +2146,6 @@
 			"hotkey": {
 				"changeShortcut": "Keisti spartųjį klavišą",
 				"conflict": "Šį spartųjį klavišą naudoja kita programa – pasirinkite kitą.",
-				"globalLabel": "Visuotinis spartusis klavišas",
 				"recording": "Paspauskite klavišus…",
 				"reset": "Atkurti numatytąjį",
 				"test": "Išbandyti",
@@ -2165,7 +2159,7 @@
 				"activeWarning": "Aktyvūs atsisiuntimai išlaiko dabartinę ribą. Pristabdykite ir tęskite, kad pakeitimai įsigaliotų.",
 				"custom": "Kita…",
 				"customPlaceholder": "pvz., 750K arba 1.5M",
-				"description": "Riboja medijos atsisiuntimų pralaidumą. Užklausų tempas žemiau paprastai yra stipresnė apribojimo priemonė.",
+				"description": "Riboja medijos atsisiuntimų pralaidumą. Svetainės ribojimams išvengti labiau padeda „Tempas“ skiltyje „Tinklas“.",
 				"invalid": "Naudokite skaičių su K arba M (pvz., 500K, 1.5M)",
 				"label": "Atsisiuntimo greičio riba",
 				"off": "Išjungta"
@@ -2235,10 +2229,12 @@
 				"dialogDescription": "Pasirinkite, ką Creelbox įkelia šiam grojaraščiui.",
 				"dialogTitle": "Grojaraščio apimtis",
 				"emptyTitle": "Toje apimtyje vaizdo įrašų nėra",
+				"failedTitle": "Nepavyko įkelti šios grojaraščio dalies",
 				"first": "Pirmieji",
 				"invalid": "Naudokite sveikuosius elementų numerius nuo 1 iki {{max}}, o pradžia neturi būti didesnė už pabaigą.",
 				"itemsLabel": "Įkeliami elementai",
 				"label": "Grojaraščio apimtis",
+				"listKept": "Vis dar rodomas ankstesnis sąrašas.",
 				"range": "Intervalas",
 				"reloading": "Įkeliama iš naujo...",
 				"reset": "Atkurti",
@@ -2289,8 +2285,6 @@
 					"override": "Naudojamas profilio pakeitimas",
 					"overrideSubfolder": "Naudojamas profilio pakeitimas + profilio poaplankis"
 				},
-				"destinationEditHint": "Norėdami pakeisti, kur išsaugoma, redaguokite profilį.",
-				"destinationFallback": "Paskirtis",
 				"edit": "Redaguoti",
 				"editActive": "Redaguoti aktyvų profilį",
 				"emptySlotHint": "Prisegti žemiau",
@@ -2346,6 +2340,7 @@
 			"proxy": {
 				"clear": "Išvalyti",
 				"description": "Nukreipti srautą per tarpinį serverį.",
+				"invalid": "Tai nėra tarpinio serverio adresas. Įrašykite jį taip: http://host:port arba socks5://host:port.",
 				"label": "Tarpinio serverio URL",
 				"placeholder": "http://host:port"
 			},
@@ -2353,7 +2348,6 @@
 			"quickDownloadTooltip": "Atsisiųs naudodama: {{profileName}}",
 			"quickFailed": "Nepavyko pridėti šio: {{error}}",
 			"quickPrepareFailed": "Nepavyko paruošti eilės elemento",
-			"quickPreparing": "Ruošiama",
 			"quickProbeFailed": "Nuskaitymas nepavyko",
 			"quickSingleOnly": "Norėdami pradėti, įklijuokite vaizdo įrašo, grojaraščio, kanalo ar paieškos URL.",
 			"reports": {

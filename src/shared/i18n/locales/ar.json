@@ -164,6 +164,8 @@
 		"settings": {
 			"idleUnload": "تحرير الذاكرة أثناء الابتعاد",
 			"idleUnloadDescription": "بعد 5 دقائق في علامة تبويب أخرى، تُغلَق صفحة YouTube الرئيسية أو صفحة البحث. عند العودة يُعاد تحميلها، ويستغرق ذلك بضع ثوانٍ.",
+			"noSandboxBody": "لا يسمح هذا النظام لتطبيق Creelbox باستخدام بيئة العزل الخاصة بالمتصفح، وهي التي تُبقي المواقع الضارة بعيدة عن ملفاتك. لهذا يبدأ «استكشاف» متوقفًا هنا. إذا شغّلته، فافتح المواقع التي تثق بها فقط.",
+			"noSandboxTitle": "الاستكشاف أقل حماية على هذا النظام",
 			"searchEngine": "محرك البحث",
 			"searchEngineDescription": "المحرك الذي يُبحث فيه عن النص المكتوب في شريط العنوان. تُفتح الروابط كما كُتبت.",
 			"showTab": "إظهار تبويب «استكشاف»",
@@ -319,6 +321,7 @@
 		"label": "اللغة"
 	},
 	"notifications": {
+		"copyFailed": "تعذّر نسخ ذلك.",
 		"exploreSignInRetrying_few": "تم تسجيل الدخول عبر Explore — إعادة محاولة {{count}} روابط",
 		"exploreSignInRetrying_many": "تم تسجيل الدخول عبر Explore — إعادة محاولة {{count}} رابطًا",
 		"exploreSignInRetrying_one": "تم تسجيل الدخول عبر «استكشاف» — إعادة محاولة رابط واحد",
@@ -326,10 +329,10 @@
 		"exploreSignInRetrying_two": "تم تسجيل الدخول عبر Explore — إعادة محاولة رابطين",
 		"exploreSignInRetrying_zero": "تم تسجيل الدخول عبر Explore — لا روابط لإعادة المحاولة",
 		"exploreSignOutFailed": "تعذّر تسجيل الخروج من «استكشاف». حاول مرة أخرى.",
+		"filePickerFailed": "تعذّر فتح مُحدِّد الملفات.",
 		"filenameFolderTooDeep": "هذا المجلد عميق جدًا بالنسبة لنظامك. قد يفشل التنزيل رغم ذلك — اختر مجلدًا أقصر.",
 		"filenameTemplateCannotFit": "اسم هذا الفيديو لا يتّسع لكل أجزاء القالب، لذلك استُخدم الاسم الافتراضي.",
 		"folderPickerFailed": "تعذر فتح منتقي المجلدات.",
-		"folderSelectFailed": "تعذّر فتح مُحدِّد المجلدات.",
 		"hotkey": {
 			"alreadyQueued": "في قائمة الانتظار بالفعل — لم تُضف نسخة",
 			"cookiesSetup": "أكمل إعداد الكوكيز في Creelbox ثم حاول مجددًا",
@@ -339,6 +342,7 @@
 			"queued": "تمت إضافة التنزيل من الحافظة",
 			"submissionFailed": "تعذّر إضافة هذا الرابط — حاول مجددًا في Creelbox"
 		},
+		"openFolderFailed": "تعذّر فتح هذا المجلد. يُنشأ المجلد الجديد عند بدء أول تنزيل فيه.",
 		"playlistFolderRejected": "لا يمكن استخدام هذا المجلد لقائمة التشغيل هذه.",
 		"profileDeleted": "حُذف ملف التعريف",
 		"queue": {
@@ -594,10 +598,10 @@
 			"audioKeptSubtitlesFailed": "لم تتم إزالة الصوت · تعذّر تنزيل بعض الترجمات",
 			"cancel": "إلغاء",
 			"defaultError": "فشل التنزيل",
+			"notAvailable": "غير متوفر",
 			"openDestinationFolder": "فتح مجلد الوجهة",
 			"openDestinationFolderShort": "كشف",
 			"pause": "إيقاف مؤقت",
-			"pendingOnly": "المعلقة فقط",
 			"pullNow": "تنزيل الآن — تجاوز القائمة",
 			"pullNowShort": "إعطاء الأولوية",
 			"qualityLimited": "محدود بدقة {{height}}p",
@@ -607,7 +611,7 @@
 			"retry": "إعادة المحاولة",
 			"retryingSoon": "تتم إعادة المحاولة تلقائيًا (المحاولة {{attempt}})",
 			"setLocation": "تعيين الموقع",
-			"setLocationHint": "حدّد العناصر المعلقة لتعيين الموقع.",
+			"setLocationUnavailable": "يمكن نقل العناصر المنتظرة أو المعلّقة أو الفاشلة أو الملغاة فقط إلى مجلد آخر.",
 			"statusCancelled": "أُلغي",
 			"statusDone": "تم",
 			"statusError": "خطأ",
@@ -695,7 +699,7 @@
 			"profile": "ملف التنزيل: {{name}}",
 			"switchProfile": "تغيير ملف التنزيل النشط: {{name}}"
 		},
-		"summaryBar": "{{active}} نشط • {{paused}} متوقف مؤقتاً • {{done}} مكتمل • {{error}} أخطاء",
+		"summaryBar": "{{active}} نشط • {{paused}} متوقف مؤقتاً • {{done}} مكتمل • {{error}} فشل",
 		"tabLabel": "التنزيلات",
 		"tabTip": "أصبحت التنزيلات في تبويب التنزيلات الآن — افتحه في أي وقت لمتابعة التقدّم.",
 		"table": {
@@ -923,17 +927,13 @@
 		"whyTitle": "لماذا اختار ملف التعريف هذا"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "إيقاف التنزيلات مؤقتًا عند استخدام بيانات الهاتف المحدودة واستئنافها تلقائيًا عبر Wi-Fi.",
-			"label": "التنزيل عبر Wi-Fi فقط"
-		},
 		"appearance": {
 			"aboutDesc": "الإصدار والترخيص، والمشاركة، وإخبارنا بما هو خطأ.",
 			"language": "اللغة",
 			"languageDesc": "Creelbox يتحدث خمسين لغة.",
 			"theme": "السمة",
 			"themeCycleSub": "زر الشريط يقوم بتدوير نفس الإعداد",
-			"themeDarkSub": "حبر Creelbox الداكن",
+			"themeDarkSubBlack": "أسود خالص وأخضر ليموني",
 			"themeDesc": "اتبع النظام، أو اختر الفاتح أو الداكن. زر الشريط يقوم بتدوير نفس الإعداد.",
 			"themeLightSub": "نعناع نظيف وأبيض",
 			"themeSystemSub": "اتبع مظهر نظام التشغيل",
@@ -971,7 +971,6 @@
 			"downloads": "التنزيلات",
 			"explore": "استكشاف",
 			"files": "الملفات والمجلدات",
-			"heading": "الإعدادات",
 			"label": "أقسام الإعدادات",
 			"network": "الشبكة",
 			"playlists": "قوائم التشغيل",
@@ -984,12 +983,8 @@
 			"system": "النظام"
 		},
 		"navPill": {
-			"all": "الكل",
 			"hidden": "مخفي",
 			"off": "إيقاف"
-		},
-		"network": {
-			"pacingValuesSub": "القيم بالثواني"
 		},
 		"savedFlash": "تم الحفظ ✓",
 		"search": {
@@ -2251,7 +2246,6 @@
 			"hotkey": {
 				"changeShortcut": "تغيير الاختصار",
 				"conflict": "هذا الاختصار مستخدم من تطبيق آخر — اختر غيره.",
-				"globalLabel": "اختصار عام",
 				"recording": "اضغط المفاتيح…",
 				"reset": "إعادة إلى الافتراضي",
 				"test": "اختبار",
@@ -2265,7 +2259,7 @@
 				"activeWarning": "التنزيلات النشطة تحتفظ بحدها الحالي. استخدم إيقاف مؤقت + استئناف لتطبيق التغييرات.",
 				"custom": "مخصص…",
 				"customPlaceholder": "مثل 750K أو 1.5M",
-				"description": "يحد من النطاق الترددي لتنزيلات الوسائط. إيقاع الطلبات أدناه غالبًا هو أداة الحد الأقوى.",
+				"description": "يحد من النطاق الترددي لتنزيلات الوسائط. لتجنّب قيود المواقع، يفيد خيار «الوتيرة» ضمن «الشبكة» أكثر.",
 				"invalid": "استخدم رقمًا متبوعًا بـ K أو M (مثل 500K، 1.5M)",
 				"label": "حد سرعة التنزيل",
 				"off": "إيقاف"
@@ -2335,10 +2329,12 @@
 				"dialogDescription": "اختر ما يحمّله Creelbox لقائمة التشغيل هذه.",
 				"dialogTitle": "نطاق قائمة التشغيل",
 				"emptyTitle": "لا توجد فيديوهات في هذا النطاق",
+				"failedTitle": "تعذّر تحميل هذا الجزء من قائمة التشغيل",
 				"first": "الأول",
 				"invalid": "استخدم أعدادًا صحيحة من 1 إلى {{max}}، على ألا تتجاوز البداية النهاية.",
 				"itemsLabel": "العناصر المراد تحميلها",
 				"label": "نطاق قائمة التشغيل",
+				"listKept": "لا تزال قائمتك السابقة معروضة.",
 				"range": "نطاق",
 				"reloading": "جارٍ إعادة التحميل...",
 				"reset": "إعادة ضبط",
@@ -2389,8 +2385,6 @@
 					"override": "استخدام تجاوز الملف",
 					"overrideSubfolder": "استخدام تجاوز الملف + المجلد الفرعي للملف"
 				},
-				"destinationEditHint": "لتغيير مكان الحفظ، عدّل ملف التعريف.",
-				"destinationFallback": "الوجهة",
 				"edit": "تعديل",
 				"editActive": "تعديل ملف التعريف النشط",
 				"emptySlotHint": "ثبت أدناه",
@@ -2446,6 +2440,7 @@
 			"proxy": {
 				"clear": "مسح",
 				"description": "توجيه حركة البيانات عبر خادم وكيل.",
+				"invalid": "هذا ليس عنوان وكيل. اكتبه بالشكل http://host:port أو socks5://host:port.",
 				"label": "عنوان الوكيل",
 				"placeholder": "http://host:port"
 			},
@@ -2453,7 +2448,6 @@
 			"quickDownloadTooltip": "سيتم التنزيل باستخدام: {{profileName}}",
 			"quickFailed": "تعذرت إضافة هذا العنصر: {{error}}",
 			"quickPrepareFailed": "تعذر تحضير عنصر قائمة الانتظار",
-			"quickPreparing": "جارٍ التحضير",
 			"quickProbeFailed": "فشل الفحص",
 			"quickSingleOnly": "الصق رابط فيديو أو قائمة تشغيل أو قناة أو بحث للبدء.",
 			"reports": {

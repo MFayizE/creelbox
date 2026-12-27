@@ -490,6 +490,14 @@ msgctxt "explore.settings.idleUnloadDescription"
 msgid "After 5 minutes on another tab, closes the YouTube home or search page. Coming back reloads it, which takes a few seconds."
 msgstr ""
 
+msgctxt "explore.settings.noSandboxBody"
+msgid "This system does not let Creelbox use the browser sandbox, which keeps harmful websites away from your files. That is why Explore starts turned off here. If you turn it on, open only websites you trust."
+msgstr ""
+
+msgctxt "explore.settings.noSandboxTitle"
+msgid "Explore is less protected on this system"
+msgstr ""
+
 msgctxt "explore.settings.searchEngine"
 msgid "Search engine"
 msgstr ""
@@ -922,6 +930,10 @@ msgctxt "language.label"
 msgid "Language"
 msgstr ""
 
+msgctxt "notifications.copyFailed"
+msgid "Could not copy that."
+msgstr ""
+
 msgctxt "notifications.exploreSignInRetrying_one"
 msgid "Signed in with Explore — retrying 1 link"
 msgstr ""
@@ -942,11 +954,11 @@ msgctxt "notifications.filenameTemplateCannotFit"
 msgid "This video's name can't fit every part of your template, so the default name was used."
 msgstr ""
 
-msgctxt "notifications.folderPickerFailed"
-msgid "Could not open the folder picker."
+msgctxt "notifications.filePickerFailed"
+msgid "Could not open the file picker."
 msgstr ""
 
-msgctxt "notifications.folderSelectFailed"
+msgctxt "notifications.folderPickerFailed"
 msgid "Could not open the folder picker."
 msgstr ""
 
@@ -976,6 +988,10 @@ msgstr ""
 
 msgctxt "notifications.hotkey.submissionFailed"
 msgid "Could not add that link — try again in Creelbox"
+msgstr ""
+
+msgctxt "notifications.openFolderFailed"
+msgid "Could not open that folder. A new folder is created when its first download starts."
 msgstr ""
 
 msgctxt "notifications.playlistFolderRejected"
@@ -1642,6 +1658,10 @@ msgctxt "queue.item.defaultError"
 msgid "Download failed"
 msgstr ""
 
+msgctxt "queue.item.notAvailable"
+msgid "Not available"
+msgstr ""
+
 msgctxt "queue.item.openDestinationFolder"
 msgid "Open destination folder"
 msgstr ""
@@ -1652,10 +1672,6 @@ msgstr ""
 
 msgctxt "queue.item.pause"
 msgid "Pause"
-msgstr ""
-
-msgctxt "queue.item.pendingOnly"
-msgid "Pending only"
 msgstr ""
 
 msgctxt "queue.item.pullNow"
@@ -1694,8 +1710,8 @@ msgctxt "queue.item.setLocation"
 msgid "Set location"
 msgstr ""
 
-msgctxt "queue.item.setLocationHint"
-msgid "Select pending items to set location."
+msgctxt "queue.item.setLocationUnavailable"
+msgid "Only waiting, held, failed or cancelled items can move to another folder."
 msgstr ""
 
 msgctxt "queue.item.statusCancelled"
@@ -1947,7 +1963,7 @@ msgid "Change the profile in force: {{name}}"
 msgstr ""
 
 msgctxt "queue.summaryBar"
-msgid "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} errors"
+msgid "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} failed"
 msgstr ""
 
 msgctxt "queue.tabLabel"
@@ -2450,14 +2466,6 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr ""
 
-msgctxt "settings.androidWifiOnly.description"
-msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
-msgstr ""
-
-msgctxt "settings.androidWifiOnly.label"
-msgid "Download on Wi-Fi only"
-msgstr ""
-
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr ""
@@ -2478,8 +2486,8 @@ msgctxt "settings.appearance.themeCycleSub"
 msgid "The rail button cycles the same setting"
 msgstr ""
 
-msgctxt "settings.appearance.themeDarkSub"
-msgid "Creelbox dark ink"
+msgctxt "settings.appearance.themeDarkSubBlack"
+msgid "True black & lime"
 msgstr ""
 
 msgctxt "settings.appearance.themeDesc"
@@ -2598,10 +2606,6 @@ msgctxt "settings.nav.files"
 msgid "Files and folders"
 msgstr ""
 
-msgctxt "settings.nav.heading"
-msgid "Settings"
-msgstr ""
-
 msgctxt "settings.nav.label"
 msgid "Settings sections"
 msgstr ""
@@ -2634,20 +2638,12 @@ msgctxt "settings.navGroup.system"
 msgid "System"
 msgstr ""
 
-msgctxt "settings.navPill.all"
-msgid "All"
-msgstr ""
-
 msgctxt "settings.navPill.hidden"
 msgid "Hidden"
 msgstr ""
 
 msgctxt "settings.navPill.off"
 msgid "Off"
-msgstr ""
-
-msgctxt "settings.network.pacingValuesSub"
-msgid "Values are in seconds"
 msgstr ""
 
 msgctxt "settings.savedFlash"
@@ -6084,10 +6080,6 @@ msgctxt "wizard.url.hotkey.conflict"
 msgid "This shortcut is taken by another app — pick another one."
 msgstr ""
 
-msgctxt "wizard.url.hotkey.globalLabel"
-msgid "Global shortcut"
-msgstr ""
-
 msgctxt "wizard.url.hotkey.recording"
 msgid "Press keys…"
 msgstr ""
@@ -6133,7 +6125,7 @@ msgid "e.g. 750K or 1.5M"
 msgstr ""
 
 msgctxt "wizard.url.limitRate.description"
-msgid "Cap bandwidth for media downloads. Request pacing below is usually the stronger rate-limit lever."
+msgid "Cap bandwidth for media downloads. To avoid limits of a site, Pacing under Network helps more."
 msgstr ""
 
 msgctxt "wizard.url.limitRate.invalid"
@@ -6340,6 +6332,10 @@ msgctxt "wizard.url.playlistScope.emptyTitle"
 msgid "No videos in that scope"
 msgstr ""
 
+msgctxt "wizard.url.playlistScope.failedTitle"
+msgid "Could not load that part of the playlist"
+msgstr ""
+
 msgctxt "wizard.url.playlistScope.first"
 msgid "First"
 msgstr ""
@@ -6354,6 +6350,10 @@ msgstr ""
 
 msgctxt "wizard.url.playlistScope.label"
 msgid "Playlist scope"
+msgstr ""
+
+msgctxt "wizard.url.playlistScope.listKept"
+msgid "Your previous list is still shown."
 msgstr ""
 
 msgctxt "wizard.url.playlistScope.range"
@@ -6522,14 +6522,6 @@ msgstr ""
 
 msgctxt "wizard.url.profile.destinationDetail.overrideSubfolder"
 msgid "Using profile override + profile subfolder"
-msgstr ""
-
-msgctxt "wizard.url.profile.destinationEditHint"
-msgid "To change where it saves, edit the profile."
-msgstr ""
-
-msgctxt "wizard.url.profile.destinationFallback"
-msgid "Destination"
 msgstr ""
 
 msgctxt "wizard.url.profile.edit"
@@ -6736,6 +6728,10 @@ msgctxt "wizard.url.proxy.description"
 msgid "Route traffic through a proxy server."
 msgstr ""
 
+msgctxt "wizard.url.proxy.invalid"
+msgid "This is not a proxy address. Write it as http://host:port or socks5://host:port."
+msgstr ""
+
 msgctxt "wizard.url.proxy.label"
 msgid "Proxy URL"
 msgstr ""
@@ -6758,10 +6754,6 @@ msgstr ""
 
 msgctxt "wizard.url.quickPrepareFailed"
 msgid "Queue item could not be prepared"
-msgstr ""
-
-msgctxt "wizard.url.quickPreparing"
-msgid "Preparing"
 msgstr ""
 
 msgctxt "wizard.url.quickProbeFailed"

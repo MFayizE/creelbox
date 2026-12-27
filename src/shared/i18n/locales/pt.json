@@ -161,6 +161,8 @@
 		"settings": {
 			"idleUnload": "Liberar memória em segundo plano",
 			"idleUnloadDescription": "Após 5 minutos em outra aba, fecha a página inicial ou de pesquisa do YouTube. Ao voltar, ela é recarregada, o que leva alguns segundos.",
+			"noSandboxBody": "Este sistema não deixa o Creelbox usar a área restrita (sandbox) do navegador, que mantém sites nocivos longe dos seus arquivos. Por isso, Explorar começa desativado aqui. Se você ativar, abra apenas sites em que confia.",
+			"noSandboxTitle": "Explorar é menos protegido neste sistema",
 			"searchEngine": "Mecanismo de busca",
 			"searchEngineDescription": "Onde o texto digitado na barra de endereço é pesquisado. Os links são abertos como digitados.",
 			"showTab": "Mostrar a aba Explorar",
@@ -304,14 +306,15 @@
 		"label": "Idioma"
 	},
 	"notifications": {
+		"copyFailed": "Não foi possível copiar.",
 		"exploreSignInRetrying_many": "Login feito com o Explore — tentando {{count}} de links de novo",
 		"exploreSignInRetrying_one": "Login feito com o Explorar — tentando 1 link de novo",
 		"exploreSignInRetrying_other": "Login feito com o Explorar — tentando {{count}} links de novo",
 		"exploreSignOutFailed": "Não foi possível sair do Explorar. Tente novamente.",
+		"filePickerFailed": "Não foi possível abrir o seletor de arquivos.",
 		"filenameFolderTooDeep": "Essa pasta tem um caminho longo demais para o seu sistema. O download pode falhar — escolha uma pasta com caminho mais curto.",
 		"filenameTemplateCannotFit": "O nome deste vídeo é longo demais para todas as partes do seu modelo, então o nome padrão foi usado.",
 		"folderPickerFailed": "Não foi possível abrir o seletor de pastas.",
-		"folderSelectFailed": "Não foi possível abrir o seletor de pastas.",
 		"hotkey": {
 			"alreadyQueued": "Já está na fila — nenhuma cópia adicionada",
 			"cookiesSetup": "Termine de configurar os cookies no Creelbox e tente novamente",
@@ -321,6 +324,7 @@
 			"queued": "Download adicionado da área de transferência",
 			"submissionFailed": "Não foi possível adicionar esse link — tente novamente no Creelbox"
 		},
+		"openFolderFailed": "Não foi possível abrir essa pasta. Uma pasta nova é criada quando o primeiro download dela começa.",
 		"playlistFolderRejected": "Essa pasta não pode ser usada para esta playlist.",
 		"profileDeleted": "Perfil excluído",
 		"queue": {
@@ -540,10 +544,10 @@
 			"audioKeptSubtitlesFailed": "Áudio não removido · algumas legendas falharam",
 			"cancel": "Cancelar",
 			"defaultError": "Falha no download",
+			"notAvailable": "Não disponível",
 			"openDestinationFolder": "Abrir pasta de destino",
 			"openDestinationFolderShort": "Mostrar",
 			"pause": "Pausar",
-			"pendingOnly": "Apenas pendentes",
 			"pullNow": "Baixar agora — pular a fila",
 			"pullNowShort": "Priorizar",
 			"qualityLimited": "Limitado a {{height}}p",
@@ -553,7 +557,7 @@
 			"retry": "Tentar novamente",
 			"retryingSoon": "tentando novamente automaticamente (tentativa {{attempt}})",
 			"setLocation": "Definir local",
-			"setLocationHint": "Selecione itens pendentes para definir o local.",
+			"setLocationUnavailable": "Só itens aguardando, em espera, com falha ou cancelados podem ser movidos para outra pasta.",
 			"statusCancelled": "Cancelado",
 			"statusDone": "Concluído",
 			"statusError": "Erro",
@@ -635,7 +639,7 @@
 			"profile": "Perfil: {{name}}",
 			"switchProfile": "Alterar o perfil em uso: {{name}}"
 		},
-		"summaryBar": "{{active}} ativos • {{paused}} pausados • {{done}} concluídos • {{error}} erros",
+		"summaryBar": "{{active}} ativos • {{paused}} pausados • {{done}} concluídos • {{error}} com falha",
 		"tabLabel": "Downloads",
 		"tabTip": "Os downloads agora ficam na aba Downloads — abra a qualquer momento para acompanhar o progresso.",
 		"table": {
@@ -860,17 +864,13 @@
 		"whyTitle": "Por que o perfil escolheu isto"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Pausa os downloads em dados móveis limitados e retoma automaticamente no Wi-Fi.",
-			"label": "Baixar somente no Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Versão e licença, compartilhamento e como relatar problemas.",
 			"language": "Idioma",
 			"languageDesc": "O Creelbox fala cinquenta idiomas.",
 			"theme": "Tema",
 			"themeCycleSub": "O botão da barra lateral alterna a mesma configuração",
-			"themeDarkSub": "Tinta escura do Creelbox",
+			"themeDarkSubBlack": "Preto puro e lima",
 			"themeDesc": "Seguir o sistema ou escolher claro ou escuro. O botão da barra lateral alterna a mesma configuração.",
 			"themeLightSub": "Menta limpo e branco",
 			"themeSystemSub": "Seguir a aparência do sistema",
@@ -908,7 +908,6 @@
 			"downloads": "Downloads",
 			"explore": "Explorar",
 			"files": "Arquivos e pastas",
-			"heading": "Configurações",
 			"label": "Seções das configurações",
 			"network": "Rede",
 			"playlists": "Playlists",
@@ -921,12 +920,8 @@
 			"system": "Sistema"
 		},
 		"navPill": {
-			"all": "Todos",
 			"hidden": "Ocultos",
 			"off": "Desativado"
-		},
-		"network": {
-			"pacingValuesSub": "Os valores estão em segundos"
 		},
 		"savedFlash": "Salvo ✓",
 		"search": {
@@ -2101,7 +2096,6 @@
 			"hotkey": {
 				"changeShortcut": "Alterar atalho",
 				"conflict": "Este atalho já está em uso por outro app — escolha outro.",
-				"globalLabel": "Atalho global",
 				"recording": "Pressione as teclas…",
 				"reset": "Redefinir para o padrão",
 				"test": "Testar",
@@ -2115,7 +2109,7 @@
 				"activeWarning": "Downloads ativos mantêm o limite atual. Pause e retome para aplicar as alterações.",
 				"custom": "Personalizado…",
 				"customPlaceholder": "ex: 750K ou 1.5M",
-				"description": "Limita a largura de banda para downloads de mídia. O controle de ritmo de requisições abaixo costuma ser mais eficiente.",
+				"description": "Limita a largura de banda para downloads de mídia. Para evitar limites de um site, “Ritmo” em “Rede” ajuda mais.",
 				"invalid": "Use um número seguido de K ou M (ex: 500K, 1.5M)",
 				"label": "Limite de velocidade de download",
 				"off": "Desativado"
@@ -2185,10 +2179,12 @@
 				"dialogDescription": "Escolha o que o Creelbox carrega para esta playlist.",
 				"dialogTitle": "Escopo da playlist",
 				"emptyTitle": "Nenhum vídeo nesse escopo",
+				"failedTitle": "Não foi possível carregar essa parte da playlist",
 				"first": "Primeiros",
 				"invalid": "Use números inteiros de 1 a {{max}}, com o início não maior que o fim.",
 				"itemsLabel": "Itens a carregar",
 				"label": "Escopo da playlist",
+				"listKept": "Sua lista anterior continua sendo exibida.",
 				"range": "Intervalo",
 				"reloading": "Recarregando...",
 				"reset": "Redefinir",
@@ -2239,8 +2235,6 @@
 					"override": "Usando a pasta específica do perfil",
 					"overrideSubfolder": "Usando a pasta específica do perfil + subpasta do perfil"
 				},
-				"destinationEditHint": "Para mudar onde ele é salvo, edite o perfil.",
-				"destinationFallback": "Destino",
 				"edit": "Editar",
 				"editActive": "Editar perfil ativo",
 				"emptySlotHint": "Fixar abaixo",
@@ -2296,6 +2290,7 @@
 			"proxy": {
 				"clear": "Limpar",
 				"description": "Roteia o tráfego por um servidor proxy.",
+				"invalid": "Isto não é um endereço de proxy. Escreva-o como http://host:port ou socks5://host:port.",
 				"label": "URL do proxy",
 				"placeholder": "http://host:port"
 			},
@@ -2303,7 +2298,6 @@
 			"quickDownloadTooltip": "Baixará usando: {{profileName}}",
 			"quickFailed": "Não foi possível adicionar este: {{error}}",
 			"quickPrepareFailed": "Não foi possível preparar o item da fila",
-			"quickPreparing": "Preparando",
 			"quickProbeFailed": "Falha na análise",
 			"quickSingleOnly": "Cole a URL de um vídeo, playlist, canal ou busca para começar.",
 			"reports": {

@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Uzaktayken belleği boşalt",
 			"idleUnloadDescription": "Başka bir sekmede 5 dakika geçince YouTube ana sayfasını veya arama sayfasını kapatır. Geri döndüğünde yeniden yüklenir, bu birkaç saniye sürer.",
+			"noSandboxBody": "Bu sistem, zararlı web sitelerini dosyalarından uzak tutan tarayıcı korumalı alanını Creelbox'ın kullanmasına izin vermiyor. Bu yüzden Keşfet burada kapalı başlar. Açarsan yalnızca güvendiğin web sitelerini aç.",
+			"noSandboxTitle": "Keşfet bu sistemde daha az korunuyor",
 			"searchEngine": "Arama motoru",
 			"searchEngineDescription": "Adres çubuğuna yazılan metin bu arama motorunda aranır. Bağlantılar yazıldığı gibi açılır.",
 			"showTab": "Keşfet sekmesini göster",
@@ -299,13 +301,14 @@
 		"label": "Dil"
 	},
 	"notifications": {
+		"copyFailed": "Bu kopyalanamadı.",
 		"exploreSignInRetrying_one": "Keşfet ile oturum açıldı — 1 bağlantı yeniden deneniyor",
 		"exploreSignInRetrying_other": "Keşfet ile oturum açıldı — {{count}} bağlantı yeniden deneniyor",
 		"exploreSignOutFailed": "Keşfet'ten çıkış yapılamadı. Tekrar dene.",
+		"filePickerFailed": "Dosya seçici açılamadı.",
 		"filenameFolderTooDeep": "Bu klasör sisteminiz için çok derin. İndirme yine de başarısız olabilir — daha kısa bir klasör seçin.",
 		"filenameTemplateCannotFit": "Bu videonun adı şablonunuzun her parçasına sığmıyor, bu yüzden varsayılan ad kullanıldı.",
 		"folderPickerFailed": "Klasör seçici açılamadı.",
-		"folderSelectFailed": "Klasör seçici açılamadı.",
 		"hotkey": {
 			"alreadyQueued": "Zaten kuyrukta — kopya eklenmedi",
 			"cookiesSetup": "Creelbox'de çerez kurulumunu bitir, sonra yeniden dene",
@@ -315,6 +318,7 @@
 			"queued": "İndirme panodan eklendi",
 			"submissionFailed": "Bu bağlantı eklenemedi — Creelbox'de yeniden deneyin"
 		},
+		"openFolderFailed": "Bu klasör açılamadı. Yeni bir klasör, ilk indirmesi başladığında oluşturulur.",
 		"playlistFolderRejected": "Bu klasör bu oynatma listesi için kullanılamaz.",
 		"profileDeleted": "Profil silindi",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Ses kaldırılamadı · bazı altyazılar indirilemedi",
 			"cancel": "İptal",
 			"defaultError": "İndirme başarısız oldu",
+			"notAvailable": "Kullanılamıyor",
 			"openDestinationFolder": "Hedef klasörü aç",
 			"openDestinationFolderShort": "Göster",
 			"pause": "Duraklat",
-			"pendingOnly": "Yalnızca bekleyenler",
 			"pullNow": "Şimdi çek — kuyruğu atla",
 			"pullNowShort": "Önceliklendir",
 			"qualityLimited": "{{height}}p ile sınırlı",
@@ -535,7 +539,7 @@
 			"retry": "Tekrar dene",
 			"retryingSoon": "otomatik yeniden deneniyor (deneme {{attempt}})",
 			"setLocation": "Konum ayarla",
-			"setLocationHint": "Konum ayarlamak için bekleyen öğeleri seç.",
+			"setLocationUnavailable": "Yalnızca bekleyen, bekletilen, başarısız olan veya iptal edilen öğeler başka bir klasöre taşınabilir.",
 			"statusCancelled": "İptal edildi",
 			"statusDone": "Tamamlandı",
 			"statusError": "Hata",
@@ -615,7 +619,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Yürürlükteki profili değiştir: {{name}}"
 		},
-		"summaryBar": "{{active}} aktif • {{paused}} duraklatıldı • {{done}} tamamlandı • {{error}} hata",
+		"summaryBar": "{{active}} aktif • {{paused}} duraklatıldı • {{done}} tamamlandı • {{error}} başarısız",
 		"tabLabel": "İndirmeler",
 		"tabTip": "İndirmeler artık İndirmeler sekmesinde — ilerlemeyi izlemek için istediğin zaman aç.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Profil bunu neden seçti"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Tarifeli mobil veride indirmeleri duraklatır ve Wi-Fi'de otomatik olarak sürdürür.",
-			"label": "Yalnızca Wi-Fi'de indir"
-		},
 		"appearance": {
 			"aboutDesc": "Sürüm ve lisans, paylaşım ve bize neyin yanlış olduğunu söyleme.",
 			"language": "Dil",
 			"languageDesc": "Creelbox elli dil konuşur.",
 			"theme": "Tema",
 			"themeCycleSub": "Ray düğmesi aynı ayarı döngüye sokar",
-			"themeDarkSub": "Creelbox koyu mürekkep",
+			"themeDarkSubBlack": "Tam siyah ve misket limonu yeşili",
 			"themeDesc": "Sistemi takip edin veya açık ya da koyu seçin. Ray düğmesi aynı ayarı döngüye sokar.",
 			"themeLightSub": "Temiz nane ve beyaz",
 			"themeSystemSub": "İşletim sistemi görünümünü takip et",
@@ -887,7 +887,6 @@
 			"downloads": "İndirmeler",
 			"explore": "Keşfet",
 			"files": "Dosyalar ve klasörler",
-			"heading": "Ayarlar",
 			"label": "Ayarlar bölümleri",
 			"network": "Ağ",
 			"playlists": "Oynatma listeleri",
@@ -900,12 +899,8 @@
 			"system": "Sistem"
 		},
 		"navPill": {
-			"all": "Tümü",
 			"hidden": "Gizli",
 			"off": "Kapalı"
-		},
-		"network": {
-			"pacingValuesSub": "Değerler saniye cinsindendir"
 		},
 		"savedFlash": "Kaydedildi ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Kısayolu değiştir",
 				"conflict": "Bu kısayol başka bir uygulamada kullanılıyor — başka bir tane seçin.",
-				"globalLabel": "Genel kısayol",
 				"recording": "Tuşlara basın…",
 				"reset": "Varsayılana sıfırla",
 				"test": "Test et",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Etkin indirmeler mevcut sınırını korur. Değişiklikleri uygulamak için Duraklat + Sürdür.",
 				"custom": "Özel…",
 				"customPlaceholder": "örn. 750K veya 1.5M",
-				"description": "Medya indirmeleri için bant genişliğini sınırla. Aşağıdaki istek aralığı genelde daha güçlü hız sınırlama aracıdır.",
+				"description": "Medya indirmeleri için bant genişliğini sınırla. Bir sitenin sınırlarından kaçınmak için “Ağ” altındaki “Hızlandırma” daha çok yardımcı olur.",
 				"invalid": "K veya M ile biten bir sayı kullan (örn. 500K, 1.5M)",
 				"label": "İndirme hızı sınırı",
 				"off": "Kapalı"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Creelbox’nin bu oynatma listesi için neyi yükleyeceğini seç.",
 				"dialogTitle": "Oynatma listesi kapsamı",
 				"emptyTitle": "Bu kapsamda video yok",
+				"failedTitle": "Oynatma listesinin bu bölümü yüklenemedi",
 				"first": "İlk",
 				"invalid": "1 ile {{max}} arasında tam sayı öğe numaraları kullan; başlangıç bitişten büyük olmasın.",
 				"itemsLabel": "Yüklenecek öğeler",
 				"label": "Oynatma listesi kapsamı",
+				"listKept": "Önceki listen hâlâ gösteriliyor.",
 				"range": "Aralık",
 				"reloading": "Yeniden yükleniyor...",
 				"reset": "Sıfırla",
@@ -2189,8 +2185,6 @@
 					"override": "Profil geçersiz kılması kullanılıyor",
 					"overrideSubfolder": "Profil geçersiz kılması + profil alt klasörü kullanılıyor"
 				},
-				"destinationEditHint": "Kaydedildiği yeri değiştirmek için profili düzenle.",
-				"destinationFallback": "Hedef",
 				"edit": "Düzenle",
 				"editActive": "Etkin profili düzenle",
 				"emptySlotHint": "Aşağıya sabitle",
@@ -2246,6 +2240,7 @@
 			"proxy": {
 				"clear": "Temizle",
 				"description": "Trafiği bir proxy sunucusu üzerinden yönlendir.",
+				"invalid": "Bu bir proxy adresi değil. http://host:port veya socks5://host:port biçiminde yazın.",
 				"label": "Proxy URL’si",
 				"placeholder": "http://host:port"
 			},
@@ -2253,7 +2248,6 @@
 			"quickDownloadTooltip": "Şununla indirilecek: {{profileName}}",
 			"quickFailed": "Bu öğe eklenemedi: {{error}}",
 			"quickPrepareFailed": "Kuyruk öğesi hazırlanamadı",
-			"quickPreparing": "Hazırlanıyor",
 			"quickProbeFailed": "Denetim başarısız oldu",
 			"quickSingleOnly": "Başlamak için bir video, oynatma listesi, kanal veya arama URL’si yapıştır.",
 			"reports": {

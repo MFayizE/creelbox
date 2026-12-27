@@ -161,6 +161,8 @@
 		"settings": {
 			"idleUnload": "Eliberează memoria când sunteți plecat",
 			"idleUnloadDescription": "După 5 minute petrecute în altă filă, închide pagina principală sau de căutare YouTube. La revenire se reîncarcă, ceea ce durează câteva secunde.",
+			"noSandboxBody": "Acest sistem nu permite ca Creelbox să folosească mediul izolat al browserului, care ține site-urile dăunătoare departe de fișierele tale. De aceea Explorare pornește dezactivată aici. Dacă o activezi, deschide doar site-uri în care ai încredere.",
+			"noSandboxTitle": "Explorare este mai puțin protejată pe acest sistem",
 			"searchEngine": "Motor de căutare",
 			"searchEngineDescription": "Unde se caută textul tastat în bara de adrese. Linkurile se deschid așa cum au fost tastate.",
 			"showTab": "Afișează fila Explorare",
@@ -304,14 +306,15 @@
 		"label": "Limbă"
 	},
 	"notifications": {
+		"copyFailed": "Nu s-a putut copia.",
 		"exploreSignInRetrying_few": "Conectat cu Explorare — se reîncearcă {{count}} linkuri",
 		"exploreSignInRetrying_one": "Conectat cu Explorare — se reîncearcă 1 link",
 		"exploreSignInRetrying_other": "Conectat cu Explorare — se reîncearcă {{count}} de linkuri",
 		"exploreSignOutFailed": "Deconectarea din Explorare a eșuat. Încercați din nou.",
+		"filePickerFailed": "Nu s-a putut deschide selectorul de fișiere.",
 		"filenameFolderTooDeep": "Acest folder este prea adânc pentru sistemul dvs. Descărcarea poate totuși eșua — alegeți un folder mai puțin adânc.",
 		"filenameTemplateCannotFit": "Numele acestui videoclip nu poate cuprinde toate părțile șablonului dvs., așa că s-a folosit numele implicit.",
 		"folderPickerFailed": "Nu s-a putut deschide selectorul de foldere.",
-		"folderSelectFailed": "Nu s-a putut deschide selectorul de foldere.",
 		"hotkey": {
 			"alreadyQueued": "Este deja în coadă — nu s-a adăugat o copie",
 			"cookiesSetup": "Terminați configurarea cookie-urilor în Creelbox, apoi încercați din nou",
@@ -321,6 +324,7 @@
 			"queued": "Descărcare adăugată în coadă din clipboard",
 			"submissionFailed": "Nu s-a putut adăuga linkul — încercați din nou în Creelbox"
 		},
+		"openFolderFailed": "Acest folder nu s-a putut deschide. Un folder nou se creează când începe prima lui descărcare.",
 		"playlistFolderRejected": "Acest folder nu poate fi folosit pentru această listă de redare.",
 		"profileDeleted": "Profil șters",
 		"queue": {
@@ -540,10 +544,10 @@
 			"audioKeptSubtitlesFailed": "Sunetul nu a fost eliminat · unele subtitrări au eșuat",
 			"cancel": "Anulare",
 			"defaultError": "Descărcarea a eșuat",
+			"notAvailable": "Indisponibil",
 			"openDestinationFolder": "Deschide folderul de destinație",
 			"openDestinationFolderShort": "Arată",
 			"pause": "Pauză",
-			"pendingOnly": "Doar în așteptare",
 			"pullNow": "Descarcă acum — sari peste coadă",
 			"pullNowShort": "Prioritizează",
 			"qualityLimited": "Limitat la {{height}}p",
@@ -553,7 +557,7 @@
 			"retry": "Reîncercați",
 			"retryingSoon": "se reîncearcă automat (încercarea {{attempt}})",
 			"setLocation": "Setează locația",
-			"setLocationHint": "Selectați elemente în așteptare pentru a seta locația.",
+			"setLocationUnavailable": "Doar elementele în așteptare, reținute, eșuate sau anulate pot fi mutate în alt folder.",
 			"statusCancelled": "Anulată",
 			"statusDone": "Finalizată",
 			"statusError": "Eroare",
@@ -635,7 +639,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Schimbă profilul activ: {{name}}"
 		},
-		"summaryBar": "{{active}} active • {{paused}} în pauză • {{done}} finalizate • {{error}} erori",
+		"summaryBar": "{{active}} active • {{paused}} în pauză • {{done}} finalizate • {{error}} eșuate",
 		"tabLabel": "Descărcări",
 		"tabTip": "Descărcările se află acum în fila Descărcări — deschideți-o oricând pentru a urmări progresul.",
 		"table": {
@@ -860,17 +864,13 @@
 		"whyTitle": "De ce a ales profilul acest flux"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Întrerupe descărcările pe date mobile contorizate și le reia automat pe Wi-Fi.",
-			"label": "Descarcă doar pe Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Versiune și licență, distribuire și raportarea problemelor.",
 			"language": "Limbă",
 			"languageDesc": "Creelbox vorbește cincizeci de limbi.",
 			"theme": "Temă",
 			"themeCycleSub": "Butonul din bară parcurge aceeași setare",
-			"themeDarkSub": "Cerneală întunecată Creelbox",
+			"themeDarkSubBlack": "Negru pur și lime",
 			"themeDesc": "Urmează sistemul sau alegeți tema luminoasă ori întunecată. Butonul din bară parcurge aceeași setare.",
 			"themeLightSub": "Mentă curată și alb",
 			"themeSystemSub": "Urmează aspectul sistemului de operare",
@@ -908,7 +908,6 @@
 			"downloads": "Descărcări",
 			"explore": "Explorare",
 			"files": "Fișiere și foldere",
-			"heading": "Setări",
 			"label": "Secțiuni de setări",
 			"network": "Rețea",
 			"playlists": "Liste de redare",
@@ -921,12 +920,8 @@
 			"system": "Sistem"
 		},
 		"navPill": {
-			"all": "Toate",
 			"hidden": "Ascunse",
 			"off": "Dezactivat"
-		},
-		"network": {
-			"pacingValuesSub": "Valorile sunt în secunde"
 		},
 		"savedFlash": "Salvat ✓",
 		"search": {
@@ -2101,7 +2096,6 @@
 			"hotkey": {
 				"changeShortcut": "Schimbă comanda rapidă",
 				"conflict": "Această comandă rapidă este folosită de altă aplicație — alegeți alta.",
-				"globalLabel": "Comandă rapidă globală",
 				"recording": "Apăsați tastele…",
 				"reset": "Resetează la valoarea implicită",
 				"test": "Testează",
@@ -2115,7 +2109,7 @@
 				"activeWarning": "Descărcările active își păstrează limita curentă. Întrerupeți și reluați pentru a aplica modificările.",
 				"custom": "Personalizat…",
 				"customPlaceholder": "ex. 750K sau 1.5M",
-				"description": "Limitează lățimea de bandă pentru descărcările media. Ritmul cererilor de mai jos este de obicei pârghia mai puternică împotriva limitării.",
+				"description": "Limitează lățimea de bandă pentru descărcările media. Pentru a evita limitele unui site, ajută mai mult „Ritm” din „Rețea”.",
 				"invalid": "Folosiți un număr urmat de K sau M (ex. 500K, 1.5M)",
 				"label": "Limită de viteză la descărcare",
 				"off": "Dezactivat"
@@ -2185,10 +2179,12 @@
 				"dialogDescription": "Alegeți ce încarcă Creelbox pentru această listă de redare.",
 				"dialogTitle": "Aria listei de redare",
 				"emptyTitle": "Niciun videoclip în această arie",
+				"failedTitle": "Acea parte a playlistului nu s-a putut încărca",
 				"first": "Primele",
 				"invalid": "Folosiți numere întregi de element de la 1 la {{max}}, cu începutul nu mai mare decât sfârșitul.",
 				"itemsLabel": "Elemente de încărcat",
 				"label": "Aria listei de redare",
+				"listKept": "Lista ta anterioară este afișată în continuare.",
 				"range": "Interval",
 				"reloading": "Se reîncarcă...",
 				"reset": "Resetează",
@@ -2239,8 +2235,6 @@
 					"override": "Se folosește suprascrierea profilului",
 					"overrideSubfolder": "Se folosește suprascrierea profilului + subfolderul profilului"
 				},
-				"destinationEditHint": "Pentru a schimba locul de salvare, editați profilul.",
-				"destinationFallback": "Destinație",
 				"edit": "Editare",
 				"editActive": "Editează profilul activ",
 				"emptySlotHint": "Fixați mai jos",
@@ -2296,6 +2290,7 @@
 			"proxy": {
 				"clear": "Șterge",
 				"description": "Direcționează traficul printr-un server proxy.",
+				"invalid": "Aceasta nu este o adresă de proxy. Scrieți-o sub forma http://host:port sau socks5://host:port.",
 				"label": "URL proxy",
 				"placeholder": "http://host:port"
 			},
@@ -2303,7 +2298,6 @@
 			"quickDownloadTooltip": "Va descărca folosind: {{profileName}}",
 			"quickFailed": "Nu s-a putut adăuga acesta: {{error}}",
 			"quickPrepareFailed": "Elementul din coadă nu a putut fi pregătit",
-			"quickPreparing": "Se pregătește",
 			"quickProbeFailed": "Sondarea a eșuat",
 			"quickSingleOnly": "Lipiți un URL de videoclip, listă de redare, canal sau căutare pentru a începe.",
 			"reports": {

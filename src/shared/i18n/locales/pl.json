@@ -162,6 +162,8 @@
 		"settings": {
 			"idleUnload": "Zwalniaj pamięć w tle",
 			"idleUnloadDescription": "Po 5 minutach na innej karcie zamyka stronę główną lub stronę wyszukiwania YouTube. Po powrocie strona wczytuje się ponownie, co trwa kilka sekund.",
+			"noSandboxBody": "Ten system nie pozwala Creelbox używać piaskownicy przeglądarki, która trzyma szkodliwe witryny z dala od Twoich plików. Dlatego Odkrywaj jest tu na początku wyłączone. Jeśli je włączysz, otwieraj tylko zaufane witryny.",
+			"noSandboxTitle": "Odkrywaj jest słabiej chronione w tym systemie",
 			"searchEngine": "Wyszukiwarka",
 			"searchEngineDescription": "Gdzie wyszukiwany jest tekst wpisany w pasku adresu. Linki otwierają się tak, jak je wpisano.",
 			"showTab": "Pokaż kartę Odkrywaj",
@@ -309,15 +311,16 @@
 		"label": "Język"
 	},
 	"notifications": {
+		"copyFailed": "Nie udało się tego skopiować.",
 		"exploreSignInRetrying_few": "Zalogowano w Explore — ponawiam linki: {{count}}",
 		"exploreSignInRetrying_many": "Zalogowano w Explore — ponawiam linki: {{count}}",
 		"exploreSignInRetrying_one": "Zalogowano w karcie Odkrywaj — ponawiam 1 link",
 		"exploreSignInRetrying_other": "Zalogowano w karcie Odkrywaj — ponawiam linki: {{count}}",
 		"exploreSignOutFailed": "Nie udało się wylogować z karty Odkrywaj. Spróbuj ponownie.",
+		"filePickerFailed": "Nie udało się otworzyć okna wyboru pliku.",
 		"filenameFolderTooDeep": "Ścieżka tego folderu jest zbyt głęboka dla systemu. Pobieranie może się nie udać — wybierz krótszą ścieżkę.",
 		"filenameTemplateCannotFit": "Nazwa tego filmu nie mieści się we wszystkich częściach szablonu, więc użyto nazwy domyślnej.",
 		"folderPickerFailed": "Nie udało się otworzyć okna wyboru folderu.",
-		"folderSelectFailed": "Nie udało się otworzyć okna wyboru folderu.",
 		"hotkey": {
 			"alreadyQueued": "Już jest w kolejce — nie dodano kopii",
 			"cookiesSetup": "Dokończ konfigurację plików cookie w Creelbox, a potem spróbuj ponownie",
@@ -327,6 +330,7 @@
 			"queued": "Dodano pobieranie ze schowka do kolejki",
 			"submissionFailed": "Nie udało się dodać tego linku — spróbuj ponownie w Creelbox"
 		},
+		"openFolderFailed": "Nie udało się otworzyć tego folderu. Nowy folder powstaje, gdy zaczyna się jego pierwsze pobieranie.",
 		"playlistFolderRejected": "Tego folderu nie można użyć dla tej playlisty.",
 		"profileDeleted": "Usunięto profil",
 		"queue": {
@@ -558,10 +562,10 @@
 			"audioKeptSubtitlesFailed": "Nie usunięto dźwięku · części napisów nie pobrano",
 			"cancel": "Anuluj",
 			"defaultError": "Pobieranie nie powiodło się",
+			"notAvailable": "Niedostępne",
 			"openDestinationFolder": "Otwórz folder docelowy",
 			"openDestinationFolderShort": "Pokaż",
 			"pause": "Wstrzymaj",
-			"pendingOnly": "Tylko oczekujące",
 			"pullNow": "Pobierz teraz — pomiń kolejkę",
 			"pullNowShort": "Priorytet",
 			"qualityLimited": "Ograniczono do {{height}}p",
@@ -571,7 +575,7 @@
 			"retry": "Spróbuj ponownie",
 			"retryingSoon": "automatyczna ponowna próba (próba {{attempt}})",
 			"setLocation": "Ustaw lokalizację",
-			"setLocationHint": "Wybierz oczekujące elementy, aby ustawić ich lokalizację.",
+			"setLocationUnavailable": "Do innego folderu można przenieść tylko elementy oczekujące, wstrzymane, nieudane lub anulowane.",
 			"statusCancelled": "Anulowano",
 			"statusDone": "Gotowe",
 			"statusError": "Błąd",
@@ -655,7 +659,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Zmień aktywny profil: {{name}}"
 		},
-		"summaryBar": "aktywne: {{active}} • wstrzymane: {{paused}} • ukończone: {{done}} • błędy: {{error}}",
+		"summaryBar": "aktywne: {{active}} • wstrzymane: {{paused}} • ukończone: {{done}} • nieudane: {{error}}",
 		"tabLabel": "Pobieranie",
 		"tabTip": "Pobierania są teraz na karcie Pobrane — możesz ją otworzyć w dowolnym momencie, aby śledzić postęp.",
 		"table": {
@@ -881,17 +885,13 @@
 		"whyTitle": "Dlaczego profil wybrał to"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Wstrzymuje pobieranie przy taryfowych danych komórkowych i wznawia je automatycznie przez Wi-Fi.",
-			"label": "Pobieraj tylko przez Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Wersja i licencja, udostępnianie oraz zgłaszanie problemów.",
 			"language": "Język",
 			"languageDesc": "Creelbox mówi w pięćdziesięciu językach.",
 			"theme": "Motyw",
 			"themeCycleSub": "Przycisk na pasku przełącza to samo ustawienie",
-			"themeDarkSub": "Ciemny atrament Creelbox",
+			"themeDarkSubBlack": "Prawdziwa czerń i limonka",
 			"themeDesc": "Dopasuj do systemu albo wybierz jasny lub ciemny. Przycisk na pasku przełącza to samo ustawienie.",
 			"themeLightSub": "Czysta mięta i biel",
 			"themeSystemSub": "Dopasuj do wyglądu systemu",
@@ -929,7 +929,6 @@
 			"downloads": "Pobieranie",
 			"explore": "Odkrywaj",
 			"files": "Pliki i foldery",
-			"heading": "Ustawienia",
 			"label": "Sekcje ustawień",
 			"network": "Sieć",
 			"playlists": "Playlisty",
@@ -942,12 +941,8 @@
 			"system": "System"
 		},
 		"navPill": {
-			"all": "Wszystkie",
 			"hidden": "Ukryte",
 			"off": "Wyłączone"
-		},
-		"network": {
-			"pacingValuesSub": "Wartości są podane w sekundach"
 		},
 		"savedFlash": "Zapisano ✓",
 		"search": {
@@ -2151,7 +2146,6 @@
 			"hotkey": {
 				"changeShortcut": "Zmień skrót",
 				"conflict": "Ten skrót jest zajęty przez inną aplikację — wybierz inny.",
-				"globalLabel": "Globalny skrót",
 				"recording": "Naciśnij klawisze…",
 				"reset": "Przywróć domyślne",
 				"test": "Testuj",
@@ -2165,7 +2159,7 @@
 				"activeWarning": "Aktywne pobierania zachowują bieżący limit. Wstrzymaj je i wznów, aby zastosować zmiany.",
 				"custom": "Niestandardowe…",
 				"customPlaceholder": "np. 750K lub 1,5M",
-				"description": "Ogranicza przepustowość pobierania multimediów. Poniższe odstępy między żądaniami są zwykle skuteczniejszym sposobem unikania limitów.",
+				"description": "Ogranicza przepustowość pobierania multimediów. Limitów witryny skuteczniej pozwala uniknąć „Tempo pobierania” w sekcji „Sieć”.",
 				"invalid": "Użyj liczby z literą K lub M (np. 500K, 1,5M)",
 				"label": "Limit prędkości pobierania",
 				"off": "Wyłączone"
@@ -2235,10 +2229,12 @@
 				"dialogDescription": "Wybierz, co Creelbox ma wczytać dla tej playlisty.",
 				"dialogTitle": "Zakres playlisty",
 				"emptyTitle": "Brak filmów w tym zakresie",
+				"failedTitle": "Nie udało się wczytać tej części playlisty",
 				"first": "Pierwsze",
 				"invalid": "Użyj liczb całkowitych od 1 do {{max}}; początek nie może być większy od końca.",
 				"itemsLabel": "Elementy do wczytania",
 				"label": "Zakres playlisty",
+				"listKept": "Nadal widać poprzednią listę.",
 				"range": "Zakres",
 				"reloading": "Ponowne ładowanie...",
 				"reset": "Resetuj",
@@ -2289,8 +2285,6 @@
 					"override": "Używa zastąpienia profilu",
 					"overrideSubfolder": "Używa zastąpienia profilu + podfolderu profilu"
 				},
-				"destinationEditHint": "Aby zmienić miejsce zapisu, edytuj profil.",
-				"destinationFallback": "Miejsce docelowe",
 				"edit": "Edytuj",
 				"editActive": "Edytuj aktywny profil",
 				"emptySlotHint": "Przypnij poniżej",
@@ -2346,6 +2340,7 @@
 			"proxy": {
 				"clear": "Wyczyść",
 				"description": "Kieruj ruch przez serwer proxy.",
+				"invalid": "To nie jest adres proxy. Wpisz go w postaci http://host:port lub socks5://host:port.",
 				"label": "Adres URL proxy",
 				"placeholder": "http://host:port"
 			},
@@ -2353,7 +2348,6 @@
 			"quickDownloadTooltip": "Pobieranie przy użyciu: {{profileName}}",
 			"quickFailed": "Nie udało się dodać tego elementu: {{error}}",
 			"quickPrepareFailed": "Nie udało się przygotować elementu kolejki",
-			"quickPreparing": "Przygotowywanie",
 			"quickProbeFailed": "Sprawdzanie nie powiodło się",
 			"quickSingleOnly": "Wklej adres URL filmu, playlisty, kanału lub wyszukiwania, aby rozpocząć.",
 			"reports": {

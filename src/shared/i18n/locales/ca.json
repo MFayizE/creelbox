@@ -161,6 +161,8 @@
 		"settings": {
 			"idleUnload": "Allibera memòria quan no hi siguis",
 			"idleUnloadDescription": "Després de 5 minuts en una altra pestanya, tanca la pàgina d'inici o de cerca de YouTube. En tornar, es torna a carregar, cosa que triga uns segons.",
+			"noSandboxBody": "Aquest sistema no deixa que Creelbox faci servir l'entorn aïllat del navegador, que manté els llocs web perillosos lluny dels teus fitxers. Per això Explora comença desactivat aquí. Si l'actives, obre només llocs web de confiança.",
+			"noSandboxTitle": "Explora està menys protegit en aquest sistema",
 			"searchEngine": "Motor de cerca",
 			"searchEngineDescription": "On es cerca el text escrit a la barra d'adreces. Els enllaços s'obren tal com els escrius.",
 			"showTab": "Mostra la pestanya Explora",
@@ -304,14 +306,15 @@
 		"label": "Idioma"
 	},
 	"notifications": {
+		"copyFailed": "No s'ha pogut copiar.",
 		"exploreSignInRetrying_many": "Sessió iniciada a Explora: es tornen a provar {{count}} d'enllaços",
 		"exploreSignInRetrying_one": "Sessió iniciada a Explora: es torna a provar 1 enllaç",
 		"exploreSignInRetrying_other": "Sessió iniciada a Explora: es tornen a provar {{count}} enllaços",
 		"exploreSignOutFailed": "No s'ha pogut tancar la sessió d'Explora. Torna-ho a provar.",
+		"filePickerFailed": "No s'ha pogut obrir el selector de fitxers.",
 		"filenameFolderTooDeep": "Aquesta carpeta és massa profunda per al teu sistema. La descàrrega encara podria fallar: tria una carpeta més curta.",
 		"filenameTemplateCannotFit": "El nom d'aquest vídeo no pot encabir totes les parts de la plantilla, així que s'ha fet servir el nom predeterminat.",
 		"folderPickerFailed": "No s'ha pogut obrir el selector de carpetes.",
-		"folderSelectFailed": "No s'ha pogut obrir el selector de carpetes.",
 		"hotkey": {
 			"alreadyQueued": "Ja és a la cua: no s'ha afegit cap còpia",
 			"cookiesSetup": "Acaba de configurar les galetes a Creelbox i torna-ho a provar",
@@ -321,6 +324,7 @@
 			"queued": "Descàrrega afegida a la cua des del porta-retalls",
 			"submissionFailed": "No s'ha pogut afegir l'enllaç: torna-ho a provar a Creelbox"
 		},
+		"openFolderFailed": "No s'ha pogut obrir aquesta carpeta. Una carpeta nova es crea quan comença la primera descàrrega.",
 		"playlistFolderRejected": "Aquesta carpeta no es pot fer servir per a aquesta llista de reproducció.",
 		"profileDeleted": "Perfil eliminat",
 		"queue": {
@@ -540,10 +544,10 @@
 			"audioKeptSubtitlesFailed": "So no eliminat · han fallat alguns subtítols",
 			"cancel": "Cancel·la",
 			"defaultError": "La descàrrega ha fallat",
+			"notAvailable": "No disponible",
 			"openDestinationFolder": "Obre la carpeta de destinació",
 			"openDestinationFolderShort": "Mostra",
 			"pause": "Pausa",
-			"pendingOnly": "Només pendents",
 			"pullNow": "Descarrega ara: salta la cua",
 			"pullNowShort": "Prioritza",
 			"qualityLimited": "Limitat a {{height}}p",
@@ -553,7 +557,7 @@
 			"retry": "Torna-ho a provar",
 			"retryingSoon": "es torna a provar automàticament (intent {{attempt}})",
 			"setLocation": "Defineix la ubicació",
-			"setLocationHint": "Selecciona elements pendents per definir la ubicació.",
+			"setLocationUnavailable": "Només els elements en espera, retinguts, fallits o cancel·lats es poden moure a una altra carpeta.",
 			"statusCancelled": "Cancel·lada",
 			"statusDone": "Feta",
 			"statusError": "Error",
@@ -635,7 +639,7 @@
 			"profile": "Perfil: {{name}}",
 			"switchProfile": "Canvia el perfil actiu: {{name}}"
 		},
-		"summaryBar": "{{active}} actives • {{paused}} en pausa • {{done}} completades • {{error}} amb error",
+		"summaryBar": "{{active}} actives • {{paused}} en pausa • {{done}} completades • {{error}} fallides",
 		"tabLabel": "Descàrregues",
 		"tabTip": "Ara les descàrregues són a la pestanya Descàrregues: obre-la quan vulguis per veure'n el progrés.",
 		"table": {
@@ -860,17 +864,13 @@
 		"whyTitle": "Per què el perfil ha triat això"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Posa en pausa les baixades amb dades mòbils d'ús mesurat i les reprèn automàticament amb Wi-Fi.",
-			"label": "Baixa només amb Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Versió i llicència, compartir l'aplicació i informar de problemes.",
 			"language": "Idioma",
 			"languageDesc": "Creelbox parla cinquanta idiomes.",
 			"theme": "Tema",
 			"themeCycleSub": "El botó lateral canvia aquesta mateixa opció",
-			"themeDarkSub": "Tinta fosca de Creelbox",
+			"themeDarkSubBlack": "Negre pur i llima",
 			"themeDesc": "Segueix el sistema o tria clar o fosc. El botó lateral canvia aquesta mateixa opció.",
 			"themeLightSub": "Menta net i blanc",
 			"themeSystemSub": "Segueix l'aparença del sistema",
@@ -908,7 +908,6 @@
 			"downloads": "Descàrregues",
 			"explore": "Explora",
 			"files": "Fitxers i carpetes",
-			"heading": "Configuració",
 			"label": "Seccions de configuració",
 			"network": "Xarxa",
 			"playlists": "Llistes de reproducció",
@@ -921,12 +920,8 @@
 			"system": "Sistema"
 		},
 		"navPill": {
-			"all": "Tot",
 			"hidden": "Ocults",
 			"off": "Desactivat"
-		},
-		"network": {
-			"pacingValuesSub": "Els valors són en segons"
 		},
 		"savedFlash": "Desat ✓",
 		"search": {
@@ -2101,7 +2096,6 @@
 			"hotkey": {
 				"changeShortcut": "Canvia la drecera",
 				"conflict": "Una altra aplicació ja fa servir aquesta drecera: tria'n una altra.",
-				"globalLabel": "Drecera global",
 				"recording": "Prem les tecles…",
 				"reset": "Restableix el valor predeterminat",
 				"test": "Prova",
@@ -2115,7 +2109,7 @@
 				"activeWarning": "Les descàrregues actives conserven el límit actual. Posa-les en pausa i reprèn-les per aplicar els canvis.",
 				"custom": "Personalitzat…",
 				"customPlaceholder": "p. ex., 750K o 1.5M",
-				"description": "Limita l'ample de banda de les descàrregues multimèdia. El ritme de sol·licituds de sota sol ser la palanca més efectiva contra els límits.",
+				"description": "Limita l'ample de banda de les descàrregues multimèdia. Per evitar els límits d'un lloc web, ajuda més «Ritme», a «Xarxa».",
 				"invalid": "Fes servir un nombre seguit de K o M (p. ex., 500K, 1.5M)",
 				"label": "Límit de velocitat de descàrrega",
 				"off": "Desactivat"
@@ -2185,10 +2179,12 @@
 				"dialogDescription": "Tria què carrega Creelbox d'aquesta llista de reproducció.",
 				"dialogTitle": "Abast de la llista",
 				"emptyTitle": "No hi ha cap vídeo en aquest abast",
+				"failedTitle": "No s'ha pogut carregar aquesta part de la llista de reproducció",
 				"first": "Els primers",
 				"invalid": "Fes servir números d'element enters de l'1 a {{max}}, amb l'inici no superior al final.",
 				"itemsLabel": "Elements per carregar",
 				"label": "Abast de la llista",
+				"listKept": "Encara es mostra la llista anterior.",
 				"range": "Interval",
 				"reloading": "Tornant a carregar...",
 				"reset": "Restableix",
@@ -2239,8 +2235,6 @@
 					"override": "Usa la substitució del perfil",
 					"overrideSubfolder": "Usa la substitució del perfil + la subcarpeta del perfil"
 				},
-				"destinationEditHint": "Per canviar on es desa, edita el perfil.",
-				"destinationFallback": "Destinació",
 				"edit": "Edita",
 				"editActive": "Edita el perfil actiu",
 				"emptySlotHint": "Fixa a sota",
@@ -2296,6 +2290,7 @@
 			"proxy": {
 				"clear": "Esborra",
 				"description": "Encamina el trànsit mitjançant un servidor intermediari.",
+				"invalid": "Això no és una adreça de servidor intermediari. Escriviu-la com a http://host:port o socks5://host:port.",
 				"label": "URL del servidor intermediari",
 				"placeholder": "http://host:port"
 			},
@@ -2303,7 +2298,6 @@
 			"quickDownloadTooltip": "Es descarregarà amb: {{profileName}}",
 			"quickFailed": "No s'ha pogut afegir aquest: {{error}}",
 			"quickPrepareFailed": "No s'ha pogut preparar l'element de la cua",
-			"quickPreparing": "Preparant",
 			"quickProbeFailed": "L'anàlisi ha fallat",
 			"quickSingleOnly": "Enganxa l'URL d'un vídeo, una llista de reproducció, un canal o una cerca per començar.",
 			"reports": {

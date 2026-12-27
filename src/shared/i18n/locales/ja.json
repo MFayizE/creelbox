@@ -159,6 +159,8 @@
 		"settings": {
 			"idleUnload": "離れている間にメモリを解放",
 			"idleUnloadDescription": "別のタブで 5 分経つと、YouTube のホームまたは検索ページを閉じます。戻ると再読み込みされ、数秒かかります。",
+			"noSandboxBody": "このシステムでは、有害なウェブサイトをファイルから遠ざけるブラウザーのサンドボックスを Creelbox が使えません。そのため、ここでは「探索」は最初オフになっています。オンにする場合は、信頼できるウェブサイトだけを開いてください。",
+			"noSandboxTitle": "このシステムでは「探索」の保護が弱くなります",
 			"searchEngine": "検索エンジン",
 			"searchEngineDescription": "アドレスバーに入力したテキストの検索先です。リンクは入力どおりに開きます。",
 			"showTab": "「探索」タブを表示",
@@ -294,12 +296,13 @@
 		"label": "言語"
 	},
 	"notifications": {
+		"copyFailed": "コピーできませんでした。",
 		"exploreSignInRetrying_other": "「探索」でサインインしました — {{count}} 件のリンクを再試行中",
 		"exploreSignOutFailed": "「探索」からログアウトできませんでした。もう一度お試しください。",
+		"filePickerFailed": "ファイル選択を開けませんでした。",
 		"filenameFolderTooDeep": "このフォルダーはシステムに対して階層が深すぎます。ダウンロードは失敗する可能性があります — もっと短いフォルダーを選んでください。",
 		"filenameTemplateCannotFit": "この動画の名前はテンプレートのすべての部分に収まらないため、既定の名前を使用しました。",
 		"folderPickerFailed": "フォルダー選択画面を開けませんでした。",
-		"folderSelectFailed": "フォルダー選択を開けませんでした。",
 		"hotkey": {
 			"alreadyQueued": "すでにキューにあります — 追加されていません",
 			"cookiesSetup": "Creelbox で Cookie の設定を完了してから、もう一度お試しください",
@@ -309,6 +312,7 @@
 			"queued": "クリップボードからダウンロードを追加しました",
 			"submissionFailed": "そのリンクを追加できませんでした — Creelboxでもう一度お試しください"
 		},
+		"openFolderFailed": "そのフォルダーを開けませんでした。新しいフォルダーは、最初のダウンロードが始まるときに作成されます。",
 		"playlistFolderRejected": "このフォルダーはこのプレイリストには使用できません。",
 		"profileDeleted": "プロフィールを削除しました",
 		"queue": {
@@ -504,10 +508,10 @@
 			"audioKeptSubtitlesFailed": "音声は削除されていません · 一部の字幕が失敗",
 			"cancel": "キャンセル",
 			"defaultError": "ダウンロード失敗",
+			"notAvailable": "利用できません",
 			"openDestinationFolder": "保存先フォルダーを開く",
 			"openDestinationFolderShort": "表示",
 			"pause": "一時停止",
-			"pendingOnly": "保留中のみ",
 			"pullNow": "今すぐ開始 — キューをスキップ",
 			"pullNowShort": "優先",
 			"qualityLimited": "{{height}}pに制限",
@@ -517,7 +521,7 @@
 			"retry": "再試行",
 			"retryingSoon": "自動的に再試行中（{{attempt}} 回目）",
 			"setLocation": "場所を設定",
-			"setLocationHint": "場所を設定するには保留中の項目を選択してください。",
+			"setLocationUnavailable": "別のフォルダーに移動できるのは、待機中、保留中、失敗、キャンセル済みの項目だけです。",
 			"statusCancelled": "キャンセル済み",
 			"statusDone": "完了",
 			"statusError": "エラー",
@@ -595,7 +599,7 @@
 			"profile": "プロフィール: {{name}}",
 			"switchProfile": "アクティブなプロフィールを変更: {{name}}"
 		},
-		"summaryBar": "{{active}} アクティブ • {{paused}} 一時停止 • {{done}} 完了 • {{error}} エラー",
+		"summaryBar": "{{active}} アクティブ • {{paused}} 一時停止 • {{done}} 完了 • {{error}} 失敗",
 		"tabLabel": "ダウンロード",
 		"tabTip": "ダウンロードは ダウンロード タブに移動しました — 進行状況はいつでもここで確認できます。",
 		"table": {
@@ -818,17 +822,13 @@
 		"whyTitle": "プロフィールがこれを選んだ理由"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "従量制のモバイルデータ通信中はダウンロードを一時停止し、Wi-Fi に接続すると自動的に再開します。",
-			"label": "Wi-Fi でのみダウンロード"
-		},
 		"appearance": {
 			"aboutDesc": "バージョン、ライセンス、共有、および問題の報告について。",
 			"language": "言語",
 			"languageDesc": "Creelbox は 50 言語に対応しています。",
 			"theme": "テーマ",
 			"themeCycleSub": "レールボタンで設定を循環します",
-			"themeDarkSub": "Creelbox ダークインク",
+			"themeDarkSubBlack": "ピュアブラック＆ライム",
 			"themeDesc": "システムに従うか、ライトまたはダークを選択します。レールボタンで設定を循環します。",
 			"themeLightSub": "クリーンなミント＆ホワイト",
 			"themeSystemSub": "OS の外観に従う",
@@ -866,7 +866,6 @@
 			"downloads": "ダウンロード",
 			"explore": "探索",
 			"files": "ファイルとフォルダー",
-			"heading": "設定",
 			"label": "設定セクション",
 			"network": "ネットワーク",
 			"playlists": "プレイリスト",
@@ -879,12 +878,8 @@
 			"system": "システム"
 		},
 		"navPill": {
-			"all": "すべて",
 			"hidden": "非表示",
 			"off": "オフ"
-		},
-		"network": {
-			"pacingValuesSub": "値は秒単位です"
 		},
 		"savedFlash": "保存済み ✓",
 		"search": {
@@ -2001,7 +1996,6 @@
 			"hotkey": {
 				"changeShortcut": "ショートカットを変更",
 				"conflict": "このショートカットは別のアプリで使用中です — 別のものを選んでください。",
-				"globalLabel": "グローバルショートカット",
 				"recording": "キーを押してください…",
 				"reset": "デフォルトにリセット",
 				"test": "テスト",
@@ -2015,7 +2009,7 @@
 				"activeWarning": "進行中のダウンロードは現在の制限を保持します。適用するには一時停止して再開してください。",
 				"custom": "カスタム…",
 				"customPlaceholder": "例: 750K または 1.5M",
-				"description": "メディアダウンロードの帯域を制限します。下のリクエスト間隔のほうが強い制限になることが多いです。",
+				"description": "メディアダウンロードの帯域を制限します。サイトの制限を避けるには、「ネットワーク」の「ペース配分」のほうが効果的です。",
 				"invalid": "K または M を付けた数値を使ってください（例: 500K、1.5M）",
 				"label": "ダウンロード速度制限",
 				"off": "オフ"
@@ -2085,10 +2079,12 @@
 				"dialogDescription": "このプレイリストでCreelboxが読み込む内容を選択します。",
 				"dialogTitle": "プレイリストの範囲",
 				"emptyTitle": "この範囲に動画はありません",
+				"failedTitle": "プレイリストのその部分を読み込めませんでした",
 				"first": "最初",
 				"invalid": "1〜{{max}}の整数を指定してください。開始は終了以下にしてください。",
 				"itemsLabel": "読み込む項目",
 				"label": "プレイリストの範囲",
+				"listKept": "前のリストを引き続き表示しています。",
 				"range": "範囲",
 				"reloading": "再読み込み中...",
 				"reset": "リセット",
@@ -2139,8 +2135,6 @@
 					"override": "プロフィール個別設定を使用",
 					"overrideSubfolder": "プロフィール個別設定 + プロフィールのサブフォルダーを使用"
 				},
-				"destinationEditHint": "保存先を変更するには、プロフィールを編集してください。",
-				"destinationFallback": "保存先",
 				"edit": "編集",
 				"editActive": "アクティブなプロフィールを編集",
 				"emptySlotHint": "下にピン留め",
@@ -2196,6 +2190,7 @@
 			"proxy": {
 				"clear": "クリア",
 				"description": "プロキシサーバー経由でトラフィックを転送します。",
+				"invalid": "これはプロキシのアドレスではありません。http://host:port または socks5://host:port の形式で入力してください。",
 				"label": "プロキシ URL",
 				"placeholder": "http://host:port"
 			},
@@ -2203,7 +2198,6 @@
 			"quickDownloadTooltip": "{{profileName}} を使用してダウンロードします",
 			"quickFailed": "追加できませんでした: {{error}}",
 			"quickPrepareFailed": "キュー項目を準備できませんでした",
-			"quickPreparing": "準備中",
 			"quickProbeFailed": "解析に失敗しました",
 			"quickSingleOnly": "開始するには、動画、プレイリスト、チャンネル、検索の URL を貼り付けてください。",
 			"reports": {

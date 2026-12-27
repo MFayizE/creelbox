@@ -159,6 +159,8 @@
 		"settings": {
 			"idleUnload": "离开时释放内存",
 			"idleUnloadDescription": "在其他标签页停留 5 分钟后，关闭 YouTube 首页或搜索页。返回时会重新加载，需要几秒钟。",
+			"noSandboxBody": "此系统不允许 Creelbox 使用浏览器沙盒，而沙盒能让有害网站无法接触您的文件。因此“探索”在这里一开始是关闭的。如果您开启它，请只打开您信任的网站。",
+			"noSandboxTitle": "“探索”在此系统上的保护较弱",
 			"searchEngine": "搜索引擎",
 			"searchEngineDescription": "在地址栏输入的文字将使用此搜索引擎搜索；链接则按输入内容直接打开。",
 			"showTab": "显示“探索”标签页",
@@ -294,12 +296,13 @@
 		"label": "语言"
 	},
 	"notifications": {
+		"copyFailed": "无法复制。",
 		"exploreSignInRetrying_other": "已通过“探索”登录 — 正在重试 {{count}} 个链接",
 		"exploreSignOutFailed": "无法退出“探索”登录，请重试。",
+		"filePickerFailed": "无法打开文件选择器。",
 		"filenameFolderTooDeep": "此文件夹层级对你的系统来说太深。下载仍可能失败 — 请选择更短的文件夹。",
 		"filenameTemplateCannotFit": "此视频的名称无法容纳模板的每个部分，因此使用了默认名称。",
 		"folderPickerFailed": "无法打开文件夹选择器。",
-		"folderSelectFailed": "无法打开文件夹选择器。",
 		"hotkey": {
 			"alreadyQueued": "已在队列中 — 未重复添加",
 			"cookiesSetup": "请先在 Creelbox 中完成 Cookie 设置，然后再试",
@@ -309,6 +312,7 @@
 			"queued": "已从剪贴板添加下载",
 			"submissionFailed": "无法添加该链接 — 请在 Creelbox 中重试"
 		},
+		"openFolderFailed": "无法打开该文件夹。新文件夹会在其第一个下载开始时创建。",
 		"playlistFolderRejected": "该文件夹无法用于此播放列表。",
 		"profileDeleted": "已删除配置",
 		"queue": {
@@ -504,10 +508,10 @@
 			"audioKeptSubtitlesFailed": "未移除声音 · 部分字幕未能下载",
 			"cancel": "取消",
 			"defaultError": "下载失败",
+			"notAvailable": "不可用",
 			"openDestinationFolder": "打开目标文件夹",
 			"openDestinationFolderShort": "显示",
 			"pause": "暂停",
-			"pendingOnly": "仅待处理",
 			"pullNow": "立即下载 — 跳过队列",
 			"pullNowShort": "优先下载",
 			"qualityLimited": "限制为 {{height}}p",
@@ -517,7 +521,7 @@
 			"retry": "重试",
 			"retryingSoon": "正在自动重试（第 {{attempt}} 次）",
 			"setLocation": "设置位置",
-			"setLocationHint": "选择待处理项目以设置位置。",
+			"setLocationUnavailable": "只有等待中、已挂起、失败或已取消的项目可以移到其他文件夹。",
 			"statusCancelled": "已取消",
 			"statusDone": "完成",
 			"statusError": "错误",
@@ -595,7 +599,7 @@
 			"profile": "配置: {{name}}",
 			"switchProfile": "更改当前激活的配置: {{name}}"
 		},
-		"summaryBar": "{{active}} 进行中 • {{paused}} 已暂停 • {{done}} 已完成 • {{error}} 错误",
+		"summaryBar": "{{active}} 进行中 • {{paused}} 已暂停 • {{done}} 已完成 • {{error}} 失败",
 		"tabLabel": "下载",
 		"tabTip": "下载现在都在下载标签页中 — 随时打开即可查看进度。",
 		"table": {
@@ -818,17 +822,13 @@
 		"whyTitle": "配置为什么选了这个"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "使用按流量计费的移动数据时暂停下载，连接 Wi-Fi 后自动继续。",
-			"label": "仅通过 Wi-Fi 下载"
-		},
 		"appearance": {
 			"aboutDesc": "版本与许可、分享以及反馈问题。",
 			"language": "语言",
 			"languageDesc": "Creelbox 支持五十种语言。",
 			"theme": "主题",
 			"themeCycleSub": "轨道按钮可循环切换相同设置",
-			"themeDarkSub": "Creelbox 深色墨水风格",
+			"themeDarkSubBlack": "纯黑与青柠绿风格",
 			"themeDesc": "跟随系统，或选择浅色/深色。轨道按钮可循环切换相同设置。",
 			"themeLightSub": "清爽薄荷白风格",
 			"themeSystemSub": "跟随操作系统外观",
@@ -866,7 +866,6 @@
 			"downloads": "下载",
 			"explore": "探索",
 			"files": "文件与文件夹",
-			"heading": "设置",
 			"label": "设置部分",
 			"network": "网络",
 			"playlists": "播放列表",
@@ -879,12 +878,8 @@
 			"system": "系统"
 		},
 		"navPill": {
-			"all": "全部",
 			"hidden": "隐藏",
 			"off": "关闭"
-		},
-		"network": {
-			"pacingValuesSub": "数值单位为秒"
 		},
 		"savedFlash": "已保存 ✓",
 		"search": {
@@ -2001,7 +1996,6 @@
 			"hotkey": {
 				"changeShortcut": "更改快捷键",
 				"conflict": "此快捷键已被其他应用占用 — 请另选一个。",
-				"globalLabel": "全局快捷键",
 				"recording": "请按键…",
 				"reset": "恢复默认",
 				"test": "测试",
@@ -2015,7 +2009,7 @@
 				"activeWarning": "正在进行的下载会保留当前限制。暂停再继续即可应用更改。",
 				"custom": "自定义…",
 				"customPlaceholder": "例如 750K 或 1.5M",
-				"description": "限制媒体下载的带宽。下面的请求节奏通常是更强的限速手段。",
+				"description": "限制媒体下载的带宽。要避开网站的限制，“网络”中的“节奏”更有帮助。",
 				"invalid": "使用数字并加上 K 或 M（例如 500K、1.5M）",
 				"label": "下载速度限制",
 				"off": "关闭"
@@ -2085,10 +2079,12 @@
 				"dialogDescription": "选择 Creelbox 为此播放列表加载的内容。",
 				"dialogTitle": "播放列表范围",
 				"emptyTitle": "该范围内没有视频",
+				"failedTitle": "无法加载播放列表的这一部分",
 				"first": "前",
 				"invalid": "请使用 1 到 {{max}} 之间的整数项目编号，且起始编号不能大于结束编号。",
 				"itemsLabel": "要加载的项目",
 				"label": "播放列表范围",
+				"listKept": "仍显示您之前的列表。",
 				"range": "范围",
 				"reloading": "正在重新加载...",
 				"reset": "重置",
@@ -2139,8 +2135,6 @@
 					"override": "使用配置覆盖",
 					"overrideSubfolder": "使用配置覆盖 + 配置子文件夹"
 				},
-				"destinationEditHint": "要更改保存位置，请编辑配置。",
-				"destinationFallback": "保存位置",
 				"edit": "编辑",
 				"editActive": "编辑活动配置",
 				"emptySlotHint": "在下方固定",
@@ -2196,6 +2190,7 @@
 			"proxy": {
 				"clear": "清除",
 				"description": "通过代理服务器路由流量。",
+				"invalid": "这不是代理地址。请写成 http://host:port 或 socks5://host:port。",
 				"label": "代理 URL",
 				"placeholder": "http://host:port"
 			},
@@ -2203,7 +2198,6 @@
 			"quickDownloadTooltip": "将使用以下配置下载：{{profileName}}",
 			"quickFailed": "无法添加此项：{{error}}",
 			"quickPrepareFailed": "无法准备队列项目",
-			"quickPreparing": "正在准备",
 			"quickProbeFailed": "探测失败",
 			"quickSingleOnly": "粘贴视频、播放列表、频道或搜索 URL 以开始。",
 			"reports": {

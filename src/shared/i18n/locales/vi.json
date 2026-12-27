@@ -159,6 +159,8 @@
 		"settings": {
 			"idleUnload": "Giải phóng bộ nhớ khi vắng mặt",
 			"idleUnloadDescription": "Sau 5 phút ở thẻ khác, đóng trang chủ hoặc trang tìm kiếm YouTube. Khi quay lại, trang sẽ tải lại, mất vài giây.",
+			"noSandboxBody": "Hệ thống này không cho Creelbox dùng hộp cát (sandbox) của trình duyệt, thứ giữ các trang web độc hại tránh xa tệp của bạn. Vì vậy Khám phá ban đầu bị tắt ở đây. Nếu bật lên, bạn chỉ nên mở những trang web mình tin tưởng.",
+			"noSandboxTitle": "Khám phá được bảo vệ kém hơn trên hệ thống này",
 			"searchEngine": "Công cụ tìm kiếm",
 			"searchEngineDescription": "Văn bản nhập vào thanh địa chỉ sẽ được tìm bằng công cụ này. Liên kết được mở đúng như đã nhập.",
 			"showTab": "Hiện tab Khám phá",
@@ -294,12 +296,13 @@
 		"label": "Ngôn ngữ"
 	},
 	"notifications": {
+		"copyFailed": "Không thể sao chép.",
 		"exploreSignInRetrying_other": "Đã đăng nhập qua Khám phá — đang thử lại {{count}} liên kết",
 		"exploreSignOutFailed": "Không thể đăng xuất khỏi Khám phá. Hãy thử lại.",
+		"filePickerFailed": "Không thể mở trình chọn tệp.",
 		"filenameFolderTooDeep": "Thư mục này quá sâu đối với hệ thống của bạn. Việc tải xuống vẫn có thể thất bại — hãy chọn thư mục ngắn hơn.",
 		"filenameTemplateCannotFit": "Tên video này không vừa với mọi phần trong mẫu của bạn, nên tên mặc định đã được dùng.",
 		"folderPickerFailed": "Không thể mở trình chọn thư mục.",
-		"folderSelectFailed": "Không thể mở trình chọn thư mục.",
 		"hotkey": {
 			"alreadyQueued": "Đã có trong hàng đợi — không thêm bản sao",
 			"cookiesSetup": "Hãy hoàn tất thiết lập cookie trong Creelbox rồi thử lại",
@@ -309,6 +312,7 @@
 			"queued": "Đã thêm tải xuống từ bảng nhớ tạm",
 			"submissionFailed": "Không thể thêm liên kết đó — thử lại trong Creelbox"
 		},
+		"openFolderFailed": "Không thể mở thư mục đó. Thư mục mới được tạo khi lượt tải đầu tiên của nó bắt đầu.",
 		"playlistFolderRejected": "Không thể dùng thư mục đó cho danh sách phát này.",
 		"profileDeleted": "Đã xóa hồ sơ",
 		"queue": {
@@ -504,10 +508,10 @@
 			"audioKeptSubtitlesFailed": "Không xóa được âm thanh · một số phụ đề bị lỗi",
 			"cancel": "Hủy",
 			"defaultError": "Tải xuống thất bại",
+			"notAvailable": "Không có sẵn",
 			"openDestinationFolder": "Mở thư mục đích",
 			"openDestinationFolderShort": "Mở thư mục",
 			"pause": "Tạm dừng",
-			"pendingOnly": "Chỉ mục đang chờ",
 			"pullNow": "Tải ngay — bỏ qua hàng đợi",
 			"pullNowShort": "Ưu tiên",
 			"qualityLimited": "Giới hạn ở {{height}}p",
@@ -517,7 +521,7 @@
 			"retry": "Thử lại",
 			"retryingSoon": "đang tự động thử lại (lần {{attempt}})",
 			"setLocation": "Đặt vị trí",
-			"setLocationHint": "Chọn các mục đang chờ để đặt vị trí.",
+			"setLocationUnavailable": "Chỉ các mục đang chờ, đang giữ, thất bại hoặc đã hủy mới có thể chuyển sang thư mục khác.",
 			"statusCancelled": "Đã hủy",
 			"statusDone": "Xong",
 			"statusError": "Lỗi",
@@ -595,7 +599,7 @@
 			"profile": "Hồ sơ: {{name}}",
 			"switchProfile": "Thay đổi hồ sơ đang áp dụng: {{name}}"
 		},
-		"summaryBar": "{{active}} đang hoạt động • {{paused}} đã tạm dừng • {{done}} đã hoàn thành • {{error}} lỗi",
+		"summaryBar": "{{active}} đang hoạt động • {{paused}} đã tạm dừng • {{done}} đã hoàn thành • {{error}} thất bại",
 		"tabLabel": "Tải xuống",
 		"tabTip": "Các lượt tải xuống giờ nằm trong tab Tải xuống — mở bất cứ lúc nào để theo dõi tiến trình.",
 		"table": {
@@ -818,17 +822,13 @@
 		"whyTitle": "Vì sao hồ sơ chọn cái này"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Tạm dừng tải xuống khi dùng dữ liệu di động có giới hạn và tự động tiếp tục khi có Wi-Fi.",
-			"label": "Chỉ tải xuống qua Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Phiên bản và giấy phép, chia sẻ và báo cáo sự cố.",
 			"language": "Ngôn ngữ",
 			"languageDesc": "Creelbox hỗ trợ năm mươi ngôn ngữ.",
 			"theme": "Chủ đề",
 			"themeCycleSub": "Nút trên thanh công cụ sẽ xoay vòng cài đặt này",
-			"themeDarkSub": "Mực tối Creelbox",
+			"themeDarkSubBlack": "Đen tuyền và xanh chanh",
 			"themeDesc": "Theo hệ thống, hoặc chọn sáng hoặc tối. Nút trên thanh công cụ sẽ xoay vòng cài đặt này.",
 			"themeLightSub": "Bạc hà sạch và trắng",
 			"themeSystemSub": "Theo giao diện hệ điều hành",
@@ -866,7 +866,6 @@
 			"downloads": "Tải xuống",
 			"explore": "Khám phá",
 			"files": "Tệp và thư mục",
-			"heading": "Cài đặt",
 			"label": "Các phần cài đặt",
 			"network": "Mạng",
 			"playlists": "Danh sách phát",
@@ -879,12 +878,8 @@
 			"system": "Hệ thống"
 		},
 		"navPill": {
-			"all": "Tất cả",
 			"hidden": "Ẩn",
 			"off": "Tắt"
-		},
-		"network": {
-			"pacingValuesSub": "Các giá trị được tính bằng giây"
 		},
 		"savedFlash": "Đã lưu ✓",
 		"search": {
@@ -2001,7 +1996,6 @@
 			"hotkey": {
 				"changeShortcut": "Đổi tổ hợp phím",
 				"conflict": "Tổ hợp phím này đã bị ứng dụng khác dùng — hãy chọn tổ hợp khác.",
-				"globalLabel": "Phím tắt toàn cục",
 				"recording": "Nhấn phím…",
 				"reset": "Đặt lại về mặc định",
 				"test": "Kiểm tra",
@@ -2015,7 +2009,7 @@
 				"activeWarning": "Tải xuống đang chạy giữ giới hạn hiện tại. Tạm dừng + Tiếp tục để áp dụng.",
 				"custom": "Tùy chỉnh…",
 				"customPlaceholder": "vd. 750K hoặc 1.5M",
-				"description": "Giới hạn băng thông cho tải media. Nhịp yêu cầu bên dưới thường là đòn bẩy giới hạn mạnh hơn.",
+				"description": "Giới hạn băng thông cho tải media. Để tránh giới hạn của trang web, “Nhịp độ” trong “Mạng” có ích hơn.",
 				"invalid": "Dùng một số theo sau bởi K hoặc M (vd. 500K, 1.5M)",
 				"label": "Giới hạn tốc độ tải",
 				"off": "Tắt"
@@ -2085,10 +2079,12 @@
 				"dialogDescription": "Chọn nội dung Creelbox tải cho danh sách phát này.",
 				"dialogTitle": "Phạm vi danh sách phát",
 				"emptyTitle": "Không có video trong phạm vi này",
+				"failedTitle": "Không thể tải phần đó của danh sách phát",
 				"first": "Đầu tiên",
 				"invalid": "Dùng số mục nguyên từ 1 đến {{max}}, với điểm bắt đầu không lớn hơn điểm kết thúc.",
 				"itemsLabel": "Mục cần tải",
 				"label": "Phạm vi danh sách phát",
+				"listKept": "Danh sách trước đó của bạn vẫn đang hiển thị.",
 				"range": "Khoảng",
 				"reloading": "Đang tải lại...",
 				"reset": "Đặt lại",
@@ -2139,8 +2135,6 @@
 					"override": "Đang dùng ghi đè hồ sơ",
 					"overrideSubfolder": "Đang dùng ghi đè hồ sơ + thư mục con của hồ sơ"
 				},
-				"destinationEditHint": "Để đổi nơi lưu, hãy chỉnh sửa hồ sơ.",
-				"destinationFallback": "Đích lưu",
 				"edit": "Sửa",
 				"editActive": "Sửa hồ sơ đang dùng",
 				"emptySlotHint": "Ghim bên dưới",
@@ -2196,6 +2190,7 @@
 			"proxy": {
 				"clear": "Xóa",
 				"description": "Định tuyến lưu lượng qua một máy chủ proxy.",
+				"invalid": "Đây không phải là địa chỉ proxy. Hãy viết dưới dạng http://host:port hoặc socks5://host:port.",
 				"label": "URL Proxy",
 				"placeholder": "http://host:port"
 			},
@@ -2203,7 +2198,6 @@
 			"quickDownloadTooltip": "Sẽ tải xuống bằng: {{profileName}}",
 			"quickFailed": "Không thể thêm mục này: {{error}}",
 			"quickPrepareFailed": "Không thể chuẩn bị mục hàng đợi",
-			"quickPreparing": "Đang chuẩn bị",
 			"quickProbeFailed": "Thăm dò thất bại",
 			"quickSingleOnly": "Dán URL video, danh sách phát, kênh hoặc tìm kiếm để bắt đầu.",
 			"reports": {

@@ -162,6 +162,8 @@
 		"settings": {
 			"idleUnload": "Uvoľniť pamäť počas neprítomnosti",
 			"idleUnloadDescription": "Po 5 minútach na inej karte zatvorí domovskú stránku YouTube alebo stránku s výsledkami vyhľadávania. Po návrate sa načíta znova, čo trvá niekoľko sekúnd.",
+			"noSandboxBody": "Tento systém nedovoľuje aplikácii Creelbox používať izolované prostredie prehliadača, ktoré drží škodlivé stránky ďalej od vašich súborov. Preto je tu Preskúmať na začiatku vypnuté. Ak ho zapnete, otvárajte iba stránky, ktorým dôverujete.",
+			"noSandboxTitle": "Preskúmať je v tomto systéme menej chránené",
 			"searchEngine": "Vyhľadávač",
 			"searchEngineDescription": "Určuje, kde sa vyhľadáva text zadaný do panela s adresou. Odkazy sa otvoria tak, ako ste ich zadali.",
 			"showTab": "Zobraziť kartu Preskúmať",
@@ -309,15 +311,16 @@
 		"label": "Jazyk"
 	},
 	"notifications": {
+		"copyFailed": "Kopírovanie zlyhalo.",
 		"exploreSignInRetrying_few": "Prihlásené cez Preskúmať – opakujú sa {{count}} odkazy",
 		"exploreSignInRetrying_many": "Prihlásené cez Preskúmať – opakuje sa {{count}} odkazu",
 		"exploreSignInRetrying_one": "Prihlásené cez Preskúmať – opakuje sa 1 odkaz",
 		"exploreSignInRetrying_other": "Prihlásené cez Preskúmať – opakuje sa {{count}} odkazov",
 		"exploreSignOutFailed": "Odhlásenie z Preskúmať sa nepodarilo. Skúste to znova.",
+		"filePickerFailed": "Nepodarilo sa otvoriť výber súboru.",
 		"filenameFolderTooDeep": "Tento priečinok je pre váš systém príliš hlboko vnorený. Sťahovanie môže stále zlyhať – vyberte kratšiu cestu.",
 		"filenameTemplateCannotFit": "Názov tohto videa sa nezmestí do všetkých častí vašej šablóny, preto sa použil predvolený názov.",
 		"folderPickerFailed": "Nepodarilo sa otvoriť výber priečinka.",
-		"folderSelectFailed": "Nepodarilo sa otvoriť výber priečinka.",
 		"hotkey": {
 			"alreadyQueued": "Už je v rade – kópia sa nepridala",
 			"cookiesSetup": "Dokončite nastavenie súborov cookie v aplikácii Creelbox a skúste to znova",
@@ -327,6 +330,7 @@
 			"queued": "Sťahovanie zo schránky bolo zaradené do radu",
 			"submissionFailed": "Odkaz sa nepodarilo pridať – skúste to znova v aplikácii Creelbox"
 		},
+		"openFolderFailed": "Tento priečinok sa nepodarilo otvoriť. Nový priečinok sa vytvorí, keď sa začne jeho prvé sťahovanie.",
 		"playlistFolderRejected": "Tento priečinok sa pre tento zoznam skladieb nedá použiť.",
 		"profileDeleted": "Profil bol odstránený",
 		"queue": {
@@ -558,10 +562,10 @@
 			"audioKeptSubtitlesFailed": "Zvuk nebol odstránený · niektoré titulky zlyhali",
 			"cancel": "Zrušiť",
 			"defaultError": "Sťahovanie zlyhalo",
+			"notAvailable": "Nedostupné",
 			"openDestinationFolder": "Otvoriť cieľový priečinok",
 			"openDestinationFolderShort": "Otvoriť priečinok",
 			"pause": "Pozastaviť",
-			"pendingOnly": "Iba čakajúce",
 			"pullNow": "Stiahnuť hneď – preskočiť rad",
 			"pullNowShort": "Uprednostniť",
 			"qualityLimited": "Obmedzené na {{height}}p",
@@ -571,7 +575,7 @@
 			"retry": "Skúsiť znova",
 			"retryingSoon": "automatické opakovanie (pokus {{attempt}})",
 			"setLocation": "Nastaviť umiestnenie",
-			"setLocationHint": "Ak chcete nastaviť umiestnenie, vyberte čakajúce položky.",
+			"setLocationUnavailable": "Do iného priečinka možno presunúť iba čakajúce, pozdržané, neúspešné alebo zrušené položky.",
 			"statusCancelled": "Zrušené",
 			"statusDone": "Hotovo",
 			"statusError": "Chyba",
@@ -655,7 +659,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Zmeniť aktívny profil: {{name}}"
 		},
-		"summaryBar": "{{active}} aktívne • {{paused}} pozastavené • {{done}} dokončené • {{error}} chýb",
+		"summaryBar": "{{active}} aktívne • {{paused}} pozastavené • {{done}} dokončené • {{error}} neúspešné",
 		"tabLabel": "Sťahovania",
 		"tabTip": "Sťahovania sú teraz na karte Sťahovania – otvorte ju kedykoľvek a sledujte priebeh.",
 		"table": {
@@ -881,17 +885,13 @@
 		"whyTitle": "Prečo to profil vybral"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Pozastaví sťahovanie cez merané mobilné dáta a na Wi-Fi ho automaticky obnoví.",
-			"label": "Sťahovať iba cez Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Verzia a licencia, zdieľanie a nahlásenie problémov.",
 			"language": "Jazyk",
 			"languageDesc": "Creelbox hovorí päťdesiatimi jazykmi.",
 			"theme": "Motív",
 			"themeCycleSub": "Tlačidlo na lište cykluje rovnaké nastavenie",
-			"themeDarkSub": "Tmavý atrament Creelbox",
+			"themeDarkSubBlack": "Čisto čierna a limetková",
 			"themeDesc": "Postupujte podľa systému alebo si vyberte svetlý či tmavý motív. Tlačidlo na lište cykluje rovnaké nastavenie.",
 			"themeLightSub": "Čistá mätová a biela",
 			"themeSystemSub": "Postupovať podľa vzhľadu OS",
@@ -929,7 +929,6 @@
 			"downloads": "Sťahovania",
 			"explore": "Preskúmať",
 			"files": "Súbory a priečinky",
-			"heading": "Nastavenia",
 			"label": "Sekcie nastavení",
 			"network": "Sieť",
 			"playlists": "Zoznamy skladieb",
@@ -942,12 +941,8 @@
 			"system": "Systém"
 		},
 		"navPill": {
-			"all": "Všetky",
 			"hidden": "Skryté",
 			"off": "Vypnuté"
-		},
-		"network": {
-			"pacingValuesSub": "Hodnoty sú v sekundách"
 		},
 		"savedFlash": "Uložené ✓",
 		"search": {
@@ -2151,7 +2146,6 @@
 			"hotkey": {
 				"changeShortcut": "Zmeniť skratku",
 				"conflict": "Túto skratku používa iná aplikácia – vyberte inú.",
-				"globalLabel": "Globálna skratka",
 				"recording": "Stlačte klávesy…",
 				"reset": "Obnoviť predvolené",
 				"test": "Otestovať",
@@ -2165,7 +2159,7 @@
 				"activeWarning": "Aktívne sťahovania si ponechajú svoj aktuálny limit. Zmeny použijete pozastavením a obnovením.",
 				"custom": "Vlastné…",
 				"customPlaceholder": "napr. 750K alebo 1.5M",
-				"description": "Obmedzí šírku pásma pre sťahovanie médií. Oneskorenie požiadaviek nižšie je zvyčajne účinnejším nástrojom proti obmedzeniu.",
+				"description": "Obmedzí šírku pásma pre sťahovanie médií. Proti obmedzeniam stránky viac pomôže „Tempo“ v časti „Sieť“.",
 				"invalid": "Použite číslo nasledované písmenom K alebo M (napr. 500K, 1.5M)",
 				"label": "Limit rýchlosti sťahovania",
 				"off": "Vypnuté"
@@ -2235,10 +2229,12 @@
 				"dialogDescription": "Vyberte, čo Creelbox načíta z tohto zoznamu skladieb.",
 				"dialogTitle": "Rozsah zoznamu skladieb",
 				"emptyTitle": "V tomto rozsahu nie sú žiadne videá",
+				"failedTitle": "Túto časť playlistu sa nepodarilo načítať",
 				"first": "Prvé",
 				"invalid": "Použite celé čísla položiek od 1 do {{max}}, pričom začiatok nesmie byť vyšší ako koniec.",
 				"itemsLabel": "Položky na načítanie",
 				"label": "Rozsah zoznamu skladieb",
+				"listKept": "Stále sa zobrazuje váš predchádzajúci zoznam.",
 				"range": "Rozsah",
 				"reloading": "Načítava sa znova...",
 				"reset": "Obnoviť",
@@ -2289,8 +2285,6 @@
 					"override": "Používa sa prepísanie profilu",
 					"overrideSubfolder": "Používa sa prepísanie profilu + podpriečinok profilu"
 				},
-				"destinationEditHint": "Ak chcete zmeniť, kam sa ukladá, upravte profil.",
-				"destinationFallback": "Cieľ",
 				"edit": "Upraviť",
 				"editActive": "Upraviť aktívny profil",
 				"emptySlotHint": "Pripnúť nižšie",
@@ -2346,6 +2340,7 @@
 			"proxy": {
 				"clear": "Vymazať",
 				"description": "Presmeruje prenos cez server proxy.",
+				"invalid": "Toto nie je adresa servera proxy. Zapíšte ju ako http://host:port alebo socks5://host:port.",
 				"label": "Adresa URL servera proxy",
 				"placeholder": "http://host:port"
 			},
@@ -2353,7 +2348,6 @@
 			"quickDownloadTooltip": "Stiahne sa pomocou profilu: {{profileName}}",
 			"quickFailed": "Túto položku sa nepodarilo pridať: {{error}}",
 			"quickPrepareFailed": "Položku radu sa nepodarilo pripraviť",
-			"quickPreparing": "Pripravuje sa",
 			"quickProbeFailed": "Zisťovanie podrobností zlyhalo",
 			"quickSingleOnly": "Ak chcete začať, vložte adresu URL videa, zoznamu skladieb, kanála alebo vyhľadávania.",
 			"reports": {

@@ -159,6 +159,8 @@
 		"settings": {
 			"idleUnload": "Kosongkan memori saat ditinggal",
 			"idleUnloadDescription": "Setelah 5 menit di tab lain, menutup halaman beranda atau penelusuran YouTube. Saat kembali, halaman dimuat ulang, yang memakan waktu beberapa detik.",
+			"noSandboxBody": "Sistem ini tidak mengizinkan Creelbox memakai sandbox browser, yang menjauhkan situs web berbahaya dari file Anda. Karena itu Jelajahi awalnya nonaktif di sini. Jika Anda mengaktifkannya, buka hanya situs web yang Anda percayai.",
+			"noSandboxTitle": "Jelajahi kurang terlindungi di sistem ini",
 			"searchEngine": "Mesin pencari",
 			"searchEngineDescription": "Tempat teks yang diketik di bilah alamat dicari. Tautan dibuka sesuai yang diketik.",
 			"showTab": "Tampilkan tab Jelajahi",
@@ -294,12 +296,13 @@
 		"label": "Bahasa"
 	},
 	"notifications": {
+		"copyFailed": "Tidak dapat menyalin itu.",
 		"exploreSignInRetrying_other": "Masuk dengan Jelajahi — mencoba ulang {{count}} tautan",
 		"exploreSignOutFailed": "Tidak dapat keluar dari Jelajahi. Coba lagi.",
+		"filePickerFailed": "Tidak dapat membuka pemilih file.",
 		"filenameFolderTooDeep": "Folder ini terlalu dalam untuk sistem Anda. Unduhan mungkin tetap gagal — pilih folder yang lebih pendek.",
 		"filenameTemplateCannotFit": "Nama video ini tidak muat di setiap bagian templat Anda, jadi nama bawaan digunakan.",
 		"folderPickerFailed": "Tidak dapat membuka pemilih folder.",
-		"folderSelectFailed": "Tidak dapat membuka pemilih folder.",
 		"hotkey": {
 			"alreadyQueued": "Sudah ada di antrean — tidak ada salinan ditambahkan",
 			"cookiesSetup": "Selesaikan penyiapan cookie di Creelbox, lalu coba lagi",
@@ -309,6 +312,7 @@
 			"queued": "Unduhan ditambahkan dari papan klip",
 			"submissionFailed": "Tautan itu tidak bisa ditambahkan — coba lagi di Creelbox"
 		},
+		"openFolderFailed": "Tidak dapat membuka folder itu. Folder baru dibuat saat unduhan pertamanya dimulai.",
 		"playlistFolderRejected": "Folder itu tidak dapat digunakan untuk playlist ini.",
 		"profileDeleted": "Profil dihapus",
 		"queue": {
@@ -504,10 +508,10 @@
 			"audioKeptSubtitlesFailed": "Suara tidak dihapus · beberapa subtitle gagal",
 			"cancel": "Membatalkan",
 			"defaultError": "Pengunduhan gagal",
+			"notAvailable": "Tidak tersedia",
 			"openDestinationFolder": "Buka folder tujuan",
 			"openDestinationFolderShort": "Tampilkan",
 			"pause": "Berhenti sebentar",
-			"pendingOnly": "Hanya menunggu keputusan",
 			"pullNow": "Tarik sekarang — lewati antrian",
 			"pullNowShort": "Prioritaskan",
 			"qualityLimited": "Dibatasi ke {{height}}p",
@@ -517,7 +521,7 @@
 			"retry": "Mencoba kembali",
 			"retryingSoon": "mencoba lagi otomatis (percobaan {{attempt}})",
 			"setLocation": "Tetapkan lokasi",
-			"setLocationHint": "Pilih item yang tertunda untuk mengatur lokasi.",
+			"setLocationUnavailable": "Hanya item yang menunggu, dipegang, gagal, atau dibatalkan yang dapat dipindahkan ke folder lain.",
 			"statusCancelled": "Dibatalkan",
 			"statusDone": "Selesai",
 			"statusError": "Kesalahan",
@@ -595,7 +599,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Ubah profil yang berlaku: {{name}}"
 		},
-		"summaryBar": "{{active}} aktif • {{paused}} dijeda • {{done}} selesai • {{error}} kesalahan",
+		"summaryBar": "{{active}} aktif • {{paused}} dijeda • {{done}} selesai • {{error}} gagal",
 		"tabLabel": "Unduhan",
 		"tabTip": "Unduhan langsung ada di tab Unduhan sekarang — buka kapan saja untuk melacak kemajuan.",
 		"table": {
@@ -818,17 +822,13 @@
 		"whyTitle": "Mengapa profil memilih ini"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Menjeda unduhan saat memakai data seluler berkuota dan melanjutkannya otomatis saat terhubung ke Wi-Fi.",
-			"label": "Unduh hanya lewat Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Versi dan lisensi, berbagi, dan melaporkan masalah.",
 			"language": "Bahasa",
 			"languageDesc": "Creelbox mendukung lima puluh bahasa.",
 			"theme": "Tema",
 			"themeCycleSub": "Tombol rel memutar pengaturan yang sama",
-			"themeDarkSub": "Tinta gelap Creelbox",
+			"themeDarkSubBlack": "Hitam pekat & hijau limau",
 			"themeDesc": "Ikuti sistem, atau pilih terang atau gelap. Tombol rel memutar pengaturan yang sama.",
 			"themeLightSub": "Mint & putih bersih",
 			"themeSystemSub": "Ikuti tampilan OS",
@@ -866,7 +866,6 @@
 			"downloads": "Unduhan",
 			"explore": "Jelajahi",
 			"files": "File dan folder",
-			"heading": "Pengaturan",
 			"label": "Bagian pengaturan",
 			"network": "Jaringan",
 			"playlists": "Daftar putar",
@@ -879,12 +878,8 @@
 			"system": "Sistem"
 		},
 		"navPill": {
-			"all": "Semua",
 			"hidden": "Tersembunyi",
 			"off": "Nonaktif"
-		},
-		"network": {
-			"pacingValuesSub": "Nilai dalam detik"
 		},
 		"savedFlash": "Tersimpan ✓",
 		"search": {
@@ -2001,7 +1996,6 @@
 			"hotkey": {
 				"changeShortcut": "Ubah pintasan",
 				"conflict": "Pintasan ini dipakai aplikasi lain — pilih yang lain.",
-				"globalLabel": "Pintasan global",
 				"recording": "Tekan tombol…",
 				"reset": "Atur ulang ke default",
 				"test": "Uji",
@@ -2015,7 +2009,7 @@
 				"activeWarning": "Unduhan aktif mempertahankan batasnya saat ini. Jeda + Lanjutkan untuk menerapkan perubahan.",
 				"custom": "Kebiasaan…",
 				"customPlaceholder": "misalnya 750K atau 1,5M",
-				"description": "Batasi bandwidth untuk pengunduhan media. Kecepatan permintaan di bawah biasanya merupakan tuas batas tarif yang lebih kuat.",
+				"description": "Batasi bandwidth untuk pengunduhan media. Untuk menghindari batas suatu situs, “Tempo” di “Jaringan” lebih membantu.",
 				"invalid": "Gunakan angka yang diikuti K atau M (misalnya 500K, 1,5M)",
 				"label": "Batas kecepatan unduh",
 				"off": "Mati"
@@ -2085,10 +2079,12 @@
 				"dialogDescription": "Pilih apa yang dimuat Creelbox untuk daftar putar ini.",
 				"dialogTitle": "Cakupan daftar putar",
 				"emptyTitle": "Tidak ada video dalam cakupan itu",
+				"failedTitle": "Tidak dapat memuat bagian playlist itu",
 				"first": "Pertama",
 				"invalid": "Gunakan bilangan bulat dari 1 hingga {{max}}, dengan awal tidak lebih besar dari akhir.",
 				"itemsLabel": "Item yang dimuat",
 				"label": "Cakupan daftar putar",
+				"listKept": "Daftar Anda sebelumnya masih ditampilkan.",
 				"range": "Rentang",
 				"reloading": "Memuat ulang...",
 				"reset": "Atur ulang",
@@ -2139,8 +2135,6 @@
 					"override": "Memakai penggantian profil",
 					"overrideSubfolder": "Memakai penggantian profil + subfolder profil"
 				},
-				"destinationEditHint": "Untuk mengubah lokasi penyimpanan, edit profilnya.",
-				"destinationFallback": "Tujuan",
 				"edit": "Sunting",
 				"editActive": "Edit profil aktif",
 				"emptySlotHint": "Sematkan di bawah",
@@ -2196,6 +2190,7 @@
 			"proxy": {
 				"clear": "Jernih",
 				"description": "Arahkan lalu lintas melalui server proksi.",
+				"invalid": "Ini bukan alamat proksi. Tulis sebagai http://host:port atau socks5://host:port.",
 				"label": "URL proksi",
 				"placeholder": "http://host:port"
 			},
@@ -2203,7 +2198,6 @@
 			"quickDownloadTooltip": "Akan diunduh menggunakan: {{profileName}}",
 			"quickFailed": "Tidak dapat menambahkan yang ini: {{error}}",
 			"quickPrepareFailed": "Item antrean tidak dapat disiapkan",
-			"quickPreparing": "Mempersiapkan",
 			"quickProbeFailed": "Penyelidikan gagal",
 			"quickSingleOnly": "Tempelkan video, daftar putar, saluran, atau URL pencarian untuk memulai.",
 			"reports": {

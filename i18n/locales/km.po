@@ -488,6 +488,14 @@ msgctxt "explore.settings.idleUnloadDescription"
 msgid "After 5 minutes on another tab, closes the YouTube home or search page. Coming back reloads it, which takes a few seconds."
 msgstr "បន្ទាប់ពី 5 នាទីនៅលើផ្ទាំងផ្សេង វាបិទទំព័រដើម ឬទំព័រស្វែងរករបស់ YouTube។ ពេលត្រឡប់មកវិញ វាផ្ទុកឡើងវិញ ដែលចំណាយពេលពីរបីវិនាទី។"
 
+msgctxt "explore.settings.noSandboxBody"
+msgid "This system does not let Creelbox use the browser sandbox, which keeps harmful websites away from your files. That is why Explore starts turned off here. If you turn it on, open only websites you trust."
+msgstr "ប្រព័ន្ធនេះមិនអនុញ្ញាតឱ្យ Creelbox ប្រើ sandbox របស់កម្មវិធីរុករកទេ ដែលរក្សាគេហទំព័រគ្រោះថ្នាក់ឱ្យឆ្ងាយពីឯកសាររបស់អ្នក។ ហេតុនេះ រកមើល ត្រូវបានបិទនៅពេលចាប់ផ្តើមនៅទីនេះ។ ប្រសិនបើអ្នកបើកវា សូមបើកតែគេហទំព័រដែលអ្នកទុកចិត្ត។"
+
+msgctxt "explore.settings.noSandboxTitle"
+msgid "Explore is less protected on this system"
+msgstr "រកមើល មានការការពារតិចជាងនៅលើប្រព័ន្ធនេះ"
+
 msgctxt "explore.settings.searchEngine"
 msgid "Search engine"
 msgstr "ម៉ាស៊ីនស្វែងរក"
@@ -908,6 +916,10 @@ msgctxt "language.label"
 msgid "Language"
 msgstr "ភាសា"
 
+msgctxt "notifications.copyFailed"
+msgid "Could not copy that."
+msgstr "មិនអាចចម្លងវាបានទេ។"
+
 #. Plural form "other" for km: used for counts like 0, 1, 2, 3, 4, 5.
 msgctxt "notifications.exploreSignInRetrying_other"
 msgid "Signed in with Explore — retrying {{count}} links"
@@ -925,13 +937,13 @@ msgctxt "notifications.filenameTemplateCannotFit"
 msgid "This video's name can't fit every part of your template, so the default name was used."
 msgstr "ឈ្មោះវីដេអូនេះមិនអាចដាក់គ្រប់ផ្នែកនៃគំរូរបស់អ្នកបានទេ ដូច្នេះឈ្មោះលំនាំដើមត្រូវបានប្រើ។"
 
+msgctxt "notifications.filePickerFailed"
+msgid "Could not open the file picker."
+msgstr "មិនអាចបើកផ្ទាំងជ្រើសរើសឯកសារបានទេ។"
+
 msgctxt "notifications.folderPickerFailed"
 msgid "Could not open the folder picker."
 msgstr "មិនអាចបើកកម្មវិធីជ្រើសរើសថតឯកសារបានទេ។"
-
-msgctxt "notifications.folderSelectFailed"
-msgid "Could not open the folder picker."
-msgstr "មិនអាចបើកផ្ទាំងជ្រើសរើសថតបានទេ។"
 
 msgctxt "notifications.hotkey.alreadyQueued"
 msgid "Already in the queue — no copy added"
@@ -960,6 +972,10 @@ msgstr "បានដាក់ការទាញយកក្នុងជួរព
 msgctxt "notifications.hotkey.submissionFailed"
 msgid "Could not add that link — try again in Creelbox"
 msgstr "មិនអាចបន្ថែមតំណនោះបានទេ — ព្យាយាមម្តងទៀតក្នុង Creelbox"
+
+msgctxt "notifications.openFolderFailed"
+msgid "Could not open that folder. A new folder is created when its first download starts."
+msgstr "មិនអាចបើកថតនោះបានទេ។ ថតថ្មីត្រូវបានបង្កើតនៅពេលការទាញយកដំបូងរបស់វាចាប់ផ្តើម។"
 
 msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
@@ -1589,6 +1605,10 @@ msgctxt "queue.item.defaultError"
 msgid "Download failed"
 msgstr "ការទាញយកបានបរាជ័យ"
 
+msgctxt "queue.item.notAvailable"
+msgid "Not available"
+msgstr "មិនមានទេ"
+
 msgctxt "queue.item.openDestinationFolder"
 msgid "Open destination folder"
 msgstr "បើកថតទីតាំងរក្សាទុក"
@@ -1600,10 +1620,6 @@ msgstr "បង្ហាញ"
 msgctxt "queue.item.pause"
 msgid "Pause"
 msgstr "ផ្អាក"
-
-msgctxt "queue.item.pendingOnly"
-msgid "Pending only"
-msgstr "តែកំពុងរង់ចាំ"
 
 msgctxt "queue.item.pullNow"
 msgid "Pull now — skip the queue"
@@ -1641,9 +1657,9 @@ msgctxt "queue.item.setLocation"
 msgid "Set location"
 msgstr "កំណត់ទីតាំង"
 
-msgctxt "queue.item.setLocationHint"
-msgid "Select pending items to set location."
-msgstr "ជ្រើសរើសធាតុដែលកំពុងរង់ចាំដើម្បីកំណត់ទីតាំង។"
+msgctxt "queue.item.setLocationUnavailable"
+msgid "Only waiting, held, failed or cancelled items can move to another folder."
+msgstr "មានតែធាតុដែលកំពុងរង់ចាំ បានរង់ចាំទុក បរាជ័យ ឬបានបោះបង់ប៉ុណ្ណោះដែលអាចផ្លាស់ទីទៅថតផ្សេងបាន។"
 
 msgctxt "queue.item.statusCancelled"
 msgid "Cancelled"
@@ -1888,8 +1904,8 @@ msgid "Change the profile in force: {{name}}"
 msgstr "ផ្លាស់ប្តូរប្រវត្តិរូបដែលកំពុងដំណើរការ: {{name}}"
 
 msgctxt "queue.summaryBar"
-msgid "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} errors"
-msgstr "{{active}} សកម្ម • {{paused}} បានផ្អាក • {{done}} បានបញ្ចប់ • {{error}} កំហុស"
+msgid "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} failed"
+msgstr "{{active}} សកម្ម • {{paused}} បានផ្អាក • {{done}} បានបញ្ចប់ • {{error}} បរាជ័យ"
 
 msgctxt "queue.tabLabel"
 msgid "Downloads"
@@ -2388,14 +2404,6 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "ហេតុអ្វីប្រវត្តិរូបជ្រើសរើសមួយនេះ"
 
-msgctxt "settings.androidWifiOnly.description"
-msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
-msgstr "ផ្អាកការទាញយកពេលប្រើទិន្នន័យទូរសព្ទដែលមានកម្រិត ហើយបន្តដោយស្វ័យប្រវត្តិពេលភ្ជាប់ Wi-Fi។"
-
-msgctxt "settings.androidWifiOnly.label"
-msgid "Download on Wi-Fi only"
-msgstr "ទាញយកតាម Wi-Fi ប៉ុណ្ណោះ"
-
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "កំណែ និងអាជ្ញាប័ណ្ណ ការចែករំលែក និងការប្រាប់យើងពីអ្វីដែលខុស។"
@@ -2416,9 +2424,9 @@ msgctxt "settings.appearance.themeCycleSub"
 msgid "The rail button cycles the same setting"
 msgstr "ប៊ូតុងផ្លូវដែកប្តូរការកំណត់ដូចគ្នា"
 
-msgctxt "settings.appearance.themeDarkSub"
-msgid "Creelbox dark ink"
-msgstr "ទឹកថ្នាំងងឹត Creelbox"
+msgctxt "settings.appearance.themeDarkSubBlack"
+msgid "True black & lime"
+msgstr "ពណ៌ខ្មៅសុទ្ធ និងបៃតងខ្ចី"
 
 msgctxt "settings.appearance.themeDesc"
 msgid "Follow the system, or pick light or dark. The rail button cycles the same setting."
@@ -2536,10 +2544,6 @@ msgctxt "settings.nav.files"
 msgid "Files and folders"
 msgstr "ឯកសារ និងថតឯកសារ"
 
-msgctxt "settings.nav.heading"
-msgid "Settings"
-msgstr "ការកំណត់"
-
 msgctxt "settings.nav.label"
 msgid "Settings sections"
 msgstr "ផ្នែកការកំណត់"
@@ -2572,10 +2576,6 @@ msgctxt "settings.navGroup.system"
 msgid "System"
 msgstr "ប្រព័ន្ធ"
 
-msgctxt "settings.navPill.all"
-msgid "All"
-msgstr "ទាំងអស់"
-
 msgctxt "settings.navPill.hidden"
 msgid "Hidden"
 msgstr "លាក់"
@@ -2583,10 +2583,6 @@ msgstr "លាក់"
 msgctxt "settings.navPill.off"
 msgid "Off"
 msgstr "បិទ"
-
-msgctxt "settings.network.pacingValuesSub"
-msgid "Values are in seconds"
-msgstr "តម្លៃគិតជាវិនាទី"
 
 msgctxt "settings.savedFlash"
 msgid "Saved ✓"
@@ -5937,10 +5933,6 @@ msgctxt "wizard.url.hotkey.conflict"
 msgid "This shortcut is taken by another app — pick another one."
 msgstr "ផ្លូវកាត់នេះត្រូវបានប្រើដោយកម្មវិធីផ្សេង — ជ្រើសរើសមួយផ្សេងទៀត។"
 
-msgctxt "wizard.url.hotkey.globalLabel"
-msgid "Global shortcut"
-msgstr "ផ្លូវកាត់សកល"
-
 msgctxt "wizard.url.hotkey.recording"
 msgid "Press keys…"
 msgstr "ចុចគ្រាប់ចុច…"
@@ -5986,8 +5978,8 @@ msgid "e.g. 750K or 1.5M"
 msgstr "ឧ. 750K ឬ 1.5M"
 
 msgctxt "wizard.url.limitRate.description"
-msgid "Cap bandwidth for media downloads. Request pacing below is usually the stronger rate-limit lever."
-msgstr "កំណត់កម្រិតកម្រិតបញ្ជូនសម្រាប់ការទាញយកមេឌៀ។ ការកំណត់ល្បឿនសំណើខាងក្រោមជាធម្មតាមានប្រសិទ្ធភាពជាងសម្រាប់ដែនកំណត់អត្រា។"
+msgid "Cap bandwidth for media downloads. To avoid limits of a site, Pacing under Network helps more."
+msgstr "កំណត់កម្រិតបញ្ជូនសម្រាប់ការទាញយកមេឌៀ។ ដើម្បីជៀសវាងដែនកំណត់របស់គេហទំព័រ «ការកំណត់ល្បឿន» ក្រោម «បណ្តាញ» ជួយបានច្រើនជាង។"
 
 msgctxt "wizard.url.limitRate.invalid"
 msgid "Use a number followed by K or M (e.g. 500K, 1.5M)"
@@ -6193,6 +6185,10 @@ msgctxt "wizard.url.playlistScope.emptyTitle"
 msgid "No videos in that scope"
 msgstr "គ្មានវីដេអូក្នុងវិសាលភាពនោះទេ"
 
+msgctxt "wizard.url.playlistScope.failedTitle"
+msgid "Could not load that part of the playlist"
+msgstr "មិនអាចផ្ទុកផ្នែកនោះនៃបញ្ជីចាក់បានទេ"
+
 msgctxt "wizard.url.playlistScope.first"
 msgid "First"
 msgstr "ដំបូង"
@@ -6208,6 +6204,10 @@ msgstr "ធាតុដែលត្រូវផ្ទុក"
 msgctxt "wizard.url.playlistScope.label"
 msgid "Playlist scope"
 msgstr "វិសាលភាពបញ្ជីចាក់"
+
+msgctxt "wizard.url.playlistScope.listKept"
+msgid "Your previous list is still shown."
+msgstr "បញ្ជីមុនរបស់អ្នកនៅតែបង្ហាញ។"
 
 msgctxt "wizard.url.playlistScope.range"
 msgid "Range"
@@ -6376,14 +6376,6 @@ msgstr "ប្រើការជំនួសប្រវត្តិរូប"
 msgctxt "wizard.url.profile.destinationDetail.overrideSubfolder"
 msgid "Using profile override + profile subfolder"
 msgstr "ប្រើការជំនួសប្រវត្តិរូប + ថតរងរបស់ប្រវត្តិរូប"
-
-msgctxt "wizard.url.profile.destinationEditHint"
-msgid "To change where it saves, edit the profile."
-msgstr "ដើម្បីប្តូរកន្លែងរក្សាទុក សូមកែប្រវត្តិរូប។"
-
-msgctxt "wizard.url.profile.destinationFallback"
-msgid "Destination"
-msgstr "ទីតាំងរក្សាទុក"
 
 msgctxt "wizard.url.profile.edit"
 msgid "Edit"
@@ -6589,6 +6581,10 @@ msgctxt "wizard.url.proxy.description"
 msgid "Route traffic through a proxy server."
 msgstr "បញ្ជូនចរាចរណ៍តាមម៉ាស៊ីនមេប្រូកស៊ី។"
 
+msgctxt "wizard.url.proxy.invalid"
+msgid "This is not a proxy address. Write it as http://host:port or socks5://host:port."
+msgstr "នេះមិនមែនជាអាសយដ្ឋានប្រូកស៊ីទេ។ សូមសរសេរជា http://host:port ឬ socks5://host:port។"
+
 msgctxt "wizard.url.proxy.label"
 msgid "Proxy URL"
 msgstr "URL ប្រូកស៊ី"
@@ -6612,10 +6608,6 @@ msgstr "មិនអាចបន្ថែមមួយនេះបានទេ៖
 msgctxt "wizard.url.quickPrepareFailed"
 msgid "Queue item could not be prepared"
 msgstr "មិនអាចរៀបចំធាតុក្នុងជួរបានទេ"
-
-msgctxt "wizard.url.quickPreparing"
-msgid "Preparing"
-msgstr "កំពុងរៀបចំ"
 
 msgctxt "wizard.url.quickProbeFailed"
 msgid "Probe failed"

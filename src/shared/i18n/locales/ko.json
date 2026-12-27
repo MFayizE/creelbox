@@ -159,6 +159,8 @@
 		"settings": {
 			"idleUnload": "자리를 비운 동안 메모리 확보",
 			"idleUnloadDescription": "다른 탭에서 5분이 지나면 YouTube 홈 또는 검색 페이지를 닫습니다. 돌아오면 다시 불러오며, 몇 초 걸립니다.",
+			"noSandboxBody": "이 시스템에서는 해로운 웹사이트를 파일에서 격리하는 브라우저 샌드박스를 Creelbox가 사용할 수 없습니다. 그래서 여기서는 탐색이 처음에 꺼져 있습니다. 켜는 경우 신뢰하는 웹사이트만 여세요.",
+			"noSandboxTitle": "이 시스템에서는 탐색의 보호 수준이 낮습니다",
 			"searchEngine": "검색 엔진",
 			"searchEngineDescription": "주소 표시줄에 입력한 텍스트를 검색할 곳입니다. 링크는 입력한 그대로 열립니다.",
 			"showTab": "탐색 탭 표시",
@@ -294,12 +296,13 @@
 		"label": "언어"
 	},
 	"notifications": {
+		"copyFailed": "복사할 수 없습니다.",
 		"exploreSignInRetrying_other": "탐색으로 로그인함 — 링크 {{count}}개 다시 시도 중",
 		"exploreSignOutFailed": "탐색에서 로그아웃하지 못했습니다. 다시 시도하세요.",
+		"filePickerFailed": "파일 선택기를 열 수 없습니다.",
 		"filenameFolderTooDeep": "이 폴더의 경로가 시스템에서 허용하는 것보다 너무 깊습니다. 다운로드가 실패할 수 있으니 더 짧은 폴더를 선택하세요.",
 		"filenameTemplateCannotFit": "이 동영상 이름이 템플릿의 모든 부분에 맞지 않아 기본 이름을 사용했습니다.",
 		"folderPickerFailed": "폴더 선택기를 열 수 없습니다.",
-		"folderSelectFailed": "폴더 선택기를 열 수 없습니다.",
 		"hotkey": {
 			"alreadyQueued": "이미 대기열에 있음 — 사본을 추가하지 않았습니다",
 			"cookiesSetup": "Creelbox에서 쿠키 설정을 마친 뒤 다시 시도하세요",
@@ -309,6 +312,7 @@
 			"queued": "클립보드에서 다운로드를 대기열에 추가했습니다",
 			"submissionFailed": "링크를 추가할 수 없습니다. Creelbox에서 다시 시도하세요"
 		},
+		"openFolderFailed": "해당 폴더를 열 수 없습니다. 새 폴더는 첫 다운로드가 시작될 때 만들어집니다.",
 		"playlistFolderRejected": "이 폴더는 이 재생목록에 사용할 수 없습니다.",
 		"profileDeleted": "프로필이 삭제되었습니다",
 		"queue": {
@@ -504,10 +508,10 @@
 			"audioKeptSubtitlesFailed": "오디오 제거 안 됨 · 일부 자막 실패",
 			"cancel": "취소",
 			"defaultError": "다운로드 실패",
+			"notAvailable": "사용할 수 없음",
 			"openDestinationFolder": "대상 폴더 열기",
 			"openDestinationFolderShort": "폴더 열기",
 			"pause": "일시 중지",
-			"pendingOnly": "대기 중만",
 			"pullNow": "지금 받기 — 대기열 건너뛰기",
 			"pullNowShort": "우선순위 지정",
 			"qualityLimited": "{{height}}p로 제한됨",
@@ -517,7 +521,7 @@
 			"retry": "다시 시도",
 			"retryingSoon": "자동 재시도 중({{attempt}}번째 시도)",
 			"setLocation": "위치 설정",
-			"setLocationHint": "위치를 설정할 대기 중인 항목을 선택하세요.",
+			"setLocationUnavailable": "대기 중, 보류됨, 실패 또는 취소된 항목만 다른 폴더로 옮길 수 있습니다.",
 			"statusCancelled": "취소됨",
 			"statusDone": "완료",
 			"statusError": "오류",
@@ -595,7 +599,7 @@
 			"profile": "프로필: {{name}}",
 			"switchProfile": "현재 프로필 변경: {{name}}"
 		},
-		"summaryBar": "{{active}}개 활성 • {{paused}}개 일시 중지 • {{done}}개 완료 • {{error}}개 오류",
+		"summaryBar": "{{active}}개 활성 • {{paused}}개 일시 중지 • {{done}}개 완료 • {{error}}개 실패",
 		"tabLabel": "다운로드",
 		"tabTip": "이제 다운로드는 다운로드 탭에 있습니다. 언제든 열어 진행 상황을 확인하세요.",
 		"table": {
@@ -818,17 +822,13 @@
 		"whyTitle": "프로필이 이것을 고른 이유"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "데이터 사용량이 제한된 모바일 네트워크에서는 다운로드를 일시중지하고 Wi-Fi에서 자동으로 다시 시작합니다.",
-			"label": "Wi-Fi에서만 다운로드"
-		},
 		"appearance": {
 			"aboutDesc": "버전 및 라이선스, 공유, 문제 제보.",
 			"language": "언어",
 			"languageDesc": "Creelbox는 50개 언어를 지원합니다.",
 			"theme": "테마",
 			"themeCycleSub": "레일 버튼으로 동일한 설정을 순환합니다",
-			"themeDarkSub": "Creelbox 다크 잉크",
+			"themeDarkSubBlack": "트루 블랙 & 라임",
 			"themeDesc": "시스템 설정을 따르거나 밝은/어두운 테마를 선택하세요. 레일 버튼으로 동일한 설정을 순환합니다.",
 			"themeLightSub": "깔끔한 민트 & 화이트",
 			"themeSystemSub": "OS 테마 설정 따르기",
@@ -866,7 +866,6 @@
 			"downloads": "다운로드",
 			"explore": "탐색",
 			"files": "파일 및 폴더",
-			"heading": "설정",
 			"label": "설정 섹션",
 			"network": "네트워크",
 			"playlists": "재생 목록",
@@ -879,12 +878,8 @@
 			"system": "시스템"
 		},
 		"navPill": {
-			"all": "전체",
 			"hidden": "숨김",
 			"off": "끄기"
-		},
-		"network": {
-			"pacingValuesSub": "값은 초 단위입니다"
 		},
 		"savedFlash": "저장됨 ✓",
 		"search": {
@@ -2001,7 +1996,6 @@
 			"hotkey": {
 				"changeShortcut": "단축키 변경",
 				"conflict": "이 단축키는 다른 앱에서 사용 중입니다. 다른 단축키를 선택하세요.",
-				"globalLabel": "전역 단축키",
 				"recording": "키를 누르세요…",
 				"reset": "기본값으로 재설정",
 				"test": "테스트",
@@ -2015,7 +2009,7 @@
 				"activeWarning": "진행 중인 다운로드는 현재 제한을 유지합니다. 변경 사항을 적용하려면 일시 중지 후 다시 시작하세요.",
 				"custom": "사용자 지정…",
 				"customPlaceholder": "예: 750K 또는 1.5M",
-				"description": "미디어 다운로드 대역폭을 제한합니다. 아래 요청 간격 설정이 일반적으로 요청 제한을 피하는 데 더 효과적입니다.",
+				"description": "미디어 다운로드 대역폭을 제한합니다. 사이트의 제한을 피하려면 '네트워크'의 '속도 조절'이 더 도움이 됩니다.",
 				"invalid": "숫자 뒤에 K 또는 M을 입력하세요(예: 500K, 1.5M)",
 				"label": "다운로드 속도 제한",
 				"off": "끄기"
@@ -2085,10 +2079,12 @@
 				"dialogDescription": "이 재생목록에서 Creelbox가 불러올 범위를 선택하세요.",
 				"dialogTitle": "재생목록 범위",
 				"emptyTitle": "해당 범위에 동영상이 없습니다",
+				"failedTitle": "재생목록의 해당 부분을 불러올 수 없습니다",
 				"first": "처음",
 				"invalid": "1부터 {{max}}까지의 정수를 입력하세요. 시작 번호는 끝 번호보다 클 수 없습니다.",
 				"itemsLabel": "불러올 항목",
 				"label": "재생목록 범위",
+				"listKept": "이전 목록이 계속 표시됩니다.",
 				"range": "범위",
 				"reloading": "새로고침 중...",
 				"reset": "재설정",
@@ -2139,8 +2135,6 @@
 					"override": "프로필 재정의 사용 중",
 					"overrideSubfolder": "프로필 재정의 + 프로필 하위 폴더 사용 중"
 				},
-				"destinationEditHint": "저장 위치를 바꾸려면 프로필을 편집하세요.",
-				"destinationFallback": "대상",
 				"edit": "편집",
 				"editActive": "활성 프로필 편집",
 				"emptySlotHint": "아래에 고정",
@@ -2196,6 +2190,7 @@
 			"proxy": {
 				"clear": "지우기",
 				"description": "프록시 서버를 통해 트래픽을 라우팅합니다.",
+				"invalid": "프록시 주소가 아닙니다. http://host:port 또는 socks5://host:port 형식으로 입력하세요.",
 				"label": "프록시 URL",
 				"placeholder": "http://host:port"
 			},
@@ -2203,7 +2198,6 @@
 			"quickDownloadTooltip": "다음 프로필로 다운로드: {{profileName}}",
 			"quickFailed": "이 항목을 추가할 수 없습니다: {{error}}",
 			"quickPrepareFailed": "대기열 항목을 준비할 수 없습니다",
-			"quickPreparing": "준비 중",
 			"quickProbeFailed": "분석 실패",
 			"quickSingleOnly": "시작하려면 동영상, 재생목록, 채널 또는 검색 URL을 붙여넣으세요.",
 			"reports": {

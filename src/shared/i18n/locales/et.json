@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Vabasta mälu eemal olles",
 			"idleUnloadDescription": "Pärast 5 minutit teisel vahekaardil suletakse YouTube’i avaleht või otsinguleht. Tagasi tulles laaditakse see uuesti, mis võtab paar sekundit.",
+			"noSandboxBody": "See süsteem ei luba Creelboxil kasutada brauseri liivakasti, mis hoiab kahjulikud veebisaidid sinu failidest eemal. Seepärast on Avasta siin alguses välja lülitatud. Kui lülitad selle sisse, ava ainult veebisaite, mida usaldad.",
+			"noSandboxTitle": "Avasta on selles süsteemis vähem kaitstud",
 			"searchEngine": "Otsingumootor",
 			"searchEngineDescription": "Kus otsitakse aadressiribale sisestatud teksti. Lingid avatakse sisestatud kujul.",
 			"showTab": "Kuva vahekaart Avasta",
@@ -299,13 +301,14 @@
 		"label": "Keel"
 	},
 	"notifications": {
+		"copyFailed": "Kopeerimine ebaõnnestus.",
 		"exploreSignInRetrying_one": "Avastas sisse logitud – proovin 1 linki uuesti",
 		"exploreSignInRetrying_other": "Avastas sisse logitud – proovin {{count}} linki uuesti",
 		"exploreSignOutFailed": "Avastast väljalogimine ebaõnnestus. Proovige uuesti.",
+		"filePickerFailed": "Failivalija avamine ebaõnnestus.",
 		"filenameFolderTooDeep": "See kaust on teie süsteemi jaoks liiga sügaval. Allalaadimine võib endiselt ebaõnnestuda – valige lühem kaust.",
 		"filenameTemplateCannotFit": "Selle video nimesse ei mahu kõik teie malli osad, seega kasutati vaikenime.",
 		"folderPickerFailed": "Kaustavalijat ei õnnestunud avada.",
-		"folderSelectFailed": "Kaustavalija avamine ebaõnnestus.",
 		"hotkey": {
 			"alreadyQueued": "Juba järjekorras – koopiat ei lisatud",
 			"cookiesSetup": "Lõpetage Creelboxs küpsiste seadistamine ja proovige uuesti",
@@ -315,6 +318,7 @@
 			"queued": "Allalaadimine lisati lõikelaualt järjekorda",
 			"submissionFailed": "Linki ei õnnestunud lisada – proovige Creelboxs uuesti"
 		},
+		"openFolderFailed": "Seda kausta ei saanud avada. Uus kaust luuakse siis, kui selle esimene allalaadimine algab.",
 		"playlistFolderRejected": "Seda kausta ei saa selle esitusloendi jaoks kasutada.",
 		"profileDeleted": "Profiil kustutatud",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Heli pole eemaldatud · mõned subtiitrid ebaõnnestusid",
 			"cancel": "Tühista",
 			"defaultError": "Allalaadimine ebaõnnestus",
+			"notAvailable": "Pole saadaval",
 			"openDestinationFolder": "Ava sihtkaust",
 			"openDestinationFolderShort": "Näita",
 			"pause": "Peata",
-			"pendingOnly": "Ainult ootel",
 			"pullNow": "Käivita kohe – jäta järjekord vahele",
 			"pullNowShort": "Eelista",
 			"qualityLimited": "Piiratud: {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Proovi uuesti",
 			"retryingSoon": "proovin automaatselt uuesti (katse {{attempt}})",
 			"setLocation": "Määra asukoht",
-			"setLocationHint": "Asukoha määramiseks valige ootel üksused.",
+			"setLocationUnavailable": "Teise kausta saab teisaldada ainult ootel, tagasi hoitud, nurjunud või tühistatud üksusi.",
 			"statusCancelled": "Tühistatud",
 			"statusDone": "Valmis",
 			"statusError": "Tõrge",
@@ -615,7 +619,7 @@
 			"profile": "Profiil: {{name}}",
 			"switchProfile": "Muuda kehtivat profiili: {{name}}"
 		},
-		"summaryBar": "{{active}} aktiivne • {{paused}} peatatud • {{done}} lõpetatud • {{error}} tõrget",
+		"summaryBar": "{{active}} aktiivne • {{paused}} peatatud • {{done}} lõpetatud • {{error}} nurjunud",
 		"tabLabel": "Allalaadimised",
 		"tabTip": "Allalaadimised asuvad nüüd vahekaardil Allalaadimised – avage see igal ajal edenemise jälgimiseks.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Miks profiil selle valis"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Peatab allalaadimised mahupõhise mobiilse andmeside korral ja jätkab neid Wi-Fi-võrgus automaatselt.",
-			"label": "Laadi alla ainult Wi-Fi kaudu"
-		},
 		"appearance": {
 			"aboutDesc": "Versioon ja litsents, jagamine ning vigadest teatamine.",
 			"language": "Keel",
 			"languageDesc": "Creelbox räägib viiekümnes keeles.",
 			"theme": "Kujundus",
 			"themeCycleSub": "Külgriba nupp vahetab sama sätet",
-			"themeDarkSub": "Creelboxi tume tint",
+			"themeDarkSubBlack": "Puhas must ja laimiroheline",
 			"themeDesc": "Järgige süsteemi või valige hele või tume kujundus. Külgriba nupp vahetab sama sätet.",
 			"themeLightSub": "Puhas münt ja valge",
 			"themeSystemSub": "Järgi OS-i välimust",
@@ -887,7 +887,6 @@
 			"downloads": "Allalaadimised",
 			"explore": "Avasta",
 			"files": "Failid ja kaustad",
-			"heading": "Sätted",
 			"label": "Sätete jaotised",
 			"network": "Võrk",
 			"playlists": "Esitusloendid",
@@ -900,12 +899,8 @@
 			"system": "Süsteem"
 		},
 		"navPill": {
-			"all": "Kõik",
 			"hidden": "Peidetud",
 			"off": "Väljas"
-		},
-		"network": {
-			"pacingValuesSub": "Väärtused on sekundites"
 		},
 		"savedFlash": "Salvestatud ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Muuda otseteed",
 				"conflict": "Selle otsetee on võtnud mõni teine rakendus – valige teine.",
-				"globalLabel": "Globaalne kiirklahv",
 				"recording": "Vajutage klahve…",
 				"reset": "Lähtesta vaikeväärtusele",
 				"test": "Testi",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Aktiivsed allalaadimised säilitavad oma praeguse piirangu. Muudatuste rakendamiseks peatage ja jätkake.",
 				"custom": "Kohandatud…",
 				"customPlaceholder": "nt 750K või 1.5M",
-				"description": "Piirab meediafailide allalaadimise ribalaiust. Allolev päringute tempo on tavaliselt tugevam piiramisviis.",
+				"description": "Piirab meediafailide allalaadimise ribalaiust. Saidi piirangute vältimiseks aitab rohkem „Tempo“ jaotises „Võrk“.",
 				"invalid": "Kasutage arvu, millele järgneb K või M (nt 500K, 1.5M)",
 				"label": "Allalaadimiskiiruse piirang",
 				"off": "Väljas"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Valige, mida Creelbox selle esitusloendi jaoks laadib.",
 				"dialogTitle": "Esitusloendi ulatus",
 				"emptyTitle": "Selles ulatuses pole ühtegi videot",
+				"failedTitle": "Seda esitusloendi osa ei saanud laadida",
 				"first": "Esimesed",
 				"invalid": "Kasutage üksuste täisnumbreid vahemikus 1 kuni {{max}}, kusjuures algus ei tohi olla lõpust suurem.",
 				"itemsLabel": "Laaditavad üksused",
 				"label": "Esitusloendi ulatus",
+				"listKept": "Sinu eelmine loend on endiselt näha.",
 				"range": "Vahemik",
 				"reloading": "Uuesti laadimine...",
 				"reset": "Lähtesta",
@@ -2189,8 +2185,6 @@
 					"override": "Kasutab profiili alistust",
 					"overrideSubfolder": "Kasutab profiili alistust + profiili alamkausta"
 				},
-				"destinationEditHint": "Salvestuskoha muutmiseks muutke profiili.",
-				"destinationFallback": "Sihtkoht",
 				"edit": "Muuda",
 				"editActive": "Muuda aktiivset profiili",
 				"emptySlotHint": "Kinnitage allpool",
@@ -2246,6 +2240,7 @@
 			"proxy": {
 				"clear": "Tühjenda",
 				"description": "Suunake liiklus läbi puhverserveri.",
+				"invalid": "See ei ole puhverserveri aadress. Kirjutage see kujul http://host:port või socks5://host:port.",
 				"label": "Puhverserveri URL",
 				"placeholder": "http://host:port"
 			},
@@ -2253,7 +2248,6 @@
 			"quickDownloadTooltip": "Laaditakse alla profiiliga: {{profileName}}",
 			"quickFailed": "Seda ei õnnestunud lisada: {{error}}",
 			"quickPrepareFailed": "Järjekorra üksust ei õnnestunud ette valmistada",
-			"quickPreparing": "Ettevalmistamine",
 			"quickProbeFailed": "Päring ebaõnnestus",
 			"quickSingleOnly": "Alustamiseks kleepige video, esitusloendi, kanali või otsingu URL.",
 			"reports": {

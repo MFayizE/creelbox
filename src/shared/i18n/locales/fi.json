@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Vapauta muistia poissa ollessa",
 			"idleUnloadDescription": "Kun olet ollut 5 minuuttia toisella välilehdellä, YouTuben etusivu tai hakusivu suljetaan. Kun palaat, se latautuu uudelleen, mikä kestää muutaman sekunnin.",
+			"noSandboxBody": "Tämä järjestelmä ei anna Creelboxin käyttää selaimen hiekkalaatikkoa, joka pitää haitalliset sivustot erossa tiedostoistasi. Siksi Tutki on täällä aluksi pois päältä. Jos otat sen käyttöön, avaa vain sivustoja, joihin luotat.",
+			"noSandboxTitle": "Tutki on tässä järjestelmässä heikommin suojattu",
 			"searchEngine": "Hakukone",
 			"searchEngineDescription": "Missä osoitepalkkiin kirjoitettua tekstiä haetaan. Linkit avataan sellaisenaan.",
 			"showTab": "Näytä Tutki-välilehti",
@@ -299,13 +301,14 @@
 		"label": "Kieli"
 	},
 	"notifications": {
+		"copyFailed": "Kopiointi ei onnistunut.",
 		"exploreSignInRetrying_one": "Kirjautuminen Tutki-näkymässä onnistui – yritetään 1 linkkiä uudelleen",
 		"exploreSignInRetrying_other": "Kirjautuminen Tutki-näkymässä onnistui – yritetään {{count}} linkkiä uudelleen",
 		"exploreSignOutFailed": "Uloskirjautuminen Tutki-näkymästä epäonnistui. Yritä uudelleen.",
+		"filePickerFailed": "Tiedostovalitsinta ei voitu avata.",
 		"filenameFolderTooDeep": "Tämä kansio on liian syvällä järjestelmällesi. Lataus voi silti epäonnistua – valitse lyhyempi kansio.",
 		"filenameTemplateCannotFit": "Tämän videon nimeen ei mahdu mallisi kaikkia osia, joten käytettiin oletusnimeä.",
 		"folderPickerFailed": "Kansion valitsinta ei voitu avata.",
-		"folderSelectFailed": "Kansionvalitsinta ei voitu avata.",
 		"hotkey": {
 			"alreadyQueued": "On jo jonossa – kopiota ei lisätty",
 			"cookiesSetup": "Viimeistele evästeiden määritys Creelboxssa ja yritä sitten uudelleen",
@@ -315,6 +318,7 @@
 			"queued": "Lataus lisätty jonoon leikepöydältä",
 			"submissionFailed": "Linkkiä ei voitu lisätä – yritä uudelleen Creelboxssa"
 		},
+		"openFolderFailed": "Kansiota ei voitu avata. Uusi kansio luodaan, kun sen ensimmäinen lataus alkaa.",
 		"playlistFolderRejected": "Tätä kansiota ei voi käyttää tälle soittolistalle.",
 		"profileDeleted": "Profiili poistettu",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Ääntä ei poistettu · joitakin tekstityksiä ei saatu",
 			"cancel": "Peruuta",
 			"defaultError": "Lataus epäonnistui",
+			"notAvailable": "Ei saatavilla",
 			"openDestinationFolder": "Avaa kohdekansio",
 			"openDestinationFolderShort": "Näytä",
 			"pause": "Keskeytä",
-			"pendingOnly": "Vain odottavat",
 			"pullNow": "Aloita nyt – ohita jono",
 			"pullNowShort": "Priorisoi",
 			"qualityLimited": "Rajoitettu: {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Yritä uudelleen",
 			"retryingSoon": "yritetään automaattisesti uudelleen (yritys {{attempt}})",
 			"setLocation": "Aseta sijainti",
-			"setLocationHint": "Valitse odottavat kohteet asettaaksesi sijainnin.",
+			"setLocationUnavailable": "Vain odottavat, pidossa olevat, epäonnistuneet tai perutut kohteet voi siirtää toiseen kansioon.",
 			"statusCancelled": "Peruttu",
 			"statusDone": "Valmis",
 			"statusError": "Virhe",
@@ -615,7 +619,7 @@
 			"profile": "Profiili: {{name}}",
 			"switchProfile": "Vaihda aktiivinen profiili: {{name}}"
 		},
-		"summaryBar": "{{active}} aktiivista • {{paused}} keskeytettyä • {{done}} valmista • {{error}} virhettä",
+		"summaryBar": "{{active}} aktiivista • {{paused}} keskeytettyä • {{done}} valmista • {{error}} epäonnistunutta",
 		"tabLabel": "Lataukset",
 		"tabTip": "Lataukset ovat nyt Lataukset-välilehdellä – avaa se milloin tahansa seurataksesi edistymistä.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Miksi profiili valitsi tämän"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Keskeyttää lataukset käytön mukaan laskutettavassa mobiiliverkossa ja jatkaa niitä automaattisesti Wi-Fi-verkossa.",
-			"label": "Lataa vain Wi-Fi-verkossa"
-		},
 		"appearance": {
 			"aboutDesc": "Versio ja lisenssi, jakaminen ja palautteen antaminen.",
 			"language": "Kieli",
 			"languageDesc": "Creelbox puhuu viittäkymmentä kieltä.",
 			"theme": "Teema",
 			"themeCycleSub": "Kiskopainike vaihtaa samaa asetusta",
-			"themeDarkSub": "Creelboxin tumma muste",
+			"themeDarkSubBlack": "Aito musta ja limenvihreä",
 			"themeDesc": "Seuraa järjestelmän asetusta tai valitse vaalea tai tumma. Kiskopainike vaihtaa samaa asetusta.",
 			"themeLightSub": "Puhdas minttu ja valkoinen",
 			"themeSystemSub": "Seuraa käyttöjärjestelmän ulkoasua",
@@ -887,7 +887,6 @@
 			"downloads": "Lataukset",
 			"explore": "Tutki",
 			"files": "Tiedostot ja kansiot",
-			"heading": "Asetukset",
 			"label": "Asetusosiot",
 			"network": "Verkko",
 			"playlists": "Soittolistat",
@@ -900,12 +899,8 @@
 			"system": "Järjestelmä"
 		},
 		"navPill": {
-			"all": "Kaikki",
 			"hidden": "Piilotettu",
 			"off": "Pois"
-		},
-		"network": {
-			"pacingValuesSub": "Arvot ovat sekunteina"
 		},
 		"savedFlash": "Tallennettu ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Vaihda pikanäppäin",
 				"conflict": "Toinen sovellus käyttää tätä pikanäppäintä – valitse toinen.",
-				"globalLabel": "Yleinen pikanäppäin",
 				"recording": "Paina näppäimiä…",
 				"reset": "Palauta oletus",
 				"test": "Testaa",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Aktiiviset lataukset säilyttävät nykyisen rajansa. Ota muutokset käyttöön keskeyttämällä ja jatkamalla.",
 				"custom": "Mukautettu…",
 				"customPlaceholder": "esim. 750K tai 1.5M",
-				"description": "Rajoita median latausten kaistanleveyttä. Pyyntöjen tahdistus alla on yleensä tehokkaampi tapa välttää rajoituksia.",
+				"description": "Rajoita median latausten kaistanleveyttä. Sivuston rajoitusten välttämiseen auttaa enemmän Verkko-kohdan Tahti.",
 				"invalid": "Käytä lukua, jota seuraa K tai M (esim. 500K, 1.5M)",
 				"label": "Latausnopeuden raja",
 				"off": "Pois"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Valitse, mitä Creelbox lataa tästä soittolistasta.",
 				"dialogTitle": "Soittolistan rajaus",
 				"emptyTitle": "Tässä rajauksessa ei ole videoita",
+				"failedTitle": "Soittolistan tätä osaa ei voitu ladata",
 				"first": "Ensimmäiset",
 				"invalid": "Käytä kokonaisia kohdenumeroita väliltä 1–{{max}}, alun ollessa enintään lopun suuruinen.",
 				"itemsLabel": "Ladattavat kohteet",
 				"label": "Soittolistan rajaus",
+				"listKept": "Edellinen luettelosi on yhä näkyvissä.",
 				"range": "Alue",
 				"reloading": "Ladataan uudelleen...",
 				"reset": "Palauta",
@@ -2189,8 +2185,6 @@
 					"override": "Käytössä profiilin ohitus",
 					"overrideSubfolder": "Käytössä profiilin ohitus + profiilin alikansio"
 				},
-				"destinationEditHint": "Voit muuttaa tallennuspaikkaa muokkaamalla profiilia.",
-				"destinationFallback": "Kohde",
 				"edit": "Muokkaa",
 				"editActive": "Muokkaa aktiivista profiilia",
 				"emptySlotHint": "Kiinnitä alta",
@@ -2246,6 +2240,7 @@
 			"proxy": {
 				"clear": "Tyhjennä",
 				"description": "Ohjaa liikenne välityspalvelimen kautta.",
+				"invalid": "Tämä ei ole välityspalvelimen osoite. Kirjoita se muodossa http://host:port tai socks5://host:port.",
 				"label": "Välityspalvelimen URL",
 				"placeholder": "http://host:port"
 			},
@@ -2253,7 +2248,6 @@
 			"quickDownloadTooltip": "Lataa profiililla: {{profileName}}",
 			"quickFailed": "Tätä ei voitu lisätä: {{error}}",
 			"quickPrepareFailed": "Jonon kohdetta ei voitu valmistella",
-			"quickPreparing": "Valmistellaan",
 			"quickProbeFailed": "Tietojen haku epäonnistui",
 			"quickSingleOnly": "Aloita liittämällä video-, soittolista-, kanava- tai haku-URL.",
 			"reports": {

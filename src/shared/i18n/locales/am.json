@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "በሌሉበት ጊዜ ማህደረ ትውስታን ነጻ አድርግ",
 			"idleUnloadDescription": "በሌላ ትር ላይ ከ5 ደቂቃ በኋላ የYouTube መነሻ ወይም የፍለጋ ገጽን ይዘጋል። ሲመለሱ እንደገና ይጫናል፣ ይህም ጥቂት ሰከንዶች ይወስዳል።",
+			"noSandboxBody": "ይህ ስርዓት Creelbox ጎጂ ድረ-ገጾችን ከፋይሎችዎ የሚያርቀውን የአሳሽ ማጠሪያ (sandbox) እንዲጠቀም አይፈቅድም። ስለዚህ ዳሰሳ እዚህ ጠፍቶ ይጀምራል። ካበሩት፣ የሚያምኗቸውን ድረ-ገጾች ብቻ ይክፈቱ።",
+			"noSandboxTitle": "ዳሰሳ በዚህ ስርዓት ላይ ያነሰ ጥበቃ አለው",
 			"searchEngine": "የፍለጋ ሞተር",
 			"searchEngineDescription": "በአድራሻ አሞሌ የተጻፈ ጽሑፍ የሚፈለገው የት እንደሆነ። አገናኞች እንደተጻፉ ይከፈታሉ።",
 			"showTab": "የዳሰሳ ትርን አሳይ",
@@ -299,13 +301,14 @@
 		"label": "ቋንቋ"
 	},
 	"notifications": {
+		"copyFailed": "ያንን መቅዳት አልተቻለም።",
 		"exploreSignInRetrying_one": "በዳሰሳ ገብተዋል — 1 አገናኝ እንደገና በመሞከር ላይ",
 		"exploreSignInRetrying_other": "በዳሰሳ ገብተዋል — {{count}} አገናኞች እንደገና በመሞከር ላይ",
 		"exploreSignOutFailed": "ከዳሰሳ መውጣት አልተቻለም። እንደገና ይሞክሩ።",
+		"filePickerFailed": "የፋይል መምረጫን መክፈት አልተቻለም።",
 		"filenameFolderTooDeep": "ይህ አቃፊ ለስርዓትዎ በጣም ጥልቅ ነው። ማውረዱ አሁንም ሊሳካ ይችላል — አጭር አቃፊ ይምረጡ።",
 		"filenameTemplateCannotFit": "የዚህ ቪዲዮ ስም የአብነትዎን እያንዳንዱን ክፍል አይይዝም፣ ስለዚህ ነባሪው ስም ጥቅም ላይ ውሏል።",
 		"folderPickerFailed": "የአቃፊ መራጩን መክፈት አልተቻለም።",
-		"folderSelectFailed": "የአቃፊ መምረጫን መክፈት አልተቻለም።",
 		"hotkey": {
 			"alreadyQueued": "ቀድሞ በወረፋ ውስጥ ነው — ቅጂ አልተጨመረም",
 			"cookiesSetup": "በCreelbox ውስጥ የCookies ማዋቀሩን ይጨርሱ፣ ከዚያ እንደገና ይሞክሩ",
@@ -315,6 +318,7 @@
 			"queued": "ከቅጂ ሰሌዳ ማውረጃ ተጨምሯል",
 			"submissionFailed": "ያ አገናኝ ማከል አልተቻለም — በCreelbox ውስጥ እንደገና ይሞክሩ"
 		},
+		"openFolderFailed": "ያንን አቃፊ መክፈት አልተቻለም። አዲስ አቃፊ የሚፈጠረው የመጀመሪያ ማውረዱ ሲጀምር ነው።",
 		"playlistFolderRejected": "ያ አቃፊ ለዚህ የአጫዋች ዝርዝር መጠቀም አይቻልም።",
 		"profileDeleted": "መገለጫ ተሰርዟል",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "ድምፅ አልተወገደም · አንዳንድ ንዑስ ርዕሶች አልተሳኩም",
 			"cancel": "ሰርዝ",
 			"defaultError": "ዳውንሎድ ወድቋል",
+			"notAvailable": "አይገኝም",
 			"openDestinationFolder": "የመድረሻ አቃፊን ክፈት",
 			"openDestinationFolderShort": "አሳይ",
 			"pause": "አቋርጥ",
-			"pendingOnly": "በመጠባበቅ ላይ ያሉ ብቻ",
 			"pullNow": "አሁን አውርድ — ወረፋን ዝለል",
 			"pullNowShort": "ቅድሚያ ይስጡ",
 			"qualityLimited": "በ{{height}}p ተገድቧል",
@@ -535,7 +539,7 @@
 			"retry": "እንደገና ሞክር",
 			"retryingSoon": "በራስ-ሰር እየሞከረ ነው (ሙከራ {{attempt}})",
 			"setLocation": "ቦታ አዘጋጅ",
-			"setLocationHint": "ቦታ ለማዘጋጀት በመጠበቅ ላይ ያሉ ንጥሎችን ይምረጡ።",
+			"setLocationUnavailable": "ወደ ሌላ አቃፊ መዛወር የሚችሉት በመጠበቅ ላይ ያሉ፣ የተያዙ፣ ያልተሳኩ ወይም የተሰረዙ ንጥሎች ብቻ ናቸው።",
 			"statusCancelled": "ተሰርዟል",
 			"statusDone": "ተጠናቋል",
 			"statusError": "ስህተት",
@@ -615,7 +619,7 @@
 			"profile": "መገለጫ፡ {{name}}",
 			"switchProfile": "ንቁ መገለጫውን ይቀይሩ፡ {{name}}"
 		},
-		"summaryBar": "{{active}} ንቁ • {{paused}} ለአፍታ ቆሟል • {{done}} ተጠናቋል • {{error}} ስህተቶች",
+		"summaryBar": "{{active}} ንቁ • {{paused}} ለአፍታ ቆሟል • {{done}} ተጠናቋል • {{error}} አልተሳካም",
 		"tabLabel": "ዳውንሎዶች",
 		"tabTip": "ዳውንሎዶች አሁን በዳውንሎዶች ትር ውስጥ ይገኛሉ — ሂደታቸውን ለመከታተል ማንኛውም ጊዜ ይክፈቱት።",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "መገለጫው ይህን ለምን መረጠ"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "በሚለካ የሞባይል ዳታ ላይ ማውረዶችን ለአፍታ ያቆማል፣ በWi-Fi ላይ ደግሞ በራስ-ሰር ይቀጥላል።",
-			"label": "በWi-Fi ብቻ አውርድ"
-		},
 		"appearance": {
 			"aboutDesc": "ስሪት እና ፈቃድ፣ ማጋራት እና ምን ችግር እንዳለ መናገር።",
 			"language": "ቋንቋ",
 			"languageDesc": "Creelbox በሃምሳ ቋንቋዎች ይገኛል።",
 			"theme": "ጭብጥ",
 			"themeCycleSub": "የባቡር ቁልፉ ተመሳሳይ ቅንብርን ያሽከረክራል",
-			"themeDarkSub": "Creelbox ጥቁር ቀለም",
+			"themeDarkSubBlack": "ንጹህ ጥቁር እና ሎሚ አረንጓዴ",
 			"themeDesc": "ስርዓቱን ይከተሉ ወይም ብርሃን ወይም ጥቁር ይምረጡ። የባቡር ቁልፉ ተመሳሳይ ቅንብርን ያሽከረክራል。",
 			"themeLightSub": "ንጹህ ሚንት እና ነጭ",
 			"themeSystemSub": "የስርዓተ ክወና ገጽታን ይከተሉ",
@@ -887,7 +887,6 @@
 			"downloads": "ማውረዶች",
 			"explore": "ዳሰሳ",
 			"files": "ፋይሎች እና አቃፊዎች",
-			"heading": "ቅንብሮች",
 			"label": "የቅንብሮች ክፍሎች",
 			"network": "አውታረ መረብ",
 			"playlists": "አጫዋች ዝርዝሮች",
@@ -900,12 +899,8 @@
 			"system": "ስርዓት"
 		},
 		"navPill": {
-			"all": "ሁሉም",
 			"hidden": "የተደበቀ",
 			"off": "ጠፍቷል"
-		},
-		"network": {
-			"pacingValuesSub": "እሴቶቹ በሰከንዶች ውስጥ ናቸው"
 		},
 		"savedFlash": "ተቀምጧል ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "አቋራጩን ቀይር",
 				"conflict": "ይህ አቋራጭ በሌላ መተግበሪያ ተይዟል — ሌላ ይምረጡ።",
-				"globalLabel": "አለም አቀፍ አቋራጭ",
 				"recording": "ቁልፎችን ይታጠፉ…",
 				"reset": "ወደ ነባሪ መልስ",
 				"test": "ፈትሽ",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "ንቁ ማውረዶች አሁን ያላቸውን ገደብ ይይዛሉ። ለማስፈጸም አቁም + ቀጥል።",
 				"custom": "ብጁ…",
 				"customPlaceholder": "ለምሳሌ 750K ወይም 1.5M",
-				"description": "ለሚዲያ ማውረዶች ባንድዊድዝ ይገድቡ። ከታች ያለው የጥያቄ እረፍት ብዙ ጊዜ የበለጠ ጠንካራ መቆጣጠሪያ ነው።",
+				"description": "ለሚዲያ ማውረዶች ባንድዊድዝ ይገድቡ። የድረ-ገጽ ገደቦችን ለማስወገድ በ«አውታረ መረብ» ስር ያለው «ፍጥነት መቆጣጠሪያ» የበለጠ ይረዳል።",
 				"invalid": "K ወይም M የሚከተለውን ቁጥር ይጠቀሙ (ለምሳሌ 500K, 1.5M)",
 				"label": "የማውረድ ፍጥነት ገደብ",
 				"off": "ጠፍቷል"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Creelbox ለዚህ playlist የሚጭነውን ይምረጡ።",
 				"dialogTitle": "የ Playlist ወሰን",
 				"emptyTitle": "በዚህ ወሰን ውስጥ ምንም ቪዲዮ የለም",
+				"failedTitle": "ያንን የአጫዋች ዝርዝር ክፍል መጫን አልተቻለም",
 				"first": "የመጀመሪያ",
 				"invalid": "ከ1 እስከ {{max}} ያሉ ሙሉ ቁጥሮችን ተጠቀም፤ ጅምሩ ከመጨረሻው አይበልጥ።",
 				"itemsLabel": "የሚጫኑ ንጥሎች",
 				"label": "የ Playlist ወሰን",
+				"listKept": "ቀዳሚው ዝርዝርዎ አሁንም ይታያል።",
 				"range": "ክልል",
 				"reloading": "ዳግም እየተጫነ ነው...",
 				"reset": "ዳግም አስጀምር",
@@ -2189,8 +2185,6 @@
 					"override": "የመገለጫ ተሻሪ በመጠቀም",
 					"overrideSubfolder": "የመገለጫ ተሻሪ + የመገለጫ ንዑስ አቃፊ በመጠቀም"
 				},
-				"destinationEditHint": "የሚቀመጥበትን ቦታ ለመቀየር መገለጫውን ያርትዑ።",
-				"destinationFallback": "መዳረሻ",
 				"edit": "አርትዕ",
 				"editActive": "ንቁ መገለጫ አርትዕ",
 				"emptySlotHint": "ከታች ይሰኩ",
@@ -2246,6 +2240,7 @@
 			"proxy": {
 				"clear": "አጽዳ",
 				"description": "ትራፊክን በፕሮክሲ አገልጋይ ያስተላልፉ።",
+				"invalid": "ይህ የፕሮክሲ አድራሻ አይደለም። እንደ http://host:port ወይም socks5://host:port ይጻፉት።",
 				"label": "የፕሮክሲ አድራሻ",
 				"placeholder": "http://host:port"
 			},
@@ -2253,7 +2248,6 @@
 			"quickDownloadTooltip": "{{profileName}} በመጠቀም ይወርዳል",
 			"quickFailed": "ይህን ማከል አልተቻለም፦ {{error}}",
 			"quickPrepareFailed": "የወረፋ ንጥል ማዘጋጀት አልተቻለም",
-			"quickPreparing": "በመዘጋጀት ላይ",
 			"quickProbeFailed": "መፈተሹ አልተሳካም",
 			"quickSingleOnly": "ለመጀመር የቪዲዮ፣ playlist፣ channel ወይም ፍለጋ URL ይለጥፉ።",
 			"reports": {
