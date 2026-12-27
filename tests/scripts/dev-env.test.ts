@@ -319,4 +319,22 @@ describe.skipIf(process.platform === 'win32')('Electron payload', () => {
 		expect(await fs.readFile(path.join(packageDir, RECORDED_DIST_STATE), 'utf8')).toBe('false')
 		await expect(checkElectronPayload(repoRoot, process.env)).resolves.toMatchObject({ok: true})
 	})
+
+	it('tries the download again when it breaks off, from an empty dist', async () => {
+		const {repoRoot, packageDir} = await electronPackage(1)
+		const breaksOffOnce = [
+			"const marker = require('node:path').join(__dirname, 'tried.txt')",
+			"if (!require('node:fs').existsSync(marker)) {",
+			"\trequire('node:fs').writeFileSync(marker, '')",
+			"\trequire('node:fs').mkdirSync(require('node:path').join(__dirname, 'dist', 'half'), {recursive: true})",
+			'\tprocess.exit(1)',
+			'}'
+		].join('\n')
+		await fs.writeFile(path.join(packageDir, 'install.js'), `${breaksOffOnce}\n${fakeInstaller}`)
+
+		await repairElectronPayload(repoRoot, process.env, [0])
+
+		expect(await fs.readFile(path.join(packageDir, RECORDED_DIST_STATE), 'utf8')).toBe('false')
+		await expect(checkElectronPayload(repoRoot, process.env)).resolves.toMatchObject({ok: true})
+	})
 })
