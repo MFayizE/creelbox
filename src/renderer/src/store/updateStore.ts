@@ -30,13 +30,10 @@ export const useUpdateStore = create<UpdateStoreState>()((set, get) => ({
 	setProgress: progress => set({progress}),
 	install: () => {
 		set({installing: true, error: null, progress: null})
-		void window.appApi.updater.install().then(result => {
-			if (!result.ok) {
-				set({installing: false, progress: null, error: result.error})
-			} else {
-				set({installing: false})
-			}
-		})
+		void window.appApi.updater.install().then(
+			result => set(result.ok ? {installing: false} : {installing: false, progress: null, error: result.error}),
+			(err: unknown) => set({installing: false, progress: null, error: err instanceof Error ? err.message : String(err)})
+		)
 	},
 	download: () => {
 		const {bannerInfo, status} = get()

@@ -34,7 +34,7 @@ describe('InstallChannel ↔ resolveAction contract', () => {
 
 	it.each(INSTALL_CHANNELS)('resolveAction(%s, *) returns a valid Action on every platform', channel => {
 		for (const platform of PLATFORMS) {
-			const action = resolveAction(channel, platform)
+			const action = resolveAction({version: '2.0.0', currentVersion: '1.0.0', installChannel: channel, homebrewAvailable: false}, platform)
 			expect(isAction(action), `channel=${channel} platform=${platform} returned ${JSON.stringify(action)}`).toBe(true)
 		}
 	})
@@ -42,7 +42,7 @@ describe('InstallChannel ↔ resolveAction contract', () => {
 	it('command-kind actions never produce empty strings', () => {
 		for (const channel of INSTALL_CHANNELS) {
 			for (const platform of PLATFORMS) {
-				const action = resolveAction(channel, platform)
+				const action = resolveAction({version: '2.0.0', currentVersion: '1.0.0', installChannel: channel, homebrewAvailable: false}, platform)
 				if (action.kind === 'command') {
 					expect(action.cmd.trim()).not.toBe('')
 				}

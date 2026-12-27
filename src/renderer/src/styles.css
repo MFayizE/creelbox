@@ -1104,6 +1104,10 @@ tbody:has(> .queue-manager-row-selected) > .queue-row-continuation {
 	gap: 4px;
 	text-align: center;
 }
+/* The title bar stays above the start screen: long repair text starts below it. */
+.splash-overlay[data-state='blocked'] {
+	padding-top: calc(2.25rem + 24px);
+}
 /* The repair panel explains and offers actions, so it needs a reading measure,
    not the status line's narrow column. */
 .splash-overlay[data-state='blocked'] .splash-text {

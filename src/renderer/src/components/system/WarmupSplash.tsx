@@ -6,6 +6,7 @@ import {useAppStore} from '../../store/useAppStore.js'
 import {shouldShowSplashGreeting} from './splashGreeting.js'
 import {BrandMark} from '../shared/BrandMark.js'
 import {Button} from '../ui/button.js'
+import {LeaveForSettingsButton} from './LeaveForSettingsButton.js'
 import {RepairPanel} from './RepairPanel.js'
 import {SplashSetup} from './SplashSetup.js'
 import {setupTitleKey} from './splashSetupTitle.js'
@@ -157,8 +158,6 @@ function SplashStatus({progress, firstCheck}: {progress: WarmupProgressSummary; 
 function SplashRepair({diagnostics, blocking}: {diagnostics: Props['warmupDiagnostics']; blocking: DependencyId[]}): JSX.Element {
 	const {t} = useTranslation()
 	const repairWarmup = useAppStore(state => state.repairWarmup)
-	const openSettings = useAppStore(state => state.openSettings)
-	const setSplashDismissed = useAppStore(state => state.setSplashDismissed)
 	if (diagnostics) return <RepairPanel diagnostics={diagnostics} blocking={blocking} />
 	return (
 		<div className="flex flex-col items-center gap-3">
@@ -167,17 +166,7 @@ function SplashRepair({diagnostics, blocking}: {diagnostics: Props['warmupDiagno
 				<Button type="button" variant="glow" size="sm" onClick={() => void repairWarmup()}>
 					{t('splash.warmupTryAgain')}
 				</Button>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={() => {
-						openSettings()
-						setSplashDismissed(true)
-					}}
-				>
-					{t('splash.warmupOpenSettings')}
-				</Button>
+				<LeaveForSettingsButton size="sm" />
 			</div>
 		</div>
 	)
@@ -277,8 +266,9 @@ export function WarmupSplash({initialized, warmupBlocking, warmupDiagnostics, wa
  * does not re-render the entire workbench tree on every startup splash tick.
  */
 export function ConnectedWarmupSplash(): JSX.Element | null {
-	const {initialized, warmupBlocking, warmupDiagnostics, warmupProgress, warmupDownloads, showGreeting, setSplashDismissed, cancelWarmup} = useAppStore(
+	const {splashDismissed, initialized, warmupBlocking, warmupDiagnostics, warmupProgress, warmupDownloads, showGreeting, setSplashDismissed, cancelWarmup} = useAppStore(
 		useShallow(state => ({
+			splashDismissed: state.splashDismissed,
 			initialized: state.initialized,
 			warmupBlocking: state.warmupBlocking,
 			warmupDiagnostics: state.warmupDiagnostics,
@@ -289,6 +279,8 @@ export function ConnectedWarmupSplash(): JSX.Element | null {
 			cancelWarmup: state.cancelWarmup
 		}))
 	)
+
+	if (splashDismissed) return null
 
 	return <WarmupSplash initialized={initialized} warmupBlocking={warmupBlocking} warmupDiagnostics={warmupDiagnostics} warmupProgress={warmupProgress} warmupDownloads={warmupDownloads} showGreeting={showGreeting} onDismissed={() => setSplashDismissed(true)} onCancel={cancelWarmup} />
 }

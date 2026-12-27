@@ -1,12 +1,13 @@
 import type {ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {useShallow} from 'zustand/react/shallow'
-import {ArrowDownToLine, RefreshCw} from 'lucide-react'
+import {RefreshCw} from 'lucide-react'
 import {cn} from '@renderer/lib/utils.js'
 import {useUpdateStore} from '../../store/updateStore.js'
 import {Button} from '../ui/button.js'
 import {Spinner} from '../ui/spinner.js'
-import {resolveAction} from './updateBannerAction.js'
+import {UpdateActions} from './UpdateActions.js'
+import {resolveBannerCopy} from './updateBannerAction.js'
 
 interface UpdateCheckControlProps {
 	className?: string
@@ -18,36 +19,30 @@ export function UpdateCheckControl({className}: UpdateCheckControlProps): ReactN
 	const {status, progress, installing, error, check, install, download} = useUpdateStore(useShallow(state => ({status: state.status, progress: state.progress, installing: state.installing, error: state.error, check: state.check, install: state.install, download: state.download})))
 
 	const available = status.kind === 'available' ? status.info : null
-	const action = available ? resolveAction(available.installChannel, window.platform, available.homebrewAvailable, available.macSelfUpdateAvailable) : null
-	const roundedPercent = progress && progress.percent > 0 ? Math.min(100, Math.round(progress.percent)) : null
-	const statusLabel = error
-		? `${t('update.installFailed')}: ${error}`
-		: available
-			? t('update.message.generic', {version: available.version, currentVersion: available.currentVersion})
-			: status.kind === 'checking'
-				? t('update.checking')
-				: status.kind === 'upToDate'
-					? t('update.upToDate')
-					: status.kind === 'error'
-						? t('update.checkFailed')
-						: null
+	const checking = status.kind === 'checking'
+	const failed = error !== null || status.kind === 'error'
+
+	function statusLabel(): string | null {
+		if (error) return `${t('update.installFailed')}: ${error}`
+		if (available) return t(resolveBannerCopy(available, window.platform).messageKey, {version: available.version, currentVersion: available.currentVersion})
+		if (status.kind === 'upToDate') return t('update.upToDate')
+		if (status.kind === 'error') return t('update.checkFailed')
+		return null
+	}
+
+	const label = statusLabel()
 
 	return (
-		<div className={cn('flex flex-wrap items-center gap-2', className)} data-testid="update-check-control">
-			{statusLabel ? <span className={cn('text-xs', error || status.kind === 'error' ? 'text-destructive' : available ? 'text-selected-foreground font-medium' : 'text-muted-foreground')}>{statusLabel}</span> : null}
-			{available && action?.kind === 'install' ? (
-				<Button type="button" variant="glow" size="sm" onClick={install} disabled={installing} data-testid="update-check-install">
-					{installing ? <Spinner data-icon="inline-start" /> : <ArrowDownToLine data-icon="inline-start" aria-hidden />}
-					{installing ? (roundedPercent !== null && roundedPercent < 100 ? t('update.downloadingPercent', {percent: roundedPercent}) : t('update.downloading')) : error ? t('update.retry') : t('update.install')}
-				</Button>
-			) : available && action?.kind === 'download' ? (
-				<Button type="button" variant="outline" size="sm" onClick={download} data-testid="update-check-download">
-					{t('update.download')}
-				</Button>
+		<div className={cn('flex min-w-0 flex-wrap items-center gap-2', className)} data-testid="update-check-control">
+			<span role="status" className={cn('text-xs wrap-anywhere empty:hidden', failed ? 'text-destructive' : available ? 'text-selected-foreground font-medium' : 'text-muted-foreground')}>
+				{label}
+			</span>
+			{available ? (
+				<UpdateActions info={available} installing={installing} installError={error} progress={progress} primary="glow" onInstall={install} onDownload={download} />
 			) : (
-				<Button type="button" variant="outline" size="sm" onClick={() => void check()} disabled={status.kind === 'checking' || installing} data-testid="btn-check-updates">
-					{status.kind === 'checking' ? <Spinner data-icon="inline-start" /> : <RefreshCw data-icon="inline-start" aria-hidden />}
-					{status.kind === 'checking' ? t('update.checking') : t('update.checkForUpdates')}
+				<Button type="button" variant="outline" size="sm" onClick={() => void check()} disabled={checking || installing} data-testid="btn-check-updates">
+					{checking ? <Spinner data-icon="inline-start" /> : <RefreshCw data-icon="inline-start" aria-hidden />}
+					{checking ? t('update.checking') : t('update.checkForUpdates')}
 				</Button>
 			)}
 		</div>

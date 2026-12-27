@@ -25,7 +25,9 @@ function WinLinuxControls({isMaximized}: {isMaximized: boolean}): ReactNode {
 	)
 }
 
-export function TitleBar(): ReactNode {
+// `aboveSplash`: the start screen covers the whole window, and a setup that
+// takes minutes or fails must still leave the window's own buttons in reach.
+export function TitleBar({aboveSplash = false}: {aboveSplash?: boolean}): ReactNode {
 	const android = isAndroidHost()
 	const isMac = window.platform === 'darwin'
 	const [isMaximized, setIsMaximized] = useState(false)
@@ -39,7 +41,7 @@ export function TitleBar(): ReactNode {
 	if (android) return null
 
 	return (
-		<header className={cn('chrome-glass flex h-9 shrink-0 select-none items-center border-b border-border', isMac ? 'ps-0 pe-2' : 'ps-4 pe-0')} style={drag} data-testid="title-bar">
+		<header className={cn('chrome-glass flex h-9 shrink-0 select-none items-center border-b border-border', aboveSplash && 'relative z-90', isMac ? 'ps-0 pe-2' : 'ps-4 pe-0')} style={drag} data-testid="title-bar">
 			{isMac && <div aria-hidden="true" className="w-20 shrink-0" data-testid="native-window-controls-spacer" />}
 
 			<span className={cn('flex-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground tracking-wide', isMac ? 'justify-center' : 'ps-1 text-start')}>

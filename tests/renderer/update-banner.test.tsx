@@ -12,15 +12,15 @@ function makeInfo(overrides: Partial<UpdateAvailablePayload> = {}): UpdateAvaila
 
 describe('resolveAction', () => {
 	it('scoop → copy-only command regardless of platform', () => {
-		expect(resolveAction('scoop', 'win32')).toEqual({kind: 'command', cmd: 'scoop update creelbox', runnable: false})
-		expect(resolveAction('scoop', 'darwin')).toEqual({kind: 'command', cmd: 'scoop update creelbox', runnable: false})
+		expect(resolveAction(makeInfo({installChannel: 'scoop'}), 'win32')).toEqual({kind: 'command', cmd: 'scoop update creelbox', runnable: false})
+		expect(resolveAction(makeInfo({installChannel: 'scoop'}), 'darwin')).toEqual({kind: 'command', cmd: 'scoop update creelbox', runnable: false})
 	})
 
 	// Homebrew is the one package manager the app can drive itself: replacing
 	// the .app bundle of a running macOS app is safe, then the app relaunches.
 	it('homebrew → runnable command regardless of platform', () => {
-		expect(resolveAction('homebrew', 'darwin')).toEqual({kind: 'command', cmd: 'brew upgrade --cask MFayizE/creelbox/creelbox', runnable: true})
-		expect(resolveAction('homebrew', 'linux')).toEqual({kind: 'command', cmd: 'brew upgrade --cask MFayizE/creelbox/creelbox', runnable: true})
+		expect(resolveAction(makeInfo({installChannel: 'homebrew'}), 'darwin')).toEqual({kind: 'command', cmd: 'brew upgrade --cask MFayizE/creelbox/creelbox', runnable: true})
+		expect(resolveAction(makeInfo({installChannel: 'homebrew'}), 'linux')).toEqual({kind: 'command', cmd: 'brew upgrade --cask MFayizE/creelbox/creelbox', runnable: true})
 	})
 
 	// `brew install --cask --adopt` cannot work here: adopt demands the installed
@@ -30,52 +30,49 @@ describe('resolveAction', () => {
 	// qualified name makes Homebrew tap it on the fly (the short name would fail
 	// with "No Cask with this name exists").
 	it('direct on darwin with Homebrew present → download plus a runnable force-install command', () => {
-		expect(resolveAction('direct', 'darwin', true)).toEqual({kind: 'download', homebrewCommand: 'brew install --cask --force MFayizE/creelbox/creelbox'})
+		expect(resolveAction(makeInfo({homebrewAvailable: true}), 'darwin')).toEqual({kind: 'download', homebrewCommand: 'brew install --cask --force MFayizE/creelbox/creelbox'})
 	})
 
 	it('direct on darwin without Homebrew → plain download', () => {
-		expect(resolveAction('direct', 'darwin', false)).toEqual({kind: 'download'})
-		expect(resolveAction('direct', 'darwin')).toEqual({kind: 'download'})
+		expect(resolveAction(makeInfo(), 'darwin')).toEqual({kind: 'download'})
+	})
+
+	it('direct on a Mac that can replace the app itself → install', () => {
+		expect(resolveAction(makeInfo({homebrewAvailable: true, macSelfUpdateAvailable: true}), 'darwin')).toEqual({kind: 'install'})
 	})
 
 	it('Homebrew presence changes nothing off macOS', () => {
-		expect(resolveAction('direct', 'linux', true)).toEqual({kind: 'install'})
-		expect(resolveAction('direct', 'win32', true)).toEqual({kind: 'install'})
-		expect(resolveAction('portable', 'win32', true)).toEqual({kind: 'download'})
+		expect(resolveAction(makeInfo({homebrewAvailable: true}), 'linux')).toEqual({kind: 'install'})
+		expect(resolveAction(makeInfo({homebrewAvailable: true}), 'win32')).toEqual({kind: 'install'})
+		expect(resolveAction(makeInfo({installChannel: 'portable', homebrewAvailable: true}), 'win32')).toEqual({kind: 'download'})
 	})
 
 	it('winget → install regardless of platform', () => {
-		expect(resolveAction('winget', 'win32')).toEqual({kind: 'install'})
-		expect(resolveAction('winget', 'darwin')).toEqual({kind: 'install'})
-	})
-
-	it('direct → install on linux/win32, download on darwin', () => {
-		expect(resolveAction('direct', 'linux')).toEqual({kind: 'install'})
-		expect(resolveAction('direct', 'win32')).toEqual({kind: 'install'})
-		expect(resolveAction('direct', 'darwin')).toEqual({kind: 'download'})
+		expect(resolveAction(makeInfo({installChannel: 'winget'}), 'win32')).toEqual({kind: 'install'})
+		expect(resolveAction(makeInfo({installChannel: 'winget'}), 'darwin')).toEqual({kind: 'install'})
 	})
 
 	// An AppImage is the one Linux package electron-updater can replace itself,
 	// unless its file/folder is read-only (M-205).
 	it('appimage → install when writable, download when protected (M-205)', () => {
-		expect(resolveAction('appimage', 'linux')).toEqual({kind: 'install'})
-		expect(resolveAction('appimage', 'linux', false, false, false)).toEqual({kind: 'download'})
+		expect(resolveAction(makeInfo({installChannel: 'appimage', appImageSelfUpdateAvailable: true}), 'linux')).toEqual({kind: 'install'})
+		expect(resolveAction(makeInfo({installChannel: 'appimage', appImageSelfUpdateAvailable: false}), 'linux')).toEqual({kind: 'download'})
 	})
 
 	// electron-updater is inactive outside an AppImage, so the tarball install is
 	// told to fetch the new archive itself.
 	it('tarball → download', () => {
-		expect(resolveAction('tarball', 'linux')).toEqual({kind: 'download'})
+		expect(resolveAction(makeInfo({installChannel: 'tarball'}), 'linux')).toEqual({kind: 'download'})
 	})
 
 	it('portable → download (NSIS install would clobber the portable layout)', () => {
-		expect(resolveAction('portable', 'win32')).toEqual({kind: 'download'})
+		expect(resolveAction(makeInfo({installChannel: 'portable'}), 'win32')).toEqual({kind: 'download'})
 	})
 
 	// Flatpak installs update from Creelbox's Flatpak repo; the app cannot replace
 	// its own sandboxed files, so the banner hands the user the command.
 	it('flatpak → copy-command for flatpak update', () => {
-		expect(resolveAction('flatpak', 'linux')).toEqual({kind: 'command', cmd: 'flatpak update io.github.MFayizE.Creelbox', runnable: false})
+		expect(resolveAction(makeInfo({installChannel: 'flatpak'}), 'linux')).toEqual({kind: 'command', cmd: 'flatpak update io.github.MFayizE.Creelbox', runnable: false})
 	})
 })
 
