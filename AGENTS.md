@@ -66,7 +66,7 @@ Renderer-only: `bun run dev:mock`, URL from `bun run doctor`, `?scenario=<id>` f
 
 - **shadcn/ui (`base-nova`) first:** reuse or add a component (`bunx shadcn@latest add <name>`) and compose primitives (`Field`, `ToggleGroup`, `Card`, `Alert`, `Empty`, `Badge`…) before raw styled markup; custom primitives only when nothing fits or the behaviour is Creelbox-specific.
 - **Never add Radix** (`@radix-ui/*`) or hand-roll `@base-ui/react/*` wrappers.
-- **Tokens and variants, never arbitrary values** (a ratchet test lets one-off counts only fall). One primary action per view is `<Button variant="glow">`, secondary actions `variant="outline"`, font Inter only. Tokens, toggles, breakpoints: [`DESIGN.md`](DESIGN.md) §7.
+- **Tokens and variants, never arbitrary values** (a ratchet test lets one-off counts only fall). One primary action per view is `<Button variant="glow">`, secondary actions `variant="outline"`, fonts Inter Tight and JetBrains Mono only. Tokens, toggles, breakpoints: [`DESIGN.md`](DESIGN.md) §7.
 
 ## Subtitle pipeline
 
@@ -78,7 +78,7 @@ The user starts every update (no auto-download), and every install channel must 
 
 ## Releases
 
-An annotated `v*` tag publishes to GitHub Releases, Scoop, Homebrew, Winget and the Flatpak repo; `-beta.N` is a pre-release that skips package managers and never auto-updates users. Releases are stable, cut from `main` (the only long-lived branch); a beta is never a step before a stable release.
+An annotated `v*` tag publishes to GitHub Releases, Scoop, Homebrew and the Flatpak repo; `-beta.N` is a pre-release that skips package managers and never auto-updates users. Releases are stable, cut from `main` (the only long-lived branch); a beta is never a step before a stable release.
 
 - **A release** is the translation sync PR, then a `release: X` commit (version bump plus `bun run changelog:assemble`), then `bun run release:stable`, which tags that commit, not `main`'s HEAD, once its checks pass and every locale is translated.
 - **Tag only through the wrapper:** a hand-pushed tag can silently fail to start the pipeline.

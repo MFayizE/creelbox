@@ -305,6 +305,14 @@ test('Electron paused active fixture download resumes after app relaunch', async
 		await prepareSingleReview(page, videoId)
 		await page.locator('[data-testid="btn-download"]').click()
 		await queue.expectStatus('Fixture Video 7', 'running', 60_000)
+		// A row reads "running" from the moment yt-dlp starts. Paused before the
+		// first bytes arrive, a download has nothing to continue from.
+		const partialBytes = () =>
+			files
+				.listRecursive()
+				.filter(file => file.endsWith('.part'))
+				.reduce((sum, file) => sum + (fs.statSync(file, {throwIfNoEntry: false})?.size ?? 0), 0)
+		await expect.poll(partialBytes, {timeout: 30_000}).toBeGreaterThan(0)
 		await queue.action('Fixture Video 7', 'pause')
 		await queue.expectStatus('Fixture Video 7', 'paused-active', 60_000)
 

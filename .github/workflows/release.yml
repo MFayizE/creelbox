@@ -373,7 +373,6 @@ jobs:
       actions: read
       contents: write
       pull-requests: read
-    secrets: inherit
 
   build:
     timeout-minutes: 45
@@ -388,6 +387,9 @@ jobs:
     permissions:
       contents: write
     strategy:
+      # Without it a macOS job that gets no runner also cancels Linux, and both
+      # have to run again.
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest

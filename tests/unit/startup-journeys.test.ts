@@ -79,41 +79,14 @@ describe('journey catalog', () => {
 		}
 	})
 
-	// The three cases below cover the temporary fork waivers in `journeys.ts`.
-	// Delete them together with `withForkWaivers` once the fork has published a
-	// release and its runtime binaries.
-	it('waives the updater finding no releases at all — this fork has published none yet', () => {
+	it.each([
+		['the updater finding no releases', '[2026-12-10 15:33:21.456] [error] (updater) No published versions on GitHub'],
+		['the runtime index being out of reach', '[2026-12-10 15:33:21.456] [warn]  Remote runtime binary index unavailable { indexUrl: ... }']
+	])('fails every journey on %s: both are published', (_name, line) => {
 		const cleanLog = cleanStartupLog()
-		const noReleases = '[2026-12-10 15:33:21.456] [error] (updater) No published versions on GitHub\n[2026-12-10 15:33:21.456] [error] (updater) checkForUpdates failed No published versions on GitHub'
 		for (const tier of ['pr', 'release', 'nightly'] as const) {
 			for (const journey of journeysForTier(tier)) {
-				const violations = inspectStartupLog(`${cleanLog}\n${noReleases}`, journey.logPolicy)
-				expect(violations.filter(violation => violation.kind === 'error-line')).toEqual([])
-			}
-		}
-	})
-
-	it('waives the runtime index being unreachable — the fork has not published that repo yet', () => {
-		const cleanLog = cleanStartupLog()
-		const indexMissing = '[2026-12-10 15:33:21.456] [warn]  Remote runtime binary index unavailable { indexUrl: ... }'
-		for (const tier of ['pr', 'release', 'nightly'] as const) {
-			for (const journey of journeysForTier(tier)) {
-				const violations = inspectStartupLog(`${cleanLog}\n${indexMissing}`, journey.logPolicy)
-				expect(violations.filter(violation => violation.kind === 'disallowed-warning')).toEqual([])
-			}
-		}
-	})
-
-	it('keeps the fork waiver narrow: an updater that cannot resolve its repo still fails', () => {
-		// Guards the waiver above against widening into "any updater error is
-		// fine". This message means the repo should have releases and the
-		// updater could not read them, which is a real defect.
-		const cleanLog = cleanStartupLog()
-		const unresolvable = '[2026-12-10 15:33:21.456] [error] (updater) checkForUpdates failed HttpError: 404 no published release found for this channel'
-		for (const tier of ['pr', 'release', 'nightly'] as const) {
-			for (const journey of journeysForTier(tier)) {
-				const violations = inspectStartupLog(`${cleanLog}\n${unresolvable}`, journey.logPolicy)
-				expect(violations.filter(violation => violation.kind === 'error-line').length).toBe(1)
+				expect(inspectStartupLog(`${cleanLog}\n${line}`, journey.logPolicy)).toHaveLength(1)
 			}
 		}
 	})

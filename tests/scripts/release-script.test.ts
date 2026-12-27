@@ -52,13 +52,15 @@ const GIT_ENV = {GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_A
 // Every commit carries CHANGELOG.md with a section for its version, the way a
 // `release: X` commit assembles it, unless `notes` is false. `fragment` adds an
 // unassembled changelog.d/ fragment. `i18nComplete: false` makes its translation
-// completeness gate fail. `push: false` leaves the commit unpushed.
+// completeness gate fail, `depsClean: false` the one for weaknesses in shipped
+// packages. `push: false` leaves the commit unpushed.
 interface CommitOptions {
 	version?: string
 	cwd?: string
 	notes?: boolean
 	fragment?: string
 	i18nComplete?: boolean
+	depsClean?: boolean
 	push?: boolean
 }
 
@@ -95,13 +97,13 @@ async function fixture(): Promise<Fixture> {
 	git(clone, 'checkout', '--quiet', '-B', 'main')
 
 	const versions = new Map<string, string>()
-	// Each commit's package.json carries the translation completeness gate the
-	// release script runs on the commit it tags: passing unless told otherwise.
+	// Each commit's package.json carries the two gates the release script runs on
+	// the commit it tags: passing unless told otherwise.
 	const commit = async (subject: string, options: CommitOptions = {}): Promise<string> => {
 		const cwd = options.cwd ?? clone
 		const version = options.version ?? versions.get(cwd) ?? '1.2.2'
 		versions.set(cwd, version)
-		await fs.writeFile(path.join(cwd, 'package.json'), `${JSON.stringify({name: 'fixture', version, scripts: {'check:i18n:complete': options.i18nComplete === false ? 'echo open entries; exit 1' : 'true'}}, null, 2)}\n`)
+		await fs.writeFile(path.join(cwd, 'package.json'), `${JSON.stringify({name: 'fixture', version, scripts: {'check:i18n:complete': options.i18nComplete === false ? 'echo open entries; exit 1' : 'true', 'deps:vuln': options.depsClean === false ? 'echo blocking advisory; exit 1' : 'true'}}, null, 2)}\n`)
 		await fs.writeFile(path.join(cwd, 'CHANGELOG.md'), options.notes === false ? '# Changelog\n' : `# Changelog\n\n---\n\n## ${version}\n\n## Fixes\n\n- A fix in ${version}.\n`)
 		if (options.fragment !== undefined) {
 			await fs.mkdir(path.join(cwd, 'changelog.d'), {recursive: true})
@@ -175,6 +177,19 @@ describe.skipIf(process.platform === 'win32')('release.sh stable', () => {
 		expect(output).toContain('run the i18n sync first')
 		expect(f.git(f.origin, 'tag', '--list')).toBe('')
 		expect(f.git(f.clone, 'worktree', 'list').split('\n')).toHaveLength(1)
+	})
+
+	it('refuses a release commit that ships a package with a known weakness, and tags nothing', async () => {
+		const f = await fixture()
+		const releaseCommit = await f.commit('release: 1.2.3', {version: '1.2.3', depsClean: false})
+		await f.setCheck(releaseCommit, 'completed', 'success')
+
+		const {status, output} = f.release('stable')
+
+		expect(status).toBe(1)
+		expect(output).toContain('blocking advisory')
+		expect(output).toContain('a shipped package has a known high or critical weakness')
+		expect(f.git(f.origin, 'tag', '--list')).toBe('')
 	})
 
 	it('refuses a release commit whose fragments were not assembled, and tags nothing', async () => {
