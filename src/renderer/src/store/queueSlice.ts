@@ -21,6 +21,7 @@ import {submitPreparedQueueSubmission} from './wizard/queueSubmissionAdapter.js'
 import {settlePlaceholder} from './quickDownload/quickDownloadPipeline.js'
 import {isProbeErrorRow} from '../components/queue/queueAttention.js'
 import {DownloadProfileOutputMissingError} from '@shared/downloadProfiles.js'
+import {openFolder, openLink} from '@renderer/lib/hostActions.js'
 
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error)
@@ -214,16 +215,27 @@ export function createQueueSlice(set: SetState, get: GetState): QueueSlice {
 			await runQueueCommand('cancelAll', () => window.appApi.queue.cmd.cancel({itemId: null}))
 		},
 
+		queueCopy: async item => {
+			try {
+				const result = await window.appApi.queue.cmd.add([item])
+				if (!result.ok) notify.queueCommandFailed('queueCopy', result.error)
+				else if (result.data.ids.length === 0) notify.queueSkippedAlreadyQueued(1)
+				else notify.quickDownloadAdded(item.title, () => get().showQueueItem(item.id))
+			} catch (error) {
+				notify.queueCommandFailed('queueCopy', error)
+			}
+		},
+
 		openItemFolder: async itemId => {
 			const item = get().queue.find(i => i.id === itemId)
 			if (!item) return
-			await window.appApi.shell.openFolder(item.outputDir)
+			await openFolder(item.outputDir)
 		},
 
 		openItemUrl: itemId => {
 			const item = get().queue.find(i => i.id === itemId)
 			if (!item) return
-			void window.appApi.shell.openExternal(item.url)
+			void openLink(item.url)
 		},
 
 		// The tab bar lives on the download home. A wizard run in progress is

@@ -83,21 +83,21 @@ export function createQuickDownloadSlice(set: SetState, get: GetState): QuickDow
 
 		quickDownload: async ({url, entry, title, playlistMode, take}) => {
 			const cleaned = cleanQuickDownloadUrl(url)
-			if (!cleaned) return
+			if (!cleaned) return 'not-added'
 			// Decisions that need no probe stay upfront, as a dialog.
 			const issue = getIncompleteCookiesConfigIssue(get().settings?.common)
 			if (issue) {
 				set({cookiesConfigDialogIssue: issue})
-				return
+				return 'asked'
 			}
 			let mode: ProbePlaylistMode | undefined = playlistMode
 			if (!mode) {
 				const action = policyForUrlIntent(classifyUrlIntent(cleaned), 'quick-download')
 				if (action.kind === 'show-mixed-prompt') {
 					set(mixedUrlPromptPatch(cleaned, entry))
-					return
+					return 'asked'
 				}
-				if (!('playlistMode' in action)) return
+				if (!('playlistMode' in action)) return 'not-added'
 				mode = action.playlistMode
 			}
 			const toasts = quickDownloadToasts(entry, get)
@@ -112,6 +112,7 @@ export function createQuickDownloadSlice(set: SetState, get: GetState): QuickDow
 			// The link is in Downloads now: clear the field for the next one,
 			// unless the user already typed something else.
 			if (placed && entry === 'url-tab' && cleanQuickDownloadUrl(get().wizardUrl) === cleaned) get().setWizardUrl('')
+			return placed ? 'placed' : 'not-added'
 		},
 
 		bulkQuickDownload: async urls => {

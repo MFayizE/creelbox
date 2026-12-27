@@ -35,6 +35,7 @@ export function QueueQuickAddDialog({open, onOpenChange}: {open: boolean; onOpen
 	const {t} = useTranslation()
 	const [url, setUrl] = useState('')
 	const [menuOpen, setMenuOpen] = useState(false)
+	const [adding, setAdding] = useState(false)
 	const quickDownload = useAppStore(state => state.quickDownload)
 	const setActiveDownloadProfile = useAppStore(state => state.setActiveDownloadProfile)
 	const profilesPrefs = useAppStore(state => state.settings?.profiles)
@@ -46,10 +47,14 @@ export function QueueQuickAddDialog({open, onOpenChange}: {open: boolean; onOpen
 	const trimmed = url.trim()
 	const queueable = isWebAddress(trimmed)
 
-	function queue(): void {
-		if (!queueable) return
-		void quickDownload({url: trimmed, entry: 'downloads'})
-		setUrl('')
+	// A link that was not added stays in the field, and the dialog stays open
+	// beside the message that says so.
+	async function queue(): Promise<void> {
+		if (!queueable || adding) return
+		setAdding(true)
+		const outcome = await quickDownload({url: trimmed, entry: 'downloads'}).finally(() => setAdding(false))
+		if (outcome === 'not-added') return
+		if (outcome === 'placed') setUrl('')
 		onOpenChange(false)
 	}
 
@@ -71,7 +76,7 @@ export function QueueQuickAddDialog({open, onOpenChange}: {open: boolean; onOpen
 							placeholder={t('queue.quickAdd.placeholder')}
 							onChange={event => setUrl(event.target.value)}
 							onKeyDown={event => {
-								if (event.key === 'Enter') queue()
+								if (event.key === 'Enter') void queue()
 							}}
 							data-testid="queue-quick-add-url"
 						/>
@@ -106,7 +111,7 @@ export function QueueQuickAddDialog({open, onOpenChange}: {open: boolean; onOpen
 					<Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)} data-testid="queue-quick-add-cancel">
 						{t('queue.quickAdd.cancel')}
 					</Button>
-					<Button type="button" variant="glow" size="sm" disabled={!queueable} focusableWhenDisabled onClick={queue} data-testid="queue-quick-add-confirm">
+					<Button type="button" variant="glow" size="sm" disabled={!queueable || adding} focusableWhenDisabled onClick={() => void queue()} data-testid="queue-quick-add-confirm">
 						<Plus aria-hidden />
 						{t('queue.quickAdd.confirm')}
 					</Button>

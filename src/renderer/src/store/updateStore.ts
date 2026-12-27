@@ -2,6 +2,7 @@ import {create} from 'zustand'
 import type {UpdateAvailablePayload} from '@shared/types.js'
 import type {UpdateCheckStatus, UpdateProgressPayload} from '@shared/updaterTypes.js'
 import {resolveDownloadUrl} from '../components/system/updateBannerAction.js'
+import {openLink} from '@renderer/lib/hostActions.js'
 
 interface UpdateStoreState {
 	bannerInfo: UpdateAvailablePayload | null
@@ -40,7 +41,7 @@ export const useUpdateStore = create<UpdateStoreState>()((set, get) => ({
 	download: () => {
 		const {bannerInfo, status} = get()
 		const target = bannerInfo ?? (status.kind === 'available' ? status.info : null)
-		if (target) void window.appApi.shell.openExternal(resolveDownloadUrl(target))
+		if (target) void openLink(resolveDownloadUrl(target))
 		set({bannerInfo: null})
 	},
 	dismiss: () => set({bannerInfo: null, error: null}),

@@ -21,7 +21,7 @@ describe('Toaster', () => {
 
 	it('shows a notification raised through the adapter', async () => {
 		render(<Harness theme="light" />)
-		notify.folderSelectFailed(new Error('boom'))
+		notify.folderPickerFailed(new Error('boom'))
 		expect(await screen.findByText(/folder picker/i)).toBeInTheDocument()
 	})
 })

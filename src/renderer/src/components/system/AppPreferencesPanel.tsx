@@ -14,6 +14,7 @@ import {LanguagePicker} from './LanguagePicker.js'
 import {ThemeToggle} from './ThemeToggle.js'
 import {ToolsSettingsFields} from './ToolsSettingsFields.js'
 import {UpdateCheckControl} from './UpdateCheckControl.js'
+import {openLink} from '@renderer/lib/hostActions.js'
 
 const GITHUB_ISSUES_URL = 'https://github.com/MFayizE/creelbox/issues'
 
@@ -99,7 +100,7 @@ export function AboutActionsFields(): ReactNode {
 						<FieldTitle>{t('settings.appearance.aboutDesc')}</FieldTitle>
 						<FieldDescription>{t('about.licenseLine')}</FieldDescription>
 					</FieldContent>
-					<Button type="button" variant="outline" size="sm" onClick={() => void window.appApi.shell.openExternal(GITHUB_ISSUES_URL)} className={cn('shrink-0')} data-testid="btn-report-issue">
+					<Button type="button" variant="outline" size="sm" onClick={() => void openLink(GITHUB_ISSUES_URL)} className={cn('shrink-0')} data-testid="btn-report-issue">
 						{t('about.reportIssue')}
 						<ArrowUpRight data-icon="inline-end" aria-hidden />
 					</Button>
