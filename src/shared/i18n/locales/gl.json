@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Liberar memoria cando non estea en uso",
 			"idleUnloadDescription": "Despois de 5 minutos noutra lapela, péchase a páxina de inicio ou de busca de YouTube. Ao volver recárgase, o que leva uns segundos.",
+			"noSandboxBody": "Este sistema non permite que Creelbox use o contorno illado do navegador, que mantén os sitios web daniños lonxe dos teus ficheiros. Por iso Explorar comeza desactivado aquí. Se o activas, abre só sitios web de confianza.",
+			"noSandboxTitle": "Explorar está menos protexido neste sistema",
 			"searchEngine": "Buscador",
 			"searchEngineDescription": "Onde se busca o texto escrito na barra de enderezos. As ligazóns ábrense tal e como se escriben.",
 			"showTab": "Amosar a lapela Explorar",
@@ -299,13 +301,14 @@
 		"label": "Idioma"
 	},
 	"notifications": {
+		"copyFailed": "Non se puido copiar.",
 		"exploreSignInRetrying_one": "Sesión iniciada en Explorar: tentando de novo 1 ligazón",
 		"exploreSignInRetrying_other": "Sesión iniciada en Explorar: tentando de novo {{count}} ligazóns",
 		"exploreSignOutFailed": "Non se puido pechar a sesión en Explorar. Tenta de novo.",
+		"filePickerFailed": "Non se puido abrir o selector de ficheiros.",
 		"filenameFolderTooDeep": "Este cartafol é demasiado profundo para o teu sistema. A descarga aínda pode fallar: escolle un cartafol máis curto.",
 		"filenameTemplateCannotFit": "O nome deste vídeo non cabe en todas as partes do teu modelo, así que se usou o nome predeterminado.",
 		"folderPickerFailed": "Non se puido abrir o selector de cartafoles.",
-		"folderSelectFailed": "Non se puido abrir o selector de cartafoles.",
 		"hotkey": {
 			"alreadyQueued": "Xa está na cola: non se engadiu ningunha copia",
 			"cookiesSetup": "Remata a configuración das cookies en Creelbox e tenta de novo",
@@ -315,6 +318,7 @@
 			"queued": "Descarga engadida á cola desde o portapapeis",
 			"submissionFailed": "Non se puido engadir esa ligazón: tenta de novo en Creelbox"
 		},
+		"openFolderFailed": "Non se puido abrir ese cartafol. Un cartafol novo créase cando comeza a súa primeira descarga.",
 		"playlistFolderRejected": "Ese cartafol non se pode usar para esta lista de reprodución.",
 		"profileDeleted": "Perfil eliminado",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Son sen quitar · fallaron algúns subtítulos",
 			"cancel": "Cancelar",
 			"defaultError": "A descarga fallou",
+			"notAvailable": "Non dispoñible",
 			"openDestinationFolder": "Abrir cartafol de destino",
 			"openDestinationFolderShort": "Amosar",
 			"pause": "Pausar",
-			"pendingOnly": "Só pendentes",
 			"pullNow": "Descargar agora: saltar a cola",
 			"pullNowShort": "Priorizar",
 			"qualityLimited": "Limitado a {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Tentar de novo",
 			"retryingSoon": "tentando de novo automaticamente (intento {{attempt}})",
 			"setLocation": "Definir ubicación",
-			"setLocationHint": "Selecciona elementos pendentes para definir a ubicación.",
+			"setLocationUnavailable": "Só os elementos en espera, retidos, errados ou cancelados se poden mover a outro cartafol.",
 			"statusCancelled": "Cancelada",
 			"statusDone": "Feita",
 			"statusError": "Erro",
@@ -615,7 +619,7 @@
 			"profile": "Perfil: {{name}}",
 			"switchProfile": "Cambiar o perfil activo: {{name}}"
 		},
-		"summaryBar": "{{active}} activas • {{paused}} pausadas • {{done}} completadas • {{error}} erros",
+		"summaryBar": "{{active}} activas • {{paused}} pausadas • {{done}} completadas • {{error}} erradas",
 		"tabLabel": "Descargas",
 		"tabTip": "As descargas están agora na lapela Descargas: ábrea cando queiras para seguir o progreso.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Por que o perfil escolleu isto"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Pon en pausa as descargas con datos móbiles de uso medido e retómaas automaticamente con Wi-Fi.",
-			"label": "Descargar só con Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Versión e licenza, compartir e avisarnos cando algo vai mal.",
 			"language": "Idioma",
 			"languageDesc": "Creelbox fala cincuenta idiomas.",
 			"theme": "Tema",
 			"themeCycleSub": "O botón da barra lateral alterna esta mesma opción",
-			"themeDarkSub": "Tinta escura de Creelbox",
+			"themeDarkSubBlack": "Negro puro e lima",
 			"themeDesc": "Segue o sistema ou escolle claro ou escuro. O botón da barra lateral alterna esta mesma opción.",
 			"themeLightSub": "Menta limpa e branco",
 			"themeSystemSub": "Seguir a aparencia do SO",
@@ -887,7 +887,6 @@
 			"downloads": "Descargas",
 			"explore": "Explorar",
 			"files": "Ficheiros e cartafoles",
-			"heading": "Configuración",
 			"label": "Seccións da configuración",
 			"network": "Rede",
 			"playlists": "Listas de reprodución",
@@ -900,12 +899,8 @@
 			"system": "Sistema"
 		},
 		"navPill": {
-			"all": "Todo",
 			"hidden": "Ocultos",
 			"off": "Desactivado"
-		},
-		"network": {
-			"pacingValuesSub": "Os valores están en segundos"
 		},
 		"savedFlash": "Gardado ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Cambiar atallo",
 				"conflict": "Este atallo xa o usa outra aplicación: escolle outro.",
-				"globalLabel": "Atallo global",
 				"recording": "Preme as teclas…",
 				"reset": "Restablecer o valor predeterminado",
 				"test": "Probar",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "As descargas activas manteñen o seu límite actual. Pausa e retoma para aplicar os cambios.",
 				"custom": "Personalizado…",
 				"customPlaceholder": "p. ex. 750K ou 1.5M",
-				"description": "Limita a largura de banda das descargas multimedia. O ritmo das solicitudes de abaixo adoita ser a ferramenta máis eficaz contra os límites.",
+				"description": "Limita a largura de banda das descargas multimedia. Para evitar os límites dun sitio, axuda máis «Ritmo», en «Rede».",
 				"invalid": "Usa un número seguido de K ou M (p. ex. 500K, 1.5M)",
 				"label": "Límite de velocidade de descarga",
 				"off": "Desactivado"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Escolle o que Creelbox carga para esta lista de reprodución.",
 				"dialogTitle": "Ámbito da lista",
 				"emptyTitle": "Non hai vídeos nese ámbito",
+				"failedTitle": "Non se puido cargar esa parte da lista de reprodución",
 				"first": "Primeiros",
 				"invalid": "Usa números de elemento enteiros de 1 a {{max}}, co inicio non superior ao final.",
 				"itemsLabel": "Elementos a cargar",
 				"label": "Ámbito da lista",
+				"listKept": "Aínda se amosa a túa lista anterior.",
 				"range": "Intervalo",
 				"reloading": "Recargando...",
 				"reset": "Restablecer",
@@ -2189,8 +2185,6 @@
 					"override": "Usando a sobrescritura do perfil",
 					"overrideSubfolder": "Usando a sobrescritura do perfil + subcartafol do perfil"
 				},
-				"destinationEditHint": "Para cambiar onde se garda, edita o perfil.",
-				"destinationFallback": "Destino",
 				"edit": "Editar",
 				"editActive": "Editar o perfil activo",
 				"emptySlotHint": "Fixar abaixo",
@@ -2253,7 +2247,6 @@
 			"quickDownloadTooltip": "Descargarase con: {{profileName}}",
 			"quickFailed": "Non se puido engadir este: {{error}}",
 			"quickPrepareFailed": "Non se puido preparar o elemento da cola",
-			"quickPreparing": "Preparando",
 			"quickProbeFailed": "Fallou a análise",
 			"quickSingleOnly": "Pega a URL dun vídeo, lista de reprodución, canle ou busca para comezar.",
 			"reports": {

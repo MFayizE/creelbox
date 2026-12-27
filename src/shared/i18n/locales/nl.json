@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Geheugen vrijgeven bij afwezigheid",
 			"idleUnloadDescription": "Na 5 minuten op een ander tabblad wordt de YouTube-startpagina of zoekpagina gesloten. Bij terugkeer wordt hij opnieuw geladen, wat een paar seconden duurt.",
+			"noSandboxBody": "Op dit systeem kan Creelbox de browser-sandbox niet gebruiken, die schadelijke websites bij je bestanden vandaan houdt. Daarom staat Verkennen hier in het begin uit. Als je het aanzet, open dan alleen websites die je vertrouwt.",
+			"noSandboxTitle": "Verkennen is minder goed beschermd op dit systeem",
 			"searchEngine": "Zoekmachine",
 			"searchEngineDescription": "Waar tekst uit de adresbalk wordt gezocht. Links worden geopend zoals ingetypt.",
 			"showTab": "Tabblad Verkennen tonen",
@@ -299,13 +301,14 @@
 		"label": "Taal"
 	},
 	"notifications": {
+		"copyFailed": "Kopiëren is niet gelukt.",
 		"exploreSignInRetrying_one": "Aangemeld via Verkennen — 1 link wordt opnieuw geprobeerd",
 		"exploreSignInRetrying_other": "Aangemeld via Verkennen — {{count}} links worden opnieuw geprobeerd",
 		"exploreSignOutFailed": "Afmelden bij Verkennen is niet gelukt. Probeer het opnieuw.",
+		"filePickerFailed": "De bestandskiezer kon niet worden geopend.",
 		"filenameFolderTooDeep": "Deze map zit te diep voor je systeem. De download kan nog steeds mislukken — kies een kortere map.",
 		"filenameTemplateCannotFit": "De naam van deze video past niet in elk onderdeel van je sjabloon, dus de standaardnaam is gebruikt.",
 		"folderPickerFailed": "De mapkiezer kon niet worden geopend.",
-		"folderSelectFailed": "De mapkiezer kon niet worden geopend.",
 		"hotkey": {
 			"alreadyQueued": "Staat al in de wachtrij — geen kopie toegevoegd",
 			"cookiesSetup": "Rond de cookie-instelling in Creelbox af en probeer het opnieuw",
@@ -315,6 +318,7 @@
 			"queued": "Download vanaf klembord in de wachtrij gezet",
 			"submissionFailed": "Die link kon niet worden toegevoegd — probeer het opnieuw in Creelbox"
 		},
+		"openFolderFailed": "Deze map kon niet worden geopend. Een nieuwe map wordt gemaakt zodra de eerste download ervan begint.",
 		"playlistFolderRejected": "Die map kan niet voor deze afspeellijst worden gebruikt.",
 		"profileDeleted": "Profiel verwijderd",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Geluid niet verwijderd · sommige ondertitels mislukt",
 			"cancel": "Annuleren",
 			"defaultError": "Download mislukt",
+			"notAvailable": "Niet beschikbaar",
 			"openDestinationFolder": "Doelmap openen",
 			"openDestinationFolderShort": "Tonen",
 			"pause": "Pauzeren",
-			"pendingOnly": "Alleen wachtende",
 			"pullNow": "Nu binnenhalen — wachtrij overslaan",
 			"pullNowShort": "Voorrang geven",
 			"qualityLimited": "Beperkt tot {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Opnieuw proberen",
 			"retryingSoon": "wordt automatisch opnieuw geprobeerd (poging {{attempt}})",
 			"setLocation": "Locatie instellen",
-			"setLocationHint": "Selecteer wachtende items om de locatie in te stellen.",
+			"setLocationUnavailable": "Alleen wachtende, vastgehouden, mislukte of geannuleerde items kunnen naar een andere map.",
 			"statusCancelled": "Geannuleerd",
 			"statusDone": "Klaar",
 			"statusError": "Fout",
@@ -615,7 +619,7 @@
 			"profile": "Profiel: {{name}}",
 			"switchProfile": "Actief profiel wijzigen: {{name}}"
 		},
-		"summaryBar": "{{active}} actief • {{paused}} gepauzeerd • {{done}} voltooid • {{error}} fouten",
+		"summaryBar": "{{active}} actief • {{paused}} gepauzeerd • {{done}} voltooid • {{error}} mislukt",
 		"tabLabel": "Downloads",
 		"tabTip": "Downloads staan nu op het tabblad Downloads — open het wanneer je wilt om de voortgang te volgen.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Waarom het profiel dit koos"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Pauzeert downloads bij mobiele data met datalimiet en hervat ze automatisch via wifi.",
-			"label": "Alleen via wifi downloaden"
-		},
 		"appearance": {
 			"aboutDesc": "Versie en licentie, delen en doorgeven wat er misgaat.",
 			"language": "Taal",
 			"languageDesc": "Creelbox spreekt vijftig talen.",
 			"theme": "Thema",
 			"themeCycleSub": "De knop in de zijbalk schakelt dezelfde instelling om",
-			"themeDarkSub": "Creelbox donkere inkt",
+			"themeDarkSubBlack": "Echt zwart & limoen",
 			"themeDesc": "Volg het systeem of kies licht of donker. De knop in de zijbalk schakelt dezelfde instelling om.",
 			"themeLightSub": "Helder mint & wit",
 			"themeSystemSub": "Uiterlijk van besturingssysteem volgen",
@@ -887,7 +887,6 @@
 			"downloads": "Downloads",
 			"explore": "Verkennen",
 			"files": "Bestanden en mappen",
-			"heading": "Instellingen",
 			"label": "Instellingensecties",
 			"network": "Netwerk",
 			"playlists": "Afspeellijsten",
@@ -900,12 +899,8 @@
 			"system": "Systeem"
 		},
 		"navPill": {
-			"all": "Alles",
 			"hidden": "Verborgen",
 			"off": "Uit"
-		},
-		"network": {
-			"pacingValuesSub": "Waarden zijn in seconden"
 		},
 		"savedFlash": "Opgeslagen ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Sneltoets wijzigen",
 				"conflict": "Deze sneltoets wordt al door een andere app gebruikt — kies een andere.",
-				"globalLabel": "Algemene sneltoets",
 				"recording": "Druk op toetsen…",
 				"reset": "Standaard herstellen",
 				"test": "Testen",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Actieve downloads behouden hun huidige limiet. Pauzeer en hervat om wijzigingen toe te passen.",
 				"custom": "Aangepast…",
 				"customPlaceholder": "bijv. 750K of 1.5M",
-				"description": "Beperk de bandbreedte voor mediadownloads. Verzoektempo hieronder is meestal de sterkere hefboom tegen limieten.",
+				"description": "Beperk de bandbreedte voor mediadownloads. Tegen limieten van een site helpt ‘Tempo’ onder ‘Netwerk’ meer.",
 				"invalid": "Gebruik een getal gevolgd door K of M (bijv. 500K, 1.5M)",
 				"label": "Downloadsnelheidslimiet",
 				"off": "Uit"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Kies wat Creelbox voor deze afspeellijst laadt.",
 				"dialogTitle": "Afspeellijstbereik",
 				"emptyTitle": "Geen video’s in dat bereik",
+				"failedTitle": "Dat deel van de playlist kon niet worden geladen",
 				"first": "Eerste",
 				"invalid": "Gebruik gehele itemnummers van 1 tot {{max}}, waarbij het begin niet hoger is dan het einde.",
 				"itemsLabel": "Te laden items",
 				"label": "Afspeellijstbereik",
+				"listKept": "Je vorige lijst wordt nog getoond.",
 				"range": "Bereik",
 				"reloading": "Opnieuw laden...",
 				"reset": "Herstellen",
@@ -2189,8 +2185,6 @@
 					"override": "Profielvervanging wordt gebruikt",
 					"overrideSubfolder": "Profielvervanging + profielsubmap wordt gebruikt"
 				},
-				"destinationEditHint": "Bewerk het profiel om te wijzigen waar het opslaat.",
-				"destinationFallback": "Bestemming",
 				"edit": "Bewerken",
 				"editActive": "Actief profiel bewerken",
 				"emptySlotHint": "Hieronder vastmaken",
@@ -2253,7 +2247,6 @@
 			"quickDownloadTooltip": "Downloadt met: {{profileName}}",
 			"quickFailed": "Deze kon niet worden toegevoegd: {{error}}",
 			"quickPrepareFailed": "Wachtrij-item kon niet worden voorbereid",
-			"quickPreparing": "Voorbereiden",
 			"quickProbeFailed": "Analyse mislukt",
 			"quickSingleOnly": "Plak een video-, afspeellijst-, kanaal- of zoek-URL om te beginnen.",
 			"reports": {

@@ -488,6 +488,14 @@ msgctxt "explore.settings.idleUnloadDescription"
 msgid "After 5 minutes on another tab, closes the YouTube home or search page. Coming back reloads it, which takes a few seconds."
 msgstr "အခြား တက်ဘ်တွင် ၅ မိနစ်ကြာပြီးနောက် YouTube ပင်မ သို့မဟုတ် ရှာဖွေမှု စာမျက်နှာကို ပိတ်သည်။ ပြန်လာသောအခါ ပြန်ဖွင့်ပြီး စက္ကန့်အနည်းငယ် ကြာသည်။"
 
+msgctxt "explore.settings.noSandboxBody"
+msgid "This system does not let Creelbox use the browser sandbox, which keeps harmful websites away from your files. That is why Explore starts turned off here. If you turn it on, open only websites you trust."
+msgstr "ဤစနစ်သည် အန္တရာယ်ရှိသော ဝဘ်ဆိုက်များကို သင့်ဖိုင်များနှင့် ဝေးရာတွင် ထားပေးသည့် ဘရောက်ဇာ sandbox ကို Creelbox အား အသုံးပြုခွင့်မပေးပါ။ ထို့ကြောင့် စူးစမ်းရန် ကို ဤနေရာတွင် အစပိုင်း၌ ပိတ်ထားသည်။ ဖွင့်ပါက သင်ယုံကြည်သော ဝဘ်ဆိုက်များကိုသာ ဖွင့်ပါ။"
+
+msgctxt "explore.settings.noSandboxTitle"
+msgid "Explore is less protected on this system"
+msgstr "ဤစနစ်တွင် စူးစမ်းရန် ၏ ကာကွယ်မှု ပိုနည်းသည်"
+
 msgctxt "explore.settings.searchEngine"
 msgid "Search engine"
 msgstr "ရှာဖွေရေးအင်ဂျင်"
@@ -908,6 +916,10 @@ msgctxt "language.label"
 msgid "Language"
 msgstr "ဘာသာစကား"
 
+msgctxt "notifications.copyFailed"
+msgid "Could not copy that."
+msgstr "၎င်းကို ကူးယူ၍မရပါ။"
+
 #. Plural form "other" for my: used for counts like 0, 1, 2, 3, 4, 5.
 msgctxt "notifications.exploreSignInRetrying_other"
 msgid "Signed in with Explore — retrying {{count}} links"
@@ -925,13 +937,13 @@ msgctxt "notifications.filenameTemplateCannotFit"
 msgid "This video's name can't fit every part of your template, so the default name was used."
 msgstr "ဤဗီဒီယို၏ အမည်သည် သင့်ပုံစံခွက်၏ အစိတ်အပိုင်းတိုင်းတွင် မဆံ့ပါ၊ ထို့ကြောင့် မူရင်းအမည်ကို အသုံးပြုခဲ့သည်။"
 
+msgctxt "notifications.filePickerFailed"
+msgid "Could not open the file picker."
+msgstr "ဖိုင်ရွေးချယ်စနစ်ကို ဖွင့်၍မရပါ။"
+
 msgctxt "notifications.folderPickerFailed"
 msgid "Could not open the folder picker."
 msgstr "ဖိုင်တွဲရွေးချယ်သည့်နေရာကို ဖွင့်၍မရပါ။"
-
-msgctxt "notifications.folderSelectFailed"
-msgid "Could not open the folder picker."
-msgstr "ဖိုင်တွဲရွေးချယ်စနစ်ကို ဖွင့်၍မရပါ။"
 
 msgctxt "notifications.hotkey.alreadyQueued"
 msgid "Already in the queue — no copy added"
@@ -960,6 +972,10 @@ msgstr "ကလစ်ဘုတ်မှ ဒေါင်းလုဒ် ထည့�
 msgctxt "notifications.hotkey.submissionFailed"
 msgid "Could not add that link — try again in Creelbox"
 msgstr "ထိုလင့်ခ်ကို ထည့်သွင်း၍ မရပါ — Creelbox တွင် ပြန်ကြိုးစားပါ"
+
+msgctxt "notifications.openFolderFailed"
+msgid "Could not open that folder. A new folder is created when its first download starts."
+msgstr "ထိုဖိုင်တွဲကို ဖွင့်၍မရပါ။ ဖိုင်တွဲအသစ်ကို ၎င်း၏ ပထမဆုံး ဒေါင်းလုဒ် စတင်သောအခါ ဖန်တီးပါသည်။"
 
 msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
@@ -1589,6 +1605,10 @@ msgctxt "queue.item.defaultError"
 msgid "Download failed"
 msgstr "ဒေါင်းလုဒ်မအောင်မြင်ပါ"
 
+msgctxt "queue.item.notAvailable"
+msgid "Not available"
+msgstr "မရနိုင်ပါ"
+
 msgctxt "queue.item.openDestinationFolder"
 msgid "Open destination folder"
 msgstr "ဦးတည်ရာ ဖိုလ်ဒါကို ဖွင့်ရန်"
@@ -1600,10 +1620,6 @@ msgstr "ပြသရန်"
 msgctxt "queue.item.pause"
 msgid "Pause"
 msgstr "ခေတ္တရပ်မည်"
-
-msgctxt "queue.item.pendingOnly"
-msgid "Pending only"
-msgstr "ဆိုင်းငံ့နေသည့်အရာများသာ"
 
 msgctxt "queue.item.pullNow"
 msgid "Pull now — skip the queue"
@@ -1641,9 +1657,9 @@ msgctxt "queue.item.setLocation"
 msgid "Set location"
 msgstr "တည်နေရာ သတ်မှတ်ရန်"
 
-msgctxt "queue.item.setLocationHint"
-msgid "Select pending items to set location."
-msgstr "တည်နေရာ သတ်မှတ်ရန် စောင့်ဆိုင်းနေသော အရာများကို ရွေးပါ။"
+msgctxt "queue.item.setLocationUnavailable"
+msgid "Only waiting, held, failed or cancelled items can move to another folder."
+msgstr "စောင့်နေသော၊ ထိန်းထားသော၊ မအောင်မြင်သော သို့မဟုတ် ပယ်ဖျက်ထားသော အရာများကိုသာ အခြားဖိုင်တွဲသို့ ရွှေ့နိုင်သည်။"
 
 msgctxt "queue.item.statusCancelled"
 msgid "Cancelled"
@@ -1888,8 +1904,8 @@ msgid "Change the profile in force: {{name}}"
 msgstr "အသုံးပြုနေသော ပရိုဖိုင်ကို ပြောင်းရန်: {{name}}"
 
 msgctxt "queue.summaryBar"
-msgid "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} errors"
-msgstr "{{active}} ခု လုပ်ဆောင်နေဆဲ • {{paused}} ခု ခေတ္တရပ်ထားသည် • {{done}} ခု ပြီးဆုံးပြီ • {{error}} ခု အမှားအယွင်း"
+msgid "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} failed"
+msgstr "{{active}} ခု လုပ်ဆောင်နေဆဲ • {{paused}} ခု ခေတ္တရပ်ထားသည် • {{done}} ခု ပြီးဆုံးပြီ • {{error}} ခု မအောင်မြင်ပါ"
 
 msgctxt "queue.tabLabel"
 msgid "Downloads"
@@ -2388,14 +2404,6 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "ပရိုဖိုင်က ဒါကို ရွေးရသည့်အကြောင်း"
 
-msgctxt "settings.androidWifiOnly.description"
-msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
-msgstr "အသုံးပြုမှုအလိုက် ကောက်ခံသော မိုဘိုင်းဒေတာတွင် ဒေါင်းလုဒ်များကို ခေတ္တရပ်ပြီး Wi-Fi ရသည့်အခါ အလိုအလျောက် ဆက်လုပ်ပါသည်။"
-
-msgctxt "settings.androidWifiOnly.label"
-msgid "Download on Wi-Fi only"
-msgstr "Wi-Fi ဖြင့်သာ ဒေါင်းလုဒ်ဆွဲရန်"
-
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "ဗားရှင်းနှင့် လိုင်စင်၊ မျှဝေခြင်းနှင့် အမှားအယွင်းများကို ကျွန်ုပ်တို့အား အသိပေးခြင်း။"
@@ -2416,9 +2424,9 @@ msgctxt "settings.appearance.themeCycleSub"
 msgid "The rail button cycles the same setting"
 msgstr "Rail ခလုတ်သည် တူညီသော ဆက်တင်ကို လည်ပတ်စေသည်"
 
-msgctxt "settings.appearance.themeDarkSub"
-msgid "Creelbox dark ink"
-msgstr "Creelbox အမှောင်စနစ်"
+msgctxt "settings.appearance.themeDarkSubBlack"
+msgid "True black & lime"
+msgstr "အနက်ရောင်စစ်စစ်နှင့် သံပုရာစိမ်းရောင်"
 
 msgctxt "settings.appearance.themeDesc"
 msgid "Follow the system, or pick light or dark. The rail button cycles the same setting."
@@ -2536,10 +2544,6 @@ msgctxt "settings.nav.files"
 msgid "Files and folders"
 msgstr "ဖိုင်များနှင့် ဖိုင်တွဲများ"
 
-msgctxt "settings.nav.heading"
-msgid "Settings"
-msgstr "ဆက်တင်များ"
-
 msgctxt "settings.nav.label"
 msgid "Settings sections"
 msgstr "Settings အပိုင်းများ"
@@ -2572,10 +2576,6 @@ msgctxt "settings.navGroup.system"
 msgid "System"
 msgstr "စနစ်"
 
-msgctxt "settings.navPill.all"
-msgid "All"
-msgstr "အားလုံး"
-
 msgctxt "settings.navPill.hidden"
 msgid "Hidden"
 msgstr "ဝှက်ထားသည်"
@@ -2583,10 +2583,6 @@ msgstr "ဝှက်ထားသည်"
 msgctxt "settings.navPill.off"
 msgid "Off"
 msgstr "ပိတ်ထားသည်"
-
-msgctxt "settings.network.pacingValuesSub"
-msgid "Values are in seconds"
-msgstr "တန်ဖိုးများသည် စက္ကန့်ဖြင့် ဖြစ်သည်"
 
 msgctxt "settings.savedFlash"
 msgid "Saved ✓"
@@ -5937,10 +5933,6 @@ msgctxt "wizard.url.hotkey.conflict"
 msgid "This shortcut is taken by another app — pick another one."
 msgstr "ဤရှော့တကတ်ကို အခြားအက်ပ်က အသုံးပြုနေပါသည် — အခြားတစ်ခု ရွေးပါ။"
 
-msgctxt "wizard.url.hotkey.globalLabel"
-msgid "Global shortcut"
-msgstr "အလုံးစုံ ရှော့တကတ်"
-
 msgctxt "wizard.url.hotkey.recording"
 msgid "Press keys…"
 msgstr "ခလုတ်များ နှိပ်ပါ…"
@@ -5986,8 +5978,8 @@ msgid "e.g. 750K or 1.5M"
 msgstr "ဥပမာ 750K သို့ 1.5M"
 
 msgctxt "wizard.url.limitRate.description"
-msgid "Cap bandwidth for media downloads. Request pacing below is usually the stronger rate-limit lever."
-msgstr "မီဒီယာ ဒေါင်းလုဒ်များအတွက် bandwidth ကို ကန့်သတ်ပါ။ အောက်ပါ request pacing သည် အများအားဖြင့် ပိုအားကောင်းသော ကန့်သတ်ကိရိယာ ဖြစ်သည်။"
+msgid "Cap bandwidth for media downloads. To avoid limits of a site, Pacing under Network helps more."
+msgstr "မီဒီယာ ဒေါင်းလုဒ်များအတွက် bandwidth ကို ကန့်သတ်ပါ။ ဝဘ်ဆိုက်၏ ကန့်သတ်ချက်များကို ရှောင်ရန် “ကွန်ရက်” အောက်ရှိ “အရှိန်ထိန်းခြင်း” က ပိုအထောက်အကူပြုသည်။"
 
 msgctxt "wizard.url.limitRate.invalid"
 msgid "Use a number followed by K or M (e.g. 500K, 1.5M)"
@@ -6193,6 +6185,10 @@ msgctxt "wizard.url.playlistScope.emptyTitle"
 msgid "No videos in that scope"
 msgstr "ထိုအတိုင်းအတာအတွင်း ဗီဒီယို မရှိပါ"
 
+msgctxt "wizard.url.playlistScope.failedTitle"
+msgid "Could not load that part of the playlist"
+msgstr "ဖွင့်စာရင်း၏ ထိုအပိုင်းကို ဖွင့်၍မရပါ"
+
 msgctxt "wizard.url.playlistScope.first"
 msgid "First"
 msgstr "ပထမ"
@@ -6208,6 +6204,10 @@ msgstr "ရယူမည့် အရာများ"
 msgctxt "wizard.url.playlistScope.label"
 msgid "Playlist scope"
 msgstr "ပလေးလစ် အတိုင်းအတာ"
+
+msgctxt "wizard.url.playlistScope.listKept"
+msgid "Your previous list is still shown."
+msgstr "သင့်ယခင်စာရင်းကို ဆက်လက်ပြသထားသည်။"
 
 msgctxt "wizard.url.playlistScope.range"
 msgid "Range"
@@ -6376,14 +6376,6 @@ msgstr "ပရိုဖိုင် အစားထိုးမှုကို �
 msgctxt "wizard.url.profile.destinationDetail.overrideSubfolder"
 msgid "Using profile override + profile subfolder"
 msgstr "ပရိုဖိုင် အစားထိုးမှု + ပရိုဖိုင် အောက်ဖိုလ်ဒါကို အသုံးပြုနေသည်"
-
-msgctxt "wizard.url.profile.destinationEditHint"
-msgid "To change where it saves, edit the profile."
-msgstr "သိမ်းမည့်နေရာကို ပြောင်းလိုလျှင် ပရိုဖိုင်ကို တည်းဖြတ်ပါ။"
-
-msgctxt "wizard.url.profile.destinationFallback"
-msgid "Destination"
-msgstr "သိမ်းဆည်းရာနေရာ"
 
 msgctxt "wizard.url.profile.edit"
 msgid "Edit"
@@ -6612,10 +6604,6 @@ msgstr "ဤအရာကို ထည့်မရပါ: {{error}}"
 msgctxt "wizard.url.quickPrepareFailed"
 msgid "Queue item could not be prepared"
 msgstr "တန်းစီအရာကို မပြင်ဆင်နိုင်ပါ"
-
-msgctxt "wizard.url.quickPreparing"
-msgid "Preparing"
-msgstr "ပြင်ဆင်နေသည်"
 
 msgctxt "wizard.url.quickProbeFailed"
 msgid "Probe failed"

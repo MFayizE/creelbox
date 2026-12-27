@@ -161,6 +161,8 @@
 		"settings": {
 			"idleUnload": "שחרור זיכרון בזמן היעדרות",
 			"idleUnloadDescription": "לאחר 5 דקות בכרטיסייה אחרת, דף הבית או דף החיפוש של YouTube נסגר. החזרה אליו טוענת אותו מחדש, מה שנמשך כמה שניות.",
+			"noSandboxBody": "המערכת הזאת לא מאפשרת ל-Creelbox להשתמש בארגז החול של הדפדפן, שמרחיק אתרים מזיקים מהקבצים שלכם. לכן גילוי כבוי כאן בהתחלה. אם תפעילו אותו, פתחו רק אתרים שאתם סומכים עליהם.",
+			"noSandboxTitle": "גילוי מוגן פחות במערכת הזאת",
 			"searchEngine": "מנוע חיפוש",
 			"searchEngineDescription": "המקום שבו מתבצע חיפוש של טקסט שהוקלד בשורת הכתובת. קישורים נפתחים כפי שהוקלדו.",
 			"showTab": "הצגת הכרטיסייה “גילוי”",
@@ -304,14 +306,15 @@
 		"label": "שפה"
 	},
 	"notifications": {
+		"copyFailed": "ההעתקה לא הצליחה.",
 		"exploreSignInRetrying_one": "ההתחברות ב“גילוי” הושלמה — ניסיון חוזר לקישור אחד",
 		"exploreSignInRetrying_other": "ההתחברות ב“גילוי” הושלמה — ניסיון חוזר ל-{{count}} קישורים",
 		"exploreSignInRetrying_two": "ההתחברות ב“גילוי” הושלמה — ניסיון חוזר ל-{{count}} קישורים",
 		"exploreSignOutFailed": "לא ניתן היה להתנתק מ“גילוי”. נסו שוב.",
+		"filePickerFailed": "לא ניתן היה לפתוח את בורר הקבצים.",
 		"filenameFolderTooDeep": "התיקייה הזו עמוקה מדי עבור המערכת שלכם. ייתכן שההורדה עדיין תיכשל — בחרו תיקייה קצרה יותר.",
 		"filenameTemplateCannotFit": "שם הסרטון הזה אינו יכול להכיל את כל חלקי התבנית שלכם, ולכן נעשה שימוש בשם ברירת המחדל.",
 		"folderPickerFailed": "לא ניתן היה לפתוח את בורר התיקיות.",
-		"folderSelectFailed": "לא ניתן היה לפתוח את בורר התיקיות.",
 		"hotkey": {
 			"alreadyQueued": "כבר בתור — לא נוסף עותק",
 			"cookiesSetup": "סיימו להגדיר קובצי Cookie ב-Creelbox ונסו שוב",
@@ -321,6 +324,7 @@
 			"queued": "ההורדה נוספה לתור מהלוח",
 			"submissionFailed": "לא ניתן היה להוסיף את הקישור — נסו שוב ב-Creelbox"
 		},
+		"openFolderFailed": "לא ניתן היה לפתוח את התיקייה. תיקייה חדשה נוצרת כשההורדה הראשונה שלה מתחילה.",
 		"playlistFolderRejected": "אי אפשר להשתמש בתיקייה הזו עבור רשימת ההשמעה.",
 		"profileDeleted": "הפרופיל נמחק",
 		"queue": {
@@ -540,10 +544,10 @@
 			"audioKeptSubtitlesFailed": "השמע לא הוסר · חלק מהכתוביות נכשלו",
 			"cancel": "ביטול",
 			"defaultError": "ההורדה נכשלה",
+			"notAvailable": "לא זמין",
 			"openDestinationFolder": "פתיחת תיקיית היעד",
 			"openDestinationFolderShort": "חשיפה",
 			"pause": "השהיה",
-			"pendingOnly": "ממתינים בלבד",
 			"pullNow": "הורדה מיידית — דילוג על התור",
 			"pullNowShort": "תעדוף",
 			"qualityLimited": "מוגבל ל-{{height}}p",
@@ -553,7 +557,7 @@
 			"retry": "ניסיון חוזר",
 			"retryingSoon": "ניסיון חוזר אוטומטי (ניסיון {{attempt}})",
 			"setLocation": "הגדרת מיקום",
-			"setLocationHint": "בחרו פריטים ממתינים כדי להגדיר מיקום.",
+			"setLocationUnavailable": "רק פריטים ממתינים, מעוכבים, שנכשלו או שבוטלו ניתנים להעברה לתיקייה אחרת.",
 			"statusCancelled": "בוטל",
 			"statusDone": "הושלם",
 			"statusError": "שגיאה",
@@ -635,7 +639,7 @@
 			"profile": "פרופיל: {{name}}",
 			"switchProfile": "שינוי הפרופיל הפעיל: {{name}}"
 		},
-		"summaryBar": "{{active}} פעילים • {{paused}} מושהים • {{done}} הושלמו • {{error}} שגיאות",
+		"summaryBar": "{{active}} פעילים • {{paused}} מושהים • {{done}} הושלמו • {{error}} נכשלו",
 		"tabLabel": "הורדות",
 		"tabTip": "ההורדות נמצאות עכשיו בכרטיסייה “הורדות” — פתחו אותה בכל עת כדי לעקוב אחר ההתקדמות.",
 		"table": {
@@ -860,17 +864,13 @@
 		"whyTitle": "למה הפרופיל בחר בזה"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "משהה הורדות בחיבור סלולרי מוגבל וממשיך אותן אוטומטית ב-Wi-Fi.",
-			"label": "הורדה ב-Wi-Fi בלבד"
-		},
 		"appearance": {
 			"aboutDesc": "גרסה ורישיון, שיתוף, ודיווח על בעיות.",
 			"language": "שפה",
 			"languageDesc": "Creelbox דוברת חמישים שפות.",
 			"theme": "ערכת נושא",
 			"themeCycleSub": "כפתור המסילה מחליף את אותה הגדרה",
-			"themeDarkSub": "דיו כהה של Creelbox",
+			"themeDarkSubBlack": "שחור מלא וירוק ליים",
 			"themeDesc": "עקבו אחר המערכת, או בחרו בהיר או כהה. כפתור המסילה מחליף את אותה הגדרה.",
 			"themeLightSub": "מנטה ולבן נקיים",
 			"themeSystemSub": "עקבו אחר מראה מערכת ההפעלה",
@@ -908,7 +908,6 @@
 			"downloads": "הורדות",
 			"explore": "גילוי",
 			"files": "קבצים ותיקיות",
-			"heading": "הגדרות",
 			"label": "סעיפי הגדרות",
 			"network": "רשת",
 			"playlists": "רשימות השמעה",
@@ -921,12 +920,8 @@
 			"system": "מערכת"
 		},
 		"navPill": {
-			"all": "הכל",
 			"hidden": "מוסתר",
 			"off": "כבוי"
-		},
-		"network": {
-			"pacingValuesSub": "הערכים הם בשניות"
 		},
 		"savedFlash": "נשמר ✓",
 		"search": {
@@ -2101,7 +2096,6 @@
 			"hotkey": {
 				"changeShortcut": "שינוי קיצור",
 				"conflict": "קיצור זה תפוס על ידי יישום אחר — בחרו קיצור אחר.",
-				"globalLabel": "קיצור גלובלי",
 				"recording": "הקישו על מקשים…",
 				"reset": "איפוס לברירת המחדל",
 				"test": "בדיקה",
@@ -2115,7 +2109,7 @@
 				"activeWarning": "הורדות פעילות שומרות על המגבלה הנוכחית שלהן. השהו וחדשו כדי להחיל שינויים.",
 				"custom": "מותאם אישית…",
 				"customPlaceholder": "לדוגמה: 750K או 1.5M",
-				"description": "הגבלת רוחב הפס להורדות מדיה. קצב הבקשות שלהלן הוא בדרך כלל המנוף החזק יותר להגבלת הקצב.",
+				"description": "הגבלת רוחב הפס להורדות מדיה. כדי להימנע ממגבלות של אתר, \"קצב\" תחת \"רשת\" עוזר יותר.",
 				"invalid": "השתמשו במספר ואחריו K או M (לדוגמה: 500K, 1.5M)",
 				"label": "מגבלת מהירות הורדה",
 				"off": "כבוי"
@@ -2185,10 +2179,12 @@
 				"dialogDescription": "בחרו מה Creelbox טוען עבור רשימת השמעה זו.",
 				"dialogTitle": "טווח רשימת ההשמעה",
 				"emptyTitle": "אין סרטונים בטווח הזה",
+				"failedTitle": "לא ניתן היה לטעון את החלק הזה של הפלייליסט",
 				"first": "הראשונים",
 				"invalid": "השתמשו במספרי פריטים שלמים מ-1 עד {{max}}, כאשר ההתחלה אינה גבוהה מהסיום.",
 				"itemsLabel": "פריטים לטעינה",
 				"label": "טווח רשימת השמעה",
+				"listKept": "הרשימה הקודמת שלכם עדיין מוצגת.",
 				"range": "טווח",
 				"reloading": "טוען מחדש...",
 				"reset": "איפוס",
@@ -2239,8 +2235,6 @@
 					"override": "משתמש בעקיפת הפרופיל",
 					"overrideSubfolder": "משתמש בעקיפת הפרופיל + תיקיית משנה של הפרופיל"
 				},
-				"destinationEditHint": "כדי לשנות לאן נשמר, ערכו את הפרופיל.",
-				"destinationFallback": "יעד",
 				"edit": "עריכה",
 				"editActive": "עריכת הפרופיל הפעיל",
 				"emptySlotHint": "הצמידו למטה",
@@ -2303,7 +2297,6 @@
 			"quickDownloadTooltip": "יורד באמצעות: {{profileName}}",
 			"quickFailed": "לא ניתן היה להוסיף את זה: {{error}}",
 			"quickPrepareFailed": "לא ניתן היה להכין את פריט התור",
-			"quickPreparing": "מכין",
 			"quickProbeFailed": "הבדיקה נכשלה",
 			"quickSingleOnly": "הדביקו כתובת URL של סרטון, רשימת השמעה, ערוץ או חיפוש כדי להתחיל.",
 			"reports": {

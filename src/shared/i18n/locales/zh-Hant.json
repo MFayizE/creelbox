@@ -159,6 +159,8 @@
 		"settings": {
 			"idleUnload": "離開時釋放記憶體",
 			"idleUnloadDescription": "在其他分頁停留 5 分鐘後，關閉 YouTube 首頁或搜尋頁面。返回時會重新載入，需要幾秒鐘。",
+			"noSandboxBody": "此系統不允許 Creelbox 使用瀏覽器沙箱，而沙箱能讓有害網站無法接觸您的檔案。因此「探索」在這裡一開始是關閉的。若您開啟它，請只開啟您信任的網站。",
+			"noSandboxTitle": "「探索」在此系統上的保護較弱",
 			"searchEngine": "搜尋引擎",
 			"searchEngineDescription": "在位址列輸入的文字會用此搜尋引擎搜尋；連結則依輸入內容直接開啟。",
 			"showTab": "顯示「探索」分頁",
@@ -294,12 +296,13 @@
 		"label": "語言"
 	},
 	"notifications": {
+		"copyFailed": "無法複製。",
 		"exploreSignInRetrying_other": "已透過「探索」登入 — 正在重試 {{count}} 個連結",
 		"exploreSignOutFailed": "無法登出「探索」，請再試一次。",
+		"filePickerFailed": "無法開啟檔案選擇器。",
 		"filenameFolderTooDeep": "此資料夾的路徑層級對你的系統而言過深。下載仍可能失敗——請選擇路徑較短的資料夾。",
 		"filenameTemplateCannotFit": "此影片名稱無法放入範本的每個部分，因此改用預設名稱。",
 		"folderPickerFailed": "無法開啟資料夾選擇器。",
-		"folderSelectFailed": "無法開啟資料夾選擇器。",
 		"hotkey": {
 			"alreadyQueued": "已在佇列中——未新增副本",
 			"cookiesSetup": "請先在 Creelbox 中完成 Cookie 設定，然後再試",
@@ -309,6 +312,7 @@
 			"queued": "已從剪貼簿將下載加入佇列",
 			"submissionFailed": "無法新增該連結——請在 Creelbox 中重試"
 		},
+		"openFolderFailed": "無法開啟該資料夾。新資料夾會在其第一個下載開始時建立。",
 		"playlistFolderRejected": "此資料夾無法用於這個播放清單。",
 		"profileDeleted": "已刪除設定檔",
 		"queue": {
@@ -504,10 +508,10 @@
 			"audioKeptSubtitlesFailed": "未移除聲音 · 部分字幕無法下載",
 			"cancel": "取消",
 			"defaultError": "下載失敗",
+			"notAvailable": "無法使用",
 			"openDestinationFolder": "開啟目的地資料夾",
 			"openDestinationFolderShort": "顯示",
 			"pause": "暫停",
-			"pendingOnly": "僅等待中",
 			"pullNow": "立即下載——略過佇列",
 			"pullNowShort": "優先處理",
 			"qualityLimited": "限制為 {{height}}p",
@@ -517,7 +521,7 @@
 			"retry": "重試",
 			"retryingSoon": "正在自動重試（第 {{attempt}} 次）",
 			"setLocation": "設定位置",
-			"setLocationHint": "選取等待中的項目以設定位置。",
+			"setLocationUnavailable": "只有等待中、保留、失敗或已取消的項目可以移至其他資料夾。",
 			"statusCancelled": "已取消",
 			"statusDone": "完成",
 			"statusError": "錯誤",
@@ -595,7 +599,7 @@
 			"profile": "設定檔：{{name}}",
 			"switchProfile": "變更當前啟用的設定檔：{{name}}"
 		},
-		"summaryBar": "{{active}} 個執行中 • {{paused}} 個已暫停 • {{done}} 個已完成 • {{error}} 個錯誤",
+		"summaryBar": "{{active}} 個執行中 • {{paused}} 個已暫停 • {{done}} 個已完成 • {{error}} 個失敗",
 		"tabLabel": "下載",
 		"tabTip": "下載項目現在位於「下載」分頁——你可以隨時開啟以追蹤進度。",
 		"table": {
@@ -818,17 +822,13 @@
 		"whyTitle": "設定檔為什麼選了這個"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "使用計量付費的行動數據時暫停下載，連上 Wi-Fi 後自動繼續。",
-			"label": "僅透過 Wi-Fi 下載"
-		},
 		"appearance": {
 			"aboutDesc": "版本與授權、分享，以及回報問題。",
 			"language": "語言",
 			"languageDesc": "Creelbox 支援五十種語言。",
 			"theme": "佈景主題",
 			"themeCycleSub": "側邊欄按鈕可循環切換此設定",
-			"themeDarkSub": "Creelbox 深色模式",
+			"themeDarkSubBlack": "純黑與萊姆綠",
 			"themeDesc": "跟隨系統設定，或選擇淺色/深色模式。側邊欄按鈕可循環切換此設定。",
 			"themeLightSub": "簡潔薄荷白",
 			"themeSystemSub": "跟隨作業系統外觀",
@@ -866,7 +866,6 @@
 			"downloads": "下載",
 			"explore": "探索",
 			"files": "檔案與資料夾",
-			"heading": "設定",
 			"label": "設定區段",
 			"network": "網路",
 			"playlists": "播放清單",
@@ -879,12 +878,8 @@
 			"system": "系統"
 		},
 		"navPill": {
-			"all": "全部",
 			"hidden": "隱藏",
 			"off": "關閉"
-		},
-		"network": {
-			"pacingValuesSub": "數值單位為秒"
 		},
 		"savedFlash": "已儲存 ✓",
 		"search": {
@@ -2001,7 +1996,6 @@
 			"hotkey": {
 				"changeShortcut": "變更快捷鍵",
 				"conflict": "此快捷鍵已被其他應用程式使用——請選擇另一個。",
-				"globalLabel": "全域快捷鍵",
 				"recording": "按下按鍵…",
 				"reset": "重設為預設值",
 				"test": "測試",
@@ -2015,7 +2009,7 @@
 				"activeWarning": "進行中的下載會保留目前限制。請暫停後繼續，以套用變更。",
 				"custom": "自訂…",
 				"customPlaceholder": "例如 750K 或 1.5M",
-				"description": "限制媒體下載頻寬。下方的請求節奏通常是更有效的頻率限制調整方式。",
+				"description": "限制媒體下載頻寬。若要避開網站的限制，「網路」中的「節奏」更有幫助。",
 				"invalid": "使用數字加上 K 或 M（例如 500K、1.5M）",
 				"label": "下載速度限制",
 				"off": "關閉"
@@ -2085,10 +2079,12 @@
 				"dialogDescription": "選擇 Creelbox 要為此播放清單載入的內容。",
 				"dialogTitle": "播放清單範圍",
 				"emptyTitle": "該範圍內沒有影片",
+				"failedTitle": "無法載入播放清單的這個部分",
 				"first": "前",
 				"invalid": "請使用 1 到 {{max}} 之間的整數項目編號，且起始編號不可大於結束編號。",
 				"itemsLabel": "要載入的項目",
 				"label": "播放清單範圍",
+				"listKept": "仍顯示您先前的清單。",
 				"range": "範圍",
 				"reloading": "正在重新載入...",
 				"reset": "重設",
@@ -2139,8 +2135,6 @@
 					"override": "使用設定檔覆寫",
 					"overrideSubfolder": "使用設定檔覆寫 + 設定檔子資料夾"
 				},
-				"destinationEditHint": "要變更儲存位置，請編輯設定檔。",
-				"destinationFallback": "目的地",
 				"edit": "編輯",
 				"editActive": "編輯目前設定檔",
 				"emptySlotHint": "在下方釘選",
@@ -2203,7 +2197,6 @@
 			"quickDownloadTooltip": "將使用以下設定檔下載：{{profileName}}",
 			"quickFailed": "無法新增此項目：{{error}}",
 			"quickPrepareFailed": "無法準備佇列項目",
-			"quickPreparing": "準備中",
 			"quickProbeFailed": "探查失敗",
 			"quickSingleOnly": "貼上影片、播放清單、頻道或搜尋 URL 以開始。",
 			"reports": {

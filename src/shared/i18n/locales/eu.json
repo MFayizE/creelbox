@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Libratu memoria kanpoan zaudenean",
 			"idleUnloadDescription": "Beste fitxa batean 5 minutu eman ondoren, YouTube-ren hasiera- edo bilaketa-orria ixten du. Itzultzean birkargatu egiten da, eta segundo batzuk behar ditu.",
+			"noSandboxBody": "Sistema honek ez dio uzten Creelbox-i nabigatzailearen ingurune isolatua erabiltzen; horrek webgune kaltegarriak zure fitxategietatik urrun mantentzen ditu. Horregatik Esploratu desaktibatuta hasten da hemen. Aktibatzen baduzu, ireki fidagarriak zaizkizun webguneak soilik.",
+			"noSandboxTitle": "Esploratu ez dago hain babestuta sistema honetan",
 			"searchEngine": "Bilatzailea",
 			"searchEngineDescription": "Helbide-barran idatzitako testua non bilatzen den. Estekak idatzi bezala irekitzen dira.",
 			"showTab": "Erakutsi Esploratu fitxa",
@@ -299,13 +301,14 @@
 		"label": "Hizkuntza"
 	},
 	"notifications": {
+		"copyFailed": "Ezin izan da kopiatu.",
 		"exploreSignInRetrying_one": "Esploratu fitxan saioa hasi da — esteka 1 berriro saiatzen",
 		"exploreSignInRetrying_other": "Esploratu fitxan saioa hasi da — {{count}} esteka berriro saiatzen",
 		"exploreSignOutFailed": "Ezin izan da Esploratu fitxako saioa amaitu. Saiatu berriro.",
+		"filePickerFailed": "Ezin izan da fitxategi-hautatzailea ireki.",
 		"filenameFolderTooDeep": "Karpeta hau sakonegia da zure sistemarentzat. Baliteke deskargak hala ere huts egitea — aukeratu karpeta laburragoa.",
 		"filenameTemplateCannotFit": "Bideo honen izenak ez ditu zure txantiloiaren zati guztiak hartzen, beraz izen lehenetsia erabili da.",
 		"folderPickerFailed": "Ezin izan da karpeta-hautatzailea ireki.",
-		"folderSelectFailed": "Ezin izan da karpeta-hautatzailea ireki.",
 		"hotkey": {
 			"alreadyQueued": "Jada ilaran dago — ez da kopiarik gehitu",
 			"cookiesSetup": "Amaitu Creelbox-n cookie-en konfigurazioa eta saiatu berriro",
@@ -315,6 +318,7 @@
 			"queued": "Deskarga ilaran jarri da arbeletik",
 			"submissionFailed": "Ezin izan da esteka hori gehitu — saiatu berriro Creelbox-n"
 		},
+		"openFolderFailed": "Ezin izan da karpeta hori ireki. Karpeta berria lehen deskarga hastean sortzen da.",
 		"playlistFolderRejected": "Karpeta hori ezin da erreprodukzio-zerrenda honetarako erabili.",
 		"profileDeleted": "Profila ezabatu da",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Soinua ez da kendu · azpititulu batzuek huts egin dute",
 			"cancel": "Utzi",
 			"defaultError": "Deskargak huts egin du",
+			"notAvailable": "Ez dago erabilgarri",
 			"openDestinationFolder": "Ireki helburuko karpeta",
 			"openDestinationFolderShort": "Erakutsi",
 			"pause": "Eten",
-			"pendingOnly": "Zain daudenak soilik",
 			"pullNow": "Hasi orain — saltatu ilara",
 			"pullNowShort": "Lehenetsi",
 			"qualityLimited": "Mugatua: {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Saiatu berriro",
 			"retryingSoon": "automatikoki berriro saiatzen ({{attempt}}. saiakera)",
 			"setLocation": "Ezarri kokalekua",
-			"setLocationHint": "Hautatu zain dauden elementuak kokalekua ezartzeko.",
+			"setLocationUnavailable": "Zain dauden, atxikitako, huts egindako edo utzitako elementuak soilik eraman daitezke beste karpeta batera.",
 			"statusCancelled": "Utzita",
 			"statusDone": "Eginda",
 			"statusError": "Errorea",
@@ -615,7 +619,7 @@
 			"profile": "Profila: {{name}}",
 			"switchProfile": "Aldatu indarrean dagoen profila: {{name}}"
 		},
-		"summaryBar": "{{active}} aktibo • {{paused}} etenda • {{done}} amaituta • {{error}} errore",
+		"summaryBar": "{{active}} aktibo • {{paused}} etenda • {{done}} amaituta • {{error}} huts eginda",
 		"tabLabel": "Deskargak",
 		"tabTip": "Deskargak Deskargak fitxan daude orain — ireki edonoiz aurrerapena jarraitzeko.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Zergatik aukeratu duen hau profilak"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Deskargak pausatzen ditu neurtutako datu mugikorrekin, eta automatikoki jarraitzen ditu Wi-Fi bidez.",
-			"label": "Deskargatu Wi-Fi bidez soilik"
-		},
 		"appearance": {
 			"aboutDesc": "Bertsioa eta lizentzia, partekatzea, eta zerbait gaizki dagoenean guri jakinaraztea.",
 			"language": "Hizkuntza",
 			"languageDesc": "Creelbox berrogeita hamar hizkuntzatan mintzo da.",
 			"theme": "Gaia",
 			"themeCycleSub": "Alboko barrako botoiak ezarpen bera txandakatzen du",
-			"themeDarkSub": "Creelbox tinta iluna",
+			"themeDarkSubBlack": "Beltz purua eta lima",
 			"themeDesc": "Jarraitu sistemari, edo aukeratu argia ala iluna. Alboko barrako botoiak ezarpen bera txandakatzen du.",
 			"themeLightSub": "Menda garbia eta zuria",
 			"themeSystemSub": "Jarraitu sistemaren itxurari",
@@ -887,7 +887,6 @@
 			"downloads": "Deskargak",
 			"explore": "Esploratu",
 			"files": "Fitxategiak eta karpetak",
-			"heading": "Ezarpenak",
 			"label": "Ezarpenen atalak",
 			"network": "Sarea",
 			"playlists": "Erreprodukzio-zerrendak",
@@ -900,12 +899,8 @@
 			"system": "Sistema"
 		},
 		"navPill": {
-			"all": "Guztiak",
 			"hidden": "Ezkutuak",
 			"off": "Desaktibatuta"
-		},
-		"network": {
-			"pacingValuesSub": "Balioak segundotan daude"
 		},
 		"savedFlash": "Gordeta ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Aldatu lasterbidea",
 				"conflict": "Lasterbide hau beste aplikazio batek hartuta dauka — aukeratu beste bat.",
-				"globalLabel": "Tekla-lasterbide globala",
 				"recording": "Sakatu teklak…",
 				"reset": "Berrezarri lehenetsia",
 				"test": "Probatu",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Deskarga aktiboek uneko muga mantentzen dute. Eten + Berrekin aldaketak aplikatzeko.",
 				"custom": "Pertsonalizatua…",
 				"customPlaceholder": "adib. 750K edo 1.5M",
-				"description": "Mugatu multimedia-deskargen banda-zabalera. Beheko eskaeren erritmoa izan ohi da abiadura-muga eraginkorrena.",
+				"description": "Mugatu multimedia-deskargen banda-zabalera. Gune baten mugak saihesteko, gehiago laguntzen du «Sarea» ataleko «Erritmoa» aukerak.",
 				"invalid": "Erabili zenbaki bat, ondoren K edo M (adib. 500K, 1.5M)",
 				"label": "Deskarga-abiaduraren muga",
 				"off": "Desaktibatuta"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Aukeratu Creelbox-k erreprodukzio-zerrenda honetatik zer kargatzen duen.",
 				"dialogTitle": "Erreprodukzio-zerrendaren irismena",
 				"emptyTitle": "Ez dago bideorik irismen horretan",
+				"failedTitle": "Ezin izan da erreprodukzio-zerrendaren zati hori kargatu",
 				"first": "Lehenengoak",
 				"invalid": "Erabili 1 eta {{max}} arteko elementu-zenbaki osoak, hasiera amaiera baino handiagoa izan gabe.",
 				"itemsLabel": "Kargatzeko elementuak",
 				"label": "Erreprodukzio-zerrendaren irismena",
+				"listKept": "Aurreko zerrenda erakusten da oraindik.",
 				"range": "Tartea",
 				"reloading": "Birkargatzen...",
 				"reset": "Berrezarri",
@@ -2189,8 +2185,6 @@
 					"override": "Profilaren gainidazketa erabiltzen",
 					"overrideSubfolder": "Profilaren gainidazketa + profilaren azpikarpeta erabiltzen"
 				},
-				"destinationEditHint": "Non gordetzen den aldatzeko, editatu profila.",
-				"destinationFallback": "Helburua",
 				"edit": "Editatu",
 				"editActive": "Editatu profil aktiboa",
 				"emptySlotHint": "Ainguratu behean",
@@ -2253,7 +2247,6 @@
 			"quickDownloadTooltip": "Honekin deskargatuko da: {{profileName}}",
 			"quickFailed": "Ezin izan da hau gehitu: {{error}}",
 			"quickPrepareFailed": "Ilarako elementua ezin izan da prestatu",
-			"quickPreparing": "Prestatzen",
 			"quickProbeFailed": "Azterketak huts egin du",
 			"quickSingleOnly": "Itsatsi bideo-, erreprodukzio-zerrenda-, kanal- edo bilaketa-URL bat hasteko.",
 			"reports": {

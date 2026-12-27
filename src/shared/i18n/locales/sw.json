@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Achilia kumbukumbu ukiwa mbali",
 			"idleUnloadDescription": "Baada ya dakika 5 kwenye kichupo kingine, hufunga ukurasa wa mwanzo au wa utafutaji wa YouTube. Ukirudi, hupakiwa upya, jambo linalochukua sekunde chache.",
+			"noSandboxBody": "Mfumo huu hauruhusu Creelbox kutumia sandbox ya kivinjari, ambayo huweka tovuti hatari mbali na faili zako. Ndiyo maana Gundua huanza ikiwa imezimwa hapa. Ukiiwasha, fungua tovuti unazoziamini pekee.",
+			"noSandboxTitle": "Gundua ina ulinzi mdogo kwenye mfumo huu",
 			"searchEngine": "Injini ya utafutaji",
 			"searchEngineDescription": "Maandishi yanayoandikwa kwenye upau wa anwani hutafutwa kwa injini hii. Viungo hufunguka kama vilivyoandikwa.",
 			"showTab": "Onyesha kichupo cha Gundua",
@@ -299,13 +301,14 @@
 		"label": "Lugha"
 	},
 	"notifications": {
+		"copyFailed": "Haikuweza kunakili hiyo.",
 		"exploreSignInRetrying_one": "Umeingia kwenye Gundua — inajaribu tena kiungo 1",
 		"exploreSignInRetrying_other": "Umeingia kwenye Gundua — inajaribu tena viungo {{count}}",
 		"exploreSignOutFailed": "Imeshindwa kutoka kwenye Gundua. Jaribu tena.",
+		"filePickerFailed": "Haikuweza kufungua kichagua faili.",
 		"filenameFolderTooDeep": "Folda hii ina kina kirefu mno kwa mfumo wako. Upakuaji bado unaweza kushindwa — chagua folda fupi zaidi.",
 		"filenameTemplateCannotFit": "Jina la video hii haliwezi kutoshea kila sehemu ya kiolezo chako, kwa hivyo jina chaguo-msingi limetumika.",
 		"folderPickerFailed": "Haikuweza kufungua kichagua folda.",
-		"folderSelectFailed": "Haikuweza kufungua kichagua folda.",
 		"hotkey": {
 			"alreadyQueued": "Tayari lipo kwenye foleni — hakuna nakala iliyooongezwa",
 			"cookiesSetup": "Maliza kusanidi vidakuzi katika Creelbox, kisha jaribu tena",
@@ -315,6 +318,7 @@
 			"queued": "Pakio limeongezwa kutoka kwenye ubao wa kunakili",
 			"submissionFailed": "Kiungo hicho hakiweza kuongezwa — jaribu tena katika Creelbox"
 		},
+		"openFolderFailed": "Haikuweza kufungua folda hiyo. Folda mpya huundwa upakuaji wake wa kwanza unapoanza.",
 		"playlistFolderRejected": "Folda hiyo haiwezi kutumika kwa orodha hii ya kucheza.",
 		"profileDeleted": "Wasifu umefutwa",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Sauti haijaondolewa · baadhi ya manukuu yameshindwa",
 			"cancel": "Ghairi",
 			"defaultError": "Upakuaji umeshindwa",
+			"notAvailable": "Haipatikani",
 			"openDestinationFolder": "Fungua folda lengwa",
 			"openDestinationFolderShort": "Onyesha",
 			"pause": "Simamisha",
-			"pendingOnly": "Vinavyosubiri pekee",
 			"pullNow": "Pakua sasa — ruka foleni",
 			"pullNowShort": "Tanguliza",
 			"qualityLimited": "Imedhibitiwa kwa {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Jaribu tena",
 			"retryingSoon": "inajaribu tena kiotomatiki (jaribio {{attempt}})",
 			"setLocation": "Weka mahali",
-			"setLocationHint": "Chagua vipengee vinavyosubiri ili kuweka mahali.",
+			"setLocationUnavailable": "Vipengee vinavyosubiri, vilivyoshikiliwa, vilivyoshindwa au vilivyoghairiwa pekee ndivyo vinaweza kuhamishiwa folda nyingine.",
 			"statusCancelled": "Imeghairiwa",
 			"statusDone": "Imekamilika",
 			"statusError": "Hitilafu",
@@ -615,7 +619,7 @@
 			"profile": "Wasifu: {{name}}",
 			"switchProfile": "Badilisha wasifu unaotumika: {{name}}"
 		},
-		"summaryBar": "{{active}} vinavyoendelea • {{paused}} vilivyositishwa • {{done}} vilivyokamilika • {{error}} hitilafu",
+		"summaryBar": "{{active}} vinavyoendelea • {{paused}} vilivyositishwa • {{done}} vilivyokamilika • {{error}} vilivyoshindwa",
 		"tabLabel": "Vipakuliwa",
 		"tabTip": "Vipakuliwa sasa viko kwenye kichupo cha Vipakuliwa — kifungue wakati wowote kufuatilia maendeleo.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Kwa nini wasifu ulichagua hii"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Husitisha vipakuliwa kwenye data ya simu inayopimwa na kuviendeleza kiotomatiki kwenye Wi-Fi.",
-			"label": "Pakua kwa Wi-Fi pekee"
-		},
 		"appearance": {
 			"aboutDesc": "Toleo na leseni, kushiriki, na kutuambia tatizo lilipo.",
 			"language": "Lugha",
 			"languageDesc": "Creelbox inazungumza lugha hamsini.",
 			"theme": "Mandhari",
 			"themeCycleSub": "Kitufe cha pembeni hubadilisha mpangilio huo huo kwa mzunguko",
-			"themeDarkSub": "Wino mweusi wa Creelbox",
+			"themeDarkSubBlack": "Nyeusi kamili na kijani cha ndimu",
 			"themeDesc": "Fuata mfumo, au chagua mwanga au giza. Kitufe cha pembeni hubadilisha mpangilio huo huo kwa mzunguko.",
 			"themeLightSub": "Minti safi na nyeupe",
 			"themeSystemSub": "Fuata mwonekano wa mfumo",
@@ -887,7 +887,6 @@
 			"downloads": "Vipakuliwa",
 			"explore": "Gundua",
 			"files": "Faili na folda",
-			"heading": "Mipangilio",
 			"label": "Sehemu za mipangilio",
 			"network": "Mtandao",
 			"playlists": "Orodha za kucheza",
@@ -900,12 +899,8 @@
 			"system": "Mfumo"
 		},
 		"navPill": {
-			"all": "Yote",
 			"hidden": "Zilizofichwa",
 			"off": "Imezimwa"
-		},
-		"network": {
-			"pacingValuesSub": "Thamani ziko kwa sekunde"
 		},
 		"savedFlash": "Imehifadhiwa ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Badilisha njia ya mkato",
 				"conflict": "Njia hii ya mkato inatumika na programu nyingine — chagua nyingine.",
-				"globalLabel": "Njia ya mkato ya kimataifa",
 				"recording": "Bonyeza vitufe…",
 				"reset": "Rejesha chaguo-msingi",
 				"test": "Jaribu",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Vipakuliwa vinavyoendelea huhifadhi kikomo cha sasa. Sitisha + Endelea ili kutumia mabadiliko.",
 				"custom": "Maalum…",
 				"customPlaceholder": "mf. 750K au 1.5M",
-				"description": "Dhibiti bandwidth ya vipakuliwa vya media. Udhibiti wa maombi hapa chini mara nyingi una nguvu zaidi.",
+				"description": "Dhibiti bandwidth ya vipakuliwa vya media. Ili kuepuka vikomo vya tovuti, \"Kasi ya maombi\" chini ya \"Mtandao\" husaidia zaidi.",
 				"invalid": "Tumia nambari ikifuatiwa na K au M (mf. 500K, 1.5M)",
 				"label": "Kikomo cha kasi ya kupakua",
 				"off": "Imezimwa"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Chagua kile ambacho Creelbox inapakia kwa playlist hii.",
 				"dialogTitle": "Wigo wa orodha ya kucheza",
 				"emptyTitle": "Hakuna video katika wigo huo",
+				"failedTitle": "Haikuweza kupakia sehemu hiyo ya orodha ya kucheza",
 				"first": "Za kwanza",
 				"invalid": "Tumia nambari kamili za vipande kuanzia 1 hadi {{max}}, ambapo mwanzo si mkubwa kuliko mwisho.",
 				"itemsLabel": "Vipande vya kupakia",
 				"label": "Wigo wa orodha ya kucheza",
+				"listKept": "Orodha yako ya awali bado inaonyeshwa.",
 				"range": "Masafa",
 				"reloading": "Inapakia upya...",
 				"reset": "Weka upya",
@@ -2189,8 +2185,6 @@
 					"override": "Inatumia ubatilishaji wa wasifu",
 					"overrideSubfolder": "Inatumia ubatilishaji wa wasifu + saraka ndogo ya wasifu"
 				},
-				"destinationEditHint": "Ili kubadilisha mahali inapohifadhiwa, hariri wasifu.",
-				"destinationFallback": "Mahali pa kuhifadhi",
 				"edit": "Hariri",
 				"editActive": "Hariri wasifu unaotumika",
 				"emptySlotHint": "Bandika hapa chini",
@@ -2253,7 +2247,6 @@
 			"quickDownloadTooltip": "Itapakua kwa kutumia: {{profileName}}",
 			"quickFailed": "Haikuweza kuongeza hii: {{error}}",
 			"quickPrepareFailed": "Kipengee cha foleni hakikuweza kuandaliwa",
-			"quickPreparing": "Inaandaa",
 			"quickProbeFailed": "Uchunguzi umeshindikana",
 			"quickSingleOnly": "Bandika URL ya video, orodha ya kucheza, kituo au utafutaji ili kuanza.",
 			"reports": {

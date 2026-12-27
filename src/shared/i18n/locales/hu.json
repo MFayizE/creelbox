@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Memória felszabadítása távollétben",
 			"idleUnloadDescription": "Ha 5 percig másik lapon van, bezárja a YouTube kezdőlapját vagy keresési oldalát. Visszatéréskor újratölti, ami néhány másodpercig tart.",
+			"noSandboxBody": "Ez a rendszer nem engedi, hogy a Creelbox a böngésző homokozóját használja, amely távol tartja a kártékony webhelyeket a fájljaidtól. Ezért itt a Felfedezés kezdetben ki van kapcsolva. Ha bekapcsolod, csak olyan webhelyeket nyiss meg, amelyekben megbízol.",
+			"noSandboxTitle": "A Felfedezés kevésbé védett ezen a rendszeren",
 			"searchEngine": "Keresőmotor",
 			"searchEngineDescription": "Ebben keres a címsorba beírt szöveg. A hivatkozások a beírt módon nyílnak meg.",
 			"showTab": "A Felfedezés lap megjelenítése",
@@ -299,13 +301,14 @@
 		"label": "Nyelv"
 	},
 	"notifications": {
+		"copyFailed": "Nem sikerült a másolás.",
 		"exploreSignInRetrying_one": "Bejelentkezve a Felfedezésben – 1 hivatkozás újrapróbálása",
 		"exploreSignInRetrying_other": "Bejelentkezve a Felfedezésben – {{count}} hivatkozás újrapróbálása",
 		"exploreSignOutFailed": "Nem sikerült kijelentkezni a Felfedezésből. Próbálja újra.",
+		"filePickerFailed": "Nem sikerült megnyitni a fájlválasztót.",
 		"filenameFolderTooDeep": "Ez a mappa túl mélyen van a rendszer számára. A letöltés még így is sikertelen lehet – válasszon rövidebb elérési útú mappát.",
 		"filenameTemplateCannotFit": "A videó neve nem fér el a sablon minden részében, ezért az alapértelmezett nevet használtuk.",
 		"folderPickerFailed": "Nem sikerült megnyitni a mappaválasztót.",
-		"folderSelectFailed": "Nem sikerült megnyitni a mappaválasztót.",
 		"hotkey": {
 			"alreadyQueued": "Már a sorban van – másolat nem lett hozzáadva",
 			"cookiesSetup": "Fejezze be a sütik beállítását az Creelboxban, majd próbálja újra",
@@ -315,6 +318,7 @@
 			"queued": "Letöltés sorba állítva a vágólapról",
 			"submissionFailed": "Nem sikerült hozzáadni a hivatkozást – próbálja újra az Creelboxban"
 		},
+		"openFolderFailed": "Nem sikerült megnyitni ezt a mappát. Az új mappa az első letöltése indulásakor jön létre.",
 		"playlistFolderRejected": "Ez a mappa nem használható ehhez a lejátszási listához.",
 		"profileDeleted": "Profil törölve",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "A hang megmaradt · egyes feliratok sikertelenek",
 			"cancel": "Mégse",
 			"defaultError": "A letöltés sikertelen",
+			"notAvailable": "Nem érhető el",
 			"openDestinationFolder": "Célmappa megnyitása",
 			"openDestinationFolderShort": "Megjelenítés",
 			"pause": "Szünet",
-			"pendingOnly": "Csak függőben lévők",
 			"pullNow": "Letöltés most – sor átugrása",
 			"pullNowShort": "Előrevétel",
 			"qualityLimited": "Korlátozva: {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Újra",
 			"retryingSoon": "automatikus újrapróbálás (próbálkozás: {{attempt}})",
 			"setLocation": "Hely megadása",
-			"setLocationHint": "A hely megadásához válasszon ki függőben lévő elemeket.",
+			"setLocationUnavailable": "Csak a várakozó, visszatartott, sikertelen vagy megszakított elemek helyezhetők át másik mappába.",
 			"statusCancelled": "Megszakítva",
 			"statusDone": "Kész",
 			"statusError": "Hiba",
@@ -615,7 +619,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Érvényben lévő profil váltása: {{name}}"
 		},
-		"summaryBar": "{{active}} aktív • {{paused}} szüneteltetve • {{done}} befejezve • {{error}} hibás",
+		"summaryBar": "{{active}} aktív • {{paused}} szüneteltetve • {{done}} befejezve • {{error}} sikertelen",
 		"tabLabel": "Letöltések",
 		"tabTip": "A letöltések mostantól a Letöltések lapon találhatók – bármikor megnyithatja a haladás követéséhez.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Miért ezt választotta a profil"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Szünetelteti a letöltéseket forgalomkorlátos mobiladat-kapcsolaton, és Wi-Fin automatikusan folytatja őket.",
-			"label": "Letöltés csak Wi-Fin"
-		},
 		"appearance": {
 			"aboutDesc": "Verzió és licenc, megosztás és hibák jelentése.",
 			"language": "Nyelv",
 			"languageDesc": "A Creelbox ötven nyelven beszél.",
 			"theme": "Téma",
 			"themeCycleSub": "Az oldalsáv gombja ugyanezt a beállítást lépteti",
-			"themeDarkSub": "Creelbox sötét tinta",
+			"themeDarkSubBlack": "Tiszta fekete és lime",
 			"themeDesc": "Kövesse a rendszert, vagy válasszon világos vagy sötét módot. Az oldalsáv gombja ugyanezt a beállítást lépteti.",
 			"themeLightSub": "Tiszta menta és fehér",
 			"themeSystemSub": "A rendszer megjelenésének követése",
@@ -887,7 +887,6 @@
 			"downloads": "Letöltések",
 			"explore": "Felfedezés",
 			"files": "Fájlok és mappák",
-			"heading": "Beállítások",
 			"label": "Beállítások szakaszai",
 			"network": "Hálózat",
 			"playlists": "Lejátszási listák",
@@ -900,12 +899,8 @@
 			"system": "Rendszer"
 		},
 		"navPill": {
-			"all": "Mind",
 			"hidden": "Rejtett",
 			"off": "Ki"
-		},
-		"network": {
-			"pacingValuesSub": "Az értékek másodpercben vannak megadva"
 		},
 		"savedFlash": "Mentve ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Billentyűparancs módosítása",
 				"conflict": "Ezt a billentyűparancsot egy másik alkalmazás használja – válasszon másikat.",
-				"globalLabel": "Globális billentyűparancs",
 				"recording": "Nyomja meg a billentyűket…",
 				"reset": "Alapértelmezés visszaállítása",
 				"test": "Teszt",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Az aktív letöltések megtartják a jelenlegi korlátjukat. A módosítás alkalmazásához szüneteltesse, majd folytassa őket.",
 				"custom": "Egyéni…",
 				"customPlaceholder": "pl. 750K vagy 1.5M",
-				"description": "A médialetöltések sávszélességét korlátozza. Az alábbi kéréskésleltetés általában erősebb eszköz a sebességkorlátozás ellen.",
+				"description": "A médialetöltések sávszélességét korlátozza. A webhelyek korlátozásai ellen többet segít a „Hálózat” alatti „Ütemezés”.",
 				"invalid": "Számot adjon meg, utána K vagy M jelzéssel (pl. 500K, 1.5M)",
 				"label": "Letöltési sebességkorlát",
 				"off": "Ki"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Válassza ki, mit töltsön be az Creelbox ebből a lejátszási listából.",
 				"dialogTitle": "Lejátszási lista tartománya",
 				"emptyTitle": "Nincs videó ebben a tartományban",
+				"failedTitle": "Nem sikerült betölteni a lejátszási lista ezen részét",
 				"first": "Első",
 				"invalid": "Egész elemszámokat adjon meg 1 és {{max}} között, a kezdet ne legyen nagyobb a végnél.",
 				"itemsLabel": "Betöltendő elemek",
 				"label": "Lejátszási lista tartománya",
+				"listKept": "Az előző listád továbbra is látható.",
 				"range": "Tartomány",
 				"reloading": "Újratöltés...",
 				"reset": "Visszaállítás",
@@ -2189,8 +2185,6 @@
 					"override": "A profilfelülbírálást használja",
 					"overrideSubfolder": "A profilfelülbírálást + a profil almappáját használja"
 				},
-				"destinationEditHint": "A mentési hely módosításához szerkessze a profilt.",
-				"destinationFallback": "Célmappa",
 				"edit": "Szerkesztés",
 				"editActive": "Aktív profil szerkesztése",
 				"emptySlotHint": "Rögzítés alább",
@@ -2253,7 +2247,6 @@
 			"quickDownloadTooltip": "Letöltés ezzel a profillal: {{profileName}}",
 			"quickFailed": "Ezt nem sikerült hozzáadni: {{error}}",
 			"quickPrepareFailed": "A sorelemet nem sikerült előkészíteni",
-			"quickPreparing": "Előkészítés",
 			"quickProbeFailed": "A lekérdezés sikertelen",
 			"quickSingleOnly": "A kezdéshez illesszen be egy videó-, lejátszási lista-, csatorna- vagy keresési URL-t.",
 			"reports": {

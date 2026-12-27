@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Frigør hukommelse, når du er væk",
 			"idleUnloadDescription": "Efter 5 minutter på en anden fane lukkes YouTubes startside eller søgeside. Når du vender tilbage, indlæses den igen, hvilket tager et par sekunder.",
+			"noSandboxBody": "Dette system lader ikke Creelbox bruge browserens sandkasse, som holder skadelige websteder væk fra dine filer. Derfor er Udforsk slået fra her til at begynde med. Hvis du slår det til, så åbn kun websteder, du har tillid til.",
+			"noSandboxTitle": "Udforsk er mindre beskyttet på dette system",
 			"searchEngine": "Søgemaskine",
 			"searchEngineDescription": "Hvor tekst, der skrives i adresselinjen, søges. Links åbnes som skrevet.",
 			"showTab": "Vis fanen Udforsk",
@@ -299,13 +301,14 @@
 		"label": "Sprog"
 	},
 	"notifications": {
+		"copyFailed": "Det kunne ikke kopieres.",
 		"exploreSignInRetrying_one": "Logget ind via Udforsk — prøver 1 link igen",
 		"exploreSignInRetrying_other": "Logget ind via Udforsk — prøver {{count}} links igen",
 		"exploreSignOutFailed": "Kunne ikke logge ud af Udforsk. Prøv igen.",
+		"filePickerFailed": "Kunne ikke åbne filvælgeren.",
 		"filenameFolderTooDeep": "Denne mappe ligger for dybt til dit system. Downloadet kan stadig mislykkes — vælg en mappe, der ligger højere oppe.",
 		"filenameTemplateCannotFit": "Denne videos navn kan ikke rumme alle dele af din skabelon, så standardnavnet blev brugt.",
 		"folderPickerFailed": "Kunne ikke åbne mappevælgeren.",
-		"folderSelectFailed": "Kunne ikke åbne mappevælgeren.",
 		"hotkey": {
 			"alreadyQueued": "Allerede i køen — ingen kopi tilføjet",
 			"cookiesSetup": "Færdiggør opsætningen af cookies i Creelbox, og prøv derefter igen",
@@ -315,6 +318,7 @@
 			"queued": "Download sat i kø fra udklipsholderen",
 			"submissionFailed": "Kunne ikke tilføje det link — prøv igen i Creelbox"
 		},
+		"openFolderFailed": "Mappen kunne ikke åbnes. En ny mappe oprettes, når dens første download starter.",
 		"playlistFolderRejected": "Den mappe kan ikke bruges til denne afspilningsliste.",
 		"profileDeleted": "Profil slettet",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Lyd ikke fjernet · nogle undertekster mislykkedes",
 			"cancel": "Annuller",
 			"defaultError": "Downloadet mislykkedes",
+			"notAvailable": "Ikke tilgængelig",
 			"openDestinationFolder": "Åbn målmappe",
 			"openDestinationFolderShort": "Vis",
 			"pause": "Pause",
-			"pendingOnly": "Kun afventende",
 			"pullNow": "Start nu — spring køen over",
 			"pullNowShort": "Prioritér",
 			"qualityLimited": "Begrænset til {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Prøv igen",
 			"retryingSoon": "prøver automatisk igen (forsøg {{attempt}})",
 			"setLocation": "Angiv placering",
-			"setLocationHint": "Vælg afventende elementer for at angive placering.",
+			"setLocationUnavailable": "Kun ventende, tilbageholdte, mislykkede eller annullerede elementer kan flyttes til en anden mappe.",
 			"statusCancelled": "Annulleret",
 			"statusDone": "Færdig",
 			"statusError": "Fejl",
@@ -615,7 +619,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Skift den gældende profil: {{name}}"
 		},
-		"summaryBar": "{{active}} aktive • {{paused}} på pause • {{done}} færdige • {{error}} fejl",
+		"summaryBar": "{{active}} aktive • {{paused}} på pause • {{done}} færdige • {{error}} mislykkede",
 		"tabLabel": "Downloads",
 		"tabTip": "Downloads findes nu under fanen Downloads — åbn den når som helst for at følge fremskridtet.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Hvorfor profilen valgte denne"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Sætter downloads på pause på forbrugsafregnet mobildata og genoptager dem automatisk på Wi-Fi.",
-			"label": "Download kun via Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Version og licens, deling og fejlrapportering.",
 			"language": "Sprog",
 			"languageDesc": "Creelbox taler halvtreds sprog.",
 			"theme": "Tema",
 			"themeCycleSub": "Knappen i sidepanelet skifter den samme indstilling",
-			"themeDarkSub": "Creelbox mørk blæk",
+			"themeDarkSubBlack": "Ægte sort & lime",
 			"themeDesc": "Følg systemet, eller vælg lys eller mørk. Knappen i sidepanelet skifter den samme indstilling.",
 			"themeLightSub": "Ren mint & hvid",
 			"themeSystemSub": "Følg operativsystemets udseende",
@@ -887,7 +887,6 @@
 			"downloads": "Downloads",
 			"explore": "Udforsk",
 			"files": "Filer og mapper",
-			"heading": "Indstillinger",
 			"label": "Indstillingssektioner",
 			"network": "Netværk",
 			"playlists": "Afspilningslister",
@@ -900,12 +899,8 @@
 			"system": "System"
 		},
 		"navPill": {
-			"all": "Alle",
 			"hidden": "Skjult",
 			"off": "Fra"
-		},
-		"network": {
-			"pacingValuesSub": "Værdier er i sekunder"
 		},
 		"savedFlash": "Gemt ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Skift genvej",
 				"conflict": "Denne genvej bruges af en anden app — vælg en anden.",
-				"globalLabel": "Global genvej",
 				"recording": "Tryk på taster…",
 				"reset": "Nulstil til standard",
 				"test": "Test",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Aktive downloads beholder deres nuværende grænse. Sæt på pause og genoptag for at anvende ændringer.",
 				"custom": "Brugerdefineret…",
 				"customPlaceholder": "f.eks. 750K eller 1.5M",
-				"description": "Begræns båndbredden til mediedownloads. Tempoet for anmodninger nedenfor er normalt den stærkere løftestang mod hastighedsbegrænsning.",
+				"description": "Begræns båndbredden til mediedownloads. Mod et websteds begrænsninger hjælper Tempo under Netværk mere.",
 				"invalid": "Brug et tal efterfulgt af K eller M (f.eks. 500K, 1.5M)",
 				"label": "Grænse for downloadhastighed",
 				"off": "Fra"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Vælg, hvad Creelbox indlæser for denne afspilningsliste.",
 				"dialogTitle": "Omfang af afspilningsliste",
 				"emptyTitle": "Ingen videoer i det omfang",
+				"failedTitle": "Den del af playlisten kunne ikke indlæses",
 				"first": "Første",
 				"invalid": "Brug hele elementnumre fra 1 til {{max}}, hvor start ikke er højere end slut.",
 				"itemsLabel": "Elementer, der skal indlæses",
 				"label": "Omfang af afspilningsliste",
+				"listKept": "Din tidligere liste vises stadig.",
 				"range": "Interval",
 				"reloading": "Genindlæser...",
 				"reset": "Nulstil",
@@ -2189,8 +2185,6 @@
 					"override": "Bruger tilsidesættelse for profil",
 					"overrideSubfolder": "Bruger tilsidesættelse for profil + profilens undermappe"
 				},
-				"destinationEditHint": "Rediger profilen for at ændre, hvor der gemmes.",
-				"destinationFallback": "Mål",
 				"edit": "Rediger",
 				"editActive": "Rediger aktiv profil",
 				"emptySlotHint": "Fastgør nedenfor",
@@ -2253,7 +2247,6 @@
 			"quickDownloadTooltip": "Downloader med: {{profileName}}",
 			"quickFailed": "Kunne ikke tilføje denne: {{error}}",
 			"quickPrepareFailed": "Elementet i køen kunne ikke klargøres",
-			"quickPreparing": "Klargør",
 			"quickProbeFailed": "Analysen mislykkedes",
 			"quickSingleOnly": "Indsæt en URL til en video, afspilningsliste, kanal eller søgning for at komme i gang.",
 			"reports": {

@@ -493,6 +493,14 @@ msgctxt "explore.settings.idleUnloadDescription"
 msgid "After 5 minutes on another tab, closes the YouTube home or search page. Coming back reloads it, which takes a few seconds."
 msgstr "दूसरे टैब पर 5 मिनट बाद YouTube का होम या खोज पेज बंद कर देता है। वापस आने पर यह फिर से लोड होता है, जिसमें कुछ सेकंड लगते हैं।"
 
+msgctxt "explore.settings.noSandboxBody"
+msgid "This system does not let Creelbox use the browser sandbox, which keeps harmful websites away from your files. That is why Explore starts turned off here. If you turn it on, open only websites you trust."
+msgstr "यह सिस्टम Creelbox को ब्राउज़र सैंडबॉक्स इस्तेमाल नहीं करने देता, जो हानिकारक वेबसाइटों को आपकी फ़ाइलों से दूर रखता है। इसलिए यहाँ एक्सप्लोर शुरू में बंद रहता है। अगर आप इसे चालू करें, तो केवल भरोसेमंद वेबसाइटें खोलें।"
+
+msgctxt "explore.settings.noSandboxTitle"
+msgid "Explore is less protected on this system"
+msgstr "इस सिस्टम पर एक्सप्लोर कम सुरक्षित है"
+
 msgctxt "explore.settings.searchEngine"
 msgid "Search engine"
 msgstr "सर्च इंजन"
@@ -933,6 +941,10 @@ msgctxt "language.label"
 msgid "Language"
 msgstr "भाषा"
 
+msgctxt "notifications.copyFailed"
+msgid "Could not copy that."
+msgstr "इसे कॉपी नहीं किया जा सका।"
+
 #. Plural form "one" for hi: used for counts like 0, 1.
 msgctxt "notifications.exploreSignInRetrying_one"
 msgid "Signed in with Explore — retrying 1 link"
@@ -955,13 +967,13 @@ msgctxt "notifications.filenameTemplateCannotFit"
 msgid "This video's name can't fit every part of your template, so the default name was used."
 msgstr "इस वीडियो का नाम आपके टेम्पलेट के हर हिस्से में नहीं समाता, इसलिए डिफ़ॉल्ट नाम उपयोग किया गया।"
 
+msgctxt "notifications.filePickerFailed"
+msgid "Could not open the file picker."
+msgstr "फ़ाइल चयनकर्ता नहीं खोला जा सका।"
+
 msgctxt "notifications.folderPickerFailed"
 msgid "Could not open the folder picker."
 msgstr "फ़ोल्डर पिकर नहीं खोला जा सका।"
-
-msgctxt "notifications.folderSelectFailed"
-msgid "Could not open the folder picker."
-msgstr "फ़ोल्डर चयनकर्ता नहीं खोला जा सका।"
 
 msgctxt "notifications.hotkey.alreadyQueued"
 msgid "Already in the queue — no copy added"
@@ -990,6 +1002,10 @@ msgstr "क्लिपबोर्ड से डाउनलोड जोड़
 msgctxt "notifications.hotkey.submissionFailed"
 msgid "Could not add that link — try again in Creelbox"
 msgstr "वह लिंक जोड़ा नहीं जा सका — Creelbox में फिर से कोशिश करें"
+
+msgctxt "notifications.openFolderFailed"
+msgid "Could not open that folder. A new folder is created when its first download starts."
+msgstr "वह फ़ोल्डर नहीं खोला जा सका। नया फ़ोल्डर उसका पहला डाउनलोड शुरू होने पर बनता है।"
 
 msgctxt "notifications.playlistFolderRejected"
 msgid "That folder can't be used for this playlist."
@@ -1679,6 +1695,10 @@ msgctxt "queue.item.defaultError"
 msgid "Download failed"
 msgstr "डाउनलोड विफल"
 
+msgctxt "queue.item.notAvailable"
+msgid "Not available"
+msgstr "उपलब्ध नहीं"
+
 msgctxt "queue.item.openDestinationFolder"
 msgid "Open destination folder"
 msgstr "गंतव्य फ़ोल्डर खोलें"
@@ -1690,10 +1710,6 @@ msgstr "दिखाएं"
 msgctxt "queue.item.pause"
 msgid "Pause"
 msgstr "रोकें"
-
-msgctxt "queue.item.pendingOnly"
-msgid "Pending only"
-msgstr "केवल लंबित"
 
 msgctxt "queue.item.pullNow"
 msgid "Pull now — skip the queue"
@@ -1731,9 +1747,9 @@ msgctxt "queue.item.setLocation"
 msgid "Set location"
 msgstr "स्थान सेट करें"
 
-msgctxt "queue.item.setLocationHint"
-msgid "Select pending items to set location."
-msgstr "स्थान सेट करने के लिए लंबित आइटम चुनें।"
+msgctxt "queue.item.setLocationUnavailable"
+msgid "Only waiting, held, failed or cancelled items can move to another folder."
+msgstr "केवल प्रतीक्षारत, रोके गए, विफल या रद्द आइटम दूसरे फ़ोल्डर में ले जाए जा सकते हैं।"
 
 msgctxt "queue.item.statusCancelled"
 msgid "Cancelled"
@@ -1988,8 +2004,8 @@ msgid "Change the profile in force: {{name}}"
 msgstr "सक्रिय प्रोफ़ाइल बदलें: {{name}}"
 
 msgctxt "queue.summaryBar"
-msgid "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} errors"
-msgstr "{{active}} सक्रिय • {{paused}} रोका गया • {{done}} पूर्ण • {{error}} त्रुटियाँ"
+msgid "{{active}} active • {{paused}} paused • {{done}} completed • {{error}} failed"
+msgstr "{{active}} सक्रिय • {{paused}} रोका गया • {{done}} पूर्ण • {{error}} विफल"
 
 msgctxt "queue.tabLabel"
 msgid "Downloads"
@@ -2493,14 +2509,6 @@ msgctxt "selectionOrder.whyTitle"
 msgid "Why the profile picked this"
 msgstr "प्रोफ़ाइल ने इसे क्यों चुना"
 
-msgctxt "settings.androidWifiOnly.description"
-msgid "Pause downloads on metered cellular data and resume automatically on Wi-Fi."
-msgstr "मीटर वाले मोबाइल डेटा पर डाउनलोड रोकता है और Wi-Fi पर अपने-आप फिर शुरू करता है।"
-
-msgctxt "settings.androidWifiOnly.label"
-msgid "Download on Wi-Fi only"
-msgstr "सिर्फ़ Wi-Fi पर डाउनलोड करें"
-
 msgctxt "settings.appearance.aboutDesc"
 msgid "Version and licence, sharing, and telling us what is wrong."
 msgstr "संस्करण और लाइसेंस, साझा करना, और हमें बताना कि क्या गलत है।"
@@ -2521,9 +2529,9 @@ msgctxt "settings.appearance.themeCycleSub"
 msgid "The rail button cycles the same setting"
 msgstr "रेल बटन उसी सेटिंग को साइकिल करता है"
 
-msgctxt "settings.appearance.themeDarkSub"
-msgid "Creelbox dark ink"
-msgstr "Creelbox डार्क इंक"
+msgctxt "settings.appearance.themeDarkSubBlack"
+msgid "True black & lime"
+msgstr "शुद्ध काला और लाइम"
 
 msgctxt "settings.appearance.themeDesc"
 msgid "Follow the system, or pick light or dark. The rail button cycles the same setting."
@@ -2641,10 +2649,6 @@ msgctxt "settings.nav.files"
 msgid "Files and folders"
 msgstr "फ़ाइलें और फ़ोल्डर"
 
-msgctxt "settings.nav.heading"
-msgid "Settings"
-msgstr "सेटिंग्स"
-
 msgctxt "settings.nav.label"
 msgid "Settings sections"
 msgstr "सेटिंग्स अनुभाग"
@@ -2677,10 +2681,6 @@ msgctxt "settings.navGroup.system"
 msgid "System"
 msgstr "सिस्टम"
 
-msgctxt "settings.navPill.all"
-msgid "All"
-msgstr "सभी"
-
 msgctxt "settings.navPill.hidden"
 msgid "Hidden"
 msgstr "छिपा हुआ"
@@ -2688,10 +2688,6 @@ msgstr "छिपा हुआ"
 msgctxt "settings.navPill.off"
 msgid "Off"
 msgstr "बंद"
-
-msgctxt "settings.network.pacingValuesSub"
-msgid "Values are in seconds"
-msgstr "मान सेकंड में हैं"
 
 msgctxt "settings.savedFlash"
 msgid "Saved ✓"
@@ -6187,10 +6183,6 @@ msgctxt "wizard.url.hotkey.conflict"
 msgid "This shortcut is taken by another app — pick another one."
 msgstr "यह शॉर्टकट किसी दूसरे ऐप के पास है — दूसरा चुनें।"
 
-msgctxt "wizard.url.hotkey.globalLabel"
-msgid "Global shortcut"
-msgstr "ग्लोबल शॉर्टकट"
-
 msgctxt "wizard.url.hotkey.recording"
 msgid "Press keys…"
 msgstr "कुंजियाँ दबाएँ…"
@@ -6236,8 +6228,8 @@ msgid "e.g. 750K or 1.5M"
 msgstr "जैसे 750K या 1.5M"
 
 msgctxt "wizard.url.limitRate.description"
-msgid "Cap bandwidth for media downloads. Request pacing below is usually the stronger rate-limit lever."
-msgstr "मीडिया डाउनलोड के लिए बैंडविड्थ सीमित करें। नीचे की अनुरोध गति अक्सर अधिक मजबूत सीमा नियंत्रण है।"
+msgid "Cap bandwidth for media downloads. To avoid limits of a site, Pacing under Network helps more."
+msgstr "मीडिया डाउनलोड के लिए बैंडविड्थ सीमित करें। किसी साइट की सीमाओं से बचने में “नेटवर्क” के अंतर्गत “पेसिंग” ज़्यादा मदद करती है।"
 
 msgctxt "wizard.url.limitRate.invalid"
 msgid "Use a number followed by K or M (e.g. 500K, 1.5M)"
@@ -6443,6 +6435,10 @@ msgctxt "wizard.url.playlistScope.emptyTitle"
 msgid "No videos in that scope"
 msgstr "इस दायरे में कोई वीडियो नहीं"
 
+msgctxt "wizard.url.playlistScope.failedTitle"
+msgid "Could not load that part of the playlist"
+msgstr "प्लेलिस्ट का वह हिस्सा लोड नहीं हो सका"
+
 msgctxt "wizard.url.playlistScope.first"
 msgid "First"
 msgstr "पहले"
@@ -6458,6 +6454,10 @@ msgstr "लोड करने वाले आइटम"
 msgctxt "wizard.url.playlistScope.label"
 msgid "Playlist scope"
 msgstr "प्लेलिस्ट का दायरा"
+
+msgctxt "wizard.url.playlistScope.listKept"
+msgid "Your previous list is still shown."
+msgstr "आपकी पिछली सूची अब भी दिख रही है।"
 
 msgctxt "wizard.url.playlistScope.range"
 msgid "Range"
@@ -6626,14 +6626,6 @@ msgstr "प्रोफ़ाइल ओवरराइड का उपयोग
 msgctxt "wizard.url.profile.destinationDetail.overrideSubfolder"
 msgid "Using profile override + profile subfolder"
 msgstr "प्रोफ़ाइल ओवरराइड + प्रोफ़ाइल सबफ़ोल्डर का उपयोग"
-
-msgctxt "wizard.url.profile.destinationEditHint"
-msgid "To change where it saves, edit the profile."
-msgstr "सहेजने की जगह बदलने के लिए प्रोफ़ाइल बदलें।"
-
-msgctxt "wizard.url.profile.destinationFallback"
-msgid "Destination"
-msgstr "गंतव्य"
 
 msgctxt "wizard.url.profile.edit"
 msgid "Edit"
@@ -6862,10 +6854,6 @@ msgstr "इसे जोड़ा नहीं जा सका: {{error}}"
 msgctxt "wizard.url.quickPrepareFailed"
 msgid "Queue item could not be prepared"
 msgstr "क्यू आइटम तैयार नहीं किया जा सका"
-
-msgctxt "wizard.url.quickPreparing"
-msgid "Preparing"
-msgstr "तैयार हो रहा है"
 
 msgctxt "wizard.url.quickProbeFailed"
 msgid "Probe failed"

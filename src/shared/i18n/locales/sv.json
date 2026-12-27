@@ -160,6 +160,8 @@
 		"settings": {
 			"idleUnload": "Frigör minne när du är borta",
 			"idleUnloadDescription": "Efter 5 minuter på en annan flik stängs YouTubes startsida eller sökresultat. När du kommer tillbaka läses sidan in igen, vilket tar några sekunder.",
+			"noSandboxBody": "Det här systemet låter inte Creelbox använda webbläsarens sandlåda, som håller skadliga webbplatser borta från dina filer. Därför är Utforska avstängt här från början. Om du slår på det ska du bara öppna webbplatser du litar på.",
+			"noSandboxTitle": "Utforska är sämre skyddat på det här systemet",
 			"searchEngine": "Sökmotor",
 			"searchEngineDescription": "Var text som skrivs i adressfältet söks. Länkar öppnas som de skrivs.",
 			"showTab": "Visa fliken Utforska",
@@ -299,13 +301,14 @@
 		"label": "Språk"
 	},
 	"notifications": {
+		"copyFailed": "Det gick inte att kopiera.",
 		"exploreSignInRetrying_one": "Inloggad med Utforska – försöker igen med 1 länk",
 		"exploreSignInRetrying_other": "Inloggad med Utforska – försöker igen med {{count}} länkar",
 		"exploreSignOutFailed": "Det gick inte att logga ut från Utforska. Försök igen.",
+		"filePickerFailed": "Det gick inte att öppna filväljaren.",
 		"filenameFolderTooDeep": "Den här mappen ligger för djupt för ditt system. Hämtningen kan ändå misslyckas – välj en kortare mapp.",
 		"filenameTemplateCannotFit": "Videons namn rymmer inte alla delar av din mall, så standardnamnet användes.",
 		"folderPickerFailed": "Kunde inte öppna mappväljaren.",
-		"folderSelectFailed": "Det gick inte att öppna mappväljaren.",
 		"hotkey": {
 			"alreadyQueued": "Finns redan i kön – ingen kopia lades till",
 			"cookiesSetup": "Slutför konfigureringen av cookies i Creelbox och försök sedan igen",
@@ -315,6 +318,7 @@
 			"queued": "Hämtning köad från Urklipp",
 			"submissionFailed": "Det gick inte att lägga till länken – försök igen i Creelbox"
 		},
+		"openFolderFailed": "Det gick inte att öppna mappen. En ny mapp skapas när dess första hämtning startar.",
 		"playlistFolderRejected": "Den mappen kan inte användas för den här spellistan.",
 		"profileDeleted": "Profil borttagen",
 		"queue": {
@@ -522,10 +526,10 @@
 			"audioKeptSubtitlesFailed": "Ljudet togs inte bort · vissa undertexter misslyckades",
 			"cancel": "Avbryt",
 			"defaultError": "Hämtningen misslyckades",
+			"notAvailable": "Inte tillgänglig",
 			"openDestinationFolder": "Öppna målmappen",
 			"openDestinationFolderShort": "Visa",
 			"pause": "Pausa",
-			"pendingOnly": "Endast väntande",
 			"pullNow": "Hämta nu – hoppa över kön",
 			"pullNowShort": "Prioritera",
 			"qualityLimited": "Begränsad till {{height}}p",
@@ -535,7 +539,7 @@
 			"retry": "Försök igen",
 			"retryingSoon": "försöker igen automatiskt (försök {{attempt}})",
 			"setLocation": "Ange plats",
-			"setLocationHint": "Markera väntande objekt för att ange plats.",
+			"setLocationUnavailable": "Bara objekt som väntar, är pausade i kön, har misslyckats eller avbrutits kan flyttas till en annan mapp.",
 			"statusCancelled": "Avbruten",
 			"statusDone": "Klar",
 			"statusError": "Fel",
@@ -615,7 +619,7 @@
 			"profile": "Profil: {{name}}",
 			"switchProfile": "Ändra den aktiva profilen: {{name}}"
 		},
-		"summaryBar": "{{active}} aktiv • {{paused}} pausad • {{done}} slutförd • {{error}} fel",
+		"summaryBar": "{{active}} aktiv • {{paused}} pausad • {{done}} slutförd • {{error}} misslyckad",
 		"tabLabel": "Hämtningar",
 		"tabTip": "Hämtningar finns nu på fliken Hämtningar – öppna den när som helst för att följa förloppet.",
 		"table": {
@@ -839,17 +843,13 @@
 		"whyTitle": "Varför profilen valde den här"
 	},
 	"settings": {
-		"androidWifiOnly": {
-			"description": "Pausar hämtningar på mobildata med datapriser och återupptar dem automatiskt på Wi-Fi.",
-			"label": "Hämta endast via Wi-Fi"
-		},
 		"appearance": {
 			"aboutDesc": "Version och licens, delning och att berätta för oss vad som är fel.",
 			"language": "Språk",
 			"languageDesc": "Creelbox talar femtio språk.",
 			"theme": "Tema",
 			"themeCycleSub": "Knappen växlar samma inställning",
-			"themeDarkSub": "Creelbox mörkt bläck",
+			"themeDarkSubBlack": "Äkta svart och lime",
 			"themeDesc": "Följ systemet, eller välj ljust eller mörkt. Knappen växlar samma inställning.",
 			"themeLightSub": "Ren mint och vit",
 			"themeSystemSub": "Följ operativsystemets utseende",
@@ -887,7 +887,6 @@
 			"downloads": "Hämtningar",
 			"explore": "Utforska",
 			"files": "Filer och mappar",
-			"heading": "Inställningar",
 			"label": "Inställningssektioner",
 			"network": "Nätverk",
 			"playlists": "Spellistor",
@@ -900,12 +899,8 @@
 			"system": "System"
 		},
 		"navPill": {
-			"all": "Alla",
 			"hidden": "Dold",
 			"off": "Av"
-		},
-		"network": {
-			"pacingValuesSub": "Värden anges i sekunder"
 		},
 		"savedFlash": "Sparat ✓",
 		"search": {
@@ -2051,7 +2046,6 @@
 			"hotkey": {
 				"changeShortcut": "Ändra kortkommando",
 				"conflict": "Det här kortkommandot används av en annan app – välj ett annat.",
-				"globalLabel": "Globalt kortkommando",
 				"recording": "Tryck på tangenter …",
 				"reset": "Återställ till standard",
 				"test": "Testa",
@@ -2065,7 +2059,7 @@
 				"activeWarning": "Aktiva hämtningar behåller sin nuvarande gräns. Pausa och återuppta för att tillämpa ändringar.",
 				"custom": "Anpassad …",
 				"customPlaceholder": "t.ex. 750K eller 1,5M",
-				"description": "Begränsa bandbredden för mediehämtningar. Tempot för förfrågningar nedan är oftast det starkare spaket mot begränsningar.",
+				"description": "Begränsa bandbredden för mediehämtningar. Mot en webbplats begränsningar hjälper ”Tempo” under ”Nätverk” mer.",
 				"invalid": "Använd ett tal följt av K eller M (t.ex. 500K, 1,5M)",
 				"label": "Hastighetsgräns för hämtning",
 				"off": "Av"
@@ -2135,10 +2129,12 @@
 				"dialogDescription": "Välj vad Creelbox läser in för den här spellistan.",
 				"dialogTitle": "Spellisteomfång",
 				"emptyTitle": "Inga videor i det omfånget",
+				"failedTitle": "Det gick inte att läsa in den delen av spellistan",
 				"first": "Första",
 				"invalid": "Använd hela objektnummer från 1 till {{max}}, där starten inte är högre än slutet.",
 				"itemsLabel": "Objekt att läsa in",
 				"label": "Spellisteomfång",
+				"listKept": "Din tidigare lista visas fortfarande.",
 				"range": "Intervall",
 				"reloading": "Läser in igen ...",
 				"reset": "Återställ",
@@ -2189,8 +2185,6 @@
 					"override": "Använder profilåsidosättning",
 					"overrideSubfolder": "Använder profilåsidosättning + profilens undermapp"
 				},
-				"destinationEditHint": "Redigera profilen för att ändra var den sparar.",
-				"destinationFallback": "Mål",
 				"edit": "Redigera",
 				"editActive": "Redigera aktiv profil",
 				"emptySlotHint": "Fäst nedan",
@@ -2253,7 +2247,6 @@
 			"quickDownloadTooltip": "Hämtar med: {{profileName}}",
 			"quickFailed": "Det gick inte att lägga till den här: {{error}}",
 			"quickPrepareFailed": "Köobjektet kunde inte förberedas",
-			"quickPreparing": "Förbereder",
 			"quickProbeFailed": "Analysen misslyckades",
 			"quickSingleOnly": "Klistra in en webbadress till en video, spellista, kanal eller sökning för att komma igång.",
 			"reports": {
