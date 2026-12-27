@@ -402,7 +402,8 @@ export class DownloadService extends EventEmitter {
 		QueueResumeLifecycle.registerInputTempDirCleanup(active)
 	}
 
-	async cancel(jobId?: string): Promise<Result<CancelDownloadOutput>> {
+	// `keepParkedFiles`: the caller cleans up a paused job's temp folder itself.
+	async cancel(jobId?: string, opts: {keepParkedFiles?: boolean} = {}): Promise<Result<CancelDownloadOutput>> {
 		if (jobId) {
 			const active = this.activeJobs.get(jobId)
 			if (active) {
@@ -414,10 +415,10 @@ export class DownloadService extends EventEmitter {
 			if (paused) {
 				// Only the job's own temp folder: other .part files in the output folder
 				// belong to other downloads, Creelbox's or another app's.
-				logger.info('Cancelling paused job — cleaning up its temp dir', {jobId, outputDir: paused.job.outputDir, tempDir: paused.tempDir ?? null})
+				logger.info('Cancelling paused job', {jobId, outputDir: paused.job.outputDir, tempDir: paused.tempDir ?? null, keepsFiles: opts.keepParkedFiles === true})
 				this.pausedJobs.delete(jobId)
 				this.explore.launchGate.resetJob(jobId)
-				if (paused.tempDir) await this.cleanupTempDirByPath(paused.tempDir, paused.job.outputDir)
+				if (paused.tempDir && !opts.keepParkedFiles) await this.cleanupTempDirByPath(paused.tempDir, paused.job.outputDir)
 				return ok({cancelled: true})
 			}
 
