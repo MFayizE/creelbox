@@ -3,6 +3,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vite-plus/test'
 import {QueueManagerTab} from '@renderer/components/queue/QueueManagerTab.js'
 import * as hintComponents from '@renderer/components/shared/Hint.js'
 import {useAppStore} from '@renderer/store/useAppStore.js'
+import {dateLocale} from '@renderer/lib/dateTimeFormat.js'
 import {i18next} from '@shared/i18n/index.js'
 import en from '@shared/i18n/locales/en.json' with {type: 'json'}
 import {defaultAppSettings} from '@shared/constants.js'
@@ -333,7 +334,7 @@ describe('QueueManagerTab', () => {
 	it('formats queue dates with a shared formatter instead of per-cell locale lookups', () => {
 		const addedAt = '2026-06-19T09:00:00.000Z'
 		const nextAddedAt = '2027-01-01T09:00:00.000Z'
-		const format = (value: string): string => new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(value))
+		const format = (value: string): string => new Intl.DateTimeFormat(dateLocale('en'), {dateStyle: 'medium', timeStyle: 'short'}).format(new Date(value))
 		const [addedLabel, nextAddedLabel] = [format(addedAt), format(nextAddedAt)]
 		const running = makeItem({id: 'running', status: 'running', progressPercent: 42, addedAt})
 		// Two spies, because each misses one regression: toLocaleString builds its

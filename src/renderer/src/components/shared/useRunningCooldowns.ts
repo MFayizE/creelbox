@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useState} from 'react'
 import type {SiteCooldown} from '@shared/types.js'
 import {siteKeyLabel} from '@shared/sites/siteKeys.js'
+import {dateLocale} from '@renderer/lib/dateTimeFormat.js'
 import {useAppStore} from '../../store/useAppStore.js'
 
 // The site rate-limit cooldowns still running. Main pushes a cooldown when it
@@ -26,5 +27,5 @@ export function siteLabel(site: string): string {
 
 // When a cooldown ends, as the user's clock shows it.
 export function cooldownEndLabel(cooldown: SiteCooldown, language: string): string {
-	return new Intl.DateTimeFormat(language, {hour: 'numeric', minute: '2-digit'}).format(new Date(cooldown.until))
+	return new Intl.DateTimeFormat(dateLocale(language), {hour: 'numeric', minute: '2-digit'}).format(new Date(cooldown.until))
 }
