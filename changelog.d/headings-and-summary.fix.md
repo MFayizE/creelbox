@@ -1,0 +1,1 @@
+In **Downloads**, the column headings no longer run into each other, whatever the language, the size of a file is shown whole, and the Retry button of a failed download is no longer cut. In the summary of a download, a long value such as a list of subtitle languages no longer touches its label, and the site name fits on the picture of a pasted link.
