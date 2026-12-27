@@ -272,6 +272,17 @@ body {
 	color: #ffffff;
 }
 
+/* A title, a channel, a link, a format, a speed: text that no translator
+   wrote. It reads in its own direction, so a long English title is cut at its
+   end in Arabic too, and it stays on the side the interface starts on. */
+@utility outside-text {
+	unicode-bidi: plaintext;
+	text-align: left;
+	&:where([dir='rtl'] *) {
+		text-align: right;
+	}
+}
+
 /* The composer and its siblings: one raised card over the lit canvas. */
 .stream-deck-card {
 	border-width: 1.5px;

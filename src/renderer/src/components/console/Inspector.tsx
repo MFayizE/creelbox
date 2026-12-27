@@ -35,8 +35,8 @@ export function Inspector({heading, subheading, children, footer, onClose, close
 		<aside aria-label={label} className={cn('console-side flex min-h-0 min-w-0 flex-col', className)} data-testid={testId}>
 			<header className="flex shrink-0 items-start justify-between gap-2 border-b border-border px-4 py-3.5">
 				<div className="min-w-0 flex-1">
-					<h3 className="m-0 line-clamp-2 text-base leading-tight font-semibold">{heading}</h3>
-					{subheading ? <p className="m-0 mt-1 truncate text-xs text-subtle-foreground">{subheading}</p> : null}
+					<h3 className="outside-text m-0 line-clamp-2 text-base leading-tight font-semibold">{heading}</h3>
+					{subheading ? <p className="outside-text m-0 mt-1 truncate text-xs text-subtle-foreground">{subheading}</p> : null}
 				</div>
 				{onClose ? (
 					<Button type="button" variant="ghost" size="icon-xs" aria-label={closeLabel} onClick={onClose} data-testid={testId ? `${testId}-close` : undefined}>

@@ -13,7 +13,7 @@ export function ClipboardRadar({url, onUse, onDismiss}: {url: string; onUse: () 
 			<span className="flex min-w-0 flex-1 items-center gap-2.5">
 				<span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
 				<strong className="shrink-0 text-deck-action font-bold">{t('wizard.url.deck.clipboardTitle')}</strong>
-				<span className="truncate font-mono text-deck-micro text-muted-foreground" data-testid="deck-clipboard-url">
+				<span className="outside-text truncate font-mono text-deck-micro text-muted-foreground" data-testid="deck-clipboard-url">
 					{url}
 				</span>
 			</span>

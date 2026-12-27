@@ -424,11 +424,11 @@ export function UrlStreamDeck({view, onEditProfile, onManageProfiles, offeredLin
 							<PathText>{activeProfileDestination}</PathText>
 						</span>
 						{outputFilename ? (
-							<span className="truncate rounded-md bg-accent px-2 py-0.5 font-mono text-deck-meta font-semibold text-selected" data-testid="deck-blueprint-file">
+							<span className="outside-text truncate rounded-md bg-accent px-2 py-0.5 font-mono text-deck-meta font-semibold text-selected" data-testid="deck-blueprint-file">
 								{outputFilename}
 							</span>
 						) : idleFilenameSample ? (
-							<span className="truncate font-mono text-deck-micro text-subtle-foreground" data-testid="deck-blueprint-sample">
+							<span className="outside-text truncate font-mono text-deck-micro text-subtle-foreground" data-testid="deck-blueprint-sample">
 								{idleFilenameSample}
 							</span>
 						) : null}

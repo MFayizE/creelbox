@@ -42,7 +42,7 @@ export function FormatLineName({name, alias, className}: {name: string; alias?: 
 	return (
 		<span className={cn('min-w-0 truncate pe-2 text-sm font-medium text-foreground', className)}>
 			{name}
-			{alias ? <span className="ms-1.5 text-caption font-normal text-subtle-foreground">{alias}</span> : null}
+			{alias ? <span className="ms-1.5 inline-block text-caption font-normal text-subtle-foreground">{alias}</span> : null}
 		</span>
 	)
 }

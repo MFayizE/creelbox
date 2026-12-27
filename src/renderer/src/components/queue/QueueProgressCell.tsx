@@ -20,7 +20,7 @@ export const QueueProgressCell = memo(function QueueProgressCell({value, status,
 			<div className="flex flex-wrap items-baseline justify-between gap-x-1 font-mono text-xs text-muted-foreground tabular-nums">
 				<span className="shrink-0">{Math.round(value)}%</span>
 				{speedBps > 0 ? (
-					<span className="text-subtle-foreground" data-testid={`queue-row-rate-${itemId}`}>
+					<span className="outside-text text-subtle-foreground" data-testid={`queue-row-rate-${itemId}`}>
 						{formatTransferRate(speedBps)}
 					</span>
 				) : null}

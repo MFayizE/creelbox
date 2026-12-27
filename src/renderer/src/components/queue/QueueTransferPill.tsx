@@ -51,7 +51,7 @@ export function QueueTransferPill(): ReactNode {
 			<svg width="54" height="18" viewBox="0 0 54 18" aria-hidden className="hidden shrink-0 sm:block">
 				<polyline points={points(history)} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-selected-foreground" />
 			</svg>
-			<span className="min-w-16 whitespace-nowrap font-mono text-caption font-bold text-selected-foreground tabular-nums" data-testid="queue-transfer-rate">
+			<span className="outside-text min-w-16 whitespace-nowrap font-mono text-caption font-bold text-selected-foreground tabular-nums" data-testid="queue-transfer-rate">
 				{formatTransferRate(current)}
 			</span>
 			<Popover>

@@ -1,4 +1,4 @@
-import {humanSize} from '@shared/format.js'
+import {approximateSize} from '@shared/format.js'
 import {scaleBytesToPart} from '@shared/videoPart.js'
 import {sanitizeJobOptions, type ConflictCode, type SanitizeConflict} from '@shared/sanitizeJobOptions.js'
 import {isAudioOnlySource} from '@shared/ytdlp/extractorPredicates.js'
@@ -189,7 +189,7 @@ export function buildDownloadReview(state: WizardReviewState, ctx: DownloadRevie
 	const sizes = [videoId, nativeAudioId].flatMap(id => (id ? [state.wizardFormats.find(f => f.formatId === id)?.filesize] : []))
 	const wholeSize = sizes.length > 0 && sizes.every((size): size is number => size !== undefined) ? sizes.reduce((a, b) => a + b, 0) : undefined
 	const totalSize = scaleBytesToPart(wholeSize, inBatch ? null : wizardVideoPart(state), state.wizardDuration)
-	const estimatedSize = totalSize ? `~${humanSize(totalSize, ctx.language)}` : ctx.t('wizard.confirm.sizeUnknown')
+	const estimatedSize = totalSize ? approximateSize(totalSize, ctx.language) : ctx.t('wizard.confirm.sizeUnknown')
 
 	const finalDir = effectiveOutputDir(state.wizardOutputDir, state.wizardSubfolderEnabled, state.wizardSubfolderName)
 	const shortPath = formatHomeRelativePath(finalDir, ctx.commonPaths)
