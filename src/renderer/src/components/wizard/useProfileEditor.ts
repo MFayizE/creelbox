@@ -17,8 +17,8 @@ export interface ProfileEditorState {
 
 // Which profile the editor is open on. Each open starts a new session so the
 // editor remounts with a fresh draft.
-export function useProfileEditor({initialBrowserMockScenario, profilesPrefs, removeDownloadProfile}: {initialBrowserMockScenario: string | null; profilesPrefs: DownloadProfilesPrefs | undefined; removeDownloadProfile: DownloadHomeView['removeDownloadProfile']}): ProfileEditorState {
-	const [editorOpen, setEditorOpen] = useState(() => initialBrowserMockScenario === 'profiles-editor')
+export function useProfileEditor({initiallyOpen = false, profilesPrefs, removeDownloadProfile}: {initiallyOpen?: boolean; profilesPrefs: DownloadProfilesPrefs | undefined; removeDownloadProfile: DownloadHomeView['removeDownloadProfile']}): ProfileEditorState {
+	const [editorOpen, setEditorOpen] = useState(initiallyOpen)
 	const [editorSessionId, setEditorSessionId] = useState(0)
 	// The session callbacks compare against, current before any re-render.
 	const sessionRef = useRef(0)

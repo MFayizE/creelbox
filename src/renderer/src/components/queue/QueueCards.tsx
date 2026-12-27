@@ -20,6 +20,7 @@ import {QueueRowNotes, type QueueNoteFrame} from './QueueRowNotes.js'
 import {QueueRowBadge, QueueRowNotices} from './QueueRowStatus.js'
 import {useSiteWaits} from './useSiteWaits.js'
 import {formatTransferRate, queueItemSizeBytes} from './queueFileSize.js'
+import {PathText} from '../shared/PathText.js'
 
 const CARD_HEIGHT = 96
 
@@ -142,7 +143,9 @@ export function QueueCards({
 											</div>
 											<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-subtle-foreground">
 												<span className="truncate">{facts.join(' · ')}</span>
-												<span className="min-w-0 truncate font-mono">{item.outputDir}</span>
+												<span className="min-w-0 truncate font-mono">
+													<PathText>{item.outputDir}</PathText>
+												</span>
 											</div>
 											<QueueRowNotices item={item} waiting={siteWaitOf(item)} />
 											<CardProgress item={item} />

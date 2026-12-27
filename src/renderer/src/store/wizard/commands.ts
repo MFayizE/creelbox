@@ -11,7 +11,7 @@ import type {FitNotice} from '@shared/profileSelection.js'
 import type {SelectionOrder} from '@shared/selectionOrder.js'
 import type {ReviewRow, WizardSettingsSnapshot} from './profileApplication.js'
 import type {AudioSelection, BulkMetadataItemStatus, BulkMetadataStatus, DownloadProfile, DownloadProfileRef, FormatOption, MediaTags, PlaylistEntry, PlaylistScope, PlaylistSelection, SubtitleMap, WizardMode} from '@shared/types.js'
-import type {BulkCappedList, GetState, SetState, WizardOrigin, WizardStep} from '../types.js'
+import type {BulkCappedList, GetState, PlaylistScopeFailure, SetState, WizardOrigin, WizardStep} from '../types.js'
 import {assignProfileToItems, clearAssignmentsForItems} from './playlistProfileAssignments.js'
 import {playlistBaselineProfile} from './reviewedRowProfile.js'
 import {RESET_VIDEO_PART_STATE} from './videoPart.js'
@@ -54,7 +54,7 @@ export const RESET_WIZARD_STATE = {
 	playlistProbeLoading: false,
 	playlistProbeProgress: null,
 	playlistScopeReloading: false,
-	playlistScopeError: null as string | null,
+	playlistScopeError: null as PlaylistScopeFailure | null,
 	playlistScope: {items: {kind: 'app-limit'}} as PlaylistScope,
 	playlistSelection: null as PlaylistSelection | null,
 	playlistSortMode: 'api' as const,

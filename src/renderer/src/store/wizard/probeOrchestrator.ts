@@ -17,14 +17,14 @@ import {bulkLogger} from '@renderer/lib/bulkLogger.js'
 import {replaceHash} from '@renderer/lib/navigation.js'
 import {resolvePlaylistDir} from './playlistDir.js'
 import {WizardCommands, RESET_WIZARD_STATE} from './commands.js'
-import type {AppState, BulkCappedList, GetState, SetState, ProbeOrchestratorSlice, WizardOrigin, WizardStep} from '../types.js'
+import type {AppState, BulkCappedList, GetState, SetState, PlaylistScopeFailure, ProbeOrchestratorSlice, WizardOrigin, WizardStep} from '../types.js'
 import {resolvePlaylistProbeLimit} from '@shared/networkPacing.js'
 import {buildWizardStepGraph, nextWizardStep} from './wizardStepGraph.js'
 import {BULK_METADATA_CONCURRENCY, cancelBulkMetadataProbes, currentBulkMetadataRunId, hydrateBulkMetadata, isHydrationMode, nextBulkMetadataRunId} from './bulkMetadataHydration.js'
 import {expandBulkCollectionUrls, hasCollectionUrl} from './bulkCollectionExpansion.js'
 import {widenForSkip, withoutSkipped} from '@shared/intake/probeResolution.js'
 import {isSelectablePlaylistRow} from './playlistRowSelection.js'
-import {playlistScopeReloadErrorMessage, unknownPlaylistScopeReloadErrorMessage} from './playlistScopeReload.js'
+import {playlistScopeFailure, thrownPlaylistScopeFailure} from './playlistScopeReload.js'
 import {rewriteYouTubeChannelRoot} from '@shared/intake/urlIntake.js'
 import {projectBulkStart, projectPlaylistProbeResult, projectProbeFailure, projectProbeStart, projectVideoProbeResult, type BulkEntrySeed} from './probeResultProjection.js'
 import {mixedUrlPromptPatch} from './mixedUrlPrompt.js'
@@ -282,35 +282,30 @@ async function reloadPlaylistWithScope(scope: PlaylistScope, set: SetState, get:
 	logStep('playlistScopeReloadStart', state.wizardStep, state.wizardStep, {...pickWizardSnapshot(state), requestedScope: scope, previousScope, previousItemsCount})
 	set({playlistScope: scope, playlistScopeReloading: true, playlistScopeError: null, playlistLikelyCapped: false, playlistProbeProgress: null})
 
+	const keepPreviousList = (failure: PlaylistScopeFailure, detail: Record<string, unknown>): void => {
+		set({playlistScope: previousScope, playlistScopeReloading: false, playlistScopeError: failure, playlistLikelyCapped: previousLikelyCapped, playlistProbeProgress: null})
+		logStep('playlistScopeReloadFailure', get().wizardStep, get().wizardStep, {...pickWizardSnapshot(get()), requestedScope: scope, restoredScope: previousScope, previousItemsCount, ...detail})
+		// The run was invalidated at reload start, so resume hydration for the
+		// restored list (or clear a stuck `resolving` status when it needs none).
+		startPlaylistPlaceholderHydration(set, get)
+	}
+
 	let result: Awaited<ReturnType<typeof window.appApi.downloads.probe>>
 	try {
 		result = await window.appApi.downloads.probe({url, playlistMode: 'playlist', playlistScope: probeScopeFor(scope, state)})
 	} catch (error) {
-		if (run !== wizardProbeRun) return
-		const message = `Could not reload that playlist scope: ${unknownPlaylistScopeReloadErrorMessage(error)}. Your previous list is still shown.`
-		set({playlistScope: previousScope, playlistScopeReloading: false, playlistScopeError: message, playlistLikelyCapped: previousLikelyCapped, playlistProbeProgress: null})
-		logStep('playlistScopeReloadFailure', get().wizardStep, get().wizardStep, {...pickWizardSnapshot(get()), requestedScope: scope, restoredScope: previousScope, previousItemsCount, errorKind: 'exception', message})
-		// The run was invalidated at reload start, so resume hydration for the
-		// restored list (or clear a stuck `resolving` status when it needs none).
-		startPlaylistPlaceholderHydration(set, get)
+		if (run === wizardProbeRun) keepPreviousList(thrownPlaylistScopeFailure(error), {errorKind: 'exception'})
 		return
 	}
 
 	// The user left the list, or opened another link, while it loaded.
 	if (run !== wizardProbeRun) return
 	if (!result.ok) {
-		const message = playlistScopeReloadErrorMessage(result.error)
-		set({playlistScope: previousScope, playlistScopeReloading: false, playlistScopeError: message, playlistLikelyCapped: previousLikelyCapped, playlistProbeProgress: null})
-		logStep('playlistScopeReloadFailure', get().wizardStep, get().wizardStep, {...pickWizardSnapshot(get()), requestedScope: scope, restoredScope: previousScope, previousItemsCount, errorKind: result.error.kind, message})
-		startPlaylistPlaceholderHydration(set, get)
+		keepPreviousList(playlistScopeFailure(result.error), {errorKind: result.error.kind})
 		return
 	}
-
 	if (result.data.kind !== 'playlist') {
-		const message = 'No videos matched that playlist scope. Your previous list is still shown.'
-		set({playlistScope: previousScope, playlistScopeReloading: false, playlistScopeError: message, playlistLikelyCapped: previousLikelyCapped, playlistProbeProgress: null})
-		logStep('playlistScopeReloadFailure', get().wizardStep, get().wizardStep, {...pickWizardSnapshot(get()), requestedScope: scope, restoredScope: previousScope, previousItemsCount, resultKind: result.data.kind, message})
-		startPlaylistPlaceholderHydration(set, get)
+		keepPreviousList({kind: 'no-match'}, {resultKind: result.data.kind})
 		return
 	}
 

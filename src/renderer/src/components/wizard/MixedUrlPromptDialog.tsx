@@ -1,4 +1,4 @@
-import {useRef, useState, type ReactNode, type RefObject} from 'react'
+import {useId, useRef, useState, type ReactNode, type RefObject} from 'react'
 import {useShallow} from 'zustand/react/shallow'
 import {useTranslation} from 'react-i18next'
 import {Gauge, ListChecks, ListStart, ListVideo, Play, type LucideIcon} from 'lucide-react'
@@ -30,19 +30,28 @@ const PICK_TITLE_KEYS = {
 
 const OPTION_CLASS = 'h-auto min-w-0 flex-1 justify-start gap-3 px-2 py-2 text-start whitespace-normal'
 
-// One answer: an icon, its name, and what it does in the hint.
+// One answer: an icon, its name, and what it does under the name. Not in a
+// tooltip: the dialog opens with an answer focused, so its tooltip would open
+// too and lie over the other answers.
 function Option({icon: Icon, label, hint, enter, disabled, buttonRef, onChoose, testId}: {icon: LucideIcon; label: ReactNode; hint: string; enter: boolean; disabled: boolean; buttonRef?: RefObject<HTMLButtonElement | null>; onChoose: () => void; testId: string}): ReactNode {
+	const labelId = useId()
+	const hintId = useId()
 	return (
 		<Item variant="outline" size="sm" className="p-1">
-			<Hint label={hint}>
-				<Button ref={buttonRef} type="button" variant="ghost" disabled={disabled} focusableWhenDisabled aria-description={hint} className={OPTION_CLASS} onClick={onChoose} data-testid={testId}>
-					<IconTile size="sm">
-						<Icon aria-hidden />
-					</IconTile>
-					<span className="flex min-w-0 flex-1 items-center gap-2 text-title">{label}</span>
-					{enter ? <Kbd aria-hidden>Enter</Kbd> : null}
-				</Button>
-			</Hint>
+			<Button ref={buttonRef} type="button" variant="ghost" disabled={disabled} focusableWhenDisabled aria-labelledby={labelId} aria-describedby={hintId} className={OPTION_CLASS} onClick={onChoose} data-testid={testId}>
+				<IconTile size="sm">
+					<Icon aria-hidden />
+				</IconTile>
+				<span className="flex min-w-0 flex-1 flex-col gap-0.5">
+					<span id={labelId} className="flex items-center gap-2 text-title">
+						{label}
+					</span>
+					<span id={hintId} className="text-caption font-normal text-muted-foreground">
+						{hint}
+					</span>
+				</span>
+				{enter ? <Kbd aria-hidden>Enter</Kbd> : null}
+			</Button>
 		</Item>
 	)
 }

@@ -4,6 +4,7 @@ import {beforeEach, describe, expect, it} from 'vite-plus/test'
 import {DEFAULT_PLAYLIST_SELECTION} from '@shared/schemas.js'
 import {StepPlaylistPresets} from '@renderer/components/wizard/StepPlaylistPresets.js'
 import {useAppStore} from '@renderer/store/useAppStore.js'
+import {setupUser} from '../helpers/userEvent.js'
 
 beforeEach(() => {
 	useAppStore.setState({playlistSelection: {kind: 'video', tier: 'best', codec: 'best'}, selectedPlaylistItemIds: ['p1'], wizardMode: 'playlist', wizardStep: 'playlistPresets'} as never)
@@ -30,6 +31,20 @@ describe('StepPlaylistPresets', () => {
 		const tierButtons = within(screen.getByTestId('tier-list')).getAllByRole('button')
 
 		expect(tierButtons.map(button => expectedTierTitles.find(title => within(button).queryByText(title) !== null))).toEqual(expectedTierTitles)
+	})
+
+	// Looking at another tab is not a decision to start over.
+	it('comes back to the quality and codec chosen before another type was looked at', async () => {
+		const chosen = {kind: 'video', tier: '1080', codec: 'mp4'} as const
+		useAppStore.setState({playlistSelection: chosen})
+		const user = setupUser()
+		render(<StepPlaylistPresets />)
+
+		await user.click(screen.getByRole('button', {name: 'Audio'}))
+		expect(useAppStore.getState().playlistSelection).toEqual({kind: 'audio', format: 'best'})
+		await user.click(screen.getByRole('button', {name: 'Video'}))
+
+		expect(useAppStore.getState().playlistSelection).toEqual(chosen)
 	})
 
 	it('commits the displayed default playlist preset so the footer actions are enabled', async () => {

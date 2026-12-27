@@ -4,6 +4,7 @@ import {QueueTopActions} from '@renderer/components/queue/QueueTopActions.js'
 import {useAppStore} from '@renderer/store/useAppStore.js'
 import {i18next} from '@shared/i18n/index.js'
 import en from '@shared/i18n/locales/en.json' with {type: 'json'}
+import {setupUser} from '../helpers/userEvent.js'
 import {makeItem} from '../shared/fixtures.js'
 import {buildMockAppApi} from '../shared/mockAppApi.js'
 
@@ -144,5 +145,19 @@ describe('QueueTopActions', () => {
 
 		expect(quickDownload).not.toHaveBeenCalled()
 		expect(screen.queryByTestId('queue-quick-add')).toBeNull()
+	})
+
+	it('edits the profile over the dialog, which keeps the address already typed', async () => {
+		const user = setupUser()
+		window.appApi = buildMockAppApi()
+		render(<QueueTopActions />)
+		await user.click(screen.getByTestId('queue-add-url'))
+		await user.type(screen.getByTestId('queue-quick-add-url'), 'https://example.com/video')
+
+		await user.click(screen.getByTestId('queue-quick-add-profile'))
+		await user.click(await screen.findByRole('button', {name: 'Edit active profile'}))
+
+		expect(await screen.findByTestId('profiles-editor-dialog')).toBeInTheDocument()
+		expect(screen.getByTestId('queue-quick-add-url')).toHaveValue('https://example.com/video')
 	})
 })

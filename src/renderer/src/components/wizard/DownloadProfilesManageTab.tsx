@@ -26,6 +26,7 @@ import {ProfileSummaryContent} from './ProfileSummaryContent.js'
 import {useProfileDestinations} from './useProfileDestinations.js'
 import {profileSpecLabel} from './profileSpecLabel.js'
 import {profileCapabilityTags} from './profileStudioSummary.js'
+import {PathText} from '../shared/PathText.js'
 
 interface ProfilesManageTabProps {
 	activeProfile: DownloadProfile
@@ -279,7 +280,9 @@ function ManagedProfileCard({t, profile, active, profilesPrefs, canToggleOff, pi
 			<span className={cn('flex items-center justify-between gap-2 rounded-deck-inner border border-border bg-secondary px-2.5 py-[5px] font-mono text-deck-micro text-subtle-foreground', list && 'max-w-[16rem] shrink-0')}>
 				<span className="flex min-w-0 items-center gap-1.5">
 					<FolderOpen aria-hidden className="size-3.5 shrink-0" />
-					<span className="truncate">{destination}</span>
+					<span className="truncate">
+						<PathText>{destination}</PathText>
+					</span>
 				</span>
 				{pinIndex === null ? null : (
 					<span className="shrink-0 font-bold text-selected" data-testid={`profiles-manage-card-${profile.id}-slot`}>

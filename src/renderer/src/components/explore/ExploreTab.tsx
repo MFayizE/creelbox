@@ -9,6 +9,7 @@ import {exploreSearchEngineOf} from '@shared/sites/exploreSearch.js'
 import {replaceHash} from '@renderer/lib/navigation.js'
 import {selectCompactChrome} from '../../store/uiSlice.js'
 import {useAppStore} from '../../store/useAppStore.js'
+import {useEscapeKey} from '../shared/useEscapeKey.js'
 import {useWidthBreakpoint} from '../shared/useWidthBreakpoint.js'
 import {ExploreAddressHint, ExploreAddressHintLive} from './ExploreAddressHint.js'
 import {openExploreInteractive, useExploreLinkActions} from './exploreLinkActions.js'
@@ -82,15 +83,8 @@ function ExploreBrowser({onEditProfile, onNewProfile, onManageProfiles}: Explore
 	}, [clearExploreSniff, sniff.url, state.url])
 
 	// Escape leaves cinema focus, the way it leaves anything else that took the
-	// screen. Bound while focus is on, so it never swallows Escape otherwise.
-	useEffect(() => {
-		if (!focusMode) return
-		const onKey = (event: KeyboardEvent): void => {
-			if (event.key === 'Escape') setExploreFocusMode(false)
-		}
-		window.addEventListener('keydown', onKey)
-		return () => window.removeEventListener('keydown', onKey)
-	}, [focusMode, setExploreFocusMode])
+	// screen. With the sniffer open the first press closes that.
+	useEscapeKey(focusMode && !snifferOpen, () => setExploreFocusMode(false))
 	const zoom = useAppStore(s => exploreZoomOf(s.settings?.common ?? {}))
 	const setExploreZoom = useAppStore(s => s.setExploreZoom)
 	const compact = useAppStore(selectCompactChrome)

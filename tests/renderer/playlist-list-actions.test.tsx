@@ -167,3 +167,40 @@ it('Delete works beside the closed profile menu of the status strip', () => {
 
 	expect(useAppStore.getState().removedPlaylistItemIds).toEqual(['e1', 'e2', 'e3'])
 })
+
+describe('Range picker of the playlist list', () => {
+	const from = (): HTMLElement => screen.getByRole('textbox', {name: 'From'})
+	const to = (): HTMLElement => screen.getByRole('textbox', {name: 'To'})
+	const apply = (): HTMLElement => screen.getByTestId('playlist-range-apply')
+
+	it('takes the rows between two places, whichever way round', async () => {
+		const user = setupUser()
+		render(<StepPlaylistItems />)
+
+		await user.clear(from())
+		await user.type(from(), '3')
+		await user.clear(to())
+		await user.type(to(), '2')
+		await user.click(apply())
+
+		expect(selected()).toEqual(['e2', 'e3'])
+	})
+
+	it.each([
+		['0', '2'],
+		['two', '3'],
+		['40', '50']
+	])('refuses %s to %s, which names no row, instead of clearing the selection', async (first, last) => {
+		const user = setupUser()
+		render(<StepPlaylistItems />)
+
+		await user.clear(from())
+		await user.type(from(), first)
+		await user.clear(to())
+		await user.type(to(), last)
+
+		expect(apply()).toBeDisabled()
+		expect(from()).toHaveAttribute('aria-invalid', 'true')
+		expect(selected()).toEqual(['e1', 'e2', 'e3'])
+	})
+})
