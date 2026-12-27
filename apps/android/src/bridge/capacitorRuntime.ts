@@ -1,4 +1,4 @@
-import {Capacitor, type PluginListenerHandle} from '@capacitor/core'
+import {Capacitor, SystemBars, SystemBarsStyle, type PluginListenerHandle} from '@capacitor/core'
 import {App as CapApp} from '@capacitor/app'
 import {Haptics, ImpactStyle} from '@capacitor/haptics'
 import {Keyboard} from '@capacitor/keyboard'
@@ -20,15 +20,17 @@ export async function triggerLightHaptic(): Promise<void> {
 	}
 }
 
-async function syncStatusBarTheme(): Promise<void> {
+async function syncSystemBarsTheme(): Promise<void> {
 	if (!Capacitor.isNativePlatform()) return
 	const isDark = document.documentElement.classList.contains('dark')
 	try {
 		await StatusBar.setOverlaysWebView({overlay: true})
 		await StatusBar.setStyle({style: isDark ? Style.Dark : Style.Light})
 		await StatusBar.setBackgroundColor({color: isDark ? '#000000' : '#f6faf7'})
+		// Both bars: Android picks the band behind the navigation buttons by this, and otherwise by the phone's own theme.
+		await SystemBars.setStyle({style: isDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light})
 	} catch {
-		// Ignore on environments where StatusBar plugin is unavailable
+		// Ignore on environments where the plugins are unavailable
 	}
 }
 
@@ -38,12 +40,12 @@ export async function startCapacitorRuntime(callbacks: AndroidRuntimeCallbacks):
 
 	const cleanupInsets = await attachNativeInsetsBridge(callbacks.onIncomingUrl)
 
-	// Observe <html class="dark"> changes to keep Android status bar icons legible
+	// Observe <html class="dark"> changes to keep the icons in both system bars legible
 	const themeObserver = new MutationObserver(() => {
-		void syncStatusBarTheme()
+		void syncSystemBarsTheme()
 	})
 	themeObserver.observe(root, {attributes: true, attributeFilter: ['class']})
-	void syncStatusBarTheme()
+	void syncSystemBarsTheme()
 
 	if (Capacitor.isNativePlatform()) {
 		try {
