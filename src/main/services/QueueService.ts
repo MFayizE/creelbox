@@ -362,8 +362,7 @@ export class QueueService extends EventEmitter {
 			if (resumeResult.ok && resumeResult.data.jobLive) return fail(createAppError('conflict', 'The download is still pausing; resume it again in a moment'))
 		}
 
-		const tempDir = await QueueResumeLifecycle.validateTempDir(item.tempDir)
-		if (item.tempDir && !tempDir) logger.debug('resume: persisted tempDir missing — restarting fresh', {itemId, tempDir: item.tempDir})
+		const tempDir = await QueueResumeLifecycle.keptTempDir(item)
 		// The folder check is async too: another resume, a cancel or a remove may have come first.
 		if (this.spawning.has(itemId) || this.findItem(itemId)?.status !== QUEUE_STATUS.pausedActive) return ok(undefined)
 		return this.spawnViaStart(itemId, tempDir)
@@ -637,13 +636,7 @@ export class QueueService extends EventEmitter {
 				this.itemIndex.replaceAt(this.items, idx, prev, next)
 				// Progress updates never need a disk write (demoted on persist).
 				if (!isProgressOnlyMutation(mutation)) this.persist()
-				// Write the playlist M3U incrementally after each completed item.
-				if (next.status === QUEUE_STATUS.done && next.playlistGroupId && next.writeM3u !== false) {
-					const groupId = next.playlistGroupId
-					void this.playlistM3u.write(groupId).catch(err => {
-						logger.error('Failed to write playlist M3U', {playlistGroupId: groupId, error: err instanceof Error ? err.message : String(err)})
-					})
-				}
+				this.playlistM3u.writeAfter(next)
 				if (mutation.evt.kind === 'progress') this.progress.enqueue(next)
 				else this.emitImmediate(next)
 				break
