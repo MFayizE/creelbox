@@ -6,7 +6,7 @@ import type {SourceItem} from '@shared/sourceItem.js'
 import type {ExploreTabsState, ExploreViewState, LocalizedError, ProbeResult, QueueItem} from '@shared/types.js'
 import {registerAndroidBackHandler, runBackChain} from './bridge/androidBackButton.js'
 import {CreelboxEngine, readAndroidClipboard} from './bridge/androidEnginePlugin.js'
-import {CreelboxExplore, shouldAcceptDetectedLinks, type DetectedExploreLink} from './bridge/androidExplorePlugin.js'
+import {CreelboxExplore, withDetectedLinks, type DetectedExploreLink, type DetectedLinksByTab} from './bridge/androidExplorePlugin.js'
 import {triggerLightHaptic} from './bridge/capacitorRuntime.js'
 import {deleteCookieFile} from './bridge/downloadRequest.js'
 import {findEngineUpdateDaily} from './bridge/engineUpdate.js'
@@ -45,6 +45,8 @@ interface ProfileDraft {
 	tier: string
 	icon: AndroidProfileSummary['icon']
 }
+
+const NO_LINKS: readonly DetectedExploreLink[] = []
 
 export function AndroidApp(): ReactNode {
 	const [tab, setTab] = useState<AndroidTab>('pull')
@@ -97,9 +99,9 @@ export function AndroidApp(): ReactNode {
 	// Explore native state + live DOM sniffer
 	const [exploreState, setExploreState] = useState<ExploreViewState>({url: '', title: '', canGoBack: false, canGoForward: false, loading: false, signedIn: false, error: null, adBlock: 'on', adBlockCount: 0})
 	const [exploreTabs, setExploreTabs] = useState<ExploreTabsState>({tabs: [{id: 'tab-1', title: 'New page', url: '', atHome: true, muted: false}], activeTabId: 'tab-1'})
-	const activeTabIdRef = useRef(exploreTabs.activeTabId)
-	activeTabIdRef.current = exploreTabs.activeTabId
-	const [detectedLinks, setDetectedLinks] = useState<DetectedExploreLink[]>([])
+	const [linksByTab, setLinksByTab] = useState<DetectedLinksByTab>({})
+	const pageTab = exploreTabs.tabs.find(page => page.id === exploreTabs.activeTabId && !page.atHome)
+	const detectedLinks: readonly DetectedExploreLink[] = (pageTab && linksByTab[pageTab.id]) ?? NO_LINKS
 
 	// Bottom sheets & modals
 	const [profilePickerOpen, setProfilePickerOpen] = useState(false)
@@ -535,10 +537,7 @@ export function AndroidApp(): ReactNode {
 				setInteractiveUrl(action.url)
 			}
 		})
-		const detectedHandlePromise = CreelboxExplore.addListener('detectedLinks', payload => {
-			if (!shouldAcceptDetectedLinks(payload.tabId, activeTabIdRef.current)) return
-			setDetectedLinks(payload.items ?? [])
-		})
+		const detectedHandlePromise = CreelboxExplore.addListener('detectedLinks', event => setLinksByTab(found => withDetectedLinks(found, event)))
 		const unsubOpenedLink = window.appApi.events.onOpenedLink(url => {
 			askAboutLink(url)
 			setTab('pull')
@@ -784,7 +783,11 @@ export function AndroidApp(): ReactNode {
 							hasCookies={cookiesFilePath !== null}
 							searchEngine={prefs.searchEngine}
 							onQuickPullUrl={u => void enqueueUrls([u], {switchToDownloads: false})}
-							onOpenSniffSheet={() => setSniffSheetOpen(true)}
+							onOpenSniffSheet={() => {
+								setSniffSheetOpen(true)
+								// Scrolling may have brought more since the page was read.
+								void CreelboxExplore.scanLinks()
+							}}
 							onOpenTabsSheet={() => setExploreTabsOpen(true)}
 							onToggleAdBlock={handleToggleAdBlock}
 							onOpenCookiesSettings={() => {

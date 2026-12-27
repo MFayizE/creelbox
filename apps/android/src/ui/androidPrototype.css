@@ -752,6 +752,7 @@ html[data-theme='light'] .cb-prog > span {
 }
 .cb-exp-notice {
 	flex-shrink: 0;
+	flex-wrap: wrap;
 	padding: 4px 8px 4px 14px;
 	background: var(--warn-bg);
 	border-bottom: 1px solid var(--warn-bd);

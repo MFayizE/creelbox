@@ -29,6 +29,10 @@ const SPEED_DIAL = [
 ] as const
 
 const BARE_HOST_WITH_PATH = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?::\d+)?[/?#]\S*$/i
+const BARE_HOST = /^(?:[\p{L}\p{N}-]+\.)+([a-z]{2,})(?::\d+)?$/iu
+// Two letters are a country, or the ending of a file that somebody searches for.
+const SITE_ENDINGS = new Set('com net org edu gov info biz app dev site online video live stream media news blog shop store xyz club cloud page wiki social tube film studio music radio'.split(' '))
+const FILE_ENDINGS = new Set('js ts py rs sh md go cs rb db gz'.split(' '))
 const WWW_HOST = /^www\.[^\s/?#]+\.[^\s/?#]+(?:[/?#]\S*)?$/i
 
 export function displayExploreHost(rawUrl: string): string {
@@ -41,11 +45,16 @@ export function displayExploreHost(rawUrl: string): string {
 	}
 }
 
+function isSiteName(text: string): boolean {
+	const ending = BARE_HOST.exec(text)?.[1]?.toLowerCase()
+	return ending !== undefined && (SITE_ENDINGS.has(ending) || (ending.length === 2 && !FILE_ENDINGS.has(ending)))
+}
+
 export function normalizeExploreAddress(raw: string, engine: SearchEngine): string {
 	const trimmed = raw.trim()
 	if (!trimmed) return 'https://m.youtube.com/'
 	if (/^https?:\/\//i.test(trimmed)) return trimmed
-	if (!/\s/.test(trimmed) && (WWW_HOST.test(trimmed) || BARE_HOST_WITH_PATH.test(trimmed))) return `https://${trimmed}`
+	if (!/\s/.test(trimmed) && (WWW_HOST.test(trimmed) || BARE_HOST_WITH_PATH.test(trimmed) || isSiteName(trimmed))) return `https://${trimmed}`
 	return searchAddress(engine, trimmed)
 }
 
@@ -92,6 +101,13 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 		}
 	}, [overlayOpen, atHome, viewState.url])
 
+	useEffect(() => {
+		if (!editingAddress) return
+		// One frame later: the tap that opens the field sets the cursor last.
+		const frame = requestAnimationFrame(() => addressInputRef.current?.select())
+		return () => cancelAnimationFrame(frame)
+	}, [editingAddress])
+
 	function handleSubmit(e: SyntheticEvent<HTMLFormElement>): void {
 		e.preventDefault()
 		setEditingAddress(false)
@@ -108,27 +124,33 @@ export const ExploreScreen = memo(function ExploreScreen({overlayOpen, viewState
 		<div className="cb-exp-wrap">
 			{isYoutube && !hasCookies && !noticeClosed ? (
 				<div className="cb-exp-notice">
-					<span style={{flex: '1 1 140px', minWidth: 0}}>
+					<span style={{flex: '1 1 110px', minWidth: 0}}>
 						<strong>YouTube:</strong> Google blocks sign-in in built-in browsers
 					</span>
-					<button type="button" className="cb-sec-link" onClick={onOpenCookiesSettings}>
-						Import cookies
-					</button>
-					<button
-						type="button"
-						className="cb-ic-btn"
-						aria-label="Close this notice"
-						onClick={() => {
-							storeText(YOUTUBE_NOTICE_KEY, 'true')
-							setNoticeClosed(true)
-						}}
-					>
-						<X size={18} aria-hidden />
-					</button>
+					<div style={{display: 'flex', alignItems: 'center', marginLeft: 'auto'}}>
+						<button type="button" className="cb-sec-link" onClick={onOpenCookiesSettings}>
+							Import cookies
+						</button>
+						<button
+							type="button"
+							className="cb-ic-btn"
+							aria-label="Close this notice"
+							onClick={() => {
+								storeText(YOUTUBE_NOTICE_KEY, 'true')
+								setNoticeClosed(true)
+							}}
+						>
+							<X size={18} aria-hidden />
+						</button>
+					</div>
 				</div>
 			) : null}
 
-			{viewState.loading ? <div className="cb-prog indeterminate" role="progressbar" aria-label="Loading page" aria-valuemin={0} aria-valuemax={100} /> : null}
+			{viewState.loading ? (
+				<div className="cb-prog indeterminate" role="progressbar" aria-label="Loading page" aria-valuemin={0} aria-valuemax={100} style={{flexShrink: 0}}>
+					<span />
+				</div>
+			) : null}
 			{viewState.error ? (
 				<div className="cb-banner err" role="alert" style={{margin: '6px 10px 0'}}>
 					<span>{viewState.error === 'proxy' ? 'Could not reach the proxy for this page.' : 'Could not load this page.'}</span>

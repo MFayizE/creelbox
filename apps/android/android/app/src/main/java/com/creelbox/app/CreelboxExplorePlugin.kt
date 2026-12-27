@@ -2,6 +2,9 @@ package com.creelbox.app
 
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -13,6 +16,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -61,6 +65,13 @@ class CreelboxExplorePlugin : Plugin() {
     private var adBlockEnabled = true
     private val adBlockCount = AtomicInteger(0)
     private var hostContainer: FrameLayout? = null
+    private var fileDialog: AlertDialog? = null
+
+    private fun choices() = context.getSharedPreferences("creelbox_explore", Context.MODE_PRIVATE)
+
+    override fun load() {
+        adBlockEnabled = choices().getBoolean(AD_BLOCK_KEY, true)
+    }
 
     private fun density(): Float = context.resources.displayMetrics.density
 
@@ -158,6 +169,7 @@ class CreelboxExplorePlugin : Plugin() {
                 tab.atHome = false
                 tab.loading = true
                 tab.error = null
+                publishLinks(tab, JSArray())
                 if (tab.id == activeTabId) publishState()
             }
 
@@ -166,10 +178,8 @@ class CreelboxExplorePlugin : Plugin() {
                 tab.title = view.title ?: tab.title
                 tab.loading = false
                 if (tab.muted) applyMuteJs(view, true)
-                if (tab.id == activeTabId) {
-                    publishState()
-                    scheduleLinkScan(view)
-                }
+                if (tab.id == activeTabId) publishState()
+                scheduleLinkScan(tab, view)
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
@@ -177,10 +187,9 @@ class CreelboxExplorePlugin : Plugin() {
                     tab.url = url
                     tab.atHome = false
                     tab.title = view.title ?: tab.title
-                    if (tab.id == activeTabId) {
-                        publishState()
-                        scheduleLinkScan(view)
-                    }
+                    publishLinks(tab, JSArray())
+                    if (tab.id == activeTabId) publishState()
+                    scheduleLinkScan(tab, view)
                 }
             }
 
@@ -210,6 +219,13 @@ class CreelboxExplorePlugin : Plugin() {
                     if (tab.id == activeTabId) publishState()
                 }
             }
+        }
+
+        wv.setDownloadListener { url, _, disposition, mimeType, _ ->
+            // No page comes of this address, so nothing else ends the loading.
+            tab.loading = false
+            if (tab.id == activeTabId) publishState()
+            if (tab.id == activeTabId && containerVisible) showFileDialog(url, URLUtil.guessFileName(url, disposition, mimeType), mimeType)
         }
 
         wv.setOnLongClickListener { view ->
@@ -254,6 +270,8 @@ class CreelboxExplorePlugin : Plugin() {
         return first
     }
 
+    // The bounds count from the left edge of the screen, also where people write from right to left.
+    @SuppressLint("RtlHardcoded")
     private fun syncLayoutAndVisibility() {
         val container = ensureHostContainer()
         val tab = ensureActiveTab()
@@ -270,7 +288,7 @@ class CreelboxExplorePlugin : Plugin() {
         val lp = FrameLayout.LayoutParams(
             (boundsW * d).toInt().coerceAtLeast(1),
             (boundsH * d).toInt().coerceAtLeast(1),
-            Gravity.TOP or Gravity.START
+            Gravity.TOP or Gravity.LEFT
         ).apply {
             leftMargin = (boundsX * d).toInt().coerceAtLeast(0)
             topMargin = (boundsY * d).toInt().coerceAtLeast(0)
@@ -471,6 +489,7 @@ class CreelboxExplorePlugin : Plugin() {
     @PluginMethod
     fun setAdBlock(call: PluginCall) {
         adBlockEnabled = call.getBoolean("enabled", true) ?: true
+        choices().edit().putBoolean(AD_BLOCK_KEY, adBlockEnabled).apply()
         activity.runOnUiThread {
             publishState()
             call.resolve(JSObject().apply { put("enabled", adBlockEnabled) })
@@ -482,23 +501,24 @@ class CreelboxExplorePlugin : Plugin() {
         activity.runOnUiThread {
             val tab = ensureActiveTab()
             val page = tab.webView
-            if (tab.atHome || page == null) {
-                notifyListeners("detectedLinks", JSObject().apply {
-                    put("tabId", activeTabId)
-                    put("items", JSArray())
-                })
-            } else {
-                runLinkScan(page)
-            }
+            if (tab.atHome || page == null) publishLinks(tab, JSArray()) else runLinkScan(tab, page)
             call.resolve()
         }
     }
 
-    private fun scheduleLinkScan(view: WebView) {
-        view.postDelayed({ runLinkScan(view) }, 900L)
+    private fun publishLinks(tab: ExploreTab, items: JSArray) {
+        notifyListeners("detectedLinks", JSObject().apply {
+            put("tabId", tab.id)
+            put("items", items)
+        })
     }
 
-    private fun runLinkScan(view: WebView) {
+    private fun scheduleLinkScan(tab: ExploreTab, view: WebView) {
+        view.postDelayed({ if (tab.webView === view) runLinkScan(tab, view) }, 900L)
+    }
+
+    private fun runLinkScan(tab: ExploreTab, view: WebView) {
+        val scannedUrl = tab.url
         val js = """
             (function() {
               try {
@@ -576,6 +596,8 @@ class CreelboxExplorePlugin : Plugin() {
             })();
         """.trimIndent()
         view.evaluateJavascript(js) { raw ->
+            // The answer of a page that the tab has left by now.
+            if (tab.webView !== view || tab.url != scannedUrl) return@evaluateJavascript
             try {
                 if (raw.isNullOrBlank() || raw == "null") return@evaluateJavascript
                 val unquoted = org.json.JSONTokener(raw).nextValue()?.toString() ?: "[]"
@@ -589,10 +611,7 @@ class CreelboxExplorePlugin : Plugin() {
                         put("site", obj.optString("site", ""))
                     })
                 }
-                notifyListeners("detectedLinks", JSObject().apply {
-                    put("tabId", activeTabId)
-                    put("items", outArr)
-                })
+                publishLinks(tab, outArr)
             } catch (_: Exception) {
             }
         }
@@ -714,6 +733,37 @@ class CreelboxExplorePlugin : Plugin() {
         }
     }
 
+    /** A page cannot save a file here by itself: the app takes it over, or says that it cannot. */
+    private fun showFileDialog(url: String, fileName: String, mimeType: String?) {
+        // A page may send files without being asked, one after the other.
+        if (fileDialog?.isShowing == true) return
+        val dialog = AlertDialog.Builder(activity).setTitle(fileName)
+        if (ExploreUrlPolicy.canPullFile(url, fileName, mimeType)) {
+            dialog.setMessage("This link sends a file. Pull it with Creelbox?")
+                .setPositiveButton("Pull") { _, _ ->
+                    notifyListeners("linkAction", JSObject().apply {
+                        put("kind", "download")
+                        put("url", url)
+                    })
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+        } else if (ExploreUrlPolicy.isAllowedScheme(url)) {
+            dialog.setMessage("Creelbox pulls only video and sound. Your browser can save this file.")
+                .setPositiveButton("Open in browser") { _, _ ->
+                    try {
+                        activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+                    } catch (e: ActivityNotFoundException) {
+                        Log.w(TAG, "No browser for the file", e)
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+        } else {
+            dialog.setMessage("Creelbox can't save this file. Open the page in your browser instead.")
+                .setPositiveButton(android.R.string.ok, null)
+        }
+        fileDialog = dialog.show()
+    }
+
     private fun isAdOrTracker(uri: Uri?): Boolean {
         val host = uri?.host?.lowercase() ?: return false
         val path = uri.path?.lowercase() ?: ""
@@ -743,6 +793,7 @@ class CreelboxExplorePlugin : Plugin() {
     companion object {
         private const val TAG = "CreelboxExplore"
         private const val DEFAULT_HOME_URL = "https://m.youtube.com/"
+        private const val AD_BLOCK_KEY = "ad_block"
         private const val PAGE_ENDED = "The page's process ended"
         /** What a page keeps for its site alone, which `WebStorage` does not list by site. */
         private const val CLEAR_OWN_STORAGE_JS =

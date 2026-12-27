@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {describe, expect, it} from 'vite-plus/test'
-import {shouldAcceptDetectedLinks} from '../src/bridge/androidExplorePlugin.js'
+import {withDetectedLinks} from '../src/bridge/androidExplorePlugin.js'
 import {remainingUrlText} from '../src/ui/playlistUtils.js'
 
 const appSrc = readFileSync(path.resolve(import.meta.dirname, '../src/AndroidApp.tsx'), 'utf8')
@@ -13,11 +13,11 @@ describe('IMP-046-CLOSURE remaining URLs, tabId filtering & batch continuation',
 		expect(remainingUrlText('https://a.test/1', ['https://other.test/x'])).toBe('https://a.test/1')
 	})
 
-	it('drops detectedLinks events from non-active tabs (M-269)', () => {
-		expect(shouldAcceptDetectedLinks('tab-2', 'tab-1')).toBe(false)
-		expect(shouldAcceptDetectedLinks('tab-1', 'tab-1')).toBe(true)
-		expect(shouldAcceptDetectedLinks(undefined, 'tab-1')).toBe(true)
-		expect(appSrc).toContain('shouldAcceptDetectedLinks')
+	it('keeps the links found on a page with its own tab (M-269)', () => {
+		const link = {url: 'https://vimeo.com/1', title: 'One', site: 'vimeo.com'}
+		const found = withDetectedLinks(withDetectedLinks({}, {tabId: 'tab-1', items: [link, {url: 5}, null]}), {tabId: 'tab-2', items: []})
+		expect(found).toEqual({'tab-1': [link], 'tab-2': []})
+		for (const bad of [null, 'x', {}, {items: [link]}, {tabId: 'tab-1'}]) expect(withDetectedLinks(found, bad)).toBe(found)
 	})
 
 	it('continues batch queuing past unreadable playlists and retains failed URLs (M-088)', () => {
