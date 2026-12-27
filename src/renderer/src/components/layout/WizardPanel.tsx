@@ -34,7 +34,7 @@ function WizardStepFallback(): ReactNode {
 
 export function WizardPanel(): ReactNode {
 	const {t, i18n} = useTranslation()
-	const {wizardStep, wizardOrigin, wizardMode, wizardUrl, wizardWebpageUrl, playlistSelection, wizardExtractor, multiProfileMode, wizardMediaKind, selectedPlaylistItemIds, playlistProbeLoading, playlistScopeReloading, goToStep, cancelWizardProbe, formatsLoading} = useAppStore(
+	const {wizardStep, wizardOrigin, wizardMode, wizardUrl, wizardWebpageUrl, playlistSelection, wizardExtractor, multiProfileMode, wizardMediaKind, selectedPlaylistItemIds, playlistProbeLoading, playlistScopeReloading, goToStep, exitWizard} = useAppStore(
 		useShallow(state => ({
 			wizardStep: state.wizardStep,
 			wizardOrigin: state.wizardOrigin,
@@ -49,8 +49,7 @@ export function WizardPanel(): ReactNode {
 			playlistProbeLoading: state.playlistProbeLoading,
 			playlistScopeReloading: state.playlistScopeReloading,
 			goToStep: state.goToStep,
-			cancelWizardProbe: state.cancelWizardProbe,
-			formatsLoading: state.formatsLoading
+			exitWizard: state.exitWizard
 		}))
 	)
 
@@ -112,22 +111,12 @@ export function WizardPanel(): ReactNode {
 		return () => cancelAnimationFrame(frame)
 	}, [wizardStep, isDownloadHome])
 
-	// Back from the wizard preserves the loaded playlist and choices, matching
-	// the navigation rail (M-106, OD-016 default (a)). Explicit "Start over" resets.
-	function handleExitWizard(): void {
-		if (formatsLoading || (isBatch && playlistProbeLoading)) {
-			cancelWizardProbe()
-			return
-		}
-		goToStep('url')
-	}
-
 	return (
 		<section className={cn('wizard-shell flex min-h-0 min-w-0 flex-1 flex-col', isBackward ? 'wizard-backward' : 'wizard-forward')} data-testid="wizard-panel">
 			{isDownloadHome ? null : (
 				<WizardHeader
 					origin={wizardOrigin}
-					onExitWizard={handleExitWizard}
+					onExitWizard={exitWizard}
 					currentStep={wizardStep === 'error' ? undefined : postUrlSteps[activePostIndex]}
 					onSelectStep={step => goToStep(step)}
 					onOpenBlueprint={() => setBlueprintSheetOpen(true)}
