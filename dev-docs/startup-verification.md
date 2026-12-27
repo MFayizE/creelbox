@@ -38,7 +38,7 @@ Invocation: `CREELBOX_STARTUP_TIER=<tier> PACKAGED_EXE=<exe> bun run verify:star
 
 None.
 
-Fixed or resolved: wiring `startup-gate` into the release (it now gates `publish-release`, see decision 5), the nightly's unseedable warm journeys (fixed — `fresh-cold` seeds the tier, named via decision 10) and the unenforceable `offline-no-cache` journey (descoped, see Known gaps). Nightly failures open a `startup-nightly` issue automatically (`startup-nightly.yml` `notify` job), so a red nightly reaches a human the same day, and the first green run closes the issue again.
+Fixed or resolved: wiring `startup-gate` into the release (it now gates `publish-release`, see decision 5), the nightly's unseedable warm journeys (fixed — `fresh-cold` seeds the tier, named via decision 10) and the unenforceable `offline-no-cache` journey (descoped, see Known gaps). A nightly job that fails, or that GitHub finds no runner for, opens a `startup-nightly` issue automatically (`startup-nightly.yml` `notify` job), so a red nightly reaches a human the same day, and the first green run closes the issue again.
 
 ## Known gaps
 

@@ -40,13 +40,19 @@ if (-not (Test-Path $mpCmdRun)) {
 if (-not (Test-Path $mpCmdRun)) { throw "MpCmdRun.exe not found - cannot scan $Path" }
 
 Write-Output "Defender: $mpCmdRun"
-& $mpCmdRun -SignatureUpdate 2>&1 | Out-Null
-$signatureUpdateExit = $LASTEXITCODE
-Write-Output "signature update exit: $signatureUpdateExit"
-
-$status = Get-MpComputerStatus
-$signatureLastUpdated = $status.AntivirusSignatureLastUpdated
-Write-Output "signatures: $($status.AntivirusSignatureVersion) ($signatureLastUpdated)"
+# On a fresh runner the Defender service can still be starting: the update then
+# fails and the status comes back empty. Ask again for a while before giving up.
+$attempts = 6
+$signatureLastUpdated = $null
+for ($attempt = 1; $attempt -le $attempts; $attempt++) {
+  & $mpCmdRun -SignatureUpdate 2>&1 | Out-Null
+  $signatureUpdateExit = $LASTEXITCODE
+  $status = Get-MpComputerStatus -ErrorAction SilentlyContinue
+  $signatureLastUpdated = $status.AntivirusSignatureLastUpdated
+  Write-Output "attempt ${attempt}: signature update exit $signatureUpdateExit, signatures $($status.AntivirusSignatureVersion) ($signatureLastUpdated)"
+  if ($signatureUpdateExit -eq 0 -and $null -ne $signatureLastUpdated) { break }
+  if ($attempt -lt $attempts) { Start-Sleep -Seconds 20 }
+}
 if ($null -eq $signatureLastUpdated) {
   throw "Windows Defender did not report when its signatures were last updated"
 }

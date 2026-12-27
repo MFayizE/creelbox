@@ -50,40 +50,6 @@ const CLEAN: LogPolicy = {allowedWarnings: [], allowedErrors: []}
 const UPDATER_META_404 = /Cannot find latest(?:-\w+)?\.yml/i
 const WITH_UPDATER_META_404: LogPolicy = {allowedWarnings: [], allowedErrors: [UPDATER_META_404]}
 
-/**
- * TEMPORARY, AND TIED TO THIS FORK'S AGE — delete both patterns and
- * `withForkWaivers` once the fork cuts its first release and publishes its
- * runtime binaries (FORK_SETUP.md, "Runtime manifest key" and the runtime
- * binaries row).
- *
- * Two launch-time lookups legitimately find nothing on a fork this young, and
- * both are correct behaviour rather than startup defects:
- *
- *   - electron-updater resolves `MFayizE/creelbox`, which has no releases at
- *     all yet, so it reports "No published versions on GitHub".
- *   - the signed runtime index lives in `MFayizE/creelbox-runtime-binaries`,
- *     which does not exist yet. The app falls back to its bundled index — the
- *     behaviour the `index-off` journey already covers deliberately.
- *
- * Both patterns are deliberately narrow. In particular this does NOT waive
- * "no published release found for this channel", which is the updater failing
- * to resolve a repo that should have releases; `startup-journeys.test.ts` keeps
- * a case asserting that one still fails.
- */
-const FORK_HAS_NO_RELEASES_YET = /No published versions on GitHub/i
-const FORK_RUNTIME_INDEX_NOT_PUBLISHED_YET = /Remote runtime binary index unavailable/i
-
-export interface ForkWaiverOptions {
-	hasPublishedRelease?: boolean
-	hasSignedIndex?: boolean
-}
-
-function withForkWaivers(policy: LogPolicy, options: ForkWaiverOptions = {}): LogPolicy {
-	const allowedWarnings = options.hasSignedIndex ? [...policy.allowedWarnings] : [...policy.allowedWarnings, FORK_RUNTIME_INDEX_NOT_PUBLISHED_YET]
-	const allowedErrors = options.hasPublishedRelease ? [...policy.allowedErrors] : [...policy.allowedErrors, FORK_HAS_NO_RELEASES_YET]
-	return {allowedWarnings, allowedErrors}
-}
-
 export const JOURNEYS: readonly StartupJourney[] = [
 	{id: 'fresh-cold', description: 'First launch ever: no profile, no runtime cache, managed yt-dlp downloaded from scratch.', profile: {kind: 'empty'}, env: {}, expect: 'main-screen', logPolicy: CLEAN, tierLogPolicies: {release: WITH_UPDATER_META_404}, tiers: ['pr', 'release', 'nightly']},
 	{id: 'warm-restart', description: 'Second launch against a populated runtime cache — the path most users hit daily.', profile: {kind: 'warm', from: 'fresh-cold'}, env: {}, expect: 'main-screen', logPolicy: CLEAN, tierLogPolicies: {release: WITH_UPDATER_META_404}, tiers: ['pr', 'release']},
@@ -94,10 +60,10 @@ export const JOURNEYS: readonly StartupJourney[] = [
 	{id: 'corrupt-profile', description: 'Malformed settings.json and queue.json must not prevent reaching the main screen.', profile: {kind: 'corrupt'}, env: {}, expect: 'main-screen', logPolicy: {allowedWarnings: [/settings/i, /queue/i, /parse/i], allowedErrors: []}, tiers: ['nightly']}
 ]
 
-export function journeysForTier(tier: StartupTier, options: ForkWaiverOptions = {}): StartupJourney[] {
+export function journeysForTier(tier: StartupTier): StartupJourney[] {
 	return JOURNEYS.filter(journey => journey.tiers.includes(tier)).map(journey => {
 		const override = journey.tierLogPolicies?.[tier]
-		return {...journey, logPolicy: withForkWaivers(override ?? journey.logPolicy, options)}
+		return {...journey, logPolicy: override ?? journey.logPolicy}
 	})
 }
 

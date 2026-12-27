@@ -126,9 +126,9 @@ jobs:
     timeout-minutes: 5
     name: Report nightly result
     needs: [degraded, macos-unit-tests, macos-e2e-core]
-    # always() runs this job on failure too; the steps gate on the matrix result
-    # explicitly — step-level success()/failure() only see previous steps in
-    # this job, not the needed job's result.
+    # always() runs this job on failure too; the steps gate on the results of
+    # the needed jobs explicitly: step-level success()/failure() only see
+    # previous steps in this job.
     if: always()
     runs-on: ubuntu-latest
     concurrency:
@@ -144,7 +144,7 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Close the nightly failure issue on recovery
-        if: needs.degraded.result == 'success'
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
         run: |
           set -euo pipefail
           existing=$(gh issue list --label startup-nightly --state open --limit 1 --json number --jq '.[0].number // empty')
@@ -155,7 +155,8 @@ jobs:
             echo "no open startup-nightly issue"
           fi
       - name: Open or update the nightly failure issue
-        if: needs.degraded.result == 'failure'
+        # A job GitHub found no runner for ends as cancelled, not as failed.
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
           set -euo pipefail
           existing=$(gh issue list --label startup-nightly --state open --limit 1 --json number --jq '.[0].number // empty')
@@ -165,9 +166,9 @@ jobs:
             exit 0
           fi
           gh issue create --title "Startup nightly is failing" --label startup-nightly --body "$(cat <<EOF
-          The scheduled startup verification run failed. Startup verification is
-          the only automated Windows and macOS startup coverage while
-          \`startup-gate\` is unwired, so a red nightly is a real gap, not noise.
+          The scheduled startup verification run failed, or a job of it never got
+          a runner. It covers the starts the release gate leaves out (no graphics
+          card, damaged profile, other tools on PATH) and the macOS test suites.
 
           Run: $RUN_URL
 
