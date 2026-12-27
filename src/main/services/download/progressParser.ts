@@ -15,6 +15,7 @@ import type {LocalizedError, ProgressEvent, QueueArtifactEvent, QueueResumeConte
 import {artifactKindForPath} from '@shared/queueArtifacts.js'
 import type {ActiveDownload} from '../phases/types.js'
 import {nowIso} from '@main/utils/clock.js'
+import {redactLinks} from '../diagnosticRedaction.js'
 import {QueueResumeLifecycle} from './QueueResumeLifecycle.js'
 import {parseYtDlpOutputLine, YtDlpDownloadProgressTracker, type YtDlpOutputEvent, type YtDlpPostprocessPhase} from 'yt-dlp-bridge/parsers'
 import {splitOutputLines} from 'yt-dlp-bridge/runner'
@@ -89,7 +90,7 @@ const TRAILING_PUNCTUATION = /(?<!['":,;)])['":,;)]+$/
 function shortenUrls(line: string): string {
 	const keepsPageLinks = YT_DLP_LINE.test(line)
 	return line.replace(URL_TO_NEXT_SPACE, match => {
-		if (keepsPageLinks && !SIGNED_URL_PART.test(match)) return match
+		if (keepsPageLinks && !SIGNED_URL_PART.test(match)) return redactLinks(match)
 		const trailing = TRAILING_PUNCTUATION.exec(match)?.[0] ?? ''
 		try {
 			return new URL(match.slice(0, match.length - trailing.length)).origin + trailing

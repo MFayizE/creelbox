@@ -52,6 +52,7 @@ import type {YtDlpFormat} from 'yt-dlp-bridge/info'
 import {ProbeInfoJsonCache} from '@main/services/ProbeInfoJsonCache.js'
 import {TokenService} from '@main/services/TokenService.js'
 import {YtDlp} from '@main/services/YtDlp.js'
+import {redactLinks} from '@main/services/diagnosticRedaction.js'
 import {SiteRequestState} from '@main/services/SiteRequestState.js'
 import {ProbeSlots} from '@main/services/ProbeSlots.js'
 import {proxyRouteKey} from '@main/utils/proxyUrl.js'
@@ -128,7 +129,7 @@ process.on('unhandledRejection', reason => {
 
 // Log platform identity at top-level (NOT inside whenReady) so a pre-ready
 // hang still produces a log line we can read in bug reports.
-log.info('boot', {platform: process.platform, arch: process.arch, release: os.release(), electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node, argv: process.argv.slice(1)})
+log.info('boot', {platform: process.platform, arch: process.arch, release: os.release(), electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node, argv: process.argv.slice(1).map(redactLinks)})
 
 const devSwitches = readDevSwitches(process.env, app.isPackaged)
 const isMockBackend = devSwitches.isMockBackend

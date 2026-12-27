@@ -4,6 +4,7 @@ import {withSourceItems} from '@shared/sourceItem.js'
 import type {PlaylistEntry} from '@shared/types.js'
 import type {InfoDict, VideoInfo} from 'yt-dlp-bridge/info'
 import {siteForExtractor, type Site} from '@shared/sites/index.js'
+import {safeUrlForLog} from './diagnosticRedaction.js'
 import {mediaTagsField, resolveTimestamp, resolveUploadDate, resolveUploader, upgradeThumbnailScheme} from './probeInfoFields.js'
 
 const logger = log.scope('probe')
@@ -70,7 +71,7 @@ function mapPlaylistEntriesInner(entries: readonly InfoDict[], jobUrl: string, s
 	for (const entry of entries) {
 		const url = buildEntryUrl(entry)
 		if (!url) {
-			logger.warn('Playlist entry skipped — no resolvable URL', {jobUrl, entryId: typeof (entry as VideoInfo).id === 'string' ? (entry as VideoInfo).id : '(none)'})
+			logger.warn('Playlist entry skipped — no resolvable URL', {jobUrl: safeUrlForLog(jobUrl), entryId: typeof (entry as VideoInfo).id === 'string' ? (entry as VideoInfo).id : '(none)'})
 			fallbackIndex++
 			continue
 		}
@@ -129,7 +130,7 @@ function mapPlaylistEntriesInner(entries: readonly InfoDict[], jobUrl: string, s
 		fallbackIndex++
 	}
 	if (droppedContainerCount > 0) {
-		logger.info('Playlist entries filtered: dropped nested containers', {jobUrl, droppedContainerCount, keptCount: out.length})
+		logger.info('Playlist entries filtered: dropped nested containers', {jobUrl: safeUrlForLog(jobUrl), droppedContainerCount, keptCount: out.length})
 	}
 	return out
 }

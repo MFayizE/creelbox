@@ -8,6 +8,7 @@ import {duplicateExtractorArgsBlocks, planWorkflow, withExtractorArgs, type Call
 import {redactArgs} from 'yt-dlp-bridge/redaction'
 import {createStreamTextReader} from 'yt-dlp-bridge/runner'
 import {cookiesFromBrowserArg, resolveCookies, type ResolvedCookies} from './cookiesResolver.js'
+import {redactLinks, safeUrlForLog} from './diagnosticRedaction.js'
 import {COOKIES_FILE_NOT_FOUND_MESSAGE, COOKIES_FILE_UNREADABLE_MESSAGE, withPrivateCookiesFileCopy} from './cookiesFileCopy.js'
 import {nonEmpty} from '@shared/format.js'
 import {SOURCE_ITEM_MISSING_MESSAGE} from '@shared/sourceItem.js'
@@ -328,7 +329,7 @@ async function spawnCollect(opts: InvokeOptions, strategy: RetryStrategy, cookie
 	const jsRuntimeSummary = summarizeYtDlpJsRuntimeForLog(opts.jsRuntime)
 	opts.onInvocation?.({ytDlpPath: opts.ytDlpPath, ffmpegPath: opts.ffmpegPath, args: redactArgs(args), jsRuntime: jsRuntimeSummary, attempt: strategy.kind, reMint: strategy.kind === 'pot' ? strategy.reMint : null})
 
-	ytDlpLog.info('spawn', {attempt: strategy.kind, reMint: strategy.kind === 'pot' ? strategy.reMint : undefined, binary: opts.ytDlpPath, ffmpeg: opts.ffmpegPath, ...jsRuntimeSummary, cookies: opts.cookies?.kind ?? null, proxy: opts.proxyForLog ?? null, cwd: opts.cwd ?? null, args: redactArgs(args)})
+	ytDlpLog.info('spawn', {attempt: strategy.kind, reMint: strategy.kind === 'pot' ? strategy.reMint : undefined, binary: opts.ytDlpPath, ffmpeg: opts.ffmpegPath, ...jsRuntimeSummary, cookies: opts.cookies?.kind ?? null, proxy: opts.proxyForLog ?? null, cwd: opts.cwd ?? null, args: redactArgs(args).map(redactLinks)})
 
 	const abortSignal = opts.signal?.abortSignal
 	// The token mint above can take a while; a pause landing during it stops the run here.
@@ -703,7 +704,7 @@ export class YtDlp {
 		const probePlaylistMode = isProbe ? (req.selection?.playlistMode ?? 'auto') : undefined
 		const hasExplicitYoutubePlayerClient = 'extractor' in req && (req.extractor?.youtube?.playerClient?.length ?? 0) > 0
 		if (isProbe) {
-			ytDlpLog.info('probe request', {url: req.url, playlistMode: probePlaylistMode, playlistScope: plan.facts.playlistScope ?? null})
+			ytDlpLog.info('probe request', {url: safeUrlForLog(req.url), playlistMode: probePlaylistMode, playlistScope: plan.facts.playlistScope ?? null})
 		}
 		// Bandwidth cap applies to media downloads only — probes need raw speed
 		// for snappy "Fetch formats" UX, sidecar subs are tiny so throttling
