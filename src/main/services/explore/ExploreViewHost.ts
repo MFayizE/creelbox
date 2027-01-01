@@ -16,9 +16,10 @@ import type {ExploreAdBlocker} from './ExploreAdBlocker.js'
 import {buildIdleUnloadSnapshot, type IdleUnloadRule, type IdleUnloadSnapshot} from './exploreIdleUnload.js'
 import {LastPageRecorder, startPage, type LastPageScope} from './exploreLastPage.js'
 import {decideNavigation} from './exploreNavigationPolicy.js'
-import {NO_PAGE, displayUrl, sameState} from './exploreViewState.js'
+import {displayUrl, sameState} from './exploreViewState.js'
 import {blankPage} from './exploreWebContents.js'
-import {applyThemeToHostTabs, createHostTab, isExploreDarkTheme, nextActiveTabAfterClose, raceWithTimeout, reconcileTabLastPage, resolveAllowedAddress, resolveExploreViewBackgroundColor, sameTabsState, toPublicTab, unloadIdleHostTabs, waitForSessionProxy, type ExploreHostTab} from './exploreTabHost.js'
+import * as tabHost from './exploreTabHost.js'
+import type {ExploreHostTab} from './exploreTabHost.js'
 import {logBlockedPopup, wireTabViewEvents} from './exploreTabWiring.js'
 
 const logger = log.scope('explore-view')
@@ -27,7 +28,6 @@ const SITE_ID: SiteId = 'youtube'
 const SITE_SCOPE: ExploreCookieScope = {kind: 'site', siteId: SITE_ID}
 const SIGNED_IN_DEBOUNCE_MS = 500
 const USER_ACTIVATION_MS = 1_000
-const SNAPSHOT_JPEG_QUALITY = 85
 const AD_BLOCK_START_WAIT_MS = 3_000
 const IDLE_UNLOAD_DELAY_MS = 300_000
 
@@ -68,7 +68,7 @@ export class ExploreViewHost {
 	private readonly lastPage: LastPageRecorder
 	private readonly idleUnloadRule: IdleUnloadRule
 	private tabSeq = 1
-	private tabs: ExploreHostTab[] = [createHostTab('tab-1', {atHome: false})]
+	private tabs: ExploreHostTab[] = [tabHost.createHostTab('tab-1', {atHome: false})]
 	private activeTabId = 'tab-1'
 	private attachedView: WebContentsView | null = null
 	private bounds: ExploreViewBounds | null = null
@@ -88,6 +88,7 @@ export class ExploreViewHost {
 	private lastEmittedTabs: ExploreTabsState | null = null
 	private pointerInView = false
 	private idleTimer: NodeJS.Timeout | undefined
+	private signOutInFlight: Promise<void> | null = null
 
 	constructor(private readonly deps: ExploreViewHostDeps) {
 		this.cookieHosts = this.explore.cookieDomains.map(domain => ({kind: 'suffix', domain}))
@@ -117,11 +118,11 @@ export class ExploreViewHost {
 	}
 
 	private resolveDark(): boolean {
-		return isExploreDarkTheme(this.deps.settings().uiTheme, this.deps.shouldUseDarkColors?.() ?? false)
+		return tabHost.isExploreDarkTheme(this.deps.settings().uiTheme, this.deps.shouldUseDarkColors?.() ?? false)
 	}
 
 	private applyViewBackground(view: WebContentsView, dark = this.resolveDark()): void {
-		view.setBackgroundColor?.(resolveExploreViewBackgroundColor(dark))
+		view.setBackgroundColor?.(tabHost.resolveExploreViewBackgroundColor(dark))
 	}
 
 	setBounds(rect: ExploreViewBounds): void {
@@ -243,6 +244,11 @@ export class ExploreViewHost {
 	}
 
 	private async bootTabView(tab: ExploreHostTab, initialUrl?: string): Promise<void> {
+		if (this.signOutInFlight) {
+			await this.signOutInFlight
+			if (!this.tabs.includes(tab) || tab.view !== null || tab.atHome || this.windowClosed) return
+			initialUrl = undefined
+		}
 		const view = this.createViewForTab(tab)
 		const seq = tab.navigationSeq
 		await this.startAdBlock(tab, view)
@@ -268,7 +274,7 @@ export class ExploreViewHost {
 		const dark = this.resolveDark()
 		const changed = this.lastResolvedDark !== null && this.lastResolvedDark !== dark
 		this.lastResolvedDark = dark
-		applyThemeToHostTabs(this.tabs, this.activeTabId, this.visible, dark, changed, (tab, view) => {
+		tabHost.applyThemeToHostTabs(this.tabs, this.activeTabId, this.visible, dark, changed, (tab, view) => {
 			void this.whenProxyReady(tab, view, contents => contents.reload())
 		})
 	}
@@ -293,7 +299,7 @@ export class ExploreViewHost {
 				const canBootFromHome = tab.atHome && command.kind === 'address'
 				if (!this.visible && !canBootFromHome) return
 				if (command.kind === 'address') {
-					const targetUrl = resolveAllowedAddress(command.url, this.addressScope)
+					const targetUrl = tabHost.resolveAllowedAddress(command.url, this.addressScope)
 					if (targetUrl === null) return
 					tab.atHome = false
 					tab.url = displayUrl(targetUrl)
@@ -315,7 +321,7 @@ export class ExploreViewHost {
 			}
 			if (tab.atHome) {
 				tab.atHome = false
-				const nextUrl = command.kind === 'address' ? resolveAllowedAddress(command.url, this.addressScope) : null
+				const nextUrl = command.kind === 'address' ? tabHost.resolveAllowedAddress(command.url, this.addressScope) : null
 				if (nextUrl !== null) {
 					tab.url = displayUrl(nextUrl)
 					tab.title = ''
@@ -357,12 +363,12 @@ export class ExploreViewHost {
 			case 'open': {
 				let targetUrl: string | undefined
 				if (command.url !== undefined) {
-					const resolved = resolveAllowedAddress(command.url, this.addressScope)
+					const resolved = tabHost.resolveAllowedAddress(command.url, this.addressScope)
 					if (resolved === null) return this.getTabs()
 					targetUrl = resolved
 				}
 				const previous = this.activeTab()
-				const tab = createHostTab(`tab-${++this.tabSeq}`, {url: targetUrl, atHome: targetUrl === undefined})
+				const tab = tabHost.createHostTab(`tab-${++this.tabSeq}`, {url: targetUrl, atHome: targetUrl === undefined})
 				this.tabs = [...this.tabs, tab]
 				this.activeTabId = tab.id
 				this.syncAudio(previous)
@@ -387,7 +393,7 @@ export class ExploreViewHost {
 				return this.getTabs()
 			}
 			case 'close': {
-				const outcome = nextActiveTabAfterClose(this.tabs, command.tabId, this.activeTabId)
+				const outcome = tabHost.nextActiveTabAfterClose(this.tabs, command.tabId, this.activeTabId)
 				if (!outcome) return this.getTabs()
 				const closingTab = this.tabs.find(tab => tab.id === command.tabId)
 				this.tabs = outcome.remaining
@@ -397,7 +403,7 @@ export class ExploreViewHost {
 				const nextActive = this.activeTab()
 				this.syncAttachedView()
 				this.syncAudio(nextActive)
-				reconcileTabLastPage(this.lastPage, this.lastPageScope, this.deps.settings().exploreLastUrl, closingTab?.url, nextActive)
+				tabHost.reconcileTabLastPage(this.lastPage, this.lastPageScope, this.deps.settings().exploreLastUrl, closingTab?.url, nextActive)
 				this.emitTabs()
 				this.emitState()
 				if (switched && !nextActive.atHome && this.visible) await this.activateTabContent(nextActive, false)
@@ -416,7 +422,7 @@ export class ExploreViewHost {
 	}
 
 	getTabs(): ExploreTabsState {
-		return {tabs: this.tabs.map(toPublicTab), activeTabId: this.activeTabId}
+		return {tabs: this.tabs.map(tabHost.toPublicTab), activeTabId: this.activeTabId}
 	}
 
 	private recordActiveTabLastPage(tab: ExploreHostTab): void {
@@ -425,32 +431,16 @@ export class ExploreViewHost {
 	}
 
 	private loadTypedAddress(tab: ExploreHostTab, url: string): Promise<void> {
-		const targetUrl = resolveAllowedAddress(url, this.addressScope)
+		const targetUrl = tabHost.resolveAllowedAddress(url, this.addressScope)
 		return targetUrl === null ? Promise.resolve() : this.loadInTab(tab, targetUrl)
 	}
 
 	getState(): ExploreViewState {
-		const tab = this.activeTab()
-		const wc = tab.view?.webContents
-		const adBlock = this.adBlockStatus()
-		const adBlockCount = this.deps.adBlock.blockedCount()
-		if (tab.atHome || !wc || wc.isDestroyed() || tab.proxyRefused) {
-			return {...NO_PAGE, signedIn: this.signedIn, error: tab.atHome ? null : tab.error, adBlock, adBlockCount}
-		}
-		return {url: displayUrl(wc.getURL()), title: wc.getTitle(), canGoBack: wc.navigationHistory.canGoBack(), canGoForward: wc.navigationHistory.canGoForward(), loading: wc.isLoading(), signedIn: this.signedIn, error: tab.error, adBlock, adBlockCount}
+		return tabHost.buildExploreViewState(this.activeTab(), this.signedIn, this.adBlockStatus(), this.deps.adBlock.blockedCount())
 	}
 
-	async capture(): Promise<string | null> {
-		const tab = this.activeTab()
-		const wc = tab.view?.webContents
-		if (tab.atHome || !wc || wc.isDestroyed() || !this.visible || tab.error !== null) return null
-		try {
-			const image = await wc.capturePage()
-			if (image.isEmpty()) return null
-			return `data:image/jpeg;base64,${image.toJPEG(SNAPSHOT_JPEG_QUALITY).toString('base64')}`
-		} catch {
-			return null
-		}
+	capture(): Promise<string | null> {
+		return tabHost.captureTabPage(this.activeTab(), this.visible)
 	}
 
 	readSignedIn(): void {
@@ -459,23 +449,28 @@ export class ExploreViewHost {
 	}
 
 	async signOut(): Promise<void> {
+		const run = this.performSignOut()
+		this.signOutInFlight = run
+		try {
+			await run
+		} finally {
+			if (this.signOutInFlight === run) this.signOutInFlight = null
+		}
+	}
+
+	private async performSignOut(): Promise<void> {
+		this.lastPage.clear()
+		tabHost.clearTabsForSignOut(this.tabs)
 		try {
 			await this.deps.session.signOut()
 		} finally {
 			this.lastPage.clear()
-			for (const tab of this.tabs) {
-				tab.resumeUrl = null
-				tab.snapshot = null
-				if (!tab.view) {
-					tab.url = ''
-					tab.title = ''
-				}
-			}
+			tabHost.clearTabsForSignOut(this.tabs)
 		}
 		this.verifiedSignedOut = false
 		this.setSignedIn(false)
 		this.emitTabs()
-		await Promise.all(this.tabs.filter(tab => tab.view && !tab.atHome).map(tab => this.loadInTab(tab, this.homeUrl)))
+		await Promise.all(this.tabs.filter(tab => tab.view && !tab.atHome).map(tab => this.loadInTab(tab, this.homeUrl, true)))
 	}
 
 	markSignedOutAfterVerify(): void {
@@ -489,7 +484,7 @@ export class ExploreViewHost {
 		this.unwatch()
 		const hadView = this.tabs.some(tab => tab.view !== null)
 		for (const tab of this.tabs) this.destroyTabView(tab)
-		this.tabs = [createHostTab(`tab-${++this.tabSeq}`, {atHome: false})]
+		this.tabs = [tabHost.createHostTab(`tab-${++this.tabSeq}`, {atHome: false})]
 		this.activeTabId = this.tabs[0].id
 		this.visible = false
 		this.attachedView = null
@@ -518,22 +513,9 @@ export class ExploreViewHost {
 	}
 
 	private release(tab: ExploreHostTab, view: WebContentsView): void {
-		tab.view = null
-		tab.error = null
-		tab.proxyRefused = false
-		tab.resumeUrl = null
-		tab.mediaPlaying = false
-		tab.needsThemeReload = false
-		if (this.attachedView === view) {
-			if (!this.deps.window.isDestroyed()) this.deps.window.contentView.removeChildView(view)
-			this.attachedView = null
-		}
-		const wc: WebContents | undefined = view.webContents
-		if (wc && !wc.isDestroyed()) {
-			wc.setAudioMuted(true)
-			wc.stop()
-			wc.close()
-		}
+		const isAttached = this.attachedView === view
+		if (isAttached) this.attachedView = null
+		tabHost.releaseHostTabView(tab, view, this.deps.window, isAttached)
 	}
 
 	private armIdleUnload(): void {
@@ -551,7 +533,7 @@ export class ExploreViewHost {
 
 	private idleUnload(): void {
 		if (this.active || !isExploreIdleUnloadOn(this.deps.settings())) return
-		unloadIdleHostTabs(this.tabs, this.idleUnloadRule, this.lastPageScope)
+		tabHost.unloadIdleHostTabs(this.tabs, this.idleUnloadRule, this.lastPageScope)
 	}
 
 	private contentsGone(tab: ExploreHostTab, view: WebContentsView): void {
@@ -610,7 +592,7 @@ export class ExploreViewHost {
 	}
 
 	private startAdBlock(tab: ExploreHostTab, view: WebContentsView): Promise<void> {
-		return raceWithTimeout(this.syncAdBlock(tab, view), AD_BLOCK_START_WAIT_MS)
+		return tabHost.raceWithTimeout(this.syncAdBlock(tab, view), AD_BLOCK_START_WAIT_MS)
 	}
 
 	private async syncAdBlock(tab: ExploreHostTab, view: WebContentsView): Promise<void> {
@@ -694,18 +676,18 @@ export class ExploreViewHost {
 		}
 	}
 
-	private loadInTab(tab: ExploreHostTab, url: string): Promise<void> {
+	private loadInTab(tab: ExploreHostTab, url: string, clearHistory = false): Promise<void> {
 		const view = tab.view
 		if (!view) return Promise.resolve()
-		tab.navigationSeq++
+		const seq = ++tab.navigationSeq
 		tab.snapshot = null
-		return this.whenProxyReady(tab, view, wc => void wc.loadURL(url).catch(() => undefined))
+		return this.whenProxyReady(tab, view, wc => tabHost.loadUrlIntoTab(tab, wc, url, seq, clearHistory))
 	}
 
 	private async whenProxyReady(tab: ExploreHostTab, view: WebContentsView, go: (wc: WebContents) => void): Promise<void> {
 		let ready = true
 		try {
-			await waitForSessionProxy(() => this.deps.session.whenReady())
+			await tabHost.waitForSessionProxy(() => this.deps.session.whenReady())
 		} catch (err) {
 			ready = false
 			logger.warn('explore view loads nothing: proxy not ready', {error: err instanceof Error ? err.message : String(err)})
@@ -792,7 +774,7 @@ export class ExploreViewHost {
 	private emitTabs(): void {
 		if (this.windowClosed) return
 		const tabs = this.getTabs()
-		if (this.lastEmittedTabs && sameTabsState(this.lastEmittedTabs, tabs)) return
+		if (this.lastEmittedTabs && tabHost.sameTabsState(this.lastEmittedTabs, tabs)) return
 		this.lastEmittedTabs = tabs
 		this.deps.emitTabs?.(tabs)
 	}

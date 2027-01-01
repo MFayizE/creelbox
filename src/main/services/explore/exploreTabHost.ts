@@ -1,16 +1,16 @@
 import type {WebContentsView} from 'electron'
 import log from 'electron-log/main.js'
-import type {ExploreTabItem, ExploreTabsState, UiTheme} from '@shared/schemas.js'
-import type {ExploreViewError} from '@shared/schemas.js'
+import type {ExploreAdBlockStatus, ExploreTabItem, ExploreTabsState, ExploreViewError, ExploreViewState, UiTheme} from '@shared/schemas.js'
 import {isExploreAddress, type ExploreAddressScope} from '@shared/sites/exploreAddress.js'
 import {buildIdleUnloadSnapshot, idleUnloadKeepReason, type IdleUnloadRule, type IdleUnloadSnapshot} from './exploreIdleUnload.js'
 import {restorablePage, type LastPageRecorder, type LastPageScope} from './exploreLastPage.js'
-import {hostOf} from './exploreViewState.js'
+import {NO_PAGE, displayUrl, hostOf} from './exploreViewState.js'
 
 const logger = log.scope('explore-view')
 
 export const EXPLORE_DARK_VIEW_BG = '#0f0f0f'
 export const EXPLORE_LIGHT_VIEW_BG = '#ffffff'
+const SNAPSHOT_JPEG_QUALITY = 85
 
 export function isExploreDarkTheme(uiTheme: UiTheme | undefined, systemPrefersDark: boolean): boolean {
 	if (uiTheme === 'dark') return true
@@ -67,6 +67,62 @@ export function nextActiveTabAfterClose(tabs: readonly ExploreHostTab[], closing
 	if (closingId !== activeId) return {remaining, nextActiveId: activeId}
 	const neighbor = remaining[Math.min(index, remaining.length - 1)]
 	return {remaining, nextActiveId: neighbor?.id ?? remaining[0].id}
+}
+
+export function clearTabsForSignOut(tabs: readonly ExploreHostTab[]): void {
+	for (const tab of tabs) {
+		tab.resumeUrl = null
+		tab.snapshot = null
+		if (!tab.view) {
+			tab.url = ''
+			tab.title = ''
+		}
+	}
+}
+
+export function releaseHostTabView(tab: ExploreHostTab, view: WebContentsView, win: {isDestroyed(): boolean; contentView: {removeChildView(v: WebContentsView): void}}, isAttached: boolean): void {
+	tab.view = null
+	tab.error = null
+	tab.proxyRefused = false
+	tab.resumeUrl = null
+	tab.mediaPlaying = false
+	tab.needsThemeReload = false
+	if (isAttached && !win.isDestroyed()) win.contentView.removeChildView(view)
+	const wc = view.webContents
+	if (wc && !wc.isDestroyed()) {
+		wc.setAudioMuted(true)
+		wc.stop()
+		wc.close()
+	}
+}
+
+export function buildExploreViewState(tab: ExploreHostTab, signedIn: boolean, adBlock: ExploreAdBlockStatus, adBlockCount: number): ExploreViewState {
+	const wc = tab.view?.webContents
+	if (tab.atHome || !wc || wc.isDestroyed() || tab.proxyRefused) {
+		return {...NO_PAGE, signedIn, error: tab.atHome ? null : tab.error, adBlock, adBlockCount}
+	}
+	return {url: displayUrl(wc.getURL()), title: wc.getTitle(), canGoBack: wc.navigationHistory.canGoBack(), canGoForward: wc.navigationHistory.canGoForward(), loading: wc.isLoading(), signedIn, error: tab.error, adBlock, adBlockCount}
+}
+
+export async function captureTabPage(tab: ExploreHostTab, visible: boolean): Promise<string | null> {
+	const wc = tab.view?.webContents
+	if (tab.atHome || !wc || wc.isDestroyed() || !visible || tab.error !== null) return null
+	try {
+		const image = await wc.capturePage()
+		if (image.isEmpty()) return null
+		return `data:image/jpeg;base64,${image.toJPEG(SNAPSHOT_JPEG_QUALITY).toString('base64')}`
+	} catch {
+		return null
+	}
+}
+
+export function loadUrlIntoTab(tab: ExploreHostTab, wc: {isDestroyed(): boolean; loadURL(url: string): Promise<void>; navigationHistory: {clear(): void}}, url: string, seq: number, clearHistory: boolean): void {
+	void wc
+		.loadURL(url)
+		.catch(() => undefined)
+		.finally(() => {
+			if (clearHistory && tab.navigationSeq === seq && !wc.isDestroyed()) wc.navigationHistory.clear()
+		})
 }
 
 export function unloadIdleHostTabs(tabs: readonly ExploreHostTab[], rule: IdleUnloadRule, lastPageScope: LastPageScope): void {
