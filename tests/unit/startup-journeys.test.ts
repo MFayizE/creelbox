@@ -90,6 +90,24 @@ describe('journey catalog', () => {
 			}
 		}
 	})
+
+	it('allows expected corrupt-file recovery errors only in corrupt-profile', () => {
+		const cleanLog = cleanStartupLog()
+		const setAside = "[2026-12-28 11:00:00.000] [error] (guarded-json-file) A file could not be read and was set aside { file: 'settings.json', kept: 'settings.corrupt-2026-12-28T11-00-00-000Z.json' }"
+		const queueFailed = "[2026-12-28 11:00:00.000] [error] (queue) Queue load failed — starting empty { error: 'Queue file is corrupted: the queue is not a list' }"
+		const unrelated = '[2026-12-28 11:00:00.000] [error] (main) Unexpected crash during startup'
+
+		const nightly = journeysForTier('nightly')
+		const corruptProfile = nightly.find(journey => journey.id === 'corrupt-profile')
+		const freshCold = nightly.find(journey => journey.id === 'fresh-cold')
+		expect(corruptProfile).toBeDefined()
+		expect(freshCold).toBeDefined()
+
+		expect(inspectStartupLog(`${cleanLog}\n${setAside}\n${queueFailed}`, corruptProfile!.logPolicy)).toEqual([])
+		expect(inspectStartupLog(`${cleanLog}\n${unrelated}`, corruptProfile!.logPolicy)).toHaveLength(1)
+		expect(inspectStartupLog(`${cleanLog}\n${setAside}`, freshCold!.logPolicy)).toHaveLength(1)
+		expect(inspectStartupLog(`${cleanLog}\n${queueFailed}`, freshCold!.logPolicy)).toHaveLength(1)
+	})
 })
 
 function cleanStartupLog(): string {
