@@ -265,7 +265,10 @@ describe('release asset names', () => {
 	it('reports a nightly job that got no runner like one that failed', () => {
 		const nightly = read('.github/workflows/startup-nightly.yml')
 
-		expect(nightly).toContain("contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')")
+		// Explicit per-job checks fail closed on failure, cancelled, or skipped
+		// (Startup Nightly #25 falsely took the recovery branch under needs.*.result).
+		expect(nightly).toContain("needs.degraded.result == 'success' && needs.macos-unit-tests.result == 'success' && needs.macos-e2e-core.result == 'success'")
+		expect(nightly).toContain("!(needs.degraded.result == 'success' && needs.macos-unit-tests.result == 'success' && needs.macos-e2e-core.result == 'success')")
 	})
 
 	it('builds release artifacts without contacting the upstream FFmpeg hosts', () => {
