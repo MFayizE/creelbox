@@ -144,7 +144,7 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Close the nightly failure issue on recovery
-        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        if: ${{ needs.degraded.result == 'success' && needs.macos-unit-tests.result == 'success' && needs.macos-e2e-core.result == 'success' }}
         run: |
           set -euo pipefail
           existing=$(gh issue list --label startup-nightly --state open --limit 1 --json number --jq '.[0].number // empty')
@@ -156,7 +156,7 @@ jobs:
           fi
       - name: Open or update the nightly failure issue
         # A job GitHub found no runner for ends as cancelled, not as failed.
-        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        if: ${{ !(needs.degraded.result == 'success' && needs.macos-unit-tests.result == 'success' && needs.macos-e2e-core.result == 'success') }}
         run: |
           set -euo pipefail
           existing=$(gh issue list --label startup-nightly --state open --limit 1 --json number --jq '.[0].number // empty')
