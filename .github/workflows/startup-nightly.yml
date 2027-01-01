@@ -165,6 +165,7 @@ jobs:
             echo "commented on #$existing"
             exit 0
           fi
+          gh label create startup-nightly --color d93f0b --description "Failure in the nightly startup verification workflow" --force
           gh issue create --title "Startup nightly is failing" --label startup-nightly --body "$(cat <<EOF
           The scheduled startup verification run failed, or a job of it never got
           a runner. It covers the starts the release gate leaves out (no graphics

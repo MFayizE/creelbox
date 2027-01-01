@@ -71,6 +71,7 @@ jobs:
             echo "commented on #$existing"
             exit 0
           fi
+          gh label create e2e-nightly --color d93f0b --description "Failure in the nightly fixture E2E workflow" --force
           gh issue create --title "Fixture E2E nightly is failing" --label e2e-nightly --body "$(cat <<EOF
           The nightly fixture E2E run on main failed. It runs the suite with no
           retries, so a test that pull requests pass only on retry fails here:
