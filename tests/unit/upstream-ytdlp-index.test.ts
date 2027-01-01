@@ -6,16 +6,20 @@ import {UpstreamYtDlpIndexSource, buildUpstreamYtDlpIndex, isNewerYtDlpVersion, 
 
 const SHA = 'a'.repeat(64)
 const OTHER_SHA = 'b'.repeat(64)
+const MACOS_SHA = 'c'.repeat(64)
+const LINUX_ARM_SHA = 'd'.repeat(64)
 const NOW = Date.parse('2026-12-13T00:00:00.000Z')
 
 const RELEASE = JSON.stringify({
 	tag_name: '2026.12.06',
 	assets: [
 		{name: 'yt-dlp.exe', size: 23634477, browser_download_url: 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp.exe'},
-		{name: 'yt-dlp_linux', size: 41146552, browser_download_url: 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux'}
+		{name: 'yt-dlp_linux', size: 41146552, browser_download_url: 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux'},
+		{name: 'yt-dlp_linux_aarch64', size: 40000000, browser_download_url: 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_linux_aarch64'},
+		{name: 'yt-dlp_macos', size: 39000000, browser_download_url: 'https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.06/yt-dlp_macos'}
 	]
 })
-const SUMS = `${SHA}  yt-dlp.exe\n${OTHER_SHA}  yt-dlp_linux\n`
+const SUMS = `${SHA}  yt-dlp.exe\n${OTHER_SHA}  yt-dlp_linux\n${LINUX_ARM_SHA}  yt-dlp_linux_aarch64\n${MACOS_SHA}  yt-dlp_macos\n`
 
 function quiet(): UpstreamYtDlpIndexLogger & {info: Mock; warn: Mock} {
 	return {info: vi.fn(), warn: vi.fn()}
@@ -30,7 +34,9 @@ describe('parseSha256Sums', () => {
 		const sums = parseSha256Sums(`${SUMS}not-a-line\n`)
 		expect(sums.get('yt-dlp.exe')).toBe(SHA)
 		expect(sums.get('yt-dlp_linux')).toBe(OTHER_SHA)
-		expect(sums.size).toBe(2)
+		expect(sums.get('yt-dlp_linux_aarch64')).toBe(LINUX_ARM_SHA)
+		expect(sums.get('yt-dlp_macos')).toBe(MACOS_SHA)
+		expect(sums.size).toBe(4)
 	})
 })
 
