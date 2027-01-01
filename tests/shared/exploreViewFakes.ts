@@ -63,6 +63,12 @@ export class FakeWebContents extends EventEmitter {
 	readonly navigationHistory = {
 		canGoBack: vi.fn(() => this.back),
 		canGoForward: vi.fn(() => this.forward),
+		clear: vi.fn(() => {
+			this.entries = []
+			this.activeIndex = null
+			this.back = false
+			this.forward = false
+		}),
 		goBack: vi.fn(),
 		goForward: vi.fn(),
 		getActiveIndex: vi.fn(() => this.activeIndex ?? this.entries.length - 1),

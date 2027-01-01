@@ -38,10 +38,17 @@ export function ExploreSettingsFields(): ReactNode {
 		}))
 	)
 	const [confirming, setConfirming] = useState(false)
+	const [signingOut, setSigningOut] = useState(false)
 
-	function signOut(): void {
-		setConfirming(false)
-		void signOutOfExplore()
+	async function signOut(): Promise<void> {
+		if (signingOut) return
+		setSigningOut(true)
+		try {
+			await signOutOfExplore()
+		} finally {
+			setSigningOut(false)
+			setConfirming(false)
+		}
 	}
 
 	return (
@@ -84,17 +91,22 @@ export function ExploreSettingsFields(): ReactNode {
 				</Button>
 				<FieldDescription>{t('explore.settings.signOutDescription')}</FieldDescription>
 			</Field>
-			<Dialog open={confirming} onOpenChange={setConfirming}>
+			<Dialog
+				open={confirming}
+				onOpenChange={open => {
+					if (!signingOut) setConfirming(open)
+				}}
+			>
 				<DialogContent showCloseButton={false} data-testid="explore-sign-out-dialog">
 					<DialogHeader>
 						<DialogTitle>{t('explore.settings.signOutConfirmTitle')}</DialogTitle>
 						<DialogDescription>{t('explore.settings.signOutConfirmBody')}</DialogDescription>
 					</DialogHeader>
 					<DialogFooter>
-						<Button type="button" variant="ghost" onClick={() => setConfirming(false)} data-testid="explore-sign-out-cancel">
+						<Button type="button" variant="ghost" disabled={signingOut} onClick={() => setConfirming(false)} data-testid="explore-sign-out-cancel">
 							{t('common.cancel')}
 						</Button>
-						<Button type="button" variant="destructive" onClick={signOut} data-testid="explore-sign-out-confirm">
+						<Button type="button" variant="destructive" disabled={signingOut} onClick={() => void signOut()} data-testid="explore-sign-out-confirm">
 							{t('explore.settings.signOutConfirm')}
 						</Button>
 					</DialogFooter>

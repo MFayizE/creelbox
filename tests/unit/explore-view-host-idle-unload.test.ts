@@ -392,4 +392,26 @@ describe('ExploreViewHost with a close the page has not answered yet', () => {
 		vi.advanceTimersByTime(DELAY * 3)
 		expect(wc.close).toHaveBeenCalledTimes(closes)
 	})
+
+	it('reopening while sign-out is in flight after idle unload waits and never restores history', async () => {
+		const {h, wc} = await browsing([HOME, SEARCH])
+		await leave(h)
+		vi.advanceTimersByTime(DELAY)
+		expect(unloaded(wc)).toBe(true)
+
+		let finishSignOut: () => void = () => undefined
+		h.session.signOut.mockReturnValueOnce(new Promise<void>(resolve => (finishSignOut = resolve)))
+
+		const signingOut = h.host.signOut()
+		const reopening = comeBack(h)
+		await Promise.resolve()
+		expect(views).toHaveLength(1)
+
+		finishSignOut()
+		await Promise.all([signingOut, reopening])
+
+		const rebuilt = secondView()
+		expect(rebuilt.navigationHistory.restore).not.toHaveBeenCalled()
+		expect(rebuilt.loadURL).toHaveBeenCalledWith(HOME)
+	})
 })

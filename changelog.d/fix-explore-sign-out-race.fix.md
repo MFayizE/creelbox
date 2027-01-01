@@ -1,0 +1,1 @@
+Signing out of Explore now finishes clearing your session and browsing history before the confirmation dialog closes or a reopened tab loads, so old sign-in cookies and Back history cannot leak across sign-out.
