@@ -60,13 +60,17 @@ async function fireUpdateAvailable(handlers: HandlerMap, info: {version: string}
 const noQuitGate = {prepareForExit: vi.fn(() => Promise.resolve())}
 
 describe('registerUpdaterHandlers', () => {
+	const origPlatform = process.platform
+
 	beforeEach(() => {
 		vi.clearAllMocks()
 		vi.useFakeTimers()
+		Object.defineProperty(process, 'platform', {value: 'win32', configurable: true})
 	})
 
 	afterEach(() => {
 		vi.useRealTimers()
+		Object.defineProperty(process, 'platform', {value: origPlatform, configurable: true})
 	})
 
 	it('disables autoDownload and autoInstallOnAppQuit', () => {
@@ -366,6 +370,10 @@ describe('registerUpdaterHandlers', () => {
 	})
 
 	describe('direct install on a Mac with Homebrew', () => {
+		beforeEach(() => {
+			Object.defineProperty(process, 'platform', {value: 'darwin', configurable: true})
+		})
+
 		async function announceUpdate(): Promise<{install: () => Promise<unknown>; win: Electron.BrowserWindow}> {
 			let installHandler: ((event?: unknown) => Promise<unknown>) | null = null
 			vi.mocked(ipcMain.handle).mockImplementation((name: string, fn: any) => {
@@ -431,8 +439,8 @@ describe('registerUpdaterHandlers', () => {
 				const {install, win} = await announceUpdate()
 
 				expect(win.webContents.send).toHaveBeenCalledWith(IPC_CHANNELS.updaterAvailable, expect.objectContaining({installChannel: 'direct', homebrewAvailable: false}))
-				void install()
-				await vi.waitFor(() => expect(autoUpdater.downloadUpdate).toHaveBeenCalledOnce())
+				await expect(install()).resolves.toEqual({ok: false, error: 'Move Creelbox to Applications to enable one-click in-app updates.'})
+				expect(autoUpdater.downloadUpdate).not.toHaveBeenCalled()
 				expect(installCreelboxWithHomebrew).not.toHaveBeenCalled()
 			} finally {
 				vi.mocked(app.getVersion).mockReturnValue('1.0.0')
@@ -440,11 +448,11 @@ describe('registerUpdaterHandlers', () => {
 			}
 		})
 
-		it('updater:install keeps the electron-updater download when brew is missing', async () => {
+		it('updater:install refuses to run electron-updater when neither MacSelfUpdater nor Homebrew is available', async () => {
 			const {install} = await announceUpdate()
 
-			void install()
-			await vi.waitFor(() => expect(autoUpdater.downloadUpdate).toHaveBeenCalledOnce())
+			await expect(install()).resolves.toEqual({ok: false, error: 'Move Creelbox to Applications to enable one-click in-app updates.'})
+			expect(autoUpdater.downloadUpdate).not.toHaveBeenCalled()
 			expect(installCreelboxWithHomebrew).not.toHaveBeenCalled()
 		})
 	})

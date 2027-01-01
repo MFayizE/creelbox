@@ -279,7 +279,6 @@ export function registerUpdaterHandlers(mainWindow: BrowserWindow, quitGate: Pic
 			if (homebrewOnMac) return finishBundleUpdate(() => installCreelboxWithHomebrew(announcedVersion))
 			return {ok: false, error: 'Move Creelbox to Applications to enable one-click in-app updates.'}
 		}
-		if (installChannel === 'direct' && homebrewOnMac) return finishBundleUpdate(() => installCreelboxWithHomebrew(announcedVersion))
 
 		const {promise, resolve} = Promise.withResolvers<UpdateInstallResult>()
 		pendingInstall = resolve
