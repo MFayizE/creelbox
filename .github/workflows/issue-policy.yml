@@ -75,6 +75,7 @@ jobs:
           NUMBER: ${{ github.event.issue.number }}
         run: |
           gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/issue-policy.md"
+          gh label create needs-triage --color fbca04 --description "Needs maintainer evaluation or missing kind/location" --force
           gh issue edit "$NUMBER" --add-label needs-triage
 
       - name: Clear the flag
