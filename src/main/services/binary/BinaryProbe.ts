@@ -105,7 +105,7 @@ export function classifyProbeError(err: NodeJS.ErrnoException, stderr?: string):
 	const errno = (err as {errno?: number}).errno
 	const killed = (err as {killed?: boolean}).killed
 	if (killed || code === 'ETIMEDOUT') return {kind: 'timeout', message: msg, osCode: code}
-	if (code === 'ENOENT') return {kind: 'spawn_failed', message: msg, osCode: code}
+	if (code === 'ENOENT' || code === 'ETXTBSY') return {kind: 'spawn_failed', message: msg, osCode: code}
 	if (code === 'EACCES' || code === 'EPERM') return {kind: 'permission_denied', message: msg, osCode: code}
 	const blob = `${msg} ${stderr ?? ''}`
 	if (process.platform === 'win32' && /SmartScreen|Defender|virus|threat|0x800704EC|0x80070424/i.test(blob)) {
@@ -117,6 +117,61 @@ export function classifyProbeError(err: NodeJS.ErrnoException, stderr?: string):
 	return {kind: 'bad_exit_code', message: msg, osCode: code}
 }
 
+// On Linux, executing a freshly materialized binary concurrently with another
+// spawn/close in the same process can transiently fail with ETXTBSY while a
+// writable descriptor finishes closing.
+const ETXTBSY_RETRY_DELAYS_MS = [50, 150, 350] as const
+
+function delayAbortable(ms: number, signal?: AbortSignal): Promise<boolean> {
+	if (signal?.aborted) return Promise.resolve(false)
+	return new Promise(resolve => {
+		const onAbort = (): void => {
+			clearTimeout(timer)
+			resolve(false)
+		}
+		const timer = setTimeout(() => {
+			signal?.removeEventListener('abort', onAbort)
+			resolve(true)
+		}, ms)
+		signal?.addEventListener('abort', onAbort, {once: true})
+	})
+}
+
+function probeBinaryOnce(filePath: string, args: string[], timeoutMs: number, signal: AbortSignal | undefined, env: NodeJS.ProcessEnv | undefined): Promise<ProbeResult> {
+	return new Promise(resolve => {
+		let settled = false
+		const settle = (result: ProbeResult): void => {
+			if (settled) return
+			settled = true
+			resolve(result)
+		}
+		const settleErr = (err: unknown, stderr?: string): void => {
+			if (signal?.aborted || isAbortError(err)) {
+				settle(abortResult('Probe cancelled'))
+				return
+			}
+			settle({ok: false, failure: classifyProbeError(err as NodeJS.ErrnoException, stderr)})
+		}
+		try {
+			const child = execFile(filePath, args, {timeout: timeoutMs, windowsHide: true, maxBuffer: 1024 * 1024, signal, env}, (err, stdout, stderr) => {
+				if (err) {
+					settleErr(err, stderr)
+					return
+				}
+				const output = (stdout || stderr || '').trim()
+				if (!output) {
+					settle({ok: false, failure: {kind: 'bad_exit_code', message: 'Empty version output'}})
+					return
+				}
+				settle({ok: true, output})
+			})
+			child.once('error', err => settleErr(err))
+		} catch (err) {
+			settleErr(err)
+		}
+	})
+}
+
 // Spawn a binary, run its --version probe, and classify failures. Pure I/O —
 // no policy. Version-comparison + acceptability decisions live in
 // BinaryResolver (the strategy chain inside BinaryManager).
@@ -126,36 +181,13 @@ export async function probeBinary(filePath: string, args: string[], timeoutMs: n
 	// the executable's own directory. Inject LD_LIBRARY_PATH so probing the
 	// bundled binary works the same way spawnYtDlp/spawnFFmpeg do at runtime.
 	const env = process.platform === 'linux' ? prependToPathList({...process.env}, 'LD_LIBRARY_PATH', path.dirname(filePath)) : undefined
-	return new Promise(resolve => {
-		let settled = false
-		const child = execFile(filePath, args, {timeout: timeoutMs, windowsHide: true, maxBuffer: 1024 * 1024, signal, env}, (err, stdout, stderr) => {
-			if (settled) return
-			settled = true
-			if (err) {
-				if (isAbortError(err)) {
-					resolve(abortResult('Probe cancelled'))
-					return
-				}
-				resolve({ok: false, failure: classifyProbeError(err as NodeJS.ErrnoException, stderr)})
-				return
-			}
-			const output = (stdout || stderr || '').trim()
-			if (!output) {
-				resolve({ok: false, failure: {kind: 'bad_exit_code', message: 'Empty version output'}})
-				return
-			}
-			resolve({ok: true, output})
-		})
-		child.once('error', err => {
-			if (settled) return
-			settled = true
-			if (isAbortError(err)) {
-				resolve(abortResult('Probe cancelled'))
-				return
-			}
-			resolve({ok: false, failure: classifyProbeError(err)})
-		})
-	})
+	for (let attempt = 0; ; attempt++) {
+		const result = await probeBinaryOnce(filePath, args, timeoutMs, signal, env)
+		if (result.ok || result.cancelled || result.failure.osCode !== 'ETXTBSY') return result
+		const delayMs = ETXTBSY_RETRY_DELAYS_MS[attempt]
+		if (delayMs === undefined) return result
+		if (!(await delayAbortable(delayMs, signal))) return abortResult('Probe cancelled')
+	}
 }
 
 // Absolute PATH entries only. `where.exe` also searches the working directory
